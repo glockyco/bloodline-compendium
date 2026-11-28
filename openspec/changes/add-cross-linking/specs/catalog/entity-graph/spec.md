@@ -11,6 +11,14 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 - **WHEN** no level, spawner or event places a creature
 - **THEN** its page says so once under its name, and its drop rows do not repeat it
 
+#### Scenario: The order of a creature page
+- **WHEN** a reader opens a creature page
+- **THEN** it shows its sections one below the other in this order: Combat Stats, Defences, Attacks, Behaviour, Counts For, Drops and Where to Find It, as on the Armored Hill Troll page
+
+#### Scenario: Combat stats at one level
+- **WHEN** a reader enters their own level or steps the creature level on a creature page
+- **THEN** Combat Stats shows, for that creature level, its max health, its armor or a shield user's guard, the experience and gold one kill gives and the chance of that level at the reader's level, so the Armored Hill Troll at level 25 shows 1,780 max health
+
 #### Scenario: A creature preview
 - **WHEN** a reader hovers a creature link
 - **THEN** the preview describes the creature, by its checked stats once the lab has confirmed them, and never by its drops

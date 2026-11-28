@@ -18,8 +18,12 @@
 ## 3. Creatures
 
 - [x] 3.1 Compare and build creature pages with drops, each with its areas, places, spawn conditions and their preview, and verify every creature reference on item pages links and the creature count in the recorded file drops to zero. The debuffs a creature can carry move to 5.2, because effects have no pages yet
-- [ ] 3.2 Read and check in the lab what a creature's health, armor, damage, resistances and experience on kill do, compare how creature pages and their previews show them, and make the preview describe the creature by them instead of where it lives. Damage moves to 3.3, because a creature's attacks use different values
-- [ ] 3.3 Read which of a creature's attacks use Damage, DamageMelee or fixed values, check its hits on the character in the lab, and compare how creature pages show them
+- [ ] 3.2 Read and check in the lab what a creature's health, armor, resistances and experience on kill do, check the creature-level draw and its caps at several character levels, compare how creature pages and their previews show the checked facts, and make the preview describe the creature by them instead of where it lives. Damage moves to 3.3, because a creature's attacks use different values
+- [ ] 3.3 Read which of a creature's attacks use Damage, DamageMelee or fixed values, check its hits on the character in the lab with how often each lands and which draw a warning on the ground, and compare how creature pages show them
+- [ ] 3.4 Capture verified creature portraits from the lab, retain appearance variants by their creature name and encounter, and compare portraits on creature pages and their linked lists and previews
+- [ ] 3.5 Verify which same-name creatures differ in combat stats, where the differences occur and which have defined respawn times, aggro ranges, chase speeds and search times, and compare how to distinguish them without exposing class names
+- [ ] 3.6 Check in the lab whether a creature that spots the player alerts others near it and from how far, whether creatures with bandit and goblin tags fight each other, whether natural spawns are ever named champions, whether Deer, Pig and Camel can be tamed through the deer challenge and what it gives, and whether crit spots appear on creatures whose skeleton lacks the default sockets, then add what holds to creature pages
+- [ ] 3.7 Add to creature pages which regional assignment a kill counts for, whether killing a city guard adds bounty, and what story encounters such as the Demon of Grief and Roanan do, after checking each in the lab
 
 ## 4. Places
 
