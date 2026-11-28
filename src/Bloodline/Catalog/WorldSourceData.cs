@@ -54,10 +54,9 @@ internal static class WorldSourceData
             ConditionKind.Building,
             building,
             null,
-            "Available once you build "
+            "Available once your settlement has "
                 + ("AEIOU".Contains(building.Name[0]) ? "an " : "a ")
                 + building.Name
-                + " in your settlement"
         );
 
     public static EntityReference PlacementEntity(
@@ -447,7 +446,9 @@ internal static class WorldSourceData
             ConditionKind.Quest,
             quest,
             null,
-            $"Requires the quest \"{quest.Name}\" to be {state}"
+            state.StartsWith("not ", StringComparison.Ordinal)
+                ? $"Requires the quest \"{quest.Name}\" not to be {state[4..]}"
+                : $"Requires the quest \"{quest.Name}\" to be {state}"
         );
     }
 

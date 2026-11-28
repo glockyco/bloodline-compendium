@@ -135,7 +135,7 @@
 				title="Used For"
 				count={shownUses.length}
 				line={shownUses.length < uses.length
-					? `${formatNumber(shownUses.length)} of ${formatNumber(uses.length)} uses match the filters.`
+					? `${formatNumber(shownUses.length)} of ${formatNumber(uses.length)} uses ${shownUses.length === 1 ? 'matches' : 'match'} the filters.`
 					: undefined}
 			>
 				{#if useFilters}<div class="use-filters">

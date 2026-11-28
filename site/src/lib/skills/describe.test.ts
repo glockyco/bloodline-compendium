@@ -57,6 +57,9 @@ describe('discipline intro', () => {
 		expect(disciplineIntro(discipline('Necromancy', 'Necromancy'))).toContain(
 			'each level up gives you 2 [proficiency points](mechanic:proficiency-points) to spend on its passives'
 		);
+		expect(disciplineIntro(discipline('Daggers', 'Daggers'))).toMatch(
+			/^The Daggers discipline \[levels up as you use it\]/
+		);
 		expect(disciplineIntro(discipline('Daggers', 'Daggers'))).toContain(
 			'gives you 1 [proficiency point](mechanic:proficiency-points)'
 		);
@@ -72,7 +75,7 @@ describe('discipline intro', () => {
 
 	it('tells a first level up apart from later ones, and says when no passive can use the points', () => {
 		expect(disciplineIntro(discipline('Focuses', 'Staff', { passives: false }))).toContain(
-			'Its first level up gives you 1 [proficiency point](mechanic:proficiency-points) and later ones give none, and it has no passives to spend it on.'
+			'Its first level up gives you 1 [proficiency point](mechanic:proficiency-points) and later ones give none. There are no passives to spend these points on.'
 		);
 		expect(disciplineIntro(discipline('Vampirism', 'Vampirism', { passives: false }))).toContain(
 			'give no [proficiency points](mechanic:proficiency-points), and it has no passives.'
@@ -94,7 +97,7 @@ describe('discipline intro', () => {
 				})
 			)
 		).toBe(
-			'Utility Gadgets has no level of its own. Its skills unlock at [Spears](discipline:spears) level 1, and every discipline starts at level 1.'
+			'The Utility Gadgets tree has no level of its own. Its skills unlock at [Spears](discipline:spears) level 1. You start at that level.'
 		);
 	});
 });

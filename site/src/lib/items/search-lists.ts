@@ -1,3 +1,4 @@
+import { plural as countOf } from '../format.js';
 import { hiddenAvailability, writeState, type ListState } from '../list/state.js';
 import type { ItemIndex, ItemSummary } from '../site-data.js';
 import { itemListModel } from './list.js';
@@ -51,12 +52,19 @@ export function listRecords(index: ItemIndex, listPath: string): ListRecord[] {
 		const plural = category?.labels?.[slug] ?? slug;
 		const items = browsed.filter((item) => item.category === slug);
 		if (!items.length) continue;
+		const noun = index.categories.find((entry) => entry.slug === slug)?.name ?? 'item';
+		const [one, many] =
+			slug === 'armor'
+				? ['piece of armor', 'pieces of armor']
+				: slug === 'food'
+					? ['food item', 'food items']
+					: [noun.toLocaleLowerCase('en'), plural.toLocaleLowerCase('en')];
 		records.push({
 			url: listUrl(index, listPath, { category: [slug] }),
 			title: plural,
 			words: [],
-			summary: `All ${items.length} ${plural.toLocaleLowerCase('en')} in the item list.`,
-			detail: `${items.length} ${items.length === 1 ? 'item' : 'items'}`,
+			summary: `Browse ${countOf(items.length, one, many)}.`,
+			detail: countOf(items.length, 'item', 'items'),
 			icon: iconOf(items)
 		});
 	}
@@ -67,12 +75,13 @@ export function listRecords(index: ItemIndex, listPath: string): ListRecord[] {
 			const categories = [...new Set(items.map((item) => item.category))];
 			const plural = categories.map((slug) => category?.labels?.[slug] ?? slug).join(' and ');
 			const label = facet.labels?.[value] ?? value;
+			const detail = countOf(items.length, 'item', 'items');
 			records.push({
 				url: listUrl(index, listPath, { category: categories, [facet.id]: [value] }),
 				title: `${plural}: ${label}`,
 				words: nounFacets.includes(facet.id) ? nounsOf(items, nouns) : [],
-				summary: `All ${items.length} ${plural.toLocaleLowerCase('en')} of the ${facet.label.toLocaleLowerCase('en')} ${label} in the item list.`,
-				detail: `${items.length} ${items.length === 1 ? 'item' : 'items'}`,
+				summary: `Browse ${detail} under "${label}".`,
+				detail,
 				icon: iconOf(items)
 			});
 		}
@@ -148,6 +157,7 @@ export function listPage(record: ListRecord): string {
 
 /** A name noun in the plural. Nouns such as boots and daggers already are. */
 function plural(word: string): string {
+	if (word.endsWith('staff')) return word.slice(0, -5) + 'staves';
 	if (/[^s]s$/.test(word)) return word;
 	if (word.endsWith('fe')) return word.slice(0, -2) + 'ves';
 	return /(ss|x|z|ch|sh)$/.test(word) ? word + 'es' : word + 's';

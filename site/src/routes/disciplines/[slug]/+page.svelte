@@ -15,8 +15,9 @@
 			spellsongs: discipline.spellsongs.length
 		})
 	);
+	// Names such as Focuses are plural, so the sentence makes "discipline" its subject.
 	const description = $derived(
-		`${discipline.name} is a ${discipline.category.name} discipline in The Bloodline.` +
+		`The ${discipline.name} discipline is one of the ${discipline.category.name.toLowerCase()} disciplines in The Bloodline.` +
 			(contents ? ` It has ${contents}.` : '')
 	);
 	const reference = $derived({

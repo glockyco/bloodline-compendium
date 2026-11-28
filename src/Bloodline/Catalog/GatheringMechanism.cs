@@ -469,7 +469,7 @@ internal sealed class GatheringMechanism : ISourceMechanism
             {
                 continue;
             }
-            var notes = HarvestNotes(properties).ToList();
+            var notes = HarvestNotes(properties, placed).ToList();
             if (!placed)
             {
                 notes.Add(NoneGives);
@@ -537,7 +537,7 @@ internal sealed class GatheringMechanism : ISourceMechanism
                         null,
                         [],
                         [
-                            .. HarvestNotes(properties),
+                            .. HarvestNotes(properties, placed: false),
                             "No spot of this kind is placed anywhere in the world.",
                         ]
                     )
@@ -590,12 +590,12 @@ internal sealed class GatheringMechanism : ISourceMechanism
         {
             var preset = Preset(context, name);
             var sourceName = PresetName(preset);
-            var notes = HarvestNotes(properties).ToList();
+            var notes = HarvestNotes(properties, placed).ToList();
             if (!placed)
             {
                 notes.Add(NoneGives);
             }
-            if (drawn)
+            if (drawn && placed)
             {
                 notes.Add(
                     "The game chooses at random what each of these spots is, so only some of them give it."
@@ -715,16 +715,19 @@ internal sealed class GatheringMechanism : ISourceMechanism
     private const string NoneGives =
         "This kind of spot can give it, but none of those placed in the world do.";
 
-    private static IEnumerable<string> HarvestNotes(JsonObject properties)
+    private static IEnumerable<string> HarvestNotes(JsonObject properties, bool placed)
     {
         if (
-            RecordValues.Number(properties["Maximum amount of items that can be harvested"]) is
-            { } limit
+            RecordValues.Number(properties["Maximum amount of items that can be harvested"])
+                is { } limit
+            && (limit > 0 || placed)
         )
         {
-            yield return FormattableString.Invariant(
-                $"Gives up to {limit} {(limit == 1 ? "item" : "items")} before it regrows."
-            );
+            yield return limit <= 0
+                ? "This spot gives nothing when harvested."
+                : FormattableString.Invariant(
+                    $"Gives up to {limit} {(limit == 1 ? "item" : "items")} before it regrows."
+                );
         }
     }
 
@@ -882,7 +885,7 @@ internal sealed class GatheringMechanism : ISourceMechanism
                             quantity is { } count ? new Amount(count, count) : null,
                             [],
                             [
-                                .. HarvestNotes(properties),
+                                .. HarvestNotes(properties, placed: places.Count > 0),
                                 .. places.Count == 0 ? new[] { NoneGives } : [],
                                 .. quantity is <= 0
                                     ? new[]

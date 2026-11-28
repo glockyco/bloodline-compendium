@@ -21,7 +21,8 @@
 		icon: resource.icon ?? null
 	});
 	const harvest = $derived(resource.harvest ?? null);
-	const loot = $derived(resource.loot);
+	const loot = $derived(resource.loot.filter((entry) => !entry.unconfirmed));
+	const unusedLoot = $derived(resource.loot.filter((entry) => entry.unconfirmed));
 	const places = $derived(resource.places);
 	// What one spot is called, for "per deposit" and "From One Tree".
 	const spot = $derived(
@@ -35,14 +36,16 @@
 	const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 	// A spot gives several items only for trees and deposits, so only then does a column count them.
 	const perSpot = $derived(harvest && harvest.itemsPerSpot > 1 ? harvest.itemsPerSpot : null);
-	const hasValue = $derived(loot.some((entry) => entry.value != null));
+	const showValue = (entries: ResourcePage['loot']) => entries.some((entry) => entry.value != null);
 	const hasMost = $derived(places.some((place) => place.most > 0));
-	const lootHeadings = $derived([
-		'Item',
-		'Chance',
-		...(perSpot ? [`From One ${title(spot)}`] : []),
-		...(hasValue ? ['Value'] : [])
-	]);
+	const harvestAction = $derived(harvest?.minigame ? 'swing' : 'harvest');
+	const givesLine = $derived(
+		loot.length === 1
+			? loot[0].chance === 1
+				? `Each ${harvestAction} gives this item.`
+				: undefined
+			: `Each ${harvestAction} can give one of these items.`
+	);
 	const placeHeadings = $derived(['Area', 'Average per Visit', ...(hasMost ? ['Most'] : [])]);
 
 	// Your level, for the bonus chance. It starts at the level the resource needs.
@@ -64,8 +67,15 @@
 					: `A plant you harvest is gone until you leave the area and come back.`
 	);
 	const description = $derived(
-		`Where to find ${resource.name} in The Bloodline, what it gives and what each item is worth` +
-			(harvest ? `, with the ${harvest.profession} level and experience it needs and gives.` : '.')
+		!loot.length
+			? `${resource.name} in The Bloodline has no known harvests.`
+			: (places.length
+					? `Where to find ${resource.name} in The Bloodline and what you can gather there`
+					: `What you can gather from ${resource.name} in The Bloodline`) +
+					(harvest
+						? `, with the level you need and the experience you earn in ${harvest.profession}`
+						: '') +
+					(showValue(loot) ? '. See what each item is worth.' : '.')
 	);
 	const kindTitle = $derived(
 		(
@@ -117,46 +127,59 @@
 		</div>{/if}
 {/snippet}
 
-{#snippet gives()}
-	<Section
-		id="gives"
-		title="Gives"
-		count={loot.length}
-		line={loot.length === 1
-			? `Each ${harvest?.minigame ? 'swing' : 'harvest'} gives this item.`
-			: `Each ${harvest?.minigame ? 'swing' : 'harvest'} gives one of these items, by these chances.`}
+{#snippet lootTable(
+	entries: ResourcePage['loot'],
+	label: string,
+	sectionId: string,
+	quantity: number | null
+)}
+	{@const hasValue = showValue(entries)}
+	{@const headings = [
+		'Item',
+		'Chance',
+		...(quantity ? [`Average per ${title(spot)}`] : []),
+		...(hasValue ? ['Value'] : [])
+	]}
+	<RelationTable items={entries} {label} {headings} collapse={false}
+		>{#snippet row(entry, index)}<tr
+				data-relation-id={entry.relationIds[0]}
+				data-relation-direction="outgoing"
+				><td
+					><EntityLink entity={entry.item} icon />{#each entry.relationIds.slice(1) as id (id)}<span
+							data-relation-id={id}
+							data-relation-direction="outgoing"
+						></span>{/each}</td
+				><td class="numeric" class:absent={entry.chance == null}
+					>{#if entry.chance == null}Unknown{:else}<Chance
+							min={entry.chance}
+							id={`${sectionId}-${index + 1}-chance`}
+						/>{/if}</td
+				>{#if quantity}<td class="numeric"
+						>{entry.chance == null
+							? 'Unknown'
+							: formatNumber(Math.round(quantity * entry.chance * 10) / 10)}</td
+					>{/if}{#if hasValue}<td class="numeric" class:absent={entry.value == null}
+						>{entry.value == null ? 'Unknown' : `${formatNumber(entry.value)} gold`}</td
+					>{/if}</tr
+			>{/snippet}</RelationTable
 	>
-		<RelationTable
-			items={loot}
-			label="Items {resource.name} gives"
-			headings={lootHeadings}
-			collapse={false}
-			>{#snippet row(entry, index)}<tr
-					data-relation-id={entry.relationIds[0]}
-					data-relation-direction="outgoing"
-					><td
-						><EntityLink
-							entity={entry.item}
-							icon
-						/>{#each entry.relationIds.slice(1) as id (id)}<span
-								data-relation-id={id}
-								data-relation-direction="outgoing"
-							></span>{/each}</td
-					><td class="numeric" class:absent={entry.chance == null}
-						>{#if entry.chance == null}Unknown{:else}<Chance
-								min={entry.chance}
-								id={`gives-${index + 1}-chance`}
-							/>{/if}</td
-					>{#if perSpot}<td class="numeric"
-							>{entry.chance == null
-								? 'Unknown'
-								: formatNumber(Math.round(perSpot * entry.chance * 10) / 10)}</td
-						>{/if}{#if hasValue}<td class="numeric" class:absent={entry.value == null}
-							>{entry.value == null ? 'Unknown' : `${formatNumber(entry.value)} gold`}</td
-						>{/if}</tr
-				>{/snippet}</RelationTable
+{/snippet}
+
+{#snippet gives()}
+	{#if loot.length}<Section id="gives" title="Gives" count={loot.length} line={givesLine}>
+			{@render lootTable(loot, `Items ${resource.name} gives`, 'gives', perSpot)}
+		</Section>{/if}
+{/snippet}
+
+{#snippet unconfirmed()}
+	{#if unusedLoot.length}<Section
+			id="only-in-game-files"
+			title="Only in the Game Files"
+			count={unusedLoot.length}
+			line="These chances apply to harvests that do not happen in play."
 		>
-	</Section>
+			{@render lootTable(unusedLoot, 'Only in the Game Files', 'only-in-game-files', null)}
+		</Section>{/if}
 {/snippet}
 
 {#snippet where()}
@@ -164,9 +187,13 @@
 			id="where"
 			title="Where"
 			count={places.length}
-			line="Not every {spot} is there each time you arrive. The game decides which ones appear whenever you enter an area, so the average is what you can expect, and Most is every one that can appear.{afterUse
-				? ' ' + afterUse
-				: ''}"
+			line={[
+				resource.drawn ? 'Some spots can be a different resource on your next visit.' : null,
+				hasMost ? 'Most is the highest number that can appear in one visit.' : null,
+				afterUse
+			]
+				.filter(Boolean)
+				.join(' ')}
 		>
 			<RelationTable
 				items={places}
@@ -177,7 +204,7 @@
 						><td><EntityLink entity={place.place} /></td><td class="numeric"
 							>{place.more && place.expected === 0
 								? 'In dungeon runs'
-								: formatNumber(Math.max(1, Math.round(place.expected)))}</td
+								: formatNumber(place.expected)}</td
 						>{#if hasMost}<td class="numeric" class:absent={place.most === 0}
 								>{place.most === 0 ? 'Unknown' : formatNumber(place.most)}</td
 							>{/if}</tr
@@ -198,7 +225,7 @@
 		<div>
 			<h1>{resource.name}</h1>
 			{#if !harvest && resource.category === 'Farming'}<p class="line">
-					A crop you grow on a farming plot.
+					Plant this on a farming plot.
 				</p>{/if}
 		</div>
 	</header>
@@ -209,9 +236,11 @@
 				{@render facts()}
 				{@render bonus()}
 			</aside>
-			<div class="item-relations" data-main data-pagefind-ignore="all">{@render where()}</div>
+			<div class="item-relations" data-main data-pagefind-ignore="all">
+				{@render where()}{@render unconfirmed()}
+			</div>
 		</div>{:else}<div class="item-relations" data-pagefind-ignore="all">
-			{@render gives()}{@render where()}
+			{@render gives()}{@render where()}{@render unconfirmed()}
 		</div>{/if}
 </EntityPage>
 

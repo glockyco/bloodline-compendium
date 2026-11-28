@@ -1,3 +1,4 @@
+import { plural } from '../format.js';
 import { hiddenAvailability, writeState, type ListState } from '../list/state.js';
 import type { ListRecord } from '../items/search-lists.js';
 import type { SkillIndex } from '../site-data.js';
@@ -23,7 +24,7 @@ export function skillListRecords(index: SkillIndex, listPath: string): ListRecor
 	const records: ListRecord[] = [];
 	const entry = (members: SkillIndex['skills']) => ({
 		words: [],
-		detail: `${members.length} ${members.length === 1 ? 'skill' : 'skills'}`,
+		detail: plural(members.length, 'skill', 'skills'),
 		icon: members.find((skill) => skill.icon)?.icon ?? null
 	});
 	for (const category of index.categories) {
@@ -32,7 +33,7 @@ export function skillListRecords(index: SkillIndex, listPath: string): ListRecor
 		records.push({
 			url: url({ category: [category.slug] }),
 			title: `${category.name} Skills`,
-			summary: `All ${members.length} ${category.name.toLocaleLowerCase('en')} skills in the skill list.`,
+			summary: `Browse ${plural(members.length, 'skill', 'skills')} under "${category.name}".`,
 			...entry(members)
 		});
 	}
@@ -42,8 +43,8 @@ export function skillListRecords(index: SkillIndex, listPath: string): ListRecor
 		if (!members.length) continue;
 		records.push({
 			url: url({ discipline: [value] }),
-			title: `${value} Skills`,
-			summary: `All ${members.length} ${value} skills in the skill list.`,
+			title: `Skills: ${value}`,
+			summary: `Browse ${plural(members.length, 'skill', 'skills')} in the ${value} discipline.`,
 			...entry(members)
 		});
 	}

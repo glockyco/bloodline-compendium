@@ -7,7 +7,7 @@ import type { ItemPage, ItemStatus, Source, SourceKind } from '../site-data.js';
 export const statusSentence: Record<ItemStatus, string> = {
 	obtainable: '',
 	noKnownSource: 'No known source. It may come from a quest or event.',
-	notInNormalPlay: 'This item cannot be obtained in normal play. It only appears in test areas.'
+	notInNormalPlay: 'This item cannot be obtained in normal play.'
 };
 
 // Words ending in s that name one thing, such as Gladius, Lens and the title A Walk in the Woods.
@@ -15,8 +15,15 @@ const singular = new Set(['Lens', 'Molasses', 'Woods']);
 
 /** Whether a name takes "are", as Leather Pants and Bandit's Daggers do: its head noun is a plural. */
 export function isPlural(name: string): boolean {
-	const head = name.split(' of ')[0].trim().split(' ').at(-1)!.replace(/[()]/g, '');
-	return /[^s]s$/.test(head) && !/(us|is)$/.test(head) && !singular.has(head);
+	const head = name
+		.replace(/ \([^)]*\)$/, '')
+		.split(/ of | with /)[0]
+		.trim()
+		.split(' ')
+		.at(-1)!;
+	return (
+		/feet$/i.test(head) || (/[^s]s$/.test(head) && !/(us|is)$/.test(head) && !singular.has(head))
+	);
 }
 
 const armorSlots: Record<string, string> = {
@@ -32,26 +39,28 @@ const weaponWords: Record<string, string> = {
 	'One Handed Weapon': 'one-handed weapon',
 	'Two Handed Weapon': 'two-handed weapon'
 };
-const categoryPhrases: Record<string, string> = {
-	Material: 'a material',
-	Food: 'a food item',
-	Potion: 'a potion',
-	'Quest Item': 'a quest item',
-	Note: 'a note',
-	'Trade Goods': 'a trade good',
-	Currency: 'a currency'
+const categoryNouns: Record<string, string> = {
+	Material: 'material',
+	Food: 'food item',
+	Potion: 'potion',
+	'Quest Item': 'quest item',
+	Note: 'note',
+	'Trade Goods': 'trade good'
 };
 
 function article(phrase: string): string {
 	return /^[aeiou]/i.test(phrase) && !/^one\b/i.test(phrase) ? `an ${phrase}` : `a ${phrase}`;
 }
 
+const countable = (noun: string, plural: boolean) => (plural ? `${noun}s` : article(noun));
+
 /** What kind of item it is, as the noun phrase after "is" or "are". */
 export function typePhrase(item: Pick<ItemPage, 'name' | 'type' | 'category' | 'facts'>): string {
 	const category = item.category.name;
+	const plural = isPlural(item.name);
 	if (category === 'Armor') {
 		if (item.type === 'Amulet') return 'jewelry';
-		if (item.type === 'Support') return 'a support item';
+		if (item.type === 'Support') return countable('support item', plural);
 		const slot = armorSlots[item.type] ?? `${item.type.toLowerCase()} armor`;
 		const armorClass = item.facts.find((fact) => fact.stat === 'armorType')?.text;
 		return armorClass && ['Light', 'Medium', 'Heavy'].includes(armorClass)
@@ -60,11 +69,13 @@ export function typePhrase(item: Pick<ItemPage, 'name' | 'type' | 'category' | '
 	}
 	if (category === 'Weapon') {
 		const word = weaponWords[item.type] ?? item.type.toLowerCase();
-		// A plural name is several weapons of the type: Bandit's Daggers are daggers.
-		return isPlural(item.name) ? `${word}s` : article(word);
+		return countable(word, plural);
 	}
-	if (category === 'Weapon Part') return `${article(item.type.toLowerCase())} for smithing weapons`;
-	return categoryPhrases[category] ?? 'an item';
+	if (category === 'Weapon Part')
+		return `${countable(item.type.toLowerCase(), plural)} for smithing weapons`;
+	if (category === 'Currency') return plural ? 'currency' : 'a currency';
+	if (category === 'Mount') return countable('mount', plural);
+	return countable(categoryNouns[category] ?? 'item', plural);
 }
 
 function statSentence(
@@ -110,19 +121,22 @@ function firstWay(sources: Source[], shared: ReadonlySet<string>): string | null
 		// Names joined by "and" share one place, which the last of them carries.
 		const later =
 			summary.joiner === ' and '
-				? summary.entries.find((other) => other.place || other.unknown)
+				? summary.entries.find((other) => other.place || other.event || other.unknown)
 				: null;
 		const where = entry
 			? entryText({
-					name: entry.name,
+					...entry,
 					place: entry.place ?? later?.place ?? null,
-					unknown: entry.unknown || (!entry.place && later?.unknown)
+					event: entry.event ?? later?.event,
+					unknown: entry.unknown || (!entry.place && !entry.event && later?.unknown)
 				})
 			: summary.places.join(' and ');
 		const price = group[0].price ? summaryContext([group[0]]) : null;
-		return `${summary.verb} ${where}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}.`
-			.replace(' ,', ',')
-			.replace('  ', ' ');
+		const route = [summary.verb, where].filter(Boolean).join(' ');
+		return `${route}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}.`.replace(
+			' ,',
+			','
+		);
 	}
 	return null;
 }

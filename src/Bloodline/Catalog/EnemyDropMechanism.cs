@@ -20,6 +20,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                         type.Properties.ContainsKey("Loot Table")
                         || type.Properties.ContainsKey("Rare Pickup Loot")
                     )
+                    && !IsDamageHelper(type.Path)
             )
         )
         {
@@ -66,7 +67,11 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
         foreach (var path in sites.Classes)
         {
             var places = sites.Places(path);
-            if (!context.Classes.TryGetValue(path, out var type) || !placedClasses.Contains(path))
+            if (
+                IsDamageHelper(path)
+                || !context.Classes.TryGetValue(path, out var type)
+                || !placedClasses.Contains(path)
+            )
                 continue;
             var name = LootRecords.Name(type.Properties, "Enemy Name", path);
             foreach (var (field, picks) in Pools(context, path))
@@ -96,6 +101,10 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                     };
         }
     }
+
+    // These are shared damage helpers, not enemies that use their default loot tables.
+    private static bool IsDamageHelper(string path) =>
+        ItemIdentity.ClassName(path) is "GenericHitbox" or "GhostShip_HItbox";
 
     /// <summary>The note of a drop whose creature no level, spawner or event places.</summary>
     public const string Absent = "No creature of this kind is placed anywhere in the world.";

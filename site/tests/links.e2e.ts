@@ -63,7 +63,7 @@ test('an item names the resource it is gathered from, whose page lists the item 
 	);
 	const area = page.getByRole('table', { name: 'Areas with Ember orchard' }).locator('tbody tr');
 	await expect(area).toContainText('Glass Reach');
-	await expect(area.locator('td')).toHaveText(['Glass Reach', '1', '4']);
+	await expect(area.locator('td')).toHaveText(['Glass Reach', '1.4', '4']);
 });
 
 test('a mechanic page links what it explains, and section intros link the mechanic', async ({

@@ -30,7 +30,9 @@ internal sealed class FarmingMechanism : ISourceMechanism
             }
             if (RecordValues.Number(values["GrowDurationDays"]) is { } days)
             {
-                notes.Add(FormattableString.Invariant($"Grows in {days} days."));
+                notes.Add(
+                    FormattableString.Invariant($"Grows in {days} {(days == 1 ? "day" : "days")}.")
+                );
             }
             foreach (var (item, weight) in WorldSourceData.Pool(values["HarvestItems"]))
             {

@@ -877,6 +877,19 @@ public sealed class LootMechanismTests
         Assert.Equal("Beast", source.Name);
     }
 
+    [Theory]
+    [InlineData("GenericHitbox")]
+    [InlineData("GhostShip_HItbox")]
+    public void DamageHelpersAreNotEnemyDropSources(string name)
+    {
+        var path = $"/Game/AIBehaviorToolkit/Blueprints/{name}.{name}_C";
+        var properties = Parse("""{"Enemy Name":{"$text":""}}""");
+        properties["Loot Table"] = Pool();
+        Assert.Empty(
+            new EnemyDropMechanism().FindSources(Context([new ClassRecord(path, [], properties)]))
+        );
+    }
+
     [Fact]
     public void ContainerWithUnknownPickCountHasNoChance()
     {

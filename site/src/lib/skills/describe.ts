@@ -1,4 +1,4 @@
-import { plural } from '../format.js';
+import { formatNumber, plural } from '../format.js';
 import { proficiencyPointsPerLevel } from '../rules/progression.js';
 import type { DisciplinePage, DisciplineSummary, ItemStatus, SkillPage } from '../site-data.js';
 
@@ -31,7 +31,7 @@ export function skillStatus(skill: SkillPage): string | null {
 }
 
 const points = (count: number) =>
-	`${count} [${count === 1 ? 'proficiency point' : 'proficiency points'}](mechanic:proficiency-points)`;
+	`${formatNumber(count)} [${count === 1 ? 'proficiency point' : 'proficiency points'}](mechanic:proficiency-points)`;
 
 /**
  * The sentences that open a discipline page, with typed links: how it levels, what its level unlocks and the
@@ -45,16 +45,16 @@ export function disciplineIntro(
 	const passives = discipline.passiveRows.some((row) => row.passives.length > 0);
 	if (discipline.levelName === null) {
 		const checked = [...new Map(slots.map((slot) => [slot.levelDiscipline.slug, slot])).values()];
-		return `${discipline.name} has no level of its own. Its skills unlock at ${andList.format(
+		return `The ${discipline.name} tree has no level of its own. Its skills unlock at ${andList.format(
 			checked.map(
 				(slot) =>
-					`[${slot.levelDiscipline.name}](discipline:${slot.levelDiscipline.slug}) level ${slot.requiredLevel}`
+					`[${slot.levelDiscipline.name}](discipline:${slot.levelDiscipline.slug}) level ${formatNumber(slot.requiredLevel)}`
 			)
-		)}, and every discipline starts at level 1.`;
+		)}.${checked.every((slot) => slot.requiredLevel === 1) ? ' You start at that level.' : ''}`;
 	}
 	const unlocks = slots.length > 0 ? 'the skills below' : passives ? 'the passives below' : null;
 	const opening =
-		`${discipline.name} [levels up as you use it](mechanic:discipline-levels).` +
+		`The ${discipline.name} discipline [levels up as you use it](mechanic:discipline-levels).` +
 		(unlocks ? ` Its level unlocks ${unlocks}` : '');
 	const first = proficiencyPointsPerLevel(discipline.levelName, 1);
 	const later = proficiencyPointsPerLevel(discipline.levelName, 2);
@@ -66,5 +66,5 @@ export function disciplineIntro(
 			return `${opening}. Its level ups give no [proficiency points](mechanic:proficiency-points)${passives ? '' : ', and it has no passives'}.`;
 		return `${opening}, and each level up gives you ${points(first.value)}${passives ? ` to spend on ${unlocks === 'the passives below' ? 'them' : 'its passives'}` : ''}.`;
 	}
-	return `${opening}. Its first level up gives you ${points(first.value)} and later ones give ${later.value === 0 ? 'none' : later.value}${passives ? '' : first.value === 1 ? ', and it has no passives to spend it on' : ', and it has no passives to spend them on'}.`;
+	return `${opening}. Its first level up gives you ${points(first.value)} and later ones give ${later.value === 0 ? 'none' : points(later.value)}.${passives ? '' : ' There are no passives to spend these points on.'}`;
 }

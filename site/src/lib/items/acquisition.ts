@@ -1,5 +1,6 @@
 import type { Amount, Odds, OddsEvent, Price, Source, SourceKind } from '../site-data.js';
 import { formatChanceRange, formatNumber } from '../format.js';
+import { hasArticle, withDefiniteArticle } from '../labels.js';
 import { buyPrice, neutralMultiplier } from '../rules/price.js';
 
 /**
@@ -111,59 +112,66 @@ export const useHeadings: Partial<Record<SourceKind, string>> = {
 export const sourceVerbs: Record<SourceKind, string> = {
 	shop: 'Sold by',
 	currencyShop: 'Sold by',
-	stable: 'Sold by',
+	stable: 'Sold at',
 	smithing: 'Made by smithing',
 	crafting: 'Crafted',
 	cooking: 'Cooked',
 	containerLoot: 'Found in',
-	randomLoot: 'Found in',
+	randomLoot: 'Found in random container loot',
 	enemyDrop: 'Dropped by',
 	debuffKill: 'Harvested from creatures debuffed by',
-	pickup: 'Picked up in',
-	dialogue: 'Given in dialogue by',
-	fishing: 'Fished in',
+	pickup: 'Picked up',
+	dialogue: 'Obtained in dialogue from',
+	fishing: 'Fished',
 	gathering: 'Gathered from',
-	farming: 'Grown from',
+	farming: 'Harvested after planting',
 	bountyNote: 'Obtained when you accept the quest',
 	settlementDelivery: 'Delivered by',
 	contract: 'Given by',
-	seasonalGift: 'Given by',
+	seasonalGift: 'Found in',
 	archaeology: 'Dug up from',
 	chiseling: 'Chiseled at',
 	reward: 'Given by',
-	skillTree: 'Unlocked in the tree of',
-	skillBook: 'Learned from a skill book in',
-	noteSheet: 'Learned from a note sheet in',
+	skillTree: 'Unlocked in',
+	skillBook: 'Learned from a skill book',
+	noteSheet: 'Learned from a note sheet',
 	event: 'Unlocked by'
 };
 
 /** The ways of getting an item that a recipe line shows in full instead of a source table. */
 export const recipeKinds: ReadonlySet<SourceKind> = new Set(['smithing', 'crafting', 'cooking']);
 
-/**
- * A name in a summary line with the place it stands in. A null place shares the next entry's place, or none when
- * `unknown` says that no place is known.
- */
+/** A named giver with its place or event. A shared location is carried by the last entry. */
 export interface SummaryEntry {
 	name: string;
 	place: string | null;
+	event?: string | null;
 	unknown?: boolean;
 }
 
 const irregularPlurals: Record<string, string> = {
+	Child: 'Children',
 	Deer: 'Deer',
-	Sheep: 'Sheep',
-	Fish: 'Fish',
-	Elf: 'Elves',
-	Wolf: 'Wolves',
 	Dwarf: 'Dwarves',
+	Elf: 'Elves',
+	Faithful: 'Faithful',
+	Fish: 'Fish',
+	Goose: 'Geese',
+	Infantry: 'Infantry',
 	Mouse: 'Mice',
-	Goose: 'Geese'
+	Samurai: 'Samurai',
+	Shaman: 'Shamans',
+	Sheep: 'Sheep',
+	Wolf: 'Wolves'
 };
+
+const creatureQualifier =
+	/ of | (?:Defending|Proving Yourself|Ranged|Rumbling Bellies|Spawned|Wandering|Wild|Working)$/;
 
 /** The plural of a creature's name, made on its head noun, such as Goblin Brutes and Spirits of the Forest. */
 export function pluralName(name: string): string {
-	const [head, ...rest] = name.split(' of ');
+	const split = name.search(creatureQualifier);
+	const head = split < 0 ? name : name.slice(0, split);
 	const words = head.split(' ');
 	const last = words.pop()!;
 	const plural =
@@ -175,23 +183,36 @@ export function pluralName(name: string): string {
 				: /(s|x|z|ch|sh)$/.test(last)
 					? last + 'es'
 					: last + 's');
-	return [[...words, plural].join(' '), ...rest].join(' of ');
+	return [...words, plural].join(' ') + (split < 0 ? '' : name.slice(split));
 }
 
-/**
- * How a sentence names what gives the item. A person's name stands as it is. A container takes an article and a
- * creature the plural, as wikis write "dropped by goblins", unless its name is one creature's, such as The Copper
- * King. A settlement building is yours, and a merchant whose name several merchants share, such as Shopkeeper, is a
- * role and takes "the".
- */
+const indefinite = (name: string) =>
+	hasArticle.test(name) ? name : `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+
+// These preset names describe the contents rather than what the player opens.
+const containerContents = /^(?:Dwarven Scrap Weapons|Produce Supplies|Spare Parts)$/;
+const uncountedResources = /^(?:Aloe|Goblin Mold|Reeds|Stone)$/;
+const giverRole =
+	/(?:^| )(?:Merchant|Shopkeeper|Tavernkeeper|Quartermaster|Arena Master|Harvest Keeper|Vowkeeper|Militia Leader|Milita Leader|Engineer Workshop|scout)$/;
+
+/** The noun phrase that follows a source's verb, with game names kept as written. */
 export function giverPhrase(source: Source, shared: ReadonlySet<string> = new Set()): string {
-	if (source.kind === 'containerLoot')
-		return (/^[aeiou]/i.test(source.name) ? 'an ' : 'a ') + source.name;
-	if (source.kind === 'enemyDrop')
-		return source.name.startsWith('The ') ? source.name : pluralName(source.name);
-	if (source.settlement) return `your settlement's ${source.name}`;
-	if (shared.has(source.name)) return `the ${source.name}`;
-	return source.name;
+	const { kind, name } = source;
+	if (kind === 'containerLoot' || kind === 'seasonalGift') {
+		if (name.endsWith('Barrels')) return name;
+		return indefinite(containerContents.test(name) ? `${name} container` : name);
+	}
+	if (kind === 'enemyDrop') return hasArticle.test(name) ? name : pluralName(name);
+	if (kind === 'event')
+		return name.replace(/^(?:A\b|[A-Z](?=[a-z]))/, (word) => word.toLowerCase());
+	if (kind === 'skillTree') return `the ${name} tree`;
+	if (source.settlement) return `your settlement's ${name}`;
+	if (kind === 'gathering') return uncountedResources.test(name) ? name : indefinite(name);
+	if (kind === 'farming') return /(?:Seeds|Beans)$/.test(name) ? name : indefinite(name);
+	if (kind === 'stable' || kind === 'chiseling' || shared.has(name) || giverRole.test(name))
+		return withDefiniteArticle(name);
+	if (kind === 'dialogue' && (name === 'Civilian' || name === 'Guard')) return indefinite(name);
+	return name;
 }
 
 /** One line of the first-screen summary for the sources of one kind. */
@@ -266,9 +287,10 @@ export function summaryConditions(sources: Source[]): string[] {
 	return [...new Set(shared)];
 }
 
-/** Where a source stands. A settlement building's phrase already says it is yours, so it names no place. */
+/** Where a source stands, unless its name already gives the place. */
 function placeName(source: Source): string | null {
-	return source.settlement ? null : (source.places[0]?.name ?? null);
+	const place = source.places[0]?.name;
+	return !place || source.settlement || source.name.endsWith(` of ${place}`) ? null : place;
 }
 
 /** The ways that stand somewhere in the world, so a missing place is worth saying, unlike a recipe or a seed. */
@@ -281,6 +303,13 @@ export const placedKinds: ReadonlySet<SourceKind> = new Set([
 	'dialogue',
 	'gathering'
 ]);
+
+const placeOnlyKinds: Partial<Record<SourceKind, true>> = {
+	pickup: true,
+	fishing: true,
+	skillBook: true,
+	noteSheet: true
+};
 
 /**
  * The first two givers, each with the place it stands in. Givers that share one place name it once, and a giver
@@ -298,38 +327,45 @@ function pairedEntries(
 	// A settlement building and a merchant of the same name elsewhere are different givers, so phrases group them.
 	const phrases = sources.map((source) => giverPhrase(source, shared));
 	const names = [...new Set(phrases)];
-	const of = (name: string) => sources.filter((_, index) => phrases[index] === name);
-	const unknown = (group: Source[]) =>
-		placedKinds.has(kind) &&
-		group.every((source) => !source.settlement && !source.places.length && !source.events?.length);
-	if (names.length === 1) {
-		const places = [
-			...new Set(sources.map(placeName).filter((place): place is string => place !== null))
-		];
+	const entry = (name: string, group: Source[], limit: number): SummaryEntry => {
+		const places = [...new Set(group.map(placeName).filter((place) => place !== null))].slice(
+			0,
+			limit
+		);
+		const event = group.find((source) => source.events?.length)?.events?.[0]?.name;
 		return {
-			entries: [
-				{
-					name: names[0],
-					place: places.length ? places.slice(0, 2).join(' and ') : null,
-					unknown: unknown(sources)
-				}
-			],
-			joiner: ', ',
-			more: 0
+			name,
+			place: places.length ? places.join(' and ') : null,
+			event: group.some((source) => source.places.length) ? null : event,
+			unknown:
+				placedKinds.has(kind) &&
+				group.every(
+					(source) => !source.settlement && !source.places.length && !source.events?.length
+				)
 		};
-	}
-	const shown = names.slice(0, 2).map((name) => {
-		const group = of(name);
-		return { name, place: placeName(group[0]), unknown: unknown(group) };
-	});
+	};
+	if (names.length === 1) return { entries: [entry(names[0], sources, 2)], joiner: ', ', more: 0 };
+	const shown = names.slice(0, 2).map((name) =>
+		entry(
+			name,
+			sources.filter((_, index) => phrases[index] === name),
+			1
+		)
+	);
 	const more = names.length - shown.length;
 	if (
-		shown.every((entry) => entry.place === shown[0].place && entry.unknown === shown[0].unknown)
+		shown.every(
+			(entry) =>
+				entry.place === shown[0].place &&
+				entry.event === shown[0].event &&
+				entry.unknown === shown[0].unknown
+		)
 	) {
 		return {
 			entries: shown.map((entry, index) => ({
 				name: entry.name,
 				place: index === shown.length - 1 ? entry.place : null,
+				event: index === shown.length - 1 ? entry.event : null,
 				unknown: index === shown.length - 1 && entry.unknown
 			})),
 			joiner: ' and ',
@@ -351,50 +387,43 @@ export function summarize(
 	sources: Source[],
 	shared: ReadonlySet<string> = new Set()
 ): SourceSummary {
-	const first = sources[0];
-	const recipe = recipeKinds.has(kind) ? first.recipe : null;
-	const base = {
-		context: recipe ? null : summaryContext(sources),
-		conditions: summaryConditions(sources)
-	};
-	if (recipe) {
-		return {
-			...base,
-			verb: recipe.station ? `${sourceVerbs[kind]} at the` : sourceVerbs[kind],
-			entries: [{ name: recipe.station?.name ?? first.name, place: null }],
-			joiner: ', ',
-			more: sources.length - 1,
-			places: []
-		};
+	const context = recipeKinds.has(kind) ? null : summaryContext(sources);
+	const conditions = summaryConditions(sources);
+	const base = { context, conditions, entries: [], joiner: ', ' as const, more: 0, places: [] };
+	const verb = sourceVerbs[kind];
+	if (recipeKinds.has(kind)) {
+		const station = sources.find((source) => source.recipe?.station)?.recipe?.station;
+		return station
+			? {
+					...base,
+					verb: `${verb} at`,
+					entries: [{ name: withDefiniteArticle(station.name), place: null }]
+				}
+			: { ...base, verb };
 	}
-	if (kind === 'randomLoot') {
-		return {
-			...base,
-			verb: sourceVerbs[kind],
-			entries: [{ name: 'random container loot', place: null }],
-			joiner: ', ',
-			more: 0,
-			places: []
-		};
-	}
-	if (kind === 'pickup' || kind === 'fishing') {
-		// A pickup or a fishing spot is its place, so the line names places alone, and says when none is known.
+	if (kind === 'randomLoot') return { ...base, verb };
+	if (placeOnlyKinds[kind]) {
 		const places = placesOf(sources);
 		return {
 			...base,
-			verb: places.length ? sourceVerbs[kind] : sourceVerbs[kind].replace(/ in$/, ''),
+			verb: places.length ? `${verb} in` : verb,
 			entries: places.length ? [] : [{ name: '', place: null, unknown: true }],
-			joiner: ', ',
-			more: 0,
 			places
 		};
 	}
-	return { ...base, verb: sourceVerbs[kind], ...pairedEntries(kind, sources, shared), places: [] };
+	const namedVerb =
+		context === 'Free' && (kind === 'shop' || kind === 'currencyShop' || kind === 'stable')
+			? kind === 'stable'
+				? 'Available at'
+				: 'Available from'
+			: verb;
+	return { ...base, verb: namedVerb, ...pairedEntries(kind, sources, shared) };
 }
 
 /** An entry as a sentence writes it, with its place or that the place is unknown. */
 export function entryText(entry: SummaryEntry): string {
 	if (entry.place) return `${entry.name} in ${entry.place}`;
+	if (entry.event) return `${entry.name} during ${entry.event}`;
 	return entry.unknown ? `${entry.name}, location unknown` : entry.name;
 }
 
@@ -403,7 +432,7 @@ export function summaryText(summary: SourceSummary): string {
 	const entries = summary.entries.map(entryText);
 	const line = [
 		summary.verb,
-		entries.join(summary.joiner) +
+		entries.join(summary.more ? summary.joiner : ' and ') +
 			(summary.more
 				? `${summary.joiner === ' and ' ? ',' : ''} and ${formatNumber(summary.more)} more`
 				: ''),

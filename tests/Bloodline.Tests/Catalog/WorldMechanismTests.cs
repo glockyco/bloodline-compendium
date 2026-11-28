@@ -83,6 +83,21 @@ public sealed class WorldMechanismTests
         Assert.Equal(7, condition.Value);
     }
 
+    [Theory]
+    [InlineData(1, "Grows in 1 day.")]
+    [InlineData(2, "Grows in 2 days.")]
+    public void FarmingGrowthNoteAgreesWithTheNumberOfDays(int days, string note)
+    {
+        var table = Table(
+            "SeedDataTable",
+            $$$"""
+            {"Yield":1,"GrowDurationDays":{{{days}}},"HarvestItems":{"$map":[[{"$ref":"/Invented/Plant.Plant_C"},1]]}}
+            """
+        );
+        var result = Assert.Single(new FarmingMechanism().FindSources(Context(tables: [table])));
+        Assert.Contains(note, result.Source.Notes);
+    }
+
     [Fact]
     public void BountyAcceptanceGivesOnlyTheNoteAndUsesItsInventoryQuantity()
     {
@@ -379,6 +394,21 @@ public sealed class WorldMechanismTests
             Assert.Empty(source.Source.Conditions);
         }
         Assert.Empty(source.Unresolved);
+    }
+
+    [Theory]
+    [InlineData("not active", "Requires the quest \"Engineering 101\" not to be active")]
+    [InlineData("not completed", "Requires the quest \"Engineering 101\" not to be completed")]
+    public void NegativeQuestRequirementsPutNegationBeforeTheInfinitive(string state, string label)
+    {
+        var quests = Table("DT_UQC_Quests", """{"DisplayName":{"$text":"Engineering 101"}}""");
+        var condition = WorldSourceData.QuestCondition(
+            Context(tables: [quests]),
+            Parse("""{"Quest Needed":"InventedRow"}"""),
+            state
+        );
+        Assert.Equal(label, condition.Label);
+        Assert.Equal(ConditionKind.Quest, condition.Kind);
     }
 
     [Theory]
@@ -746,7 +776,7 @@ public sealed class WorldMechanismTests
         Assert.Equal("/Invented/Ore.Ore_C", result.Key);
         Assert.Single(sources, source => source.Key == "/Invented/Ore.Ore_C");
         Assert.Equal(new Odds(OddsEvent.Pick, 0.4, 0.4, null), result.Source.Odds);
-        Assert.Equal(new[] { 0d }, NoteNumbers(result.Source));
+        Assert.Equal("This spot gives nothing when harvested.", Assert.Single(result.Source.Notes));
         Assert.True(result.Source.Unconfirmed);
         // The game sets the required level by a custom preset's name, so a preset's recorded level restricts nothing.
         Assert.Empty(result.Source.Conditions);
@@ -761,6 +791,7 @@ public sealed class WorldMechanismTests
             .Source;
         Assert.Empty(unused.Places);
         Assert.True(unused.Unconfirmed);
+        Assert.DoesNotContain("This spot gives nothing when harvested.", unused.Notes);
         Assert.Contains(
             "This kind of spot can give it, but none of those placed in the world do.",
             unused.Notes

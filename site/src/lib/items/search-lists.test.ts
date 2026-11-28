@@ -63,4 +63,12 @@ it('leads category and type words to the filtered item list', () => {
 	expect(words['Weapons: Spear']).toEqual(['daggers']);
 	expect(listPage(records[1])).toContain('>Weapons: One Handed Weapon, such as swords</h1>');
 	expect(listPage(records[1])).toContain('<p data-pagefind-weight="10">Names include swords.</p>');
+	expect(records[1].summary).toBe('Browse 4 items under "One Handed Weapon".');
+});
+
+it('agrees with a filtered list of one item', () => {
+	const single = { ...index, items: [index.items[0]] };
+	expect(listRecords(single, '/items/')[1].summary).toBe(
+		'Browse 1 item under "One Handed Weapon".'
+	);
 });

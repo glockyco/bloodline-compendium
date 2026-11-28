@@ -16,8 +16,8 @@ import { levelRange, plural } from '../format.js';
 import { plainText } from '../links.js';
 import { resourceLine } from '../resources/summary.js';
 import { entries as itemEntries } from '../../routes/items/[slug]/+page.server.js';
-import { firstRoute } from '../items/acquisition.js';
-import { placeSections, sourceHeadings } from '../labels.js';
+import { firstRoute, giverPhrase } from '../items/acquisition.js';
+import { placeSections, sourceHeadings, withDefiniteArticle } from '../labels.js';
 import { rankCosts } from '../rules/progression.js';
 import { disciplineContents, skillStatus } from '../skills/describe.js';
 import type {
@@ -32,6 +32,9 @@ import type {
 	SummaryPreview
 } from '../entity/previews.js';
 import type { ItemPage, SkillPage, SourceKind } from '../site-data.js';
+
+const acquisitionOrder = Object.keys(sourceHeadings) as SourceKind[];
+const stationList = new Intl.ListFormat('en', { type: 'disjunction' });
 
 /**
  * For each kind with previews, the slugs that have one and how a slug's preview is built. A hosted kind's slug is
@@ -108,7 +111,7 @@ export const previewSources: {
 							tune: song.tune,
 							charges: song.charges,
 							experience: song.experience,
-							route: song.sources.length ? null : 'No known source.'
+							route: firstRoute(song.sources, acquisitionOrder) ?? 'No known source.'
 						}
 					])
 				)
@@ -160,7 +163,9 @@ export const previewSources: {
 				icon: profession.icon ?? null,
 				lines: [
 					...(profession.stations.length
-						? [`Made at ${profession.stations.map((station) => station.name).join(', ')}`]
+						? [
+								`Made at ${stationList.format(profession.stations.map((station) => withDefiniteArticle(station.name)))}`
+							]
 						: []),
 					...(profession.minLevel != null
 						? [`Levels ${levelRange(profession.minLevel, profession.maxLevel)}`]
@@ -240,17 +245,15 @@ export const previewSources: {
 
 /** A skill's preview: its tooltip, and its first way to get it or why none is known, for each version. */
 export function skillPreview(skill: SkillPage): SkillPreview {
-	const tree = skill.sources.find((source) => source.kind === 'skillTree');
-	// A tree's skill unlocks at a level of its own discipline, whose name the condition already carries. Only a tree
-	// without a level of its own checks another discipline, and then both names matter.
-	const level = tree?.conditions[0];
+	const tree = skill.sources.find((source) => source.kind === 'skillTree' && !source.unconfirmed);
+	// The level names its discipline. Name the tree as well when it checks another discipline's level.
+	const level = tree?.conditions.find((condition) => condition.kind === 'disciplineLevel');
 	const treeRoute =
-		tree &&
-		(!level
-			? tree.name
-			: level.entity?.name === tree.name
+		tree && level
+			? level.entity?.key === tree.entity.key
 				? level.label
-				: `${tree.name}, ${level.label}`);
+				: `Unlocked in ${giverPhrase(tree)} at ${level.label}`
+			: null;
 	return {
 		kind: 'skill',
 		versionId: skill.versionId ?? null,
@@ -261,8 +264,7 @@ export function skillPreview(skill: SkillPage): SkillPreview {
 		facts: skill.facts,
 		route: treeRoute
 			? `${treeRoute}.`
-			: (firstRoute(skill.sources, Object.keys(sourceHeadings) as SourceKind[]) ??
-				skillStatus(skill))
+			: (firstRoute(skill.sources, acquisitionOrder) ?? skillStatus(skill))
 	};
 }
 
@@ -279,7 +281,7 @@ export function itemPreview(item: ItemPage, shared: ReadonlySet<string> = new Se
 		projectileGroups: item.projectileGroups,
 		onHitEffects: item.onHitEffects,
 		route:
-			firstRoute(item.sources, Object.keys(sourceHeadings) as SourceKind[], shared) ??
+			firstRoute(item.sources, acquisitionOrder, shared) ??
 			(item.status === 'notInNormalPlay'
 				? 'Cannot be obtained in normal play.'
 				: 'No known source.')

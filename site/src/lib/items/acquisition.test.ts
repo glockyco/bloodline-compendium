@@ -9,7 +9,7 @@ import {
 	summaryContext
 } from './acquisition.js';
 import fixture from '../../../fixtures/site-data/items/lanternedge.json';
-import type { ItemPage } from '../site-data.js';
+import type { ItemPage, Source, SourceKind } from '../site-data.js';
 const item = fixture as ItemPage;
 
 it('keeps item quantities separate from the chance per container', () => {
@@ -144,10 +144,11 @@ it('names givers as a sentence does: containers with an article, creatures in th
 	const lost = { ...container, name: 'Chest', places: [], unconfirmed: false };
 	expect(firstRoute([creature], ['enemyDrop'])).toMatch(/^Dropped by Hill Trolls in Glass Reach/);
 	expect(firstRoute([highwayman], ['enemyDrop'])).toMatch(/^Dropped by Highwayman Archers/);
-	expect(firstRoute([shop], ['shop'], new Set(['Shopkeeper']))).toBe(
-		'Sold by the Shopkeeper in Glass Reach'
+	const shopWithSharedTitle = { ...shop, name: 'Fountain Keeper' };
+	expect(firstRoute([shopWithSharedTitle], ['shop'], new Set(['Fountain Keeper']))).toBe(
+		'Sold by the Fountain Keeper in Glass Reach'
 	);
-	expect(firstRoute([shop], ['shop'])).toBe('Sold by Shopkeeper in Glass Reach');
+	expect(firstRoute([shop], ['shop'])).toBe('Sold by the Shopkeeper in Glass Reach');
 	expect(firstRoute([building], ['shop'])).toBe("Sold by your settlement's Armorer");
 	expect(firstRoute([lost], ['containerLoot'])).toMatch(/^Found in a Chest, location unknown/);
 	expect(pluralName('Spirit of the Forest')).toBe('Spirits of the Forest');
@@ -159,4 +160,123 @@ it('counts an item currency instead of pluralizing its name', () => {
 	const source = item.sources.find((entry) => entry.kind === 'currencyShop')!;
 	expect(sourceContext(source)).toBe('3 × Cinderpear');
 	expect(summaryContext([source, source])).toBe('3 × Cinderpear');
+});
+
+const namedSource = (kind: SourceKind, name: string, place?: string): Source => ({
+	...container,
+	kind,
+	name,
+	odds: null,
+	places: place ? [{ ...container.places[0], name: place }] : [],
+	price: null,
+	unconfirmed: false
+});
+
+it.each([
+	[
+		'skillBook',
+		'Skill book',
+		'The Glennheim Hills',
+		'Learned from a skill book in The Glennheim Hills'
+	],
+	[
+		'noteSheet',
+		'Note sheet',
+		'The Hills of Delvenaugh',
+		'Learned from a note sheet in The Hills of Delvenaugh'
+	],
+	['noteSheet', 'Note sheet', undefined, 'Learned from a note sheet, location unknown'],
+	['stable', 'Stable', 'Elderglen', 'Sold at the Stable in Elderglen'],
+	[
+		'gathering',
+		'Sandstone Deposit',
+		'Dry Buttes camp',
+		'Gathered from a Sandstone Deposit in Dry Buttes camp'
+	],
+	['farming', 'Potato Seeds', undefined, 'Harvested after planting Potato Seeds'],
+	['farming', 'Candyberry', undefined, 'Harvested after planting a Candyberry'],
+	['seasonalGift', 'Christmas Present', 'Thronhild', 'Found in a Christmas Present in Thronhild'],
+	[
+		'chiseling',
+		'Chiseling Station',
+		"The Mage's College: Main Hall",
+		"Chiseled at the Chiseling Station in The Mage's College: Main Hall"
+	],
+	['containerLoot', 'Filled Barrels', 'The Pale Pass', 'Found in Filled Barrels in The Pale Pass'],
+	[
+		'containerLoot',
+		'Spare Parts',
+		'The Pale Pass',
+		'Found in a Spare Parts container in The Pale Pass'
+	],
+	['containerLoot', 'The Chest', 'Wolfden Priory', 'Found in The Chest in Wolfden Priory'],
+	['shop', 'Linens of Woodhurst', 'Woodhurst', 'Sold by Linens of Woodhurst'],
+	[
+		'enemyDrop',
+		'Bandit Defending',
+		'Elderglen Woods',
+		'Dropped by Bandits Defending in Elderglen Woods'
+	],
+	[
+		'enemyDrop',
+		'Stormward Faithful',
+		'Squalls End',
+		'Dropped by Stormward Faithful in Squalls End'
+	],
+	['event', 'A fall in The Elderglen Woods', undefined, 'Unlocked by a fall in The Elderglen Woods']
+] satisfies [SourceKind, string, string | undefined, string][])(
+	'writes a %s named %s as part of its own acquisition phrase',
+	(kind, name, place, expected) => {
+		expect(firstRoute([namedSource(kind, name, place)], [kind])).toBe(expected);
+	}
+);
+
+it('gives each of two ways its own location or event', () => {
+	const crate = namedSource('containerLoot', 'Crate');
+	const supply = namedSource('containerLoot', 'Dwarven Supply Crate', 'The Pale Pass');
+	expect(
+		firstRoute(
+			[
+				{ ...crate, events: [{ name: 'Airship Crash', kind: 'calendar', page: crate.entity }] },
+				supply
+			],
+			['containerLoot']
+		)
+	).toBe('Found in a Crate during Airship Crash and a Dwarven Supply Crate in The Pale Pass');
+});
+
+it('distinguishes free shop stock from purchases made through dialogue', () => {
+	const digby = namedSource('shop', 'Digby Dobbs', 'Woodhurst Underground');
+	const mysha = namedSource('dialogue', 'Mysha Bullock', 'Woodhurst');
+	expect(firstRoute([{ ...digby, price: { amount: 0, currency: null } }], ['shop'])).toBe(
+		'Available from Digby Dobbs in Woodhurst Underground, Free'
+	);
+	expect(firstRoute([{ ...mysha, price: { amount: 120, currency: null } }], ['dialogue'])).toBe(
+		'Obtained in dialogue from Mysha Bullock in Woodhurst, 120 gold'
+	);
+});
+
+it('names the station for a recipe rather than counting duplicate stations or repeating the product', () => {
+	const sandwich = namedSource('cooking', 'Red Wrangler Sandwich');
+	const fire = { ...sandwich.entity, name: 'Cooking Fire' };
+	const recipe = {
+		station: fire,
+		output: 1,
+		experience: null,
+		level: null,
+		learned: null,
+		profession: null
+	};
+	expect(
+		firstRoute(
+			[
+				{ ...sandwich, recipe },
+				{ ...sandwich, recipe }
+			],
+			['cooking']
+		)
+	).toBe('Cooked at the Cooking Fire');
+	expect(firstRoute([{ ...sandwich, recipe: { ...recipe, station: null } }], ['cooking'])).toBe(
+		'Cooked'
+	);
 });

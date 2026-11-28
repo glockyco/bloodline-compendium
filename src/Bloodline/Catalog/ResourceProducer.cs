@@ -115,7 +115,10 @@ internal static class ResourceProducer
                         page.Slug,
                         page.Name,
                         page.Category,
-                        page.Loot.Select(row => row.Item.Key).Distinct().Count()
+                        page.Loot.Where(row => !row.Unconfirmed)
+                            .Select(row => row.Item.Key)
+                            .Distinct()
+                            .Count()
                     )
                     {
                         Icon = page.Icon,

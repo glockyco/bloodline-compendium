@@ -5,7 +5,7 @@
 	import Tabs from '../ui/Tabs.svelte';
 	import LinkedText from '../ui/LinkedText.svelte';
 	import { entityPath } from '../entities.js';
-	import { formatNumber } from '../format.js';
+	import { formatNumber, plural } from '../format.js';
 	import { SITE_ORIGIN } from '../seo.js';
 	import type { Attribute } from '../rules/attributes.js';
 	import type { EntityKindDefinition, PlannerData } from '../site-data.js';
@@ -147,7 +147,10 @@
 				preview = true;
 				showLeading();
 				if (decoded.unresolved.length)
-					notice = `${decoded.unresolved.length} choices of this build name things this game version lacks. They stay in the build, marked.`;
+					notice =
+						decoded.unresolved.length === 1
+							? 'One choice in this build is not available in this game version. It stays marked in the build.'
+							: `${formatNumber(decoded.unresolved.length)} choices in this build are not available in this game version. They stay marked in the build.`;
 			} catch (error) {
 				notice = error instanceof LinkError ? error.message : 'The build link could not be read.';
 			}
@@ -169,9 +172,9 @@
 			case 'level':
 				return `${nameOf(diagnostic.entry)} needs ${nameOf(diagnostic.discipline)} level ${formatNumber(diagnostic.needs)}.`;
 			case 'ranks':
-				return `${nameOf(diagnostic.entry)} has ${diagnostic.ranks} ranks, and ${diagnostic.max} are known.`;
+				return `${nameOf(diagnostic.entry)} has ${plural(diagnostic.ranks, 'rank', 'ranks')} in this build. Only ${plural(diagnostic.max, 'rank is known', 'ranks are known')}.`;
 			case 'overspent':
-				return `The build spends ${formatNumber(diagnostic.by)} more ${diagnostic.balance} than it has.`;
+				return `The build spends ${formatNumber(diagnostic.by)} more ${diagnostic.by === 1 ? diagnostic.balance.replace(/points$/, 'point') : diagnostic.balance} than it has.`;
 			case 'attribute':
 				return `${diagnostic.attribute} effects are known up to 21 points.`;
 			case 'unresolved':

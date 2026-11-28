@@ -8,6 +8,12 @@ export function titleCase(value: string): string {
 		.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
+export const hasArticle = /^(?:a|an|the)\s/i;
+
+export function withDefiniteArticle(name: string): string {
+	return hasArticle.test(name) ? name : `the ${name}`;
+}
+
 /** The one name of each way to get an item: its item-page heading, filter, Home row and search description. */
 export const sourceHeadings: Record<SourceKind, string> = {
 	// Only skills and spellsongs come from these, and a skill tree is how most skills are learned, so it leads.
@@ -28,7 +34,7 @@ export const sourceHeadings: Record<SourceKind, string> = {
 	enemyDrop: 'Dropped by',
 	debuffKill: 'Harvested from Kills',
 	pickup: 'Picked Up',
-	dialogue: 'Given in Dialogue',
+	dialogue: 'Obtained in Dialogue',
 	bountyNote: 'Obtained from Bounty Notes',
 	settlementDelivery: 'Delivered by Settlements',
 	stable: 'Sold at Stables',
@@ -125,7 +131,7 @@ export const placeRoles: Partial<Record<SourceKind, (count: number) => string>> 
 	shop: (count) => `Sells ${plural(count, 'item', 'items')}`,
 	currencyShop: (count) => `Sells ${plural(count, 'item', 'items')} for special currency`,
 	stable: (count) => `Sells ${plural(count, 'mount', 'mounts')}`,
-	dialogue: (count) => `Gives ${plural(count, 'item', 'items')} in dialogue`,
+	dialogue: (count) => `Offers ${plural(count, 'item', 'items')} in dialogue`,
 	enemyDrop: (count) => `Can drop ${plural(count, 'item', 'items')}`,
 	gathering: (count) => `Can give ${differentItems(count)}`,
 	fishing: (count) => `Can give ${differentItems(count)}`,

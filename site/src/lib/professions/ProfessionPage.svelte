@@ -47,12 +47,18 @@
 	const bandTitle = $derived(
 		data.band && data.bands.length ? `, Levels ${range(data.band.min, data.band.max)}` : ''
 	);
+	const descriptionFields = $derived(
+		profession.farming
+			? 'what to plant'
+			: hasExperience
+				? 'ingredients and experience'
+				: 'ingredients'
+	);
 	// Each band of a long profession is its own page, so its description names its levels.
 	const description = $derived(
 		data.band && data.bands.length
-			? `${profession.name} ${title.toLowerCase()} for levels ${range(data.band.min, data.band.max)} in The Bloodline, with ingredients and experience.`
-			: `Every ${profession.name} ${title.toLowerCase().replace(/s$/, '')} in The Bloodline` +
-					(leveled ? ', with its level, ingredients and experience.' : ', with its ingredients.')
+			? `${profession.name} ${title.toLowerCase()} for levels ${range(data.band.min, data.band.max)} in The Bloodline, with ${descriptionFields}.`
+			: `Every ${profession.name} ${title.toLowerCase().replace(/s$/, '')} in The Bloodline, with ${leveled ? 'its level and ' : ''}${descriptionFields}.`
 	);
 </script>
 

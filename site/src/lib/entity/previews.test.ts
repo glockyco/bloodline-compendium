@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { loadPreview, previewPath, type ItemPreview } from './previews.js';
-import { itemPreview } from '../server/previews.js';
+import { itemPreview, previewSources, skillPreview } from '../server/previews.js';
 import fixture from '../../../fixtures/site-data/items/lanternedge.json';
-import type { ItemPage } from '../site-data.js';
+import skillFixture from '../../../fixtures/site-data/skills/lanternedge-flare.json';
+import type { ItemPage, SkillPage } from '../site-data.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -86,4 +87,42 @@ it("publishes plain names and each version's own tooltip in one preview", () => 
 	expect(result.versions).toMatchObject([
 		{ versionId: 'bladeb', name: base.name, icon: 'second-icon', versions: [] }
 	]);
+});
+
+it('describes the skill book once in the Weightless Hymn preview', () => {
+	const fixture = skillFixture as SkillPage;
+	const book = fixture.sources.find((source) => source.kind === 'skillBook')!;
+	const place = { ...book.places[0], name: 'The Glennheim Hills' };
+	const skill = {
+		...fixture,
+		name: 'Weightless Hymn',
+		sources: [{ ...book, entity: place, places: [place] }]
+	};
+	expect(skillPreview(skill).route).toBe('Learned from a skill book in The Glennheim Hills');
+});
+
+it('names the tree and the requirement when a skill checks another discipline', () => {
+	const fixture = skillFixture as SkillPage;
+	const tree = fixture.sources.find((source) => source.kind === 'skillTree')!;
+	const other = { ...tree.entity, key: 'Discipline:Spears', name: 'Spears' };
+	const skill = {
+		...fixture,
+		sources: [
+			{
+				...tree,
+				conditions: [{ ...tree.conditions[0], entity: other, label: 'Spears level 1', value: 1 }]
+			}
+		]
+	};
+	expect(skillPreview(skill).route).toBe('Unlocked in the Emberlore tree at Spears level 1.');
+});
+
+it('shows a hosted spellsong route when a note sheet teaches it', async () => {
+	const songs = await previewSources.spellsong.build('songcraft');
+	expect(songs).toMatchObject({
+		entries: {
+			'spellsong-ember-ballad': { route: 'Learned from a note sheet in Ashford' },
+			'spellsong-quiet-hymn': { route: 'No known source.' }
+		}
+	});
 });

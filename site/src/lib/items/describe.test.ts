@@ -106,6 +106,20 @@ it('agrees with names whose head noun is plural', () => {
 		expect(isPlural(name)).toBe(true);
 });
 
+it.each([
+	['Leather Boots with Fur', 'Armor', 'Feet', 'are foot armor'],
+	['Faulded Greaves (Purple)', 'Armor', 'Legs', 'are leg armor'],
+	['Fungifeet', 'Armor', 'Feet', 'are foot armor'],
+	['Potato Seeds', 'Food', 'Food', 'are food items'],
+	['Nuts and Bolts', 'Material', 'Material', 'are materials'],
+	['Tithes', 'Currency', 'Currency', 'are currency'],
+	["Jeffery's Silk Pants", 'Quest Item', 'Quest Item', 'are quest items'],
+	['Fairy Wings', 'Armor', 'Support', 'are support items'],
+	['Gray Horse', 'Mount', 'Mount', 'is a mount']
+])('describes %s with an agreeing noun phrase', (name, category, type, phrase) => {
+	expect(describeItem(item(name, category, type), [])).toBe(`${name} ${phrase} in The Bloodline.`);
+});
+
 it('keeps the game name plain when a version has a label', () => {
 	const soulstaff = { ...item('Soulstaff', 'Weapon', 'Staff'), versionLabel: '24 Damage' };
 	expect(describeItem(soulstaff, [])).toBe('Soulstaff is a staff in The Bloodline.');
@@ -133,7 +147,7 @@ it('falls back to the status sentence of an item without a known way to get it',
 	expect(
 		describeItem({ ...item('Test Mesh Torso 2', 'Armor', 'Torso'), status: 'notInNormalPlay' }, [])
 	).toBe(
-		'Test Mesh Torso 2 is torso armor in The Bloodline. This item cannot be obtained in normal play. It only appears in test areas.'
+		'Test Mesh Torso 2 is torso armor in The Bloodline. This item cannot be obtained in normal play.'
 	);
 });
 

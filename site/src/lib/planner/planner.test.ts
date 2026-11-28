@@ -111,6 +111,16 @@ describe('planner', () => {
 		expect(result.levelUpPoints.spent).toBe(0);
 	});
 
+	it('uses the right number of proficiency points in a refusal', () => {
+		const passive = `${fire}:Glow`;
+		expect(buyRank(newCharacter(data), data, passive).refused).toBe('Needs 1 Fire point.');
+		const state = apply(
+			(s) => setDisciplineLevel(s, fire, 2),
+			(s) => buyRank(s, data, passive)
+		);
+		expect(buyRank(state, data, passive).refused).toBe('Needs 2 Fire points.');
+	});
+
 	it('refuses a skill above the planned level and names the level it needs', () => {
 		const state = apply((s) => setLevel(s, 5));
 		const result = toggleSkill(state, data, 'Blaze');

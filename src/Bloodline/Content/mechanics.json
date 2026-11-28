@@ -1,12 +1,12 @@
 [
 	{
 		"name": "Discipline Levels",
-		"intro": "Every discipline levels up on its own as you use it. Higher levels unlock its skills and give [proficiency points](mechanic:proficiency-points) for its passives.",
+		"intro": "Most disciplines level up as you use them. Higher levels can unlock skills and give [proficiency points](mechanic:proficiency-points) for passives.",
 		"sections": [
 			{
 				"heading": "How They Level",
 				"paragraphs": [
-					"Every discipline starts at level 1, and there is no level cap. Melee weapons get experience when you hit an enemy, [Shields](discipline:shields) when you block an attack, [Unarmed](discipline:unarmed) when you punch, and magic disciplines when you cast their spells."
+					"Disciplines with a level of their own start at level 1, and there is no level cap. Melee weapons get experience when you hit an enemy, [Shields](discipline:shields) when you block an attack, [Unarmed](discipline:unarmed) when you punch, and magic disciplines when you cast their spells."
 				]
 			},
 			{
@@ -198,7 +198,7 @@
 			{
 				"heading": "Events",
 				"paragraphs": [
-					"Chance per Day is how likely a day's event is this one, in any of its areas."
+					"Chance per Day shows how likely each event is to happen on a given day, counting all areas where it can happen."
 				],
 				"data": "calendarEvents"
 			},

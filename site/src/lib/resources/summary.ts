@@ -6,8 +6,9 @@ import type { ResourceSummary } from '../site-data.js';
  * harvest gives some of them, so the line says it can give them.
  */
 export function resourceLine(resource: ResourceSummary): string {
+	if (!resource.loot) return 'No known harvests';
 	const gives = differentItems(resource.loot);
 	return resource.level
-		? `Needs ${resource.profession} level ${formatNumber(resource.level)}, can give ${gives}`
+		? `Needs ${resource.profession} level ${formatNumber(resource.level)} and can give ${gives}`
 		: `Can give ${gives}`;
 }

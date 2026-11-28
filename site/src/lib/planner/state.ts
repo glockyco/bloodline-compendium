@@ -1,3 +1,4 @@
+import { plural } from '../format.js';
 import { attributes, measuredLevels, type Attribute } from '../rules/attributes.js';
 import { rankCosts } from '../rules/progression.js';
 import type { PlannerData } from '../site-data.js';
@@ -202,7 +203,10 @@ export function buyRank(state: PlannerState, data: PlannerData, passive: string)
 		);
 	const balance = evaluate(state, data).proficiency[owner.key];
 	if (balance?.remaining !== null && balance !== undefined && balance.remaining < costs[ranks])
-		return refuse(state, `Needs ${costs[ranks]} ${owner.name} points.`);
+		return refuse(
+			state,
+			`Needs ${plural(costs[ranks], `${owner.name} point`, `${owner.name} points`)}.`
+		);
 	return withSkills(state, { passives: { ...state.skills.passives, [passive]: ranks + 1 } });
 }
 
