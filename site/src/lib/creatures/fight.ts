@@ -83,8 +83,14 @@ const percent = (value: number) => formatPercent(value / 100);
 const critDetail =
 	'A hit there deals double damage, four times with a rapier. The head can daze it, an arm make it bleed, a leg knock it down.';
 
-/** How a creature stands up to a player, in the order a player meets it in a fight. */
-export function defenceFacts(variant: CreatureVariant): FightFact[] {
+/**
+ * How a creature stands up to a player, in the order a player meets it in a fight. `links` are the site's link
+ * targets, so a magic type links to its discipline where it has a page.
+ */
+export function defenceFacts(
+	variant: CreatureVariant,
+	links: Record<string, unknown>
+): FightFact[] {
 	const { defences } = variant;
 	const facts: FightFact[] = [];
 	if (variant.guard !== null)
@@ -140,7 +146,7 @@ export function defenceFacts(variant: CreatureVariant): FightFact[] {
 			hint: 'Its body lacks the parts crit spots usually sit on.'
 		});
 	if (defences.resists !== null && defences.weaknesses !== null)
-		facts.push(magicFact(defences.resists, defences.weaknesses));
+		facts.push(magicFact(defences.resists, defences.weaknesses, links));
 	for (const own of defences.own)
 		facts.push({
 			label: own.label,
@@ -167,12 +173,24 @@ function knockdownFact(
 	return { label, value: 'By some knockdown moves', moves: { by, notBy } };
 }
 
-function magicFact(resists: string[], weaknesses: string[]): FightFact {
+function magicFact(
+	resists: string[],
+	weaknesses: string[],
+	links: Record<string, unknown>
+): FightFact {
 	const label = 'Resists or weak to';
 	if (!resists.length && !weaknesses.length) return { label, value: 'Nothing' };
+	// A magic type links to its discipline where the site has that page, such as Cryomancy.
+	const named = (names: string[]) =>
+		names
+			.map((name) => {
+				const target = `discipline:${name.toLowerCase().replace(/ /g, '-')}`;
+				return target in links ? `[${name}](${target})` : name;
+			})
+			.join(' and ');
 	const parts = [
-		...(resists.length ? [`Resists ${resists.join(' and ')}`] : []),
-		...(weaknesses.length ? [`weak to ${weaknesses.join(' and ')}`] : [])
+		...(resists.length ? [`Resists ${named(resists)}`] : []),
+		...(weaknesses.length ? [`weak to ${named(weaknesses)}`] : [])
 	];
 	const value = parts.join(', ');
 	return {

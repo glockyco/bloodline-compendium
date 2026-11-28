@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import Chance from '#lib/ui/Chance.svelte';
 	import Hint from '#lib/ui/Hint.svelte';
@@ -52,7 +53,7 @@
 			(a, b) => b.places.length + b.events.length - (a.places.length + a.events.length)
 		)[0]
 	);
-	const defences = $derived(variant ? defenceFacts(variant) : []);
+	const defences = $derived(variant ? defenceFacts(variant, page.data.links ?? {}) : []);
 	const behaviour = $derived(variant ? behaviourFacts(variant) : []);
 	const description = $derived(
 		`${creature.name} in The Bloodline: its health, armor and rewards at each level, its defences and attacks, what it drops with the chance of each item per kill, and where to find it.`

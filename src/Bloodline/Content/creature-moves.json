@@ -2125,7 +2125,7 @@
 		"ordinaryHit": "unknown",
 		"attacks": [
 			{
-				"name": "Upward Slash",
+				"name": "Rising Slash",
 				"damage": "50",
 				"reach": "Within 3.5 m",
 				"notes": [
@@ -3280,7 +3280,7 @@
 				"reach": "Around it",
 				"notes": [
 					"Leaves fire patches that can set you burning",
-					"Can make nearby Emberbound set themselves alight"
+					"Can make a nearby [Emberbound](creature:emberbound) set itself alight"
 				],
 				"evidence": [
 					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 1494, 2958-3000, 4484-4526, 22926",
@@ -3361,7 +3361,7 @@
 				"reach": "Around it",
 				"notes": [
 					"Leaves fire patches that can set you burning",
-					"Can make nearby Emberbound set themselves alight"
+					"Can make a nearby [Emberbound](creature:emberbound) set itself alight"
 				],
 				"evidence": [
 					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 2253-2295, 2841-2883, 4813, 8796, 22817",
