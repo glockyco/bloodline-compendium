@@ -172,7 +172,7 @@ function censusNames(text) {
     } else if (/^Functions the classes define/.test(heading))
       for (const line of part.split("\n")) {
         const name = /^- (.+): \d+ \(/.exec(line)?.[1];
-        if (name) names.add(name);
+        if (name) names.add(name.trim());
       }
   return [...names];
 }

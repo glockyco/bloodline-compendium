@@ -56,8 +56,10 @@ const census = [
 	'| Field | Kind | Classes apart from the usual value | Values | Usual value | Range or other values | Read by |',
 	'| --- | --- | --- | --- | --- | --- | --- |',
 	'| Base Level | number | 1 of 3 | 2 | 1 | 1 to 15 | 1: LevelManager:Initialize |',
-	'## Functions the classes define (2)',
+	'## Functions the classes define (3)',
 	'- Leap Attack: 1 (Troll)',
+	// The game names some functions with a trailing space, which a data file cannot write.
+	'- Check : 1 (Troll)',
 	'- Hair: 2 (Troll, Wolf)'
 ].join('\n');
 
@@ -72,7 +74,7 @@ const data = (rows) =>
 
 const accounted = data([
 	'| How much damage it takes to kill | MaxHealth, Armor, Base Level | Read: Base:Receive Damage | Yes |',
-	'| Its special attacks | Leap Attack | Name only | Later: 3.6 |',
+	'| Its special attacks | Leap Attack, Check | Name only | Later: 3.6 |',
 	'| Nothing: looks | Hair | Name only | No: looks only |'
 ]);
 
@@ -301,7 +303,7 @@ it('reports census names the data file leaves out, except fields no function rea
 		borrowed,
 		data([
 			'| How much damage it takes to kill | MaxHealth | Read: Base:Receive Damage | Yes |',
-			'| Its special attacks | Leap Attack | Name only | Later: 3.6 |',
+			'| Its special attacks | Leap Attack, Check | Name only | Later: 3.6 |',
 			'| Nothing: looks | Hair | Name only | No: looks only |'
 		])
 	);
@@ -316,7 +318,7 @@ it('reports a row that goes on the page while its meaning is known by name only'
 		borrowed,
 		data([
 			'| How much damage it takes to kill | MaxHealth, Armor, Base Level | Read: Base:Receive Damage | Yes |',
-			'| Its special attacks | Leap Attack | Name only | Yes |',
+			'| Its special attacks | Leap Attack, Check | Name only | Yes |',
 			'| Nothing: looks | Hair | Name only | No: looks only |'
 		])
 	);
