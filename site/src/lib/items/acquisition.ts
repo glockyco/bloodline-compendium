@@ -444,7 +444,7 @@ export function summaryText(summary: SourceSummary): string {
 	return [line, summary.context].filter(Boolean).join(', ');
 }
 
-/** The first way to get an item as one sentence, for previews, or null when no way is known. */
+/** The first way to get an item as one sentence with its full stop, for previews, or null when no way is known. */
 export function firstRoute(
 	sources: Source[],
 	order: SourceKind[],
@@ -454,7 +454,7 @@ export function firstRoute(
 		const group = sortSources(
 			sources.filter((source) => !source.unconfirmed && source.kind === kind)
 		);
-		if (group.length) return summaryText(summarize(kind, group, shared));
+		if (group.length) return summaryText(summarize(kind, group, shared)) + '.';
 	}
 	return null;
 }

@@ -26,5 +26,6 @@
 		padding-top: var(--inset);
 		border-top: var(--border-width) solid var(--border);
 		color: var(--text-soft);
+		text-wrap: pretty;
 	}
 </style>

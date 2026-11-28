@@ -47,6 +47,16 @@
 			: `Each ${harvestAction} can give one of these items.`
 	);
 	const placeHeadings = $derived(['Area', 'Average per Visit', ...(hasMost ? ['Most'] : [])]);
+	// A column of averages keeps one decimal on every row once any row needs it, so the digits line up.
+	const decimal = new Intl.NumberFormat('en', {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1
+	});
+	const averageText = $derived(
+		places.some((place) => !Number.isInteger(place.expected))
+			? (value: number) => decimal.format(value)
+			: formatNumber
+	);
 
 	// Your level, for the bonus chance. It starts at the level the resource needs.
 	let level = $state(untrack(() => resource.harvest?.bonusFrom ?? 1));
@@ -137,7 +147,7 @@
 	{@const headings = [
 		'Item',
 		'Chance',
-		...(quantity ? [`Average per ${title(spot)}`] : []),
+		...(quantity ? [`Average from One ${title(spot)}`] : []),
 		...(hasValue ? ['Value'] : [])
 	]}
 	<RelationTable items={entries} {label} {headings} collapse={false}
@@ -204,7 +214,7 @@
 						><td><EntityLink entity={place.place} /></td><td class="numeric"
 							>{place.more && place.expected === 0
 								? 'In dungeon runs'
-								: formatNumber(place.expected)}</td
+								: averageText(place.expected)}</td
 						>{#if hasMost}<td class="numeric" class:absent={place.most === 0}
 								>{place.most === 0 ? 'Unknown' : formatNumber(place.most)}</td
 							>{/if}</tr

@@ -98,7 +98,7 @@ it('describes the skill book once in the Weightless Hymn preview', () => {
 		name: 'Weightless Hymn',
 		sources: [{ ...book, entity: place, places: [place] }]
 	};
-	expect(skillPreview(skill).route).toBe('Learned from a skill book in The Glennheim Hills');
+	expect(skillPreview(skill).route).toBe('Learned from a skill book in The Glennheim Hills.');
 });
 
 it('names the tree and the requirement when a skill checks another discipline', () => {
@@ -121,7 +121,7 @@ it('shows a hosted spellsong route when a note sheet teaches it', async () => {
 	const songs = await previewSources.spellsong.build('songcraft');
 	expect(songs).toMatchObject({
 		entries: {
-			'spellsong-ember-ballad': { route: 'Learned from a note sheet in Ashford' },
+			'spellsong-ember-ballad': { route: 'Learned from a note sheet in Ashford.' },
 			'spellsong-quiet-hymn': { route: 'No known source.' }
 		}
 	});

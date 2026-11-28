@@ -101,14 +101,14 @@ it('omits unconfirmed routes from previews and search descriptions', () => {
 	const confirmed = { ...container, unconfirmed: false };
 	expect(firstRoute([unconfirmed], ['dialogue'])).toBeNull();
 	expect(firstRoute([unconfirmed, confirmed], ['dialogue', 'containerLoot'])).toBe(
-		'Found in a Stargazer cache in Glass Reach, 50.8% to 86.6% per container'
+		'Found in a Stargazer cache in Glass Reach, 50.8% to 86.6% per container.'
 	);
 	expect(
 		firstRoute(
 			[{ ...unconfirmed, kind: 'containerLoot', name: 'Unused cache' }, confirmed],
 			['containerLoot']
 		)
-	).toBe('Found in a Stargazer cache in Glass Reach, 50.8% to 86.6% per container');
+	).toBe('Found in a Stargazer cache in Glass Reach, 50.8% to 86.6% per container.');
 });
 
 it('describes a pickup by its place and odds, and a placed item as always there', () => {
@@ -119,7 +119,7 @@ it('describes a pickup by its place and odds, and a placed item as always there'
 		odds: { ...container.odds!, event: 'lootSpot' as const }
 	};
 	expect(firstRoute([pickup], ['pickup'])).toBe(
-		'Picked up in Glass Reach, 50.8% to 86.6% per spawn point'
+		'Picked up in Glass Reach, 50.8% to 86.6% per spawn point.'
 	);
 	const placed = { ...pickup, odds: { ...pickup.odds, chance: 1, highestChance: null } };
 	expect(sourceContext(placed)).toBe('Always');
@@ -146,10 +146,10 @@ it('names givers as a sentence does: containers with an article, creatures in th
 	expect(firstRoute([highwayman], ['enemyDrop'])).toMatch(/^Dropped by Highwayman Archers/);
 	const shopWithSharedTitle = { ...shop, name: 'Fountain Keeper' };
 	expect(firstRoute([shopWithSharedTitle], ['shop'], new Set(['Fountain Keeper']))).toBe(
-		'Sold by the Fountain Keeper in Glass Reach'
+		'Sold by the Fountain Keeper in Glass Reach.'
 	);
-	expect(firstRoute([shop], ['shop'])).toBe('Sold by the Shopkeeper in Glass Reach');
-	expect(firstRoute([building], ['shop'])).toBe("Sold by your settlement's Armorer");
+	expect(firstRoute([shop], ['shop'])).toBe('Sold by the Shopkeeper in Glass Reach.');
+	expect(firstRoute([building], ['shop'])).toBe("Sold by your settlement's Armorer.");
 	expect(firstRoute([lost], ['containerLoot'])).toMatch(/^Found in a Chest, location unknown/);
 	expect(pluralName('Spirit of the Forest')).toBe('Spirits of the Forest');
 	expect(pluralName('Fairy')).toBe('Fairies');
@@ -227,7 +227,7 @@ it.each([
 ] satisfies [SourceKind, string, string | undefined, string][])(
 	'writes a %s named %s as part of its own acquisition phrase',
 	(kind, name, place, expected) => {
-		expect(firstRoute([namedSource(kind, name, place)], [kind])).toBe(expected);
+		expect(firstRoute([namedSource(kind, name, place)], [kind])).toBe(`${expected}.`);
 	}
 );
 
@@ -242,17 +242,17 @@ it('gives each of two ways its own location or event', () => {
 			],
 			['containerLoot']
 		)
-	).toBe('Found in a Crate during Airship Crash and a Dwarven Supply Crate in The Pale Pass');
+	).toBe('Found in a Crate during Airship Crash and a Dwarven Supply Crate in The Pale Pass.');
 });
 
 it('distinguishes free shop stock from purchases made through dialogue', () => {
 	const digby = namedSource('shop', 'Digby Dobbs', 'Woodhurst Underground');
 	const mysha = namedSource('dialogue', 'Mysha Bullock', 'Woodhurst');
 	expect(firstRoute([{ ...digby, price: { amount: 0, currency: null } }], ['shop'])).toBe(
-		'Available from Digby Dobbs in Woodhurst Underground, Free'
+		'Available from Digby Dobbs in Woodhurst Underground, Free.'
 	);
 	expect(firstRoute([{ ...mysha, price: { amount: 120, currency: null } }], ['dialogue'])).toBe(
-		'Obtained in dialogue from Mysha Bullock in Woodhurst, 120 gold'
+		'Obtained in dialogue from Mysha Bullock in Woodhurst, 120 gold.'
 	);
 });
 
@@ -275,8 +275,8 @@ it('names the station for a recipe rather than counting duplicate stations or re
 			],
 			['cooking']
 		)
-	).toBe('Cooked at the Cooking Fire');
+	).toBe('Cooked at the Cooking Fire.');
 	expect(firstRoute([{ ...sandwich, recipe: { ...recipe, station: null } }], ['cooking'])).toBe(
-		'Cooked'
+		'Cooked.'
 	);
 });
