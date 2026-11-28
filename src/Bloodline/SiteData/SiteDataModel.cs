@@ -997,6 +997,105 @@ internal sealed record CreatureSummary(string Key, string Slug, string Name, int
 {
     /// <summary>No creature of this kind is placed anywhere, so its drops are unconfirmed.</summary>
     public bool Unconfirmed { get; init; }
+
+    [JsonRequired]
+    public CreatureFight? Fight { get; init; }
+}
+
+internal sealed record CreatureFight(IReadOnlyList<CreatureVariant> Variants);
+
+internal sealed record CreatureVariant(
+    int Classes,
+    IReadOnlyList<EntityReference> Places,
+    IReadOnlyList<SourceEvent> Events,
+    CreatureLevels? Levels,
+    double? Armor,
+    double? Guard,
+    CreatureDefences Defences,
+    CreatureBehaviour Behaviour,
+    IReadOnlyList<CreatureAttack> Attacks,
+    IReadOnlyList<CreatureQuest> Quests,
+    CreatureOrdinaryHit OrdinaryHit
+);
+
+internal sealed record CreatureLevels(
+    int Base,
+    IReadOnlyList<IReadOnlyList<int>> Weights,
+    IReadOnlyList<CreatureLevel> Rows
+);
+
+internal sealed record CreatureLevel(
+    int Level,
+    double Health,
+    double Experience,
+    double Gold,
+    double? Damage
+);
+
+internal sealed record CreatureDefences(
+    double? BlockChance,
+    bool? GuardBlocks,
+    double? StaggerChance,
+    CreatureKnockdown? Knockdown,
+    bool? Dismember,
+    bool? Execute,
+    double? DisarmChance,
+    CreatureCritSockets? CritSockets,
+    IReadOnlyList<string>? Resists,
+    IReadOnlyList<string>? Weaknesses,
+    IReadOnlyList<CreatureOwnDefence> Own
+);
+
+internal sealed record CreatureKnockdown(
+    double Force,
+    bool Ragdoll,
+    IReadOnlyList<EntityReference> By,
+    IReadOnlyList<EntityReference> NotBy
+);
+
+internal enum CreatureCritSockets
+{
+    None,
+    Human,
+    Own,
+    Unknown,
+}
+
+internal sealed record CreatureBehaviour(
+    CreatureNotice? Notice,
+    bool? Flees,
+    bool? Climbs,
+    bool? KicksObjects,
+    CreatureMovesOn? Moves,
+    bool? Attacks
+);
+
+internal sealed record CreatureNotice(double Distance, bool Sight);
+
+internal enum CreatureMovesOn
+{
+    Foot,
+    Flies,
+    Rides,
+    Animal,
+}
+
+internal sealed record CreatureAttack(
+    string Name,
+    string? Damage,
+    string? Reach,
+    IReadOnlyList<string> Notes
+);
+
+internal sealed record CreatureOwnDefence(string Label, string Value, string? Detail);
+
+internal sealed record CreatureQuest(string Name, string Objective);
+
+internal enum CreatureOrdinaryHit
+{
+    Unknown,
+    Damage,
+    None,
 }
 
 /// <summary>
@@ -1017,6 +1116,9 @@ internal sealed record CreaturePage(
 
     /// <summary>No creature of this kind is placed anywhere, so its drops are unconfirmed.</summary>
     public bool Unconfirmed { get; init; }
+
+    [JsonRequired]
+    public CreatureFight? Fight { get; init; }
 }
 
 /// <summary>

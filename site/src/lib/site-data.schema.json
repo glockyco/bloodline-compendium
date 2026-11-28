@@ -145,6 +145,194 @@
       "title": "CraftingData",
       "type": "object"
     },
+    "CreatureAttack": {
+      "properties": {
+        "damage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reach": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "damage",
+        "reach",
+        "notes"
+      ],
+      "title": "CreatureAttack",
+      "type": "object"
+    },
+    "CreatureBehaviour": {
+      "properties": {
+        "attacks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "climbs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "flees": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kicksObjects": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "moves": {
+          "enum": [
+            "foot",
+            "flies",
+            "rides",
+            "animal",
+            null
+          ]
+        },
+        "notice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureNotice"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "notice",
+        "flees",
+        "climbs",
+        "kicksObjects",
+        "moves",
+        "attacks"
+      ],
+      "title": "CreatureBehaviour",
+      "type": "object"
+    },
+    "CreatureDefences": {
+      "properties": {
+        "blockChance": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "critSockets": {
+          "enum": [
+            "none",
+            "human",
+            "own",
+            "unknown",
+            null
+          ]
+        },
+        "disarmChance": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dismember": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "execute": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "guardBlocks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "knockdown": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureKnockdown"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "own": {
+          "items": {
+            "$ref": "#/$defs/CreatureOwnDefence"
+          },
+          "type": "array"
+        },
+        "resists": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "staggerChance": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weaknesses": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "blockChance",
+        "guardBlocks",
+        "staggerChance",
+        "knockdown",
+        "dismember",
+        "execute",
+        "disarmChance",
+        "critSockets",
+        "resists",
+        "weaknesses",
+        "own"
+      ],
+      "title": "CreatureDefences",
+      "type": "object"
+    },
     "CreatureDrop": {
       "properties": {
         "amount": {
@@ -217,6 +405,21 @@
       "title": "CreatureDrop",
       "type": "object"
     },
+    "CreatureFight": {
+      "properties": {
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/CreatureVariant"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "variants"
+      ],
+      "title": "CreatureFight",
+      "type": "object"
+    },
     "CreatureIndex": {
       "properties": {
         "creatures": {
@@ -232,6 +435,143 @@
       "title": "CreatureIndex",
       "type": "object"
     },
+    "CreatureKnockdown": {
+      "properties": {
+        "by": {
+          "items": {
+            "$ref": "#/$defs/EntityReference"
+          },
+          "type": "array"
+        },
+        "force": {
+          "type": "number"
+        },
+        "notBy": {
+          "items": {
+            "$ref": "#/$defs/EntityReference"
+          },
+          "type": "array"
+        },
+        "ragdoll": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "force",
+        "ragdoll",
+        "by",
+        "notBy"
+      ],
+      "title": "CreatureKnockdown",
+      "type": "object"
+    },
+    "CreatureLevel": {
+      "properties": {
+        "damage": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "experience": {
+          "type": "number"
+        },
+        "gold": {
+          "type": "number"
+        },
+        "health": {
+          "type": "number"
+        },
+        "level": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "level",
+        "health",
+        "experience",
+        "gold",
+        "damage"
+      ],
+      "title": "CreatureLevel",
+      "type": "object"
+    },
+    "CreatureLevels": {
+      "properties": {
+        "base": {
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/CreatureLevel"
+          },
+          "type": "array"
+        },
+        "weights": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "base",
+        "weights",
+        "rows"
+      ],
+      "title": "CreatureLevels",
+      "type": "object"
+    },
+    "CreatureNotice": {
+      "properties": {
+        "distance": {
+          "type": "number"
+        },
+        "sight": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "distance",
+        "sight"
+      ],
+      "title": "CreatureNotice",
+      "type": "object"
+    },
+    "CreatureOrdinaryHit": {
+      "enum": [
+        "unknown",
+        "damage",
+        "none"
+      ],
+      "title": "CreatureOrdinaryHit"
+    },
+    "CreatureOwnDefence": {
+      "properties": {
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "detail"
+      ],
+      "title": "CreatureOwnDefence",
+      "type": "object"
+    },
     "CreaturePage": {
       "properties": {
         "drops": {
@@ -245,6 +585,16 @@
             "$ref": "#/$defs/SourceEvent"
           },
           "type": "array"
+        },
+        "fight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureFight"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "key": {
           "type": "string"
@@ -275,15 +625,42 @@
         "drops",
         "places",
         "events",
-        "kind"
+        "kind",
+        "fight"
       ],
       "title": "CreaturePage",
+      "type": "object"
+    },
+    "CreatureQuest": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "objective"
+      ],
+      "title": "CreatureQuest",
       "type": "object"
     },
     "CreatureSummary": {
       "properties": {
         "drops": {
           "type": "integer"
+        },
+        "fight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureFight"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "key": {
           "type": "string"
@@ -306,9 +683,87 @@
         "slug",
         "name",
         "drops",
-        "places"
+        "places",
+        "fight"
       ],
       "title": "CreatureSummary",
+      "type": "object"
+    },
+    "CreatureVariant": {
+      "properties": {
+        "armor": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "attacks": {
+          "items": {
+            "$ref": "#/$defs/CreatureAttack"
+          },
+          "type": "array"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/CreatureBehaviour"
+        },
+        "classes": {
+          "type": "integer"
+        },
+        "defences": {
+          "$ref": "#/$defs/CreatureDefences"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/SourceEvent"
+          },
+          "type": "array"
+        },
+        "guard": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "levels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreatureLevels"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ordinaryHit": {
+          "$ref": "#/$defs/CreatureOrdinaryHit"
+        },
+        "places": {
+          "items": {
+            "$ref": "#/$defs/EntityReference"
+          },
+          "type": "array"
+        },
+        "quests": {
+          "items": {
+            "$ref": "#/$defs/CreatureQuest"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "classes",
+        "places",
+        "events",
+        "levels",
+        "armor",
+        "guard",
+        "defences",
+        "behaviour",
+        "attacks",
+        "quests",
+        "ordinaryHit"
+      ],
+      "title": "CreatureVariant",
       "type": "object"
     },
     "DamageScaling": {

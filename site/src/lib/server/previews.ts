@@ -15,6 +15,7 @@ import {
 import { levelRange, plural } from '../format.js';
 import { plainText } from '../links.js';
 import { resourceLine } from '../resources/summary.js';
+import { fightLines } from '../creatures/fight.js';
 import { entries as itemEntries } from '../../routes/items/[slug]/+page.server.js';
 import { firstRoute, giverPhrase } from '../items/acquisition.js';
 import { placeSections, sourceHeadings, withDefiniteArticle } from '../labels.js';
@@ -199,9 +200,9 @@ export const previewSources: {
 				kind: 'creature',
 				name: creature.name,
 				icon: null,
-				// A preview describes the creature, not its loot. Until its stats are checked in the game, that is where
+				// A preview describes the creature by its fighting stats, not its loot. A creature without them says where
 				// it lives.
-				lines: [
+				lines: fightLines(creature.fight) ?? [
 					creature.unconfirmed
 						? 'Not placed anywhere'
 						: `Lives in ${plural(creature.places, 'area', 'areas')}`

@@ -799,3 +799,34 @@ test('condition prose links its entity without repeating the name or threshold',
 	expect(text.split(name)).toHaveLength(2);
 	expect(text.match(/13/g)).toHaveLength(1);
 });
+
+test('a creature page reads its figures at one level, then its defences, attacks and behaviour', async ({
+	page
+}) => {
+	await page.goto('/creatures/bramble-sentinel/');
+	await expect(page.locator('.item-relations h2')).toHaveText([
+		'Combat Stats',
+		'Defences',
+		/^Attacks/,
+		'Behaviour',
+		/^Counts For/,
+		/^Drops/,
+		/^Where to Find It/
+	]);
+	const stats = page.locator('section[aria-labelledby="stats"]');
+	// At character level 1 the likeliest draw lands on the lowest level, 3.
+	await expect(stats.getByRole('spinbutton', { name: 'Creature level' })).toHaveValue('3');
+	await expect(stats.locator('dd').first()).toHaveText('125');
+	await stats.getByRole('button', { name: 'Next Creature Level' }).click();
+	await expect(stats.locator('dd').first()).toHaveText('130');
+	const attacks = page.getByRole('table', { name: 'Attacks of Bramble sentinel' });
+	await expect(attacks.locator('tbody tr').first()).toContainText('25.38 at level 4');
+	await expect(attacks).toContainText('Thorn Lash');
+	await expect(attacks.getByRole('link', { name: 'Mosswoven Coat' })).toBeVisible();
+	const defences = page.locator('section[aria-labelledby="defences"]');
+	await expect(defences.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
+	await expect(defences).toContainText('Resists Pyromancy');
+	await expect(page.locator('section[aria-labelledby="behaviour"]')).toContainText(
+		'Within 25\u00a0m, if it can see you'
+	);
+});

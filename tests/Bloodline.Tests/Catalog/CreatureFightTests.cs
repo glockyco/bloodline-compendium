@@ -1,0 +1,623 @@
+using System.Text.Json.Nodes;
+using Bloodline.Catalog;
+using Bloodline.Code;
+using Bloodline.Records;
+using Bloodline.SiteData;
+
+namespace Bloodline.Tests.Catalog;
+
+public sealed class CreatureFightTests
+{
+    private const string Directory = "/Game/AIBehaviorToolkit/Blueprints/";
+    private const string Base = Directory + "Goblin_Base";
+    private const string Manager = Directory + "EnemyLevelManager";
+    private const string Behaviour = Directory + "BP_BehaviorComponent";
+    private const string Bar =
+        "/Game/fantasy_gui_4/widgets/templates/progressbar/red/W_ProgressBar_RedWORKING";
+    private const string Crit = "/Game/UltimateSkillSystem/EnemyCritSpotManager";
+    private const string Grimclaw = Directory + "GrimclawBurrower";
+    private const string HumanoidMesh =
+        "/Game/ModularCharacters/ModularParts/SK_Character_Base_01.SK_Character_Base_01";
+
+    [Theory]
+    [InlineData(75, 10, 35, 4, 80, 14.5, 7, 50.75)]
+    [InlineData(200, 10, 20, 2, 200, 11.5, 6, 23)]
+    [InlineData(100, 10, 20, 30, 500, 53.5, 27, 107)]
+    [InlineData(125, 15, 20, 1, 125, 15, 8, 20)]
+    public void LevelRowHasHealthExperienceGoldAndMeasuredDamage(
+        double health,
+        double experience,
+        double damage,
+        int level,
+        double expectedHealth,
+        double expectedExperience,
+        double expectedGold,
+        double expectedDamage
+    )
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["MaxHealth"] = health;
+        enemy.Properties["EXP on kill"] = experience;
+        enemy.Properties["Damage"] = damage;
+        enemy.Components!["EnemyLevelManager"].Properties["Base Level"] = level - 1;
+        enemy.Components["EnemyLevelManager"].Properties["Max Level"] = level == 4 ? 5 : level;
+        var context = Context([enemy], moves: [Moves(enemy, "111111111111")]);
+        var variant = Read(context, enemy);
+        Assert.NotNull(variant.Levels);
+        Assert.Equal(level - 1, variant.Levels.Base);
+        Assert.Equal(level, variant.Levels.Rows[0].Level);
+        var row = variant.Levels.Rows[0];
+        Assert.Equal(expectedHealth, row.Health);
+        Assert.Equal(expectedExperience, row.Experience, 10);
+        Assert.Equal(expectedGold, row.Gold);
+        Assert.NotNull(row.Damage);
+        Assert.Equal(expectedDamage, row.Damage.Value, 10);
+        Assert.Equal(621, variant.Levels.Weights.Sum(pair => pair[1]));
+        Assert.Equal(Enumerable.Range(-9, 20), variant.Levels.Weights.Select(pair => pair[0]));
+        Assert.Equal([0, 100], variant.Levels.Weights[9]);
+    }
+
+    [Fact]
+    public void StaminaUserHasGuardInsteadOfArmor()
+    {
+        var enemy = Enemy("Undead_CryptTarge", armor: 500);
+        enemy.Properties["Use Stamina Instead of Armor"] = true;
+        enemy.Properties["Max Stamina"] = 150;
+        var variant = Read(Context([enemy]), enemy);
+        Assert.Equal(150, variant.Guard);
+        Assert.Null(variant.Armor);
+        Assert.True(variant.Defences.GuardBlocks);
+    }
+
+    [Fact]
+    public void NoticeUsesTheFirstIdleTriggerThatTargetsFriendlyOrPlayerAndStartsCombat()
+    {
+        var enemy = Enemy("Scout");
+        enemy.Components!["BehaviorComponent"].Properties["IdleBehaviorConfig"] = Parse(
+            """
+            {"WithinDistanceTriggers":[
+              {"ActorTag":"Enemy","BehaviorTo":{"$enum":"Behavior::Melee","display":"AttackMelee"},"Distance":9900},
+              {"ActorTag":"Player","BehaviorTo":{"$enum":"Behavior::Flee","display":"Flee"},"Distance":5000},
+              {"ActorTag":"Friendly","BehaviorTo":{"$enum":"Behavior::Ranged","display":"AttackRanged"},"Distance":7500,"LineOfSight":true},
+              {"ActorTag":"Player","BehaviorTo":{"$enum":"Behavior::Melee","display":"AttackMelee"},"Distance":3000,"LineOfSight":false}
+            ]}
+            """
+        );
+        var variant = Read(Context([enemy]), enemy);
+        Assert.Equal(new CreatureNotice(7500, true), variant.Behaviour.Notice);
+    }
+
+    [Fact]
+    public void ChangedContentFunctionLeavesOutTheWholeEntryAndReportsIt()
+    {
+        var enemy = Enemy("Wolf");
+        var coverage = new Coverage();
+        var current = Moves(enemy, "111111111111");
+        var stale = current with
+        {
+            Code = [.. current.Code, [enemy.Path.Split('.')[0] + ":Attack", "222222222222"]],
+        };
+        var variant = Read(Context([enemy], moves: [stale]), enemy, coverage);
+        Assert.Empty(variant.Attacks);
+        Assert.Empty(variant.Defences.Own);
+        Assert.Null(variant.Behaviour.Attacks);
+        Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
+        Assert.NotNull(variant.Levels);
+        Assert.All(variant.Levels.Rows, row => Assert.Null(row.Damage));
+        Assert.Equal([new CreatureQuest("Field quest", "KillWolves")], variant.Quests);
+        var entry = Assert.Single(
+            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
+            entry => entry.Label == "Stale creature moves"
+        );
+        Assert.Contains(enemy.Path, entry.Detail);
+        Assert.Contains(":Attack changed.", entry.Detail);
+    }
+
+    [Fact]
+    public void ValidContentContributesMovesOwnDefencesAndNamedObjectives()
+    {
+        var enemy = Enemy("Wolf");
+        var variant = Read(Context([enemy], moves: [Moves(enemy, "111111111111")]), enemy);
+        Assert.Equal(
+            new CreatureOwnDefence("Weak point", "A foot", null),
+            Assert.Single(variant.Defences.Own)
+        );
+        Assert.Equal("Pounce", Assert.Single(variant.Attacks).Name);
+        Assert.True(variant.Behaviour.Attacks);
+        Assert.Equal(
+            [
+                new CreatureQuest("Field quest", "KillWolves"),
+                new CreatureQuest("Special quest", "PounceQuest"),
+            ],
+            variant.Quests
+        );
+    }
+
+    [Fact]
+    public void EmptyAttackAnimationListsWithNoOtherAttackMeansPassive()
+    {
+        var enemy = Enemy("Chicken");
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"MovementSpeed":500}"""
+        );
+        var variant = Read(Context([enemy]), enemy);
+        Assert.False(variant.Behaviour.Attacks);
+        Assert.Equal(CreatureOrdinaryHit.None, variant.OrdinaryHit);
+        Assert.NotNull(variant.Levels);
+        Assert.All(variant.Levels.Rows, row => Assert.Null(row.Damage));
+    }
+
+    [Theory]
+    [InlineData("AttackMeleeBehaviorConfig")]
+    [InlineData("AttackRangedBehaviorConfig")]
+    public void EitherAttackAnimationListIsEnoughToIdentifyAnAttacker(string field)
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties[field] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
+        var variant = Read(Context([enemy]), enemy);
+        Assert.True(variant.Behaviour.Attacks);
+        Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
+    }
+
+    [Fact]
+    public void GrimclawAttacksEvenWithoutAnAttackAnimationOrWrittenMove()
+    {
+        var enemy = Enemy("GrimclawBurrower");
+        var variant = Read(Context([enemy]), enemy);
+        Assert.True(variant.Behaviour.Attacks);
+        Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
+    }
+
+    [Theory]
+    [InlineData("BT_GenericAI", HumanoidMesh, "Human")]
+    [InlineData("BT_PackAnimalAI", HumanoidMesh, "Unknown")]
+    [InlineData("BT_FlyingAI", HumanoidMesh, "Unknown")]
+    [InlineData("BT_GenericAI", "/Game/PolyArtWolf/Meshes/SK_Wolf.SK_Wolf", "Unknown")]
+    [InlineData("BT_GenericAI", null, "Unknown")]
+    public void DefaultCritSocketListNeedsEvidenceOfAHumanoidBody(
+        string tree,
+        string? mesh,
+        string expected
+    )
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties["BehaviorTree"] = new JsonObject
+        {
+            ["$ref"] = $"/Game/Trees/{tree}.{tree}",
+        };
+        if (mesh is not null)
+            enemy.Properties["SkeletalMesh"] = new JsonObject { ["$ref"] = mesh };
+        var crit = Read(Context([enemy]), enemy).Defences.CritSockets;
+        Assert.Equal(Enum.Parse<CreatureCritSockets>(expected), crit);
+    }
+
+    [Theory]
+    [InlineData("""["head"]""", "Own")]
+    [InlineData("""[]""", "None")]
+    public void AHumanoidCanHaveItsOwnSocketsOrNoSockets(string sockets, string expected)
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["SkeletalMesh"] = new JsonObject { ["$ref"] = HumanoidMesh };
+        enemy.Components!["EnemyCritSpotManager"].Properties["Available Crit Sockets"] =
+            JsonNode.Parse(sockets);
+        var crit = Read(Context([enemy]), enemy).Defences.CritSockets;
+        Assert.Equal(Enum.Parse<CreatureCritSockets>(expected), crit);
+    }
+
+    [Fact]
+    public void MeshSetByCreatureCodeCanIdentifyAHumanoidBody()
+    {
+        var enemy = Enemy("Wolf");
+        var context = Context([enemy]);
+        var records = context.Records;
+        var setter = Function(
+            enemy.Path.Split('.')[0],
+            "UserConstructionScript",
+            "111111111111"
+        ) with
+        {
+            Owner = enemy.Path,
+            Calls = ["virtual:SetSkeletalMesh"],
+            Reads = [new CodeTarget(CodeTargetKind.Object, HumanoidMesh)],
+        };
+        var index = records.Code!;
+        var withSetter = new CatalogContext(
+            records with
+            {
+                Code = index with { Functions = [.. index.Functions, setter] },
+            },
+            context.Items,
+            []
+        );
+        Assert.Equal(CreatureCritSockets.Human, Read(withSetter, enemy).Defences.CritSockets);
+    }
+
+    [Fact]
+    public void ChangedLevelDrawOmitsLevelsWithoutOmittingIndependentFacts()
+    {
+        var enemy = Enemy("Wolf", armor: 25);
+        var coverage = new Coverage();
+        var variant = Read(Context([enemy], drawFingerprint: "222222222222"), enemy, coverage);
+        Assert.Null(variant.Levels);
+        Assert.Equal(25, variant.Armor);
+        var gap = Assert.Single(
+            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
+            entry =>
+                entry.Detail?.Contains(
+                    "ExecuteUbergraph_EnemyLevelManager",
+                    StringComparison.Ordinal
+                ) == true
+        );
+        Assert.Equal("Stale creature fight rule", gap.Label);
+    }
+
+    [Theory]
+    [InlineData(35, true, "kick-skill,devastating-smash,booters", "")]
+    [InlineData(35.5, true, "kick-skill,devastating-smash", "booters")]
+    [InlineData(75, true, "kick-skill,devastating-smash", "booters")]
+    [InlineData(75.5, true, "kick-skill", "devastating-smash,booters")]
+    [InlineData(125, true, "", "kick-skill,devastating-smash,booters")]
+    [InlineData(35, false, "", "")]
+    public void KnockdownListsPublishedMovesAtTheirExactForceLimits(
+        double force,
+        bool ragdoll,
+        string by,
+        string notBy
+    )
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["Force Required for Knockdown"] = force;
+        enemy.Properties["Can Be Ragdolled"] = ragdoll;
+        var knockdown = Read(Context([enemy]), enemy).Defences.Knockdown;
+        Assert.NotNull(knockdown);
+        Assert.Equal(
+            by.Split(',', StringSplitOptions.RemoveEmptyEntries),
+            knockdown.By.Select(move => move.Slug)
+        );
+        Assert.Equal(
+            notBy.Split(',', StringSplitOptions.RemoveEmptyEntries),
+            knockdown.NotBy.Select(move => move.Slug)
+        );
+    }
+
+    [Fact]
+    public void ChangedKnockdownMoveIsNotClassifiedOnEitherSide()
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["Force Required for Knockdown"] = 75;
+        enemy.Properties["Can Be Ragdolled"] = true;
+        var coverage = new Coverage();
+        var knockdown = Read(
+            Context([enemy], booterFingerprint: "222222222222"),
+            enemy,
+            coverage
+        ).Defences.Knockdown;
+        Assert.NotNull(knockdown);
+        Assert.Equal(["kick-skill", "devastating-smash"], knockdown.By.Select(move => move.Slug));
+        Assert.Empty(knockdown.NotBy);
+        Assert.Contains(
+            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
+            entry =>
+                entry.Label == "Stale creature fight rule"
+                && entry.Detail!.Contains(
+                    "ExecuteUbergraph_Foot_Armor_Booters changed.",
+                    StringComparison.Ordinal
+                )
+        );
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CurrentFightTextAddsEveryLinkTargetToTheCatalog(bool published)
+    {
+        var result = CatalogWithFightText("item:fang", published: published);
+        Assert.Equal("hide", result.Links["item:hide"].Slug);
+        Assert.Equal("wolf", result.Links["creature:wolf"].Slug);
+        Assert.Equal("fang", result.Links["item:fang"].Slug);
+    }
+
+    [Fact]
+    public void ALinkToAnUnknownTargetInFightTextFailsTheCatalog()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => CatalogWithFightText("item:missing"));
+        Assert.Contains("Creature Wolf links to item:missing", error.Message);
+    }
+
+    [Fact]
+    public void LinksInStaleFightTextAreNotResolved()
+    {
+        var result = CatalogWithFightText("item:missing", stale: true);
+        Assert.DoesNotContain("item:hide", result.Links.Keys);
+    }
+
+    private static CatalogResult CatalogWithFightText(
+        string detailTarget,
+        bool published = true,
+        bool stale = false
+    )
+    {
+        var enemy = Enemy("Wolf");
+        var source = published ? enemy : Enemy("Offstage");
+        var hide = DropItem("Hide");
+        var fang = DropItem("Fang");
+        enemy.Properties["Loot Table"] = Parse($$"""{"$map":[[{"$ref":"{{hide.Path}}"},1]]}""");
+        var moves = Moves(source, stale ? "222222222222" : "111111111111") with
+        {
+            Attacks = [new("Pounce", null, "Melee", ["Drops [Hide](item:hide)"], ["Run one"])],
+            Defences =
+            [
+                new(
+                    "Weak point",
+                    "Look at [Wolf](creature:wolf)",
+                    $"Use [Fang]({detailTarget})",
+                    ["Run one"]
+                ),
+            ],
+        };
+        ClassRecord[] classes = published ? [hide, fang, enemy] : [hide, fang, enemy, source];
+        return CatalogBuilder.Build(
+            Context(classes, moves: [moves]).Records,
+            [],
+            [new EnemyDropMechanism()]
+        );
+    }
+
+    [Fact]
+    public void SameNameWithDifferentFactsKeepsVariantsAndTheirPlacesInBothOutputs()
+    {
+        var item = DropItem("Hide");
+        var records = new[]
+        {
+            Enemy("A", armor: 10),
+            Enemy("B", armor: 20),
+            Enemy("C", armor: 10),
+            Enemy("Unplaced", armor: 30),
+        };
+        foreach (var enemy in records)
+            enemy.Properties["Loot Table"] = Parse($$"""{"$map":[[{"$ref":"{{item.Path}}"},1]]}""");
+        var levels = records
+            .Take(3)
+            .Select(enemy => new LevelRecord(
+                "/Game/Place" + ItemIdentity.ClassName(enemy.Path),
+                [],
+                [new ActorRecord("Placed", enemy.Path, new JsonObject())]
+            ))
+            .ToArray();
+        var result = CatalogBuilder.Build(
+            Context([item, .. records], levels: levels).Records,
+            [],
+            [new EnemyDropMechanism()]
+        );
+        Assert.NotNull(result.Creatures);
+        var page = Assert.Single(result.Creatures.Pages);
+        Assert.NotNull(page.Fight);
+        Assert.Equal(2, page.Fight.Variants.Count);
+        var armored = Assert.Single(page.Fight.Variants, variant => variant.Armor == 10);
+        Assert.Equal(2, armored.Classes);
+        Assert.Equal(["Place:Place A", "Place:Place C"], armored.Places.Select(place => place.Key));
+        var other = Assert.Single(page.Fight.Variants, variant => variant.Armor == 20);
+        Assert.Equal(1, other.Classes);
+        Assert.Equal("Place:Place B", Assert.Single(other.Places).Key);
+        var summary = Assert.Single(result.Creatures.Index.Creatures);
+        Assert.Equal(page.Fight, summary.Fight);
+    }
+
+    private static CreatureVariant Read(
+        CatalogContext context,
+        ClassRecord enemy,
+        Coverage? coverage = null
+    )
+    {
+        var fight = new CreatureFightReader(context, coverage ?? new(), KnockdownReference).Read(
+            "Wolf",
+            [enemy.Path]
+        );
+        Assert.NotNull(fight);
+        return Assert.Single(fight.Variants);
+    }
+
+    private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();
+
+    private static ClassRecord DropItem(string name) =>
+        new(
+            $"/Game/Items/{name}.{name}_C",
+            [ItemIdentity.BaseItem],
+            Parse(
+                $$$$"""{"ItemInfo":{"ItemName":{"$text":"{{{{name}}}}"},"ItemType":{"$enum":"Category::Material","display":"Material"}}}"""
+            )
+        );
+
+    private static EntityReference? KnockdownReference(string path) =>
+        ItemIdentity.ClassName(path) switch
+        {
+            "Kick_Skill" => new(EntityKind.Skill, path, "Kick Skill", "kick-skill", null),
+            "Skill_DevistatingSmash" => new(
+                EntityKind.Skill,
+                path,
+                "Devastating Smash",
+                "devastating-smash",
+                null
+            ),
+            "Foot_Armor_Booters" => new(EntityKind.Item, path, "Booters", "booters", null),
+            _ => null,
+        };
+
+    private static ClassRecord Enemy(string id, double armor = 0) =>
+        new(
+            $"{Directory}{id}.{id}_C",
+            [Base + ".Goblin_Base_C"],
+            Parse(
+                $$"""{"Enemy Name":{"$text":"Wolf"},"Use Stamina Instead of Armor":false,"MaxHealth":75,"EXP on kill":10,"Damage":35,"Armor":{{armor}},"Objectives To Progress Upon Killing Enemy":["KillWolves"]}"""
+            )
+        )
+        {
+            Components = new Dictionary<string, ComponentRecord>
+            {
+                ["EnemyLevelManager"] = new(Manager + ".EnemyLevelManager_C", new()),
+                ["BehaviorComponent"] = new(Behaviour + ".BP_BehaviorComponent_C", new()),
+                ["EnemyCritSpotManager"] = DefaultCritSockets(),
+            },
+        };
+
+    private static ComponentRecord DefaultCritSockets() =>
+        new(
+            Crit + ".EnemyCritSpotManager_C",
+            Parse("""{"Available Crit Sockets":["head","spine_01"]}""")
+        );
+
+    private static CreatureMoveEntry Moves(ClassRecord enemy, string fingerprint) =>
+        new(
+            enemy.Path,
+            CreatureOrdinaryHit.Damage,
+            [new("Pounce", null, "Melee", [], ["Run one"])],
+            [new("Weak point", "A foot", null, ["Run one"])],
+            ["PounceQuest"],
+            [
+                [enemy.Path.Split('.')[0] + ":Attack", fingerprint],
+            ]
+        );
+
+    private static CatalogContext Context(
+        IReadOnlyList<ClassRecord> classes,
+        IReadOnlyList<CreatureMoveEntry>? moves = null,
+        IReadOnlyList<LevelRecord>? levels = null,
+        string drawFingerprint = "f2aac1db9656",
+        string booterFingerprint = "17426feb6f1b"
+    )
+    {
+        var tables = new TableRecord(
+            "/Game/Datatables/DT_UQC_Quests.DT_UQC_Quests",
+            null,
+            [
+                new(
+                    "Field",
+                    Parse(
+                        """{"DisplayName":{"$text":"Field quest"},"Objectives":{"$map":[["KillWolves",{}]]}}"""
+                    )
+                ),
+                new(
+                    "Special",
+                    Parse(
+                        """{"DisplayName":{"$text":"Special quest"},"Objectives":{"$map":[["PounceQuest",{}]]}}"""
+                    )
+                ),
+            ]
+        );
+        var records = new CatalogRecords(
+            new BuildRecord(1, 1, []),
+            [
+                .. classes,
+                new(
+                    Manager + ".EnemyLevelManager_C",
+                    [],
+                    Parse("""{"Base Level":1,"Max Level":5}""")
+                ),
+                new(
+                    Behaviour + ".BP_BehaviorComponent_C",
+                    [],
+                    Parse(
+                        """
+                        {
+                          "BehaviorTree":{"$ref":"/Game/Trees/BT_GenericAI.BT_GenericAI"},
+                          "AttackMeleeBehaviorConfig":{"Animations":[]},
+                          "AttackRangedBehaviorConfig":{"Animations":[]}
+                        }
+                        """
+                    )
+                ),
+                new ClassRecord(Base + ".Goblin_Base_C", [], new())
+                {
+                    Components = new Dictionary<string, ComponentRecord>
+                    {
+                        ["EnemyCritSpotManager"] = DefaultCritSockets(),
+                    },
+                },
+            ],
+            [tables],
+            [],
+            levels ?? [],
+            [],
+            [],
+            []
+        )
+        {
+            CreatureMoves = moves ?? [],
+            Code = new CodeIndex(
+                [
+                    Function(Manager, "Initialize", "b789dddb62b3"),
+                    Function(Manager, "Finalize Level", "9d11132b2524"),
+                    Function(Manager, "ExecuteUbergraph_EnemyLevelManager", drawFingerprint),
+                    Function(Manager, "Set Stat Multiplier", "c2e996dea715"),
+                    Function(Base, "Add EXP", "17bc1e8a6f06"),
+                    Function(Base, "Die", "45b81233a9fd"),
+                    Function(Base, "Recieve Damage", "efcd07c850d5"),
+                    Function(Base, "ExecuteUbergraph_Goblin_Base", "32b59417cb15"),
+                    Function(Base, "Block Player Attack", "2ff5f3fffbb0"),
+                    Function(Base, "Damage From Player Melee", "e564f3a0bf8c"),
+                    Function(Bar, "Get Armor Numbers", "bc5665ce7d29"),
+                    Function(Bar, "ExecuteUbergraph_W_ProgressBar_RedWORKING", "99d12296922a"),
+                    Function(Behaviour, "CheckForDistanceTriggers", "220e6c3e04ec"),
+                    Function(Behaviour, "SetDefaults", "0a26f4f0989a"),
+                    Function(Behaviour, "PlayAnimation", "07eecddfb061"),
+                    Function(Behaviour, "DoRangedAttack", "d2f420505ff6"),
+                    Function(
+                        Directory + "BehaviorTree/Tasks/BTT_AttackTarget",
+                        "ExecuteUbergraph_BTT_AttackTarget",
+                        "47b42f0e71d0"
+                    ),
+                    Function(
+                        Directory + "BehaviorTree/Services/BTS_AttackTargetRanged",
+                        "ExecuteUbergraph_BTS_AttackTargetRanged",
+                        "e2803b338a68"
+                    ),
+                    Function(Grimclaw, "ExecuteUbergraph_GrimclawBurrower", "73249625a40c"),
+                    Function(Crit, "Check Crit Spawn Chance", "4cabbfb8c535"),
+                    Function(Crit, "ExecuteUbergraph_EnemyCritSpotManager", "19242bb3cc5f"),
+                    Function(
+                        Directory + "Undead_CryptTarge",
+                        "ExecuteUbergraph_Undead_CryptTarge",
+                        "08dd0ac85dc1"
+                    ),
+                    Function(
+                        "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2",
+                        "ExecuteUbergraph_FirstPersonCharacter2",
+                        "a70e1516bfd7"
+                    ),
+                    Function(
+                        "/Game/UltimateSkillSystem/SkillSystemSkill/Kick_Skill",
+                        "ExecuteUbergraph_Kick_Skill",
+                        "2086ef8aaacc"
+                    ),
+                    Function(
+                        "/Game/UltimateSkillSystem/SkillSystemSkill/Skill_DevistatingSmash",
+                        "ExecuteUbergraph_Skill_DevistatingSmash",
+                        "2cbac2094859"
+                    ),
+                    Function(
+                        "/Game/BloodlinesAlpha/Interactables/Armor/Feet/Foot_Armor_Booters",
+                        "ExecuteUbergraph_Foot_Armor_Booters",
+                        booterFingerprint
+                    ),
+                    .. classes.Select(enemy =>
+                        Function(
+                            enemy.Path.Split('.')[0],
+                            "Attack",
+                            enemy.Path.StartsWith(Grimclaw + ".", StringComparison.Ordinal)
+                                ? "b2f4aee7b3d4"
+                                : "111111111111"
+                        )
+                    ),
+                ],
+                [],
+                []
+            ),
+        };
+        return new CatalogContext(records, new Dictionary<string, ItemPage>(), []);
+    }
+
+    private static CodeFunction Function(string package, string name, string fingerprint) =>
+        new(package, package, name, false, fingerprint, CodeParseStatus.Complete, [], [], [], []);
+}

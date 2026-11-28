@@ -40,6 +40,8 @@ internal sealed record CatalogRecords(
     /// <summary>Ranged damage that lab runs measured where the catalog cannot read it from the firing code.</summary>
     public IReadOnlyList<MeasuredDamage> MeasuredDamage { get; init; } = [];
 
+    public IReadOnlyList<CreatureMoveEntry> CreatureMoves { get; init; } = [];
+
     /// <summary>The harvestables in play in each level, from the latest census run of the build, empty without one.</summary>
     public IReadOnlyList<HarvestCensus> Censuses { get; init; } = [];
 
@@ -70,6 +72,9 @@ internal sealed record CatalogRecords(
             ),
             MeasuredDamage = CanonicalJson.Read<MeasuredDamage[]>(
                 Path.Combine(AppContext.BaseDirectory, "measured-damage.json")
+            ),
+            CreatureMoves = CreatureMovesContent.Load(
+                Path.Combine(AppContext.BaseDirectory, "creature-moves.json")
             ),
             HarvestPresets = CanonicalJson.Read<HarvestPresets>(
                 Path.Combine(AppContext.BaseDirectory, "harvest-presets.json")

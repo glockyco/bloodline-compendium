@@ -27,6 +27,12 @@
       CopyToOutputDirectory="PreserveNewest"
     />
     <Content
+      Include="Content/creature-moves.json"
+      Condition="Exists('Content/creature-moves.json')"
+      Link="creature-moves.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+    <Content
       Include="Content/harvest-presets.json"
       Link="harvest-presets.json"
       CopyToOutputDirectory="PreserveNewest"

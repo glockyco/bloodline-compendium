@@ -3,15 +3,25 @@ using Bloodline.SiteData;
 
 namespace Bloodline.Catalog;
 
-internal sealed record CreatureOutput(CreatureIndex Index, IReadOnlyList<CreaturePage> Pages);
+internal sealed record CreatureOutput(CreatureIndex Index, IReadOnlyList<CreaturePage> Pages)
+{
+    public IReadOnlyList<(string Owner, string Text)> LinkedTexts { get; init; } = [];
+}
 
 /// <summary>
 /// Produces a page per creature name from the item pages' Dropped by sources: every item it drops, by the same
-/// relation the item page shows, and the areas and events those sources name.
+/// relation the item page shows, the areas and events those sources name, and the fight variants of the classes
+/// that carry the name.
 /// </summary>
 internal static class CreatureProducer
 {
-    public static CreatureOutput Produce(IEnumerable<ItemPage> items)
+    public static CreatureOutput Produce(
+        IEnumerable<ItemPage> items,
+        CatalogContext context,
+        ILookup<string, string> classes,
+        Coverage coverage,
+        Func<string, EntityReference?> publishedReference
+    )
     {
         var drops = items
             .SelectMany(item =>
@@ -22,6 +32,7 @@ internal static class CreatureProducer
             )
             .GroupBy(entry => entry.Source.Entity.Key!, StringComparer.Ordinal);
         var pages = new List<CreaturePage>();
+        var fights = new CreatureFightReader(context, coverage, publishedReference);
         foreach (var group in drops)
         {
             var creature = group.First().Source.Entity;
@@ -95,6 +106,7 @@ internal static class CreatureProducer
                 )
                 {
                     Unconfirmed = sources.All(source => source.Unconfirmed),
+                    Fight = fights.Read(creature.Name, classes[creature.Name]),
                 }
             );
         }
@@ -110,9 +122,13 @@ internal static class CreatureProducer
                 )
                 {
                     Unconfirmed = page.Unconfirmed,
+                    Fight = page.Fight,
                 }),
             ]),
             ordered
-        );
+        )
+        {
+            LinkedTexts = [.. fights.LinkedTexts()],
+        };
     }
 }

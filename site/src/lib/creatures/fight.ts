@@ -1,0 +1,214 @@
+import { formatNumber, formatPercent, levelRange } from '../format.js';
+import type {
+	CreatureFight,
+	CreatureLevels,
+	CreatureVariant,
+	EntityReference
+} from '../site-data.js';
+
+/**
+ * A creature's preview lines, by the variant a player meets in the most places: its levels, health over them, its
+ * armor or guard and its attacks. Null when no variant has levels, so the preview says where it lives instead.
+ */
+export function fightLines(fight: CreatureFight | null): string[] | null {
+	const variant = fight?.variants.toSorted(
+		(a, b) => b.places.length + b.events.length - (a.places.length + a.events.length)
+	)[0];
+	const rows = variant?.levels?.rows;
+	if (!variant || !rows?.length) return null;
+	const first = rows[0];
+	const last = rows.at(-1)!;
+	return [
+		`Level ${levelRange(first.level, last.level)}`,
+		`Max health ${levelRange(first.health, last.health)}`,
+		...(variant.guard !== null
+			? [`Guard ${formatNumber(variant.guard)}`]
+			: variant.armor
+				? [`Armor ${formatNumber(variant.armor)}`]
+				: []),
+		...(variant.attacks.length
+			? [
+					`${variant.attacks.length} ${variant.attacks.length === 1 ? 'attack' : 'attacks'} of its own`
+				]
+			: [])
+	];
+}
+
+/** One labelled fact of a creature, with a sentence or the moves that explain it below the value. */
+export interface FightFact {
+	label: string;
+	/** The value, with links as text written for the site writes them. */
+	value: string;
+	/** Why the value reads as it does, shown on hover. */
+	hint?: string;
+	/** A sentence below the value, with links as text written for the site writes them. */
+	detail?: string;
+	/** The moves that knock it down and those that do not, named below the value. */
+	moves?: { by: EntityReference[]; notBy: EntityReference[] };
+}
+
+/** A creature level with the chance that a creature of these levels spawns at it for a character level. */
+export type LevelOutcome = CreatureLevels['rows'][number] & { chance: number };
+
+/**
+ * The levels a creature can spawn at for a character level, each with its chance, and the likeliest of them. The game
+ * draws an offset from the character level by these weights and keeps the result within the creature's levels.
+ */
+export function levelOutcomes(levels: CreatureLevels, characterLevel: number | undefined) {
+	const first = levels.rows[0].level;
+	const last = levels.rows.at(-1)!.level;
+	const weights = new Map<number, number>();
+	const at = Math.max(1, Math.trunc(characterLevel ?? 1));
+	let total = 0;
+	for (const [offset, weight] of levels.weights) {
+		const level = Math.min(last, Math.max(first, levels.base + at + offset));
+		weights.set(level, (weights.get(level) ?? 0) + weight);
+		total += weight;
+	}
+	const outcomes: LevelOutcome[] = levels.rows.map((row) => ({
+		...row,
+		chance: (weights.get(row.level) ?? 0) / total
+	}));
+	const max = Math.max(...outcomes.map((row) => row.chance));
+	return { outcomes, likeliest: outcomes.filter((row) => row.chance === max) };
+}
+
+const metres = (units: number) => `${formatNumber(units / 100)}\u00a0m`;
+const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
+
+/** A percent field of the game, such as a block chance of 10, as a reader reads it. */
+const percent = (value: number) => formatPercent(value / 100);
+
+// What a hit on a crit spot does. How often a spot appears is left out until the lab sees one appear unforced.
+const critDetail =
+	'A hit there deals double damage, four times with a rapier. The head can daze it, an arm make it bleed, a leg knock it down.';
+
+/** How a creature stands up to a player, in the order a player meets it in a fight. */
+export function defenceFacts(variant: CreatureVariant): FightFact[] {
+	const { defences } = variant;
+	const facts: FightFact[] = [];
+	if (variant.guard !== null)
+		facts.push({
+			label: 'Guard',
+			value: `${formatNumber(variant.guard)} stamina instead of armor`,
+			detail:
+				'Blows on its shield drain the guard. It refills 5 a second after 5\u00a0s without a hit. Once empty, it is Exhausted for 10\u00a0s.'
+		});
+	if (defences.guardBlocks)
+		facts.push({ label: 'Blocks your swings', value: 'With its shield, while its guard lasts' });
+	else if (defences.blockChance !== null)
+		facts.push({
+			label: 'Blocks your swings',
+			value:
+				defences.blockChance <= 0
+					? 'Never'
+					: defences.blockChance >= 100
+						? 'Always, unless it is attacking'
+						: `${percent(defences.blockChance)}, ${percent(Math.min(100, defences.blockChance * 2))} while defending`
+		});
+	if (defences.staggerChance !== null)
+		facts.push({
+			label: 'Staggered by a hit',
+			value:
+				defences.staggerChance >= 100
+					? 'Always'
+					: defences.staggerChance <= 0
+						? 'Never'
+						: percent(defences.staggerChance)
+		});
+	if (defences.knockdown) facts.push(knockdownFact(defences.knockdown, defences.critSockets));
+	facts.push({
+		label: 'Parry disarms it',
+		value:
+			defences.disarmChance === null
+				? 'No'
+				: `About ${formatPercent((Math.min(100, defences.disarmChance) + 1) / 101)} of parries`
+	});
+	if (defences.dismember !== null)
+		facts.push({ label: 'Can be dismembered', value: yesNo(defences.dismember) });
+	if (defences.execute !== null)
+		facts.push({ label: 'Can be executed', value: yesNo(defences.execute) });
+	if (defences.critSockets === 'human')
+		facts.push({ label: 'Crit spots', value: 'Head, body, arms and legs', detail: critDetail });
+	else if (defences.critSockets === 'own')
+		facts.push({ label: 'Crit spots', value: 'On its own body parts', detail: critDetail });
+	else if (defences.critSockets === 'none') facts.push({ label: 'Crit spots', value: 'None' });
+	else if (defences.critSockets === 'unknown')
+		facts.push({
+			label: 'Crit spots',
+			value: 'Unknown',
+			hint: 'Its body lacks the parts crit spots usually sit on.'
+		});
+	if (defences.resists !== null && defences.weaknesses !== null)
+		facts.push(magicFact(defences.resists, defences.weaknesses));
+	for (const own of defences.own)
+		facts.push({
+			label: own.label,
+			value: own.value,
+			...(own.detail ? { detail: own.detail } : {})
+		});
+	return facts;
+}
+
+function knockdownFact(
+	knockdown: NonNullable<CreatureVariant['defences']['knockdown']>,
+	sockets: CreatureVariant['defences']['critSockets']
+): FightFact {
+	const label = 'Knocked down';
+	if (!knockdown.ragdoll) return { label, value: 'Never' };
+	const by = knockdown.by;
+	const notBy = knockdown.notBy;
+	if (!by.length)
+		return {
+			label,
+			value: sockets === 'human' ? 'Only by a leg crit' : 'Not by any knockdown move'
+		};
+	if (!notBy.length) return { label, value: 'By every knockdown move' };
+	return { label, value: 'By some knockdown moves', moves: { by, notBy } };
+}
+
+function magicFact(resists: string[], weaknesses: string[]): FightFact {
+	const label = 'Resists or weak to';
+	if (!resists.length && !weaknesses.length) return { label, value: 'Nothing' };
+	const parts = [
+		...(resists.length ? [`Resists ${resists.join(' and ')}`] : []),
+		...(weaknesses.length ? [`weak to ${weaknesses.join(' and ')}`] : [])
+	];
+	const value = parts.join(', ');
+	return {
+		label,
+		value: value.charAt(0).toUpperCase() + value.slice(1),
+		detail: [
+			...(resists.length ? ['Magic it resists deals 25% of its damage.'] : []),
+			...(weaknesses.length ? ['Magic it is weak to deals 125% of its damage.'] : [])
+		].join(' ')
+	};
+}
+
+const movement: Record<NonNullable<CreatureVariant['behaviour']['moves']>, string | null> = {
+	foot: null,
+	animal: null,
+	flies: 'Flies',
+	rides: 'Rides a mount'
+};
+
+/** How a creature behaves around a player before and during a fight. */
+export function behaviourFacts(variant: CreatureVariant): FightFact[] {
+	const { behaviour } = variant;
+	const facts: FightFact[] = [];
+	if (behaviour.attacks === false) facts.push({ label: 'Attacks you', value: 'Never' });
+	if (behaviour.notice)
+		facts.push({
+			label: 'Notices you',
+			value: `Within ${metres(behaviour.notice.distance)}${behaviour.notice.sight ? ', if it can see you' : ''}`
+		});
+	const moves = behaviour.moves && movement[behaviour.moves];
+	if (moves) facts.push({ label: 'Moves', value: moves });
+	if (behaviour.flees !== null)
+		facts.push({ label: 'Runs away', value: behaviour.flees ? 'Yes' : 'Never' });
+	if (behaviour.climbs !== null)
+		facts.push({ label: 'Climbs after you', value: yesNo(behaviour.climbs) });
+	if (behaviour.kicksObjects !== null)
+		facts.push({ label: 'Kicks objects at you', value: yesNo(behaviour.kicksObjects) });
+	return facts;
+}

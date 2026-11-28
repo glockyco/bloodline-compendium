@@ -1,0 +1,6431 @@
+[
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/ArmoredHillTroll.ArmoredHillTroll_C",
+		"ordinaryHit": "none",
+		"attacks": [
+			{
+				"name": "Two-Swing Combo",
+				"damage": "50, then 75",
+				"reach": "Within 6.5 m",
+				"notes": [
+					"A line warns you before each swing",
+					"Blocking stops the damage, not the knockback"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: TelegraphBeam fired at the start and at 0.70 seconds. Strikes followed at 0.45 and 1.00 seconds.",
+					"Run 2026-11-28T21-10-04-937Z-creature-followup-troll-velocity: blocking both strikes prevented damage but both still moved the player up and away.",
+					"Run 2026-11-28T20-38-47-724Z-creature-hits-troll: combo hits took 50 and 75 health.",
+					"Code: ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll 90-179, 3741, 9856-9991",
+					"Code: EnemySpecialAttackManager:TelegraphBeam 0-881"
+				]
+			},
+			{
+				"name": "Heavy Swing",
+				"damage": "85",
+				"reach": "Within 6.5 m",
+				"notes": [
+					"A line warns you 0.6 s before the hit",
+					"Blocking stops the damage but you can still be thrown upward",
+					"Can give you Ogrestench"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: TelegraphBeam fired 0.60 seconds before the hit.",
+					"Run 2026-11-28T21-10-04-937Z-creature-followup-troll-velocity: blocking prevented damage but did not stop the upward launch.",
+					"Run 2026-11-28T20-38-47-724Z-creature-hits-troll: the swing took 85 health after 0.6 seconds and caused Ogrestench in one observed hit.",
+					"Code: ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll 9856-9942, 10609-11033",
+					"Code: ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll 3613, 11247-11282. DiseaseManager:ExecuteUbergraph_DiseaseManager 9351-9622",
+					"Code: EnemySpecialAttackManager:TelegraphBeam 0-881"
+				]
+			},
+			{
+				"name": "Leap",
+				"damage": "125",
+				"reach": "6.5 to 15 m",
+				"notes": [
+					"A circle warns you where the leap will hit",
+					"It lands after 1.4 s",
+					"The hit covers a 2 m radius centered 3.5 m in front of it",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-23-24-810Z-creature-attacks-b: the leap called Create Circle Telegraph at montage start in both attempts.",
+					"Run 2026-11-28T20-42-41-240Z-creature-hits-troll-leap: leap hit for 125 after 1.4 seconds.",
+					"Code: ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll 3677, 11343-11525, 12158",
+					"Code: EnemySpecialAttackManager:Create Circle Telegraph 0-326"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"Kill_HillTroll"
+		],
+		"evidence": [
+			"Code: ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll 11170 (Kill_HillTroll)",
+			"Run 2026-11-28T20-38-47-724Z-creature-hits-troll: unarmored hits used fixed 50, 75 and 85 inputs, not the level-23 Damage of 193.5.",
+			"Run 2026-11-28T20-42-41-240Z-creature-hits-troll-leap: the level-21 leap used fixed 125 rather than Damage of 180."
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/ArmoredHillTroll:ExecuteUbergraph_ArmoredHillTroll",
+				"e34c3f6e8b51"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:Create Circle Telegraph",
+				"b4413d3fc615"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:TelegraphBeam",
+				"177e72e7914d"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Cutter.Bandit_Cutter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Bandit_Cutter:ExecuteUbergraph_Bandit_Cutter 1440-2044, 5490-5639, 12663, 13805-14052"
+				]
+			},
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: Bandit_Cutter:ExecuteUbergraph_Bandit_Cutter 1440-2044, 5490-5639, 12663, 13805-14052"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Cutter:ExecuteUbergraph_Bandit_Cutter",
+				"25306967558e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_HeavySwordsman.Bandit_HeavySwordsman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Bandit_HeavySwordsman:ExecuteUbergraph_Bandit_HeavySwordsman 1440-2044, 5490-5639, 12663, 13805-14052"
+				]
+			},
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: Bandit_HeavySwordsman:ExecuteUbergraph_Bandit_HeavySwordsman 1440-2044, 5490-5639, 12663, 13805-14052"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_HeavySwordsman:ExecuteUbergraph_Bandit_HeavySwordsman",
+				"ac7dc9eff310"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Longbowman.Bandit_Longbowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Aimed Shot",
+				"damage": "50",
+				"reach": "6 to 60 m",
+				"notes": [
+					"Takes aim before shooting"
+				],
+				"evidence": [
+					"Code: Bandit_Longbowman:ExecuteUbergraph_Bandit_Longbowman 9541-9605, 9795-9831, 10324, 11959-12258, 13045-13099"
+				]
+			},
+			{
+				"name": "Three-Arrow Volley",
+				"damage": "3 × 25",
+				"reach": "6 to 12.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Bandit_Longbowman:ExecuteUbergraph_Bandit_Longbowman 4915, 5412, 5817, 13045-13099"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away when you get close"
+				],
+				"evidence": [
+					"Code: Bandit_Longbowman:ExecuteUbergraph_Bandit_Longbowman 9669, 11811-11865, 12383"
+				]
+			},
+			{
+				"name": "Arcing Volley",
+				"damage": "25 per arrow",
+				"reach": "12.5 to 60 m",
+				"notes": [
+					"Marks where the arrows will land"
+				],
+				"evidence": [
+					"Code: Bandit_Longbowman:ExecuteUbergraph_Bandit_Longbowman 439-464, 1162-1640, 11959-12378, 13012. Enemy_Arc_Projectile:ExecuteUbergraph_Enemy_Arc_Projectile 5143-5284, 8186",
+					"Code: Enemy_Arc_Projectile:ExecuteUbergraph_Enemy_Arc_Projectile 186-297, 1637-1660, 4948-5006, 8186-8254"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Longbowman:ExecuteUbergraph_Bandit_Longbowman",
+				"8a41fd95e269"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Enemy_Arc_Projectile:ExecuteUbergraph_Enemy_Arc_Projectile",
+				"f20eabb8500a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Pyromancer.Bandit_Pyromancer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Fire Bolt",
+				"damage": "50",
+				"reach": "6 to 30 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: Fire Bolt dealt 50. Other losses could not be attributed.",
+					"Code: Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer 7185-7249, 7633-8157, 10103-10210, 11423-11531, 12978-13142"
+				]
+			},
+			{
+				"name": "Burning Bolt",
+				"damage": "50, then 5 a second",
+				"reach": "6 to 30 m",
+				"notes": [
+					"Sets you on fire"
+				],
+				"evidence": [
+					"Code: Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer 10142-10210, 12001-12190. Enemy_Custom_Magic_Projectile:ExecuteUbergraph_Enemy_Custom_Magic_Projectile 519, 1845. FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 524891-525306. DiseaseManager:Begin Status Effects 132-163, 246. DiseaseManager:ExecuteUbergraph_DiseaseManager 6223, 6633-6795, 6837-7218"
+				]
+			},
+			{
+				"name": "Raise the Dead",
+				"damage": null,
+				"reach": "6 to 12.5 m",
+				"notes": [
+					"Raises [Shamblers](creature:shambler) nearby, up to five at a time"
+				],
+				"evidence": [
+					"Code: Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer 5241, 11423-11531, 12978-13147"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away instead of casting"
+				],
+				"evidence": [
+					"Code: Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer 7313, 9948"
+				]
+			},
+			{
+				"name": "Fire Volley",
+				"damage": "3 × 25",
+				"reach": "12.5 to 30 m",
+				"notes": [],
+				"evidence": [
+					"Code: Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer 2484, 2981, 3386, 10103-10250"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Opening while casting",
+				"value": "Strike while it casts Fire Bolt",
+				"detail": null,
+				"evidence": [
+					"Run 2026-11-28T21-06-17-574Z-creature-followup-pyromancer: blocked all five idle swings.",
+					"Run 2026-11-28T21-09-57-819Z-creature-followup-pyromancer-casting: all five swings during Fire Bolt reached health.",
+					"Code: Goblin_Base:Damage From Player Melee 1200-1665, 6804-7955"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Pyromancer:ExecuteUbergraph_Bandit_Pyromancer",
+				"0de01ba0c002"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:Damage From Player Melee",
+				"e564f3a0bf8c"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:Begin Status Effects",
+				"96b03bbc3475"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/Enemy_Custom_Magic_Projectile:ExecuteUbergraph_Enemy_Custom_Magic_Projectile",
+				"fd9e2cb4a7a0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Shortbowman.Bandit_Shortbowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Quick Shot",
+				"damage": "25",
+				"reach": "6 to 12.5 m",
+				"notes": [],
+				"evidence": [
+					"Run 2026-11-28T22-34-53-266Z-creature-ranged-stronghold: a direct Single Shot call launched Enemy_CustomProjectile with 25 damage. The lab moved the player into its trajectory and the shot took 25 health.",
+					"Code: Bandit_Shortbowman:ExecuteUbergraph_Bandit_Shortbowman 5799, 11083, 12071-12124"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away when you get close"
+				],
+				"evidence": [
+					"Code: Bandit_Shortbowman:ExecuteUbergraph_Bandit_Shortbowman 10765-10819, 11018"
+				]
+			},
+			{
+				"name": "Aimed Shot",
+				"damage": "50",
+				"reach": "12.5 to 30 m",
+				"notes": [
+					"Takes aim before shooting"
+				],
+				"evidence": [
+					"Code: Bandit_Shortbowman:ExecuteUbergraph_Bandit_Shortbowman 9091, 10954, 11268-11321, 11359-11427"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Shortbowman:ExecuteUbergraph_Bandit_Shortbowman",
+				"e8bcec23d4a9"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/Enemy_CustomProjectile:ExecuteUbergraph_Enemy_CustomProjectile",
+				"7d9d8c6bb183"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/BanditAssassin.BanditAssassin_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Lunging Stab",
+				"damage": "50",
+				"reach": "Within 12.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: BanditAssassin:ExecuteUbergraph_BanditAssassin 3849-3913, 4252-5069"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BanditAssassin:ExecuteUbergraph_BanditAssassin",
+				"55810b0bd455"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/BanditCrossbowman.BanditCrossbowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Crossbow Bolt",
+				"damage": "75",
+				"reach": "6 to 45 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Code: BanditCrossbowman:ExecuteUbergraph_BanditCrossbowman 518-543, 1041-1241, 2708, 7389-7453"
+				]
+			},
+			{
+				"name": "Explosive Bolt",
+				"damage": "50",
+				"reach": "6 to 45 m",
+				"notes": [
+					"An arcing bolt marks where it will land",
+					"The burst reaches 2.5 m from the landing point"
+				],
+				"evidence": [
+					"Code: BanditCrossbowman:ExecuteUbergraph_BanditCrossbowman 518-543, 1241-1973. Enemy_Arc_Projectile:ExecuteUbergraph_Enemy_Arc_Projectile 186-297, 5143-5284, 8186"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away instead of shooting"
+				],
+				"evidence": [
+					"Code: BanditCrossbowman:ExecuteUbergraph_BanditCrossbowman 7517, 8304-8423"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BanditCrossbowman:ExecuteUbergraph_BanditCrossbowman",
+				"96b190241d54"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Enemy_Arc_Projectile:ExecuteUbergraph_Enemy_Arc_Projectile",
+				"f20eabb8500a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/BanditPikeman.BanditPikeman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: BanditPikeman:ExecuteUbergraph_BanditPikeman 1440-2044, 3726-3839, 7715, 9456, 10604-10823"
+				]
+			},
+			{
+				"name": "Spear Attacks",
+				"damage": null,
+				"reach": "3 to 6 m",
+				"notes": [
+					"Uses a single thrust or a spear combo"
+				],
+				"evidence": [
+					"Code: BanditPikeman:ExecuteUbergraph_BanditPikeman 7779, 11244-11369"
+				]
+			},
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: BanditPikeman:ExecuteUbergraph_BanditPikeman 1440-2044, 3726-3839, 7715, 9456, 10604-10823"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BanditPikeman:ExecuteUbergraph_BanditPikeman",
+				"84491d92a28b"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bear.Bear_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Side Swipes",
+				"damage": "75",
+				"reach": "Within 5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Bear:ExecuteUbergraph_Bear 15-282, 1119-1142, 2527-2710, 3134-4152"
+				]
+			},
+			{
+				"name": "Two-Claw Swipe",
+				"damage": "75, then 45",
+				"reach": "Within 5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Bear:ExecuteUbergraph_Bear 15-282, 1119-1142, 2527-2710, 3134-4152"
+				]
+			},
+			{
+				"name": "Roar",
+				"damage": null,
+				"reach": "5 to 25 m",
+				"notes": [
+					"Throws you back if you are within 10 m",
+					"You cannot block it"
+				],
+				"evidence": [
+					"Code: Bear:ExecuteUbergraph_Bear 1055-1078, 1981-2405"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bear:ExecuteUbergraph_Bear",
+				"a01ea34d0066"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Blightbear.Blightbear_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Roar",
+				"damage": null,
+				"reach": "At half health or below",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Blightbear:ExecuteUbergraph_Blightbear 1001-1204, 1252-1361, 1811-1888, 2157-2404"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Blightbear:ExecuteUbergraph_Blightbear",
+				"96825d89e75c"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Boar_Wild.Boar_Wild_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Tusk Strike",
+				"damage": "25",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Boar_Wild:ExecuteUbergraph_Boar_Wild 6588-6611, 9231, 9929, 10551, 11173"
+				]
+			},
+			{
+				"name": "Charge",
+				"damage": "50",
+				"reach": "3.5 to 10 m",
+				"notes": [
+					"Can knock you off your feet"
+				],
+				"evidence": [
+					"Code: Boar_Wild:ExecuteUbergraph_Boar_Wild 3989, 4388-4706, 6524-6547"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Boar_Wild:ExecuteUbergraph_Boar_Wild",
+				"3e4bb35621d6"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/BombGob.BombGob_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Self-Destruct",
+				"damage": "250",
+				"reach": "Within 5 m",
+				"notes": [
+					"Starts a 3 s fuse when it gets close",
+					"The blast reaches 7.5 m and kills it"
+				],
+				"evidence": [
+					"Code: BombGob:ExecuteUbergraph_BombGob 411-869, 1048-1314, 1991-2508"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BombGob:ExecuteUbergraph_BombGob",
+				"181654528b34"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bygone_Woshiper.Bygone_Woshiper_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Bygone_Woshiper:ExecuteUbergraph_Bygone_Woshiper 2821, 6709, 7270-7293, 8860-8972, 9517, 10746"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bygone_Woshiper:ExecuteUbergraph_Bygone_Woshiper",
+				"04247de2f1d5"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/CopperCrownBandit.CopperCrownBandit_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Shield Charge",
+				"damage": null,
+				"reach": "3.5 to 8.5 m",
+				"notes": [
+					"Turns to face you before charging"
+				],
+				"evidence": [
+					"Code: CopperCrownBandit:ExecuteUbergraph_CopperCrownBandit 43, 632-683, 1443-1972, 7496-7665"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Blunt hits break it faster",
+				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
+				"evidence": [
+					"Code: CopperCrownBandit:Damage From Player Melee 5605-6857"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/CopperCrownBandit:Damage From Player Melee",
+				"b06949f05b84"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/CopperCrownBandit:ExecuteUbergraph_CopperCrownBandit",
+				"099eedb7d847"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Crocodile.Crocodile_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Bite",
+				"damage": "35",
+				"reach": "Within 3 m",
+				"notes": [
+					"Knocks you back"
+				],
+				"evidence": [
+					"Code: Crocodile:ExecuteUbergraph_Crocodile 15, 253, 1273-1296, 3270, 4108, 4865, 5622, 6379"
+				]
+			},
+			{
+				"name": "Tail Sweep",
+				"damage": "35",
+				"reach": "Within 3 m",
+				"notes": [
+					"Knocks you back"
+				],
+				"evidence": [
+					"Code: Crocodile:ExecuteUbergraph_Crocodile 15, 253, 1273-1296, 3270, 4108, 4865, 5622, 6379"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Crocodile:ExecuteUbergraph_Crocodile",
+				"dbe4028915d3"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Cultist.Cultist_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Poison Ball",
+				"damage": "50",
+				"reach": null,
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: Cultist:ExecuteUbergraph_Cultist 291-1153, BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYPOISON:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYPOISON 424-730, BP_GAP_UnrealProjectile:UserConstructionScript 0, FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 524891-525306, DiseaseManager:Check if Debuff is Already Active 5-61, 495-506, DiseaseManager:Begin Status Effects 0-55, 87-241, DiseaseManager:ExecuteUbergraph_DiseaseManager 5491-6172, 7377-7906 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Cultist:ExecuteUbergraph_Cultist",
+				"c211fb763e7c"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:Begin Status Effects",
+				"96b03bbc3475"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:Check if Debuff is Already Active",
+				"b71c3c6f427e"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYPOISON:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYPOISON",
+				"ddb5a6ef3d5e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/CultistMagician.CultistMagician_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [
+					"Dashes before attacking"
+				],
+				"evidence": [
+					"Code: CultistMagician:ExecuteUbergraph_CultistMagician 249, 758, 933, 2004-2703, 4443-4535"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: CultistMagician:ExecuteUbergraph_CultistMagician 2004-2703"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/CultistMagician:ExecuteUbergraph_CultistMagician",
+				"96006d018741"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/DemonOfGrief.DemonOfGrief_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 3382-3592"
+				]
+			},
+			{
+				"name": "Repel",
+				"damage": null,
+				"reach": "Within 7.5 m",
+				"notes": [
+					"Throws you up and away"
+				],
+				"evidence": [
+					"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 785-1036, 11425-11577, 12231-12365, 13774-13954"
+				]
+			},
+			{
+				"name": "Sword Sweep",
+				"damage": "100",
+				"reach": "Within 12.5 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block it"
+				],
+				"evidence": [
+					"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 635, 12296-12319, 12370-12480, 12929, 13596"
+				]
+			},
+			{
+				"name": "Sword Wave",
+				"damage": "75",
+				"reach": "12.5 to 50 m",
+				"notes": [],
+				"evidence": [
+					"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 12231-12254, 13959-14383"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"DefeatDemonOfGrief"
+		],
+		"evidence": [
+			"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 2051, 2267, 4961-5241, 6128-6490, 6947-7212, 15493-15654 (quest TheMirage5, objective DefeatDemonOfGrief in DT_UQC_Quests)"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DemonOfGrief:ExecuteUbergraph_DemonOfGrief",
+				"fe022bc8ff11"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Hotshot.DesertRaider_Hotshot_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Rifle Shot",
+				"damage": "75",
+				"reach": "12.5 to 85 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Code: DesertRaider_Hotshot:ExecuteUbergraph_DesertRaider_Hotshot 2760-2888, 3113-3615"
+				]
+			},
+			{
+				"name": "Glinting Shot",
+				"damage": "50",
+				"reach": "At range",
+				"notes": [
+					"Watch for the glare when it stops to aim"
+				],
+				"evidence": [
+					"Code: DesertRaider_Hotshot:ExecuteUbergraph_DesertRaider_Hotshot 262-335, 966-1053, 5412-5706, 7163"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Hotshot:ExecuteUbergraph_DesertRaider_Hotshot",
+				"95c4a6eacc49"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Sandclaw.DesertRaider_Sandclaw_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Claw Combo",
+				"damage": "10 per hit",
+				"reach": "Within 5 m",
+				"notes": [
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: DesertRaider_Sandclaw:Select Next Attack 0-542. DesertRaider_Sandclaw:ExecuteUbergraph_DesertRaider_Sandclaw 426-534, 3282, 3765-4026, 4834"
+				]
+			},
+			{
+				"name": "Launching Combo",
+				"damage": "10, then 20",
+				"reach": "Within 5 m",
+				"notes": [
+					"The heavier hit throws you back",
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: DesertRaider_Sandclaw:ExecuteUbergraph_DesertRaider_Sandclaw 715-804, 3765-4026, 5821"
+				]
+			},
+			{
+				"name": "Backflip Kick",
+				"damage": null,
+				"reach": "Within 5 m",
+				"notes": [],
+				"evidence": [
+					"Code: DesertRaider_Sandclaw:ExecuteUbergraph_DesertRaider_Sandclaw 3765-3981, 6685-6746"
+				]
+			},
+			{
+				"name": "Sand Kick",
+				"damage": null,
+				"reach": "Within 5 m",
+				"notes": [
+					"Can stagger you, drop your block and reset your combo",
+					"Does not interrupt a skill you are already using"
+				],
+				"evidence": [
+					"Code: DesertRaider_Sandclaw:ExecuteUbergraph_DesertRaider_Sandclaw 1218-1493, 2061-2385, 6250-6739"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Sandclaw:ExecuteUbergraph_DesertRaider_Sandclaw",
+				"c6e1616e6e40"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Sandclaw:Select Next Attack",
+				"3a1cdf2a0faf"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Drowned_Zombie.Drowned_Zombie_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Swings",
+				"damage": "35 per hit",
+				"reach": "Within 2 m",
+				"notes": [],
+				"evidence": [
+					"Code: Drowned_Zombie:ExecuteUbergraph_Drowned_Zombie 2149-2172, 2336, 2943, 3490, 4037"
+				]
+			},
+			{
+				"name": "Poison Spit",
+				"damage": "50",
+				"reach": "2 to 12.5 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: Drowned_Zombie:ExecuteUbergraph_Drowned_Zombie 2085-2108, 4160-4185, 4863-5052, 5528-5952"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Drowned_Zombie:ExecuteUbergraph_Drowned_Zombie",
+				"5a82ddcdb07e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Dummy.Dummy_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Elemental challenge",
+				"value": "Use the element the challenge asks for",
+				"detail": null,
+				"evidence": [
+					"Code: Dummy:ExecuteUbergraph_Dummy 443-581, 582-728, 729-934, 935-1130."
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dummy:ExecuteUbergraph_Dummy",
+				"5bf5cbba3054"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Dustbone.Dustbone_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Dustbone:ExecuteUbergraph_Dustbone 1554, 5647, 6028-6051, 8259-8371, 9098, 10327"
+				]
+			},
+			{
+				"name": "Sand Burst",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Vanishes in a puff of sand that does not hurt you"
+				],
+				"evidence": [
+					"Code: Dustbone:ExecuteUbergraph_Dustbone 3672, 11105-11309"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dustbone:ExecuteUbergraph_Dustbone",
+				"ced00aead740"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Dustmaw.Dustmaw_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Close Strike",
+				"damage": "40",
+				"reach": "Within 2.1 m",
+				"notes": [],
+				"evidence": [
+					"Code: Dustmaw:ExecuteUbergraph_Dustmaw 52-75, 323, 891"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dustmaw:ExecuteUbergraph_Dustmaw",
+				"d711a73d3fc1"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Dwarven_Spearman.Dwarven_Spearman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Dwarven_Spearman:ExecuteUbergraph_Dwarven_Spearman 3524-3734"
+				]
+			},
+			{
+				"name": "Spear Combo",
+				"damage": "50 per hit",
+				"reach": "Melee",
+				"notes": [],
+				"evidence": [
+					"Code: Dwarven_Spearman:ExecuteUbergraph_Dwarven_Spearman 70, 1074, 6890-6954"
+				]
+			},
+			{
+				"name": "Launching Thrust",
+				"damage": "10",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you up and back"
+				],
+				"evidence": [
+					"Code: Dwarven_Spearman:ExecuteUbergraph_Dwarven_Spearman 70, 1074, 6890-6954"
+				]
+			},
+			{
+				"name": "Grenade",
+				"damage": "100",
+				"reach": "7.5 to 35 m",
+				"notes": [
+					"Explodes after 1.5 s in a 2.5 m radius"
+				],
+				"evidence": [
+					"Code: Dwarven_Spearman:ExecuteUbergraph_Dwarven_Spearman 1717, 7082. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 7109-7385. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Aim around the shield",
+				"detail": "Arrows that hit the shield drain guard instead of health.",
+				"evidence": [
+					"Code: Dwarven_Spearman:Damage From Player Arrow 179-662"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dwarven_Spearman:Damage From Player Arrow",
+				"87e3ba6bb39a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dwarven_Spearman:ExecuteUbergraph_Dwarven_Spearman",
+				"372982b0b78c"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Dwarven_Stonesplitter.Dwarven_Stonesplitter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Dwarven_Stonesplitter:ExecuteUbergraph_Dwarven_Stonesplitter 3685-3895"
+				]
+			},
+			{
+				"name": "Counterattack",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Dwarven_Stonesplitter:ExecuteUbergraph_Dwarven_Stonesplitter 1240, 7051-7115, 9274"
+				]
+			},
+			{
+				"name": "Sweeping Swing",
+				"damage": null,
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you back",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Dwarven_Stonesplitter:ExecuteUbergraph_Dwarven_Stonesplitter 1240, 7051-7115, 9274"
+				]
+			},
+			{
+				"name": "Grenade",
+				"damage": "100",
+				"reach": "7.5 to 35 m",
+				"notes": [
+					"Explodes after 1.5 s in a 2.5 m radius"
+				],
+				"evidence": [
+					"Code: Dwarven_Stonesplitter:ExecuteUbergraph_Dwarven_Stonesplitter 1883, 7243. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 7109-7385. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Aim around the shield",
+				"detail": "Arrows that hit the shield drain guard instead of health.",
+				"evidence": [
+					"Code: Dwarven_Stonesplitter:Damage From Player Arrow 179-662"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dwarven_Stonesplitter:Damage From Player Arrow",
+				"b31ae90354af"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dwarven_Stonesplitter:ExecuteUbergraph_Dwarven_Stonesplitter",
+				"f1dc62ab7c09"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/DwarvenBlastspearman.DwarvenBlastspearman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Spear Blast",
+				"damage": "150",
+				"reach": "Within 5.5 m",
+				"notes": [
+					"Knocks you back hard"
+				],
+				"evidence": [
+					"Code: DwarvenBlastspearman:ExecuteUbergraph_DwarvenBlastspearman 15-315, 886-934, 1368-1483, 2497-2553"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Blunt hits break it faster",
+				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
+				"evidence": [
+					"Code: DwarvenBlastspearman:Damage From Player Melee 2106-2808",
+					"Code: Goblin_Base:ExecuteUbergraph_Goblin_Base 14713-14796, 152295"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DwarvenBlastspearman:Damage From Player Melee",
+				"5a56e2010a4b"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DwarvenBlastspearman:ExecuteUbergraph_DwarvenBlastspearman",
+				"44ea51489da8"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ExecuteUbergraph_Goblin_Base",
+				"32b59417cb15"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/DwarvenScoutCopter.DwarvenScoutCopter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [
+					"Dashes before attacking"
+				],
+				"evidence": [
+					"Code: DwarvenScoutCopter:ExecuteUbergraph_DwarvenScoutCopter 249, 758, 933, 4095-4118, 4767-5543, 7558-7596"
+				]
+			},
+			{
+				"name": "Cannonball",
+				"damage": "50 on contact",
+				"reach": null,
+				"notes": [
+					"The cannonball also bursts within 3.5 m"
+				],
+				"evidence": [
+					"Code: DwarvenScoutCopter:ExecuteUbergraph_DwarvenScoutCopter 3462-3752, 9605. EnemyCannonball:ExecuteUbergraph_EnemyCannonball 2604, 3503-3673"
+				]
+			},
+			{
+				"name": "Rifle Shot",
+				"damage": "30",
+				"reach": null,
+				"notes": [
+					"The shot can curve toward its target"
+				],
+				"evidence": [
+					"Code: DwarvenScoutCopter:ExecuteUbergraph_DwarvenScoutCopter 9340-9599. FlyingEnemy_Gun_Anim:ExecuteUbergraph_FlyingEnemy_Gun_Anim 795. BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyBullet_Projectile:FindClosestTarget 16-49, 604-720, 1030-1384, EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 15-98, 1492, 2301-2370, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: JetpackGoblin:ExecuteUbergraph_JetpackGoblin 5671, 6687, DwarvenScoutCopter:ExecuteUbergraph_DwarvenScoutCopter 4767-5629, 6116-7054"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/DwarvenScoutCopter:ExecuteUbergraph_DwarvenScoutCopter",
+				"1053a17294b1"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/JetpackGoblin:ExecuteUbergraph_JetpackGoblin",
+				"d951557a7dbd"
+			],
+			[
+				"/Game/FlyingEnemy_Gun_Anim:ExecuteUbergraph_FlyingEnemy_Gun_Anim",
+				"7711136ff937"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile",
+				"a32047105f18"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:FindClosestTarget",
+				"bfeb0a06a24a"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyCannonball:ExecuteUbergraph_EnemyCannonball",
+				"6cf65cb0189a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Fairy.Fairy_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Screen Flash",
+				"damage": null,
+				"reach": null,
+				"notes": [
+					"Flashes cyan at the edge of your screen without blinding you"
+				],
+				"evidence": [
+					"Code: Fairy:ExecuteUbergraph_Fairy 517-565, 2017-2294, 2415"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Fairy:ExecuteUbergraph_Fairy",
+				"d0cdf932fe26"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Fenraen.Fenraen_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Call the Pack",
+				"damage": null,
+				"reach": "When you attack Roanan",
+				"notes": [
+					"Calls up to five [Wolves](creature:wolf)"
+				],
+				"evidence": [
+					"Code: Fenraen:ExecuteUbergraph_Fenraen 738-766, 5593, 9118. EnemySpecialAttackManager:Summon Allies 0-54, EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 54292-54445"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:Summon Allies",
+				"e79d6141a950"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Fenraen:ExecuteUbergraph_Fenraen",
+				"53821b1c952b"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Fieldscourge.Fieldscourge_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Pitchfork Combo",
+				"damage": "2 × 30",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hits"
+				],
+				"evidence": [
+					"Code: Fieldscourge:ExecuteUbergraph_Fieldscourge 15, 785, 2436, 5098-5281"
+				]
+			},
+			{
+				"name": "Launching Pitchfork Strike",
+				"damage": "30",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you up",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Fieldscourge:ExecuteUbergraph_Fieldscourge 874, 5098-5266, 5765"
+				]
+			},
+			{
+				"name": "Pitchfork Thrust",
+				"damage": "30",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Fieldscourge:ExecuteUbergraph_Fieldscourge 1487, 5098-5266, 6244"
+				]
+			},
+			{
+				"name": "Pitchfork Throw",
+				"damage": "10",
+				"reach": "3.5 to 9 m",
+				"notes": [],
+				"evidence": [
+					"Code: Fieldscourge:ExecuteUbergraph_Fieldscourge 963-997, 2500"
+				]
+			},
+			{
+				"name": "Scarecrow Disguise",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Hides its body and gear behind a scarecrow"
+				],
+				"evidence": [
+					"Code: Fieldscourge:ExecuteUbergraph_Fieldscourge 4176-4628"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Fieldscourge:ExecuteUbergraph_Fieldscourge",
+				"d3c3ab2dafb1"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/FireElemental.FireElemental_C",
+		"ordinaryHit": "none",
+		"attacks": [
+			{
+				"name": "Ground Slam",
+				"damage": "100",
+				"reach": "Within 6.5 m",
+				"notes": [
+					"A circle warns you where the slam will hit",
+					"Throws you back"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the ground slam dealt 100 and called the circle warning.",
+					"Code: FireElemental:ExecuteUbergraph_FireElemental 5893-5916, 7027-7336, 9288-9772",
+					"Code: EnemySpecialAttackManager:Create Circle Telegraph 0-326"
+				]
+			},
+			{
+				"name": "Three-Hit Combo",
+				"damage": "50, 50, then 75",
+				"reach": "Within 6.5 m",
+				"notes": [
+					"Warning lines appear during the combo",
+					"The final hit knocks you back farther"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the combo called TelegraphBeam three times. No strikes in this combo connected during the run.",
+					"Code: FireElemental:ExecuteUbergraph_FireElemental 600-732, 7027-7336, 8665-9228",
+					"Code: EnemySpecialAttackManager:TelegraphBeam 0-881"
+				]
+			},
+			{
+				"name": "Flame Breath",
+				"damage": "Up to 5 × 35, then 5 a second",
+				"reach": "Within 10 m",
+				"notes": [
+					"A line warns you before it breathes fire",
+					"The fire can leave burning patches",
+					"You cannot block the breath"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: up to five 35-point breath hits landed 0.25 seconds apart, followed by 5-point burn ticks. The attack called TelegraphBeam.",
+					"Code: FireElemental:ExecuteUbergraph_FireElemental 1269-1476, 1886-2152, 2593-2709, 3123-3569, 5957-5980, 7027-7336, 10130-10569, 10989",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027",
+					"Code: EnemySpecialAttackManager:TelegraphBeam 0-881"
+				]
+			},
+			{
+				"name": "Fireball",
+				"damage": "100",
+				"reach": "10 to 22.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: FireElemental:ExecuteUbergraph_FireElemental 6021-6044, 6106-6569, 7351-7539, 7963"
+				]
+			},
+			{
+				"name": "Burrow",
+				"damage": null,
+				"reach": "10 to 22.5 m",
+				"notes": [
+					"Dives underground"
+				],
+				"evidence": [
+					"Code: FireElemental:ExecuteUbergraph_FireElemental 6021-6044, 6106-6569, 7351-7539, 7963"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the Fire Elemental only landed fixed damage from its special attacks. Its melee configuration has no ordinary attack animations."
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:Create Circle Telegraph",
+				"b4413d3fc615"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:TelegraphBeam",
+				"177e72e7914d"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/FireElemental:ExecuteUbergraph_FireElemental",
+				"1f8faac6cf7d"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingBee.FlyingBee_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [],
+				"evidence": [
+					"Code: FlyingBee:ExecuteUbergraph_FlyingBee 249, 758, 3434-3472"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: FlyingBee:ExecuteUbergraph_FlyingBee 2004-2675"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/FlyingBee:ExecuteUbergraph_FlyingBee",
+				"613206b67be8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingBomberBug.FlyingBomberBug_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [],
+				"evidence": [
+					"Code: FlyingBomberBug:ExecuteUbergraph_FlyingBomberBug 249, 758, 3828-3866"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: FlyingBomberBug:ExecuteUbergraph_FlyingBomberBug 2929-3791"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/FlyingBomberBug:ExecuteUbergraph_FlyingBomberBug",
+				"688e29da33f1"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingGriffon.FlyingGriffon_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [],
+				"evidence": [
+					"Code: FlyingGriffon:ExecuteUbergraph_FlyingGriffon 249, 758, 2226-2356"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: FlyingGriffon:ExecuteUbergraph_FlyingGriffon 2501-3363"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/FlyingGriffon:ExecuteUbergraph_FlyingGriffon",
+				"2c53c19a9ee7"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingOwl.FlyingOwl_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [],
+				"evidence": [
+					"Code: FlyingOwl:ExecuteUbergraph_FlyingOwl 250, 759, 3798-3836"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: FlyingOwl:ExecuteUbergraph_FlyingOwl 3675"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/FlyingOwl:ExecuteUbergraph_FlyingOwl",
+				"e8935834836f"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/ForestGolem.ForestGolem_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Hand Strike",
+				"damage": "100",
+				"reach": "Melee",
+				"notes": [
+					"A block can fail if you are low on stamina"
+				],
+				"evidence": [
+					"Code: ForestGolem:ExecuteUbergraph_ForestGolem 3328-3909, 5089-5670"
+				]
+			},
+			{
+				"name": "Stomp",
+				"damage": "100",
+				"reach": "Under 7.5 m",
+				"notes": [
+					"The stomp can throw you into the air even outside the damage area"
+				],
+				"evidence": [
+					"Code: ForestGolem:ExecuteUbergraph_ForestGolem 6261-6410, 6930-7011"
+				]
+			},
+			{
+				"name": "Vine Line",
+				"damage": "75 per hit",
+				"reach": "At range",
+				"notes": [
+					"Vines rise in a line"
+				],
+				"evidence": [
+					"Code: ForestGolem:ExecuteUbergraph_ForestGolem 6510. VineAttack:ExecuteUbergraph_VineAttack 2900-3230"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Mushroom weak spot",
+				"value": "Aim for the mushroom",
+				"detail": "The weak spot can take 50% extra damage from a weapon, arrow or projectile. A hit there can stun the golem.",
+				"evidence": [
+					"Code: ForestGolem:BndEvt__Weakspot_K2Node_ComponentBoundEvent_1_ComponentBeginOverlapSignature__DelegateSignature 108. ForestGolem:ExecuteUbergraph_ForestGolem 125-426, 461-663, 702-849, 1132-1251, 2175-2413, 2874-2885, 7249-7339, 8967-9021. Value 8 in Enum_BehaviorType.json."
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/ForestGolem:BndEvt__Weakspot_K2Node_ComponentBoundEvent_1_ComponentBeginOverlapSignature__DelegateSignature",
+				"2b570a7d93b7"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/ForestGolem:ExecuteUbergraph_ForestGolem",
+				"0d89de127139"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/VineAttack:ExecuteUbergraph_VineAttack",
+				"599b98263261"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Geodite_Chilled.Geodite_Chilled_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Swing or Punch",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Geodite_Chilled:ExecuteUbergraph_Geodite_Chilled 3469-3492, 5286, 6049"
+				]
+			},
+			{
+				"name": "Ice Shot",
+				"damage": "20",
+				"reach": "2.5 to 25 m",
+				"notes": [],
+				"evidence": [
+					"Code: Geodite_Chilled:ExecuteUbergraph_Geodite_Chilled 3533-3556, 6705-6894"
+				]
+			},
+			{
+				"name": "Self-Destruct",
+				"damage": "150",
+				"reach": "Within 2.5 m of it",
+				"notes": [
+					"Starts the blast sequence at quarter health or below"
+				],
+				"evidence": [
+					"Code: Geodite_Chilled:ExecuteUbergraph_Geodite_Chilled 570-795, 1180-1259, 1537, 3597-3620, 6244. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 46899-47064. GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 1107-1175"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Geodite_Chilled:ExecuteUbergraph_Geodite_Chilled",
+				"00b3a593af16"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Geodite_Scorched.Geodite_Scorched_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Swing or Punch",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Geodite_Scorched:ExecuteUbergraph_Geodite_Scorched 3469-3492, 5286, 6049"
+				]
+			},
+			{
+				"name": "Burning Shot",
+				"damage": "20",
+				"reach": "2.5 to 25 m",
+				"notes": [
+					"Sets you on fire"
+				],
+				"evidence": [
+					"Code: Geodite_Scorched:ExecuteUbergraph_Geodite_Scorched 3533-3556, 6705-6894"
+				]
+			},
+			{
+				"name": "Self-Destruct",
+				"damage": "150",
+				"reach": "Within 5 m of it",
+				"notes": [
+					"Starts the blast sequence at quarter health or below",
+					"A circle warns you where the blast will reach"
+				],
+				"evidence": [
+					"Code: Geodite_Scorched:ExecuteUbergraph_Geodite_Scorched 570-795, 1180-1259, 1537, 3597-3620, 6244, 8429. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 46899-47064. GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 1107-1175"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Geodite_Scorched:ExecuteUbergraph_Geodite_Scorched",
+				"1e6a8dc22b7f"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Gloomkin.Gloomkin_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Swing or Punch",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Gloomkin:ExecuteUbergraph_Gloomkin 4895-4918, 6190, 6953"
+				]
+			},
+			{
+				"name": "Burning Shot",
+				"damage": "20",
+				"reach": "2.5 to 25 m",
+				"notes": [
+					"Sets you on fire"
+				],
+				"evidence": [
+					"Code: Gloomkin:ExecuteUbergraph_Gloomkin 4959-4982, 7572-7761"
+				]
+			},
+			{
+				"name": "Self-Destruct",
+				"damage": "150",
+				"reach": "Within 5 m of it",
+				"notes": [
+					"Starts the blast sequence at quarter health or below"
+				],
+				"evidence": [
+					"Code: Gloomkin:ExecuteUbergraph_Gloomkin 627-852, 1245-1324, 1592, 5023-5046, 5551. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 46899-47064. GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 1107-1175"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Gloomkin:ExecuteUbergraph_Gloomkin",
+				"cd5768261c1e"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Archer.Goblin_Archer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat Kick",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Staggers you"
+				],
+				"evidence": [
+					"Code: Goblin_Archer:ExecuteUbergraph_Goblin_Archer 11842",
+					"Code: FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 462626-462842"
+				]
+			},
+			{
+				"name": "Bow Shot",
+				"damage": null,
+				"reach": "11 to 175 m",
+				"notes": [
+					"An arcing arrow can knock you off your mount"
+				],
+				"evidence": [
+					"Code: Goblin_Archer:ExecuteUbergraph_Goblin_Archer 319-405, 2897, 5284-5841, 13108-13680, 16358-16489, 19559, 23188-23373",
+					"Code: EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate 711-867, 2453-3519, 3690-3785, 4092-4171 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Archer:ExecuteUbergraph_Goblin_Archer",
+				"4c94d2a1a703"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate",
+				"9de20734c942"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Bowman.Goblin_Bowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Aimed Shot",
+				"damage": "50",
+				"reach": "6 to 60 m",
+				"notes": [
+					"Takes aim before shooting"
+				],
+				"evidence": [
+					"Code: Goblin_Bowman:ExecuteUbergraph_Goblin_Bowman 9541-9605, 9795-9831, 10324, 11962-12001, 12773-12827"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away instead of shooting"
+				],
+				"evidence": [
+					"Code: Goblin_Bowman:ExecuteUbergraph_Goblin_Bowman 9669, 11782-11850"
+				]
+			},
+			{
+				"name": "Three-Arrow Volley",
+				"damage": "3 × 25",
+				"reach": "Within 60 m",
+				"notes": [],
+				"evidence": [
+					"Code: Goblin_Bowman:ExecuteUbergraph_Goblin_Bowman 15, 4930, 5427, 5832, 11782-11836, 11962-12001, 12773-12827"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Bowman:ExecuteUbergraph_Goblin_Bowman",
+				"252a33a346f5"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Infantry_VariableArmor.Goblin_Infantry_VariableArmor_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Upward Slash",
+				"damage": "50",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you into the air",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 15, 1794, 9540-9738, 10253"
+				]
+			},
+			{
+				"name": "Quick Slash",
+				"damage": "25",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 9540-9738, 10813"
+				]
+			},
+			{
+				"name": "Heavy Slash",
+				"damage": "35",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 9540-9738, 11373"
+				]
+			},
+			{
+				"name": "Call Reinforcements",
+				"damage": null,
+				"reach": "At half health",
+				"notes": [
+					"Launches barrels that can spawn [Goblin Whelps](creature:goblin-whelp) or [Goblin Looters](creature:goblin-looter)"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 490, 705-1216, 1255-1500, 7890, 9019, 9498. Goblin_Commander_Barrel:ExecuteUbergraph_Goblin_Commander_Barrel 151-186, 1416-1602"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Breakable armor",
+				"value": "Break its armor first",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 7493-7537"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 8786-8902"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor",
+				"5a122f045729"
+			],
+			[
+				"/Game/Blueprints/Goblin_Commander_Barrel:ExecuteUbergraph_Goblin_Commander_Barrel",
+				"f3c525230b8c"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Infantry.Goblin_Infantry_C",
+		"ordinaryHit": "damage",
+		"attacks": [
+			{
+				"name": "Delayed Sword Strike",
+				"damage": "75",
+				"reach": "Within 2 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the fixed sword strike dealt 75.",
+					"Runs 2026-11-28T22-23-24-810Z-creature-attacks-b and 2026-11-28T22-36-30-839Z-creature-attack-contact-controls: the sword special again took 75 health, separately from inherited box and generic melee helper hits.",
+					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 5239, 10971-11036, 11457"
+				]
+			},
+			{
+				"name": "Launching Slash",
+				"damage": null,
+				"reach": "2 to 4.5 m",
+				"notes": [
+					"Throws you up and back"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 12498-12547, 12971"
+				]
+			},
+			{
+				"name": "Sword Combo",
+				"damage": "50 per hit",
+				"reach": "Within 4.5 m",
+				"notes": [
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 476, 5239-5303, 10971-10996, 11676-11681, 12498-12542"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Breakable armor",
+				"value": "Break its armor first",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 9914-10029, 12467-12486, 13172-13239"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 10754-10870"
+				]
+			}
+		],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: six ordinary sword hits dealt 34.5 at level 2, rather than DamageMelee of 30.",
+			"Run 2026-11-28T22-36-30-839Z-creature-attack-contact-controls: manually enabling MeleeCollision and calling PerformMeleeAttack produced engine damage of 30, separate from natural attack selection.",
+			"Run 2026-11-28T22-23-24-810Z-creature-attacks-b: the inherited hitbox overlapped the player during Sword_Attack_Rd1_Montage and dealt 34.5.",
+			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330",
+			"Code: Goblin_Base:ExecuteUbergraph_Goblin_Base 130094-130184, 130429-130856, 131070-131521"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemyLevelManager:Set Stat Multiplier",
+				"c2e996dea715"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ExecuteUbergraph_Goblin_Base",
+				"32b59417cb15"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry",
+				"87b99cfd173e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_InfantryDEFENDING.Goblin_InfantryDEFENDING_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Armor",
+				"value": "Arrows can hit armor instead of health",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_InfantryDEFENDING:Damage From Player Arrow 220-460, 620-1034"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_InfantryDEFENDING:ExecuteUbergraph_Goblin_InfantryDEFENDING 6900-7016"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_InfantryDEFENDING:Damage From Player Arrow",
+				"f5b0504af77c"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_InfantryDEFENDING:ExecuteUbergraph_Goblin_InfantryDEFENDING",
+				"d15728a22648"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier.Goblin_Soldier_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Dropped Weapon",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves its weapon and broken shield on the ground"
+				],
+				"evidence": [
+					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 5651-5784, 5944-6077"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Break its shield separately",
+				"detail": "The shield has 150 health even though the goblin has no armor.",
+				"evidence": [
+					"Code: Goblin_Soldier:Damage From Player Melee 19-225",
+					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 15-168, 1200, 2855-2901, 3201-3274, 5426-5503"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 6768-6884"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:Damage From Player Melee",
+				"70b44e104401"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier",
+				"c5cb74569aaa"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_StitchSnitch.Goblin_StitchSnitch_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Goblin_StitchSnitch:ExecuteUbergraph_Goblin_StitchSnitch 6863-6976"
+				]
+			},
+			{
+				"name": "Backstep",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Dodges backward"
+				],
+				"evidence": [
+					"Code: Goblin_StitchSnitch:ExecuteUbergraph_Goblin_StitchSnitch 1181, 5742-5806, 15548, 16077-16121"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_StitchSnitch:ExecuteUbergraph_Goblin_StitchSnitch",
+				"52c54b8f73e5"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinArcher.GoblinArcher_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Arcing Arrow",
+				"damage": "Scales with level",
+				"reach": null,
+				"notes": [
+					"Can knock you off your mount"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-34-53-266Z-creature-ranged-stronghold: the directly invoked shooting notify spawned EnemyArrow with its owner's Damage of 17.25. The arrow missed.",
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
+					"Code: GoblinArcher:ExecuteUbergraph_GoblinArcher 34-44"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinArcher:ExecuteUbergraph_GoblinArcher",
+				"79f939b3ee68"
+			],
+			[
+				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
+				"35f58bb2737e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinBonker.GoblinBonker_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: GoblinBonker:ExecuteUbergraph_GoblinBonker 4144-4354"
+				]
+			},
+			{
+				"name": "Club Sweep",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"Knocks you back",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: GoblinBonker:ExecuteUbergraph_GoblinBonker 8199, 9577"
+				]
+			},
+			{
+				"name": "Club Strike",
+				"damage": "75",
+				"reach": "3 to 6 m",
+				"notes": [
+					"Knocks you back",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: GoblinBonker:ExecuteUbergraph_GoblinBonker 8263, 12356"
+				]
+			},
+			{
+				"name": "Club Throw",
+				"damage": "50",
+				"reach": "6 to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: GoblinBonker:ExecuteUbergraph_GoblinBonker 8327, 13153. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 18089-18501. Enemy_ThrownWeapon:ExecuteUbergraph_Enemy_ThrownWeapon 888-1082"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinBonker:ExecuteUbergraph_GoblinBonker",
+				"49558bb02e2d"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/Enemy_ThrownWeapon:ExecuteUbergraph_Enemy_ThrownWeapon",
+				"19431ace3ed0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinDeadeye.GoblinDeadeye_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Deadeye Arrow",
+				"damage": "100",
+				"reach": null,
+				"notes": [
+					"Its arrows can veer off course"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: GoblinDeadeye:ExecuteUbergraph_GoblinDeadeye 228-712",
+					"Code: EnemyArrow2:ExecuteUbergraph_EnemyArrow2 738-881, 955-1535, 1706-2254 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinDeadeye:ExecuteUbergraph_GoblinDeadeye",
+				"e8404c271f93"
+			],
+			[
+				"/Game/EnemyArrow2:ExecuteUbergraph_EnemyArrow2",
+				"ac0a8355a0bf"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinGrenedier.GoblinGrenedier_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Lobbed Grenade",
+				"damage": null,
+				"reach": null,
+				"notes": [
+					"The grenade has a 5 to 7 s fuse"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233. PhysicsGrenade:ExecuteUbergraph_PhysicsGrenade 174-329, 578-616, 1271-1531. GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 63, 1107",
+					"Code: PhysicsGrenade:ExecuteUbergraph_PhysicsGrenade 174-616, 1285-1531, GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 20-63, 1081-1175 and both class records",
+					"Code: GoblinDeadeye:ExecuteUbergraph_GoblinDeadeye 228-712, GoblinGrenedier:ExecuteUbergraph_GoblinGrenedier 165-714"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinDeadeye:ExecuteUbergraph_GoblinDeadeye",
+				"e8404c271f93"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinGrenedier:ExecuteUbergraph_GoblinGrenedier",
+				"adbad654a468"
+			],
+			[
+				"/Game/EnemyProjectiles/PhysicsGrenade:ExecuteUbergraph_PhysicsGrenade",
+				"6fa316a12d11"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinHeavy2Handed.GoblinHeavy2Handed_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Two-Handed Combo",
+				"damage": "50 per hit",
+				"reach": "Melee",
+				"notes": [
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: GoblinHeavy2Handed:ExecuteUbergraph_GoblinHeavy2Handed 699-724, 1317-1379, 2609, 5219-5261, 8391-8504, 9231, 12349-12446"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: GoblinHeavy2Handed:ExecuteUbergraph_GoblinHeavy2Handed 8391-8504, 12349-12446"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavy2Handed:ExecuteUbergraph_GoblinHeavy2Handed",
+				"2e117d1387ab"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldier.GoblinHeavySoldier_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Armor pieces",
+				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
+				"detail": "All the pieces share one armor pool. Piercing melee hits can also damage its health.",
+				"evidence": [
+					"Code: GoblinHeavySoldier:ExecuteUbergraph_GoblinHeavySoldier 4324-4535, 5127-5426, 9472-9506",
+					"Code: GoblinHeavySoldier:Damage From Player Melee 4260-4790",
+					"Code: GoblinHeavySoldier:Damage From Player Arrow 220-460, 2358-2648"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: GoblinHeavySoldier:ExecuteUbergraph_GoblinHeavySoldier 9328-9444"
+				]
+			}
+		],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T21-13-03-186Z-creature-followup-heavy-pose: no ordinary hit connected, so damage was not established.",
+			"Run 2026-11-28T22-23-24-810Z-creature-attacks-b: seven further attack starts produced no player contact or native collision notify.",
+			"Run 2026-11-28T22-28-14-319Z-creature-attacks-c: dispatching the collision-enable notify enabled its hitbox, but the box did not touch the player.",
+			"Run 2026-11-28T22-36-30-839Z-creature-attack-contact-controls: dispatching the native collision-enable notify and placing the player in the box produced two 32.5 hits at level 3. No unmodified swing connected, so ordinary damage remains unconfirmed."
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldier:Damage From Player Arrow",
+				"fa1ef88afeaa"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldier:Damage From Player Melee",
+				"80ef23965e46"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldier:ExecuteUbergraph_GoblinHeavySoldier",
+				"7930c9b7dec1"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING.GoblinHeavySoldierDEFENDING_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Armor pieces",
+				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
+				"detail": "All the pieces share one armor pool.",
+				"evidence": [
+					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 3443-3654, 8570-8576",
+					"Code: GoblinHeavySoldierDEFENDING:Damage From Player Arrow 220-460, 2322-2612"
+				]
+			},
+			{
+				"label": "Disarmed swings",
+				"value": "Its regular swings deal half damage after you parry its weapon away",
+				"detail": null,
+				"evidence": [
+					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 8426-8542"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:Damage From Player Arrow",
+				"679f98d97e88"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING",
+				"50ff8d2a7770"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinLooter.GoblinLooter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Rock Throw",
+				"damage": "50",
+				"reach": "Up to 12.5 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Code: GoblinLooter:ExecuteUbergraph_GoblinLooter 1195, 5250, 6038, 6651"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinLooter:ExecuteUbergraph_GoblinLooter",
+				"3a814aa4a6a8"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinRifleman.GoblinRifleman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat Kick",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Staggers you"
+				],
+				"evidence": [
+					"Code: GoblinRifleman:ExecuteUbergraph_GoblinRifleman 11326-11573",
+					"Code: FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 462626-462842"
+				]
+			},
+			{
+				"name": "Rifle Shot",
+				"damage": null,
+				"reach": "11 to 60 m",
+				"notes": [
+					"Fires a bullet that can curve toward its target"
+				],
+				"evidence": [
+					"Code: GoblinRifleman:ExecuteUbergraph_GoblinRifleman 1006-1092, 2968, 5084-5577, 12890-13462, 16855-17460, 19599, EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 1492"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinRifleman:ExecuteUbergraph_GoblinRifleman",
+				"41cad0a165c6"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile",
+				"a32047105f18"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinSavage.GoblinSavage_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: GoblinSavage:ExecuteUbergraph_GoblinSavage 3037-3247"
+				]
+			},
+			{
+				"name": "Claw Combo",
+				"damage": "35, then 50",
+				"reach": "Within 3 m",
+				"notes": [
+					"The second hit knocks you back harder",
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: GoblinSavage:ExecuteUbergraph_GoblinSavage 70, 1499, 6480"
+				]
+			},
+			{
+				"name": "Claw Strike",
+				"damage": "75",
+				"reach": "3 to 6 m",
+				"notes": [
+					"Knocks you back",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: GoblinSavage:ExecuteUbergraph_GoblinSavage 6544, 10604"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinSavage:ExecuteUbergraph_GoblinSavage",
+				"9e25fc3e4817"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinShaman_Magician.GoblinShaman_Magician_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Magic Bolt",
+				"damage": "100",
+				"reach": "At range",
+				"notes": [],
+				"evidence": [
+					"Code: GoblinShaman_Magician:ExecuteUbergraph_GoblinShaman_Magician 1497-1866, 2711-4348, 6274-7911. EnemyMagicSpellProjectile:ExecuteUbergraph_EnemyMagicSpellProjectile 403. GrassShot_Enemy:ExecuteUbergraph_GrassShot_Enemy 403"
+				]
+			},
+			{
+				"name": "Grass Bolt",
+				"damage": "25",
+				"reach": "At range",
+				"notes": [],
+				"evidence": [
+					"Code: GoblinShaman_Magician:ExecuteUbergraph_GoblinShaman_Magician 1497-1866, 2711-4348, 6274-7911. EnemyMagicSpellProjectile:ExecuteUbergraph_EnemyMagicSpellProjectile 403. GrassShot_Enemy:ExecuteUbergraph_GrassShot_Enemy 403"
+				]
+			},
+			{
+				"name": "Fling Bolt",
+				"damage": null,
+				"reach": "At range",
+				"notes": [
+					"Throws you into the air"
+				],
+				"evidence": [
+					"Code: GoblinShaman_Magician:ExecuteUbergraph_GoblinShaman_Magician 5548-5908. EnemyFlingSpell:ExecuteUbergraph_EnemyFlingSpell 1134"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemyFlingSpell:ExecuteUbergraph_EnemyFlingSpell",
+				"b8eab389a14b"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinShaman_Magician:ExecuteUbergraph_GoblinShaman_Magician",
+				"752f73107680"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyMagicSpellProjectile:ExecuteUbergraph_EnemyMagicSpellProjectile",
+				"25e8bb87f0e9"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/GrassShot_Enemy:ExecuteUbergraph_GrassShot_Enemy",
+				"02377c10617b"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinShaman.GoblinShaman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Spell Shot",
+				"damage": "20",
+				"reach": "At range",
+				"notes": [],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233. GoblinSpell:ExecuteUbergraph_GoblinSpell 1000",
+					"Code: GoblinSpell:ExecuteUbergraph_GoblinSpell 925-1050 and GoblinSpell class record",
+					"Code: GoblinArcher:ExecuteUbergraph_GoblinArcher 34-44, BP_BehaviorComponent:SetDefaults 1265-1306, BP_BehaviorComponent:DoRangedAttack 89-396, BTS_AttackTargetRanged:ExecuteUbergraph_BTS_AttackTargetRanged 20-275 and class records"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Services/BTS_AttackTargetRanged:ExecuteUbergraph_BTS_AttackTargetRanged",
+				"e2803b338a68"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_BehaviorComponent:DoRangedAttack",
+				"d2f420505ff6"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_BehaviorComponent:SetDefaults",
+				"0a26f4f0989a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinArcher:ExecuteUbergraph_GoblinArcher",
+				"79f939b3ee68"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/GoblinSpell:ExecuteUbergraph_GoblinSpell",
+				"e824f4ca232f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GreaterIceElemental.GreaterIceElemental_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Ice Slam",
+				"damage": "100",
+				"reach": "Within 6.5 m",
+				"notes": [
+					"Throws you back and leaves a patch of ice that can make you slip"
+				],
+				"evidence": [
+					"Code: GreaterIceElemental:ExecuteUbergraph_GreaterIceElemental 147-215, 1305-1493, 2162, 6846-6869, 8626-8920, 10902-11386",
+					"Code: FrozenGround:ExecuteUbergraph_FrozenGround 2495-2778, 4308, 4790"
+				]
+			},
+			{
+				"name": "Three-Hit Combo",
+				"damage": "40, 40, then 75",
+				"reach": "Within 6.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: GreaterIceElemental:ExecuteUbergraph_GreaterIceElemental 15-123, 2073, 8626-8905, 10279-10842"
+				]
+			},
+			{
+				"name": "Ice Shot",
+				"damage": "100",
+				"reach": "6.5 to 22.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: GreaterIceElemental:ExecuteUbergraph_GreaterIceElemental 6744-6933, 7120-7583, 8935-9118, 9547, 12467"
+				]
+			},
+			{
+				"name": "Burrow",
+				"damage": null,
+				"reach": "6.5 to 22.5 m",
+				"notes": [
+					"Dives underground"
+				],
+				"evidence": [
+					"Code: GreaterIceElemental:ExecuteUbergraph_GreaterIceElemental 6744-6933, 7120-7583, 8935-9118, 9547, 12467"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GreaterIceElemental:ExecuteUbergraph_GreaterIceElemental",
+				"ea80ebb58668"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FrozenGround:ExecuteUbergraph_FrozenGround",
+				"7f34bc14b5ac"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GreatOgre.GreatOgre_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Grab and Throw",
+				"damage": "10",
+				"reach": "Within 7.5 m",
+				"notes": [
+					"Grabs you and flings you away"
+				],
+				"evidence": [
+					"Code: GreatOgre:ExecuteUbergraph_GreatOgre 2322, 5335-5358, 14070-14134, 19856-20208, 22887-23440, 24529-24568"
+				]
+			},
+			{
+				"name": "Jump Stomp",
+				"damage": "50",
+				"reach": "Within 7.5 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block it"
+				],
+				"evidence": [
+					"Code: GreatOgre:ExecuteUbergraph_GreatOgre 21065, 22448, 24514-24554"
+				]
+			},
+			{
+				"name": "Charge",
+				"damage": "50",
+				"reach": "7.5 to 50 m",
+				"notes": [
+					"Can knock you back"
+				],
+				"evidence": [
+					"Code: GreatOgre:ExecuteUbergraph_GreatOgre 4171-4775, 5207-5294, 9220-9824, 21307-22010"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GreatOgre:ExecuteUbergraph_GreatOgre",
+				"f34bae39bedc"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GreatStoneElemental.GreatStoneElemental_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Two-Swipe Combo",
+				"damage": "2 × 50",
+				"reach": "Within 7.5 m",
+				"notes": [
+					"Knocks you back"
+				],
+				"evidence": [
+					"Code: GreatStoneElemental:ExecuteUbergraph_GreatStoneElemental 2561, 2792, 3455-3478, 26695-26941"
+				]
+			},
+			{
+				"name": "Boulder Throw",
+				"damage": "50",
+				"reach": "7.5 to 50 m",
+				"notes": [],
+				"evidence": [
+					"Code: GreatStoneElemental:ExecuteUbergraph_GreatStoneElemental 2881, 3327-3414, 27801, 28280-28430"
+				]
+			},
+			{
+				"name": "Charge",
+				"damage": "50",
+				"reach": "7.5 to 50 m",
+				"notes": [
+					"Can knock you back"
+				],
+				"evidence": [
+					"Code: GreatStoneElemental:ExecuteUbergraph_GreatStoneElemental 6778-7382, 11309-11913, 22257-22960, 28280-28415"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GreatStoneElemental:ExecuteUbergraph_GreatStoneElemental",
+				"6bd0257c2160"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/GrimclawBurrower.GrimclawBurrower_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Crushing Bite",
+				"damage": "99,999",
+				"reach": "Within 2.3 m",
+				"notes": [
+					"You cannot block it"
+				],
+				"evidence": [
+					"Code: GrimclawBurrower:ExecuteUbergraph_GrimclawBurrower 1371-1550, 3536-3559, 3640-4125"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GrimclawBurrower:ExecuteUbergraph_GrimclawBurrower",
+				"73249625a40c"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/HelotArcher.HelotArcher_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Arcing Arrow",
+				"damage": "Scales with level",
+				"reach": null,
+				"notes": [
+					"Can knock you off your mount"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
+					"Code: HelotArcher:ExecuteUbergraph_HelotArcher 584-1255"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/HelotArcher:ExecuteUbergraph_HelotArcher",
+				"9604c050e6d8"
+			],
+			[
+				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
+				"35f58bb2737e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/HelotWarpbowman.HelotWarpbowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat Kick",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Staggers you"
+				],
+				"evidence": [
+					"Code: HelotWarpbowman:ExecuteUbergraph_HelotWarpbowman 12088",
+					"Code: FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 462626-462842"
+				]
+			},
+			{
+				"name": "Warp Arrow",
+				"damage": null,
+				"reach": "11 to 60 m",
+				"notes": [],
+				"evidence": [
+					"Code: HelotWarpbowman:ExecuteUbergraph_HelotWarpbowman 672-758, 3245, 5627-5930, 13148-13720, 17777-18344, 19884, WarpArrow:ExecuteUbergraph_WarpArrow 1082, 3717"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/HelotWarpbowman:ExecuteUbergraph_HelotWarpbowman",
+				"fd03b1cf4f86"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/WarpArrow:ExecuteUbergraph_WarpArrow",
+				"2b7d312c6cee"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Herald_Ashbinder.Herald_Ashbinder_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burning Torch",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Can set you on fire"
+				],
+				"evidence": [
+					"Code: Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder 4092-5865"
+				]
+			},
+			{
+				"name": "Fire Shot",
+				"damage": "50",
+				"reach": "Up to 12.5 m",
+				"notes": [
+					"Can set you on fire"
+				],
+				"evidence": [
+					"Code: Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder 19296-19319, 24147-24336"
+				]
+			},
+			{
+				"name": "Self-Immolation",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Sets itself alight and can leave fire patches",
+					"Its regular swings do more damage once it lights itself"
+				],
+				"evidence": [
+					"Code: Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder 4092-5865, 7999, 9351-9393, 21761, 22970, 23575",
+					"Code: Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder 2878, 8587-8629, Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound 2878, 8587-8629",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder",
+				"d225cfdba6f0"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound",
+				"f6e40bb8ead0"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Herald_Ashwarden.Herald_Ashwarden_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burning Sword",
+				"damage": "50",
+				"reach": "Melee",
+				"notes": [
+					"Can set you on fire even if you block"
+				],
+				"evidence": [
+					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 5837-6360, 7108-7631, 24553"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 14819-14907"
+				]
+			},
+			{
+				"name": "Weapon Combo",
+				"damage": "50 per hit, up to 100 on a finisher",
+				"reach": "Within 4 m",
+				"notes": [],
+				"evidence": [
+					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 7810-8716, 15619-15642, 16473-16798, 17294-19418"
+				]
+			},
+			{
+				"name": "Teleport Strike",
+				"damage": "50",
+				"reach": "4 to 15 m",
+				"notes": [
+					"Can teleport and strike around itself",
+					"You cannot block the hit"
+				],
+				"evidence": [
+					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 15683-15706, 19979, 20555-20800, 21437, 24787-24962"
+				]
+			},
+			{
+				"name": "Ring of Fire",
+				"damage": null,
+				"reach": "Around it",
+				"notes": [
+					"Leaves fire patches that can set you burning",
+					"Can make nearby Emberbound set themselves alight"
+				],
+				"evidence": [
+					"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 1494, 2958-3000, 4484-4526, 22926",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"KillMorrakAshwarden"
+		],
+		"evidence": [
+			"Code: Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden 24967 (KillMorrakAshwarden)"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Ashwarden:ExecuteUbergraph_Herald_Ashwarden",
+				"e8c7d975d93e"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Herald_Cindersworn.Herald_Cindersworn_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burning Sword",
+				"damage": "50",
+				"reach": "Melee",
+				"notes": [
+					"Can set you on fire even if you block"
+				],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 7464-7987, 9402-9925, 22862"
+				]
+			},
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Melee",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 6135-6662"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 11492-11605"
+				]
+			},
+			{
+				"name": "Sweeping Strike",
+				"damage": "35",
+				"reach": "Within 4.5 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block the sweep"
+				],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 15357-15444, 19786-20079, 20518, 21947"
+				]
+			},
+			{
+				"name": "Ring of Fire",
+				"damage": null,
+				"reach": "Around it",
+				"notes": [
+					"Leaves fire patches that can set you burning",
+					"Can make nearby Emberbound set themselves alight"
+				],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 2253-2295, 2841-2883, 4813, 8796, 22817",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027"
+				]
+			},
+			{
+				"name": "Self-Heal",
+				"damage": null,
+				"reach": "At three-quarters health or below",
+				"notes": [],
+				"evidence": [
+					"Code: Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn 4917, 5130, 8348-8561, 20944-21067. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 17129-17197"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Cindersworn:ExecuteUbergraph_Herald_Cindersworn",
+				"e998af5a41cf"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Herald_Emberbound.Herald_Emberbound_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burning Torch",
+				"damage": null,
+				"reach": "Within 3 m",
+				"notes": [
+					"Lights its torch and can set you on fire"
+				],
+				"evidence": [
+					"Code: Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound 2392-2568, 4092-5865, 15674-15761, 20286-20531, 21495"
+				]
+			},
+			{
+				"name": "Self-Immolation",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Sets itself alight and can leave fire patches",
+					"Its regular swings do more damage once it lights itself"
+				],
+				"evidence": [
+					"Code: Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound 7999, 9351-9393, 16544-16697, 22128",
+					"Code: Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder 2878, 8587-8629, Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound 2878, 8587-8629",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Ashbinder:ExecuteUbergraph_Herald_Ashbinder",
+				"d225cfdba6f0"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Herald_Emberbound:ExecuteUbergraph_Herald_Emberbound",
+				"f6e40bb8ead0"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Archer.Highwayman_Archer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Arcing Arrow",
+				"damage": "Scales with level",
+				"reach": null,
+				"notes": [
+					"Can knock you off your mount"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
+					"Code: Highwayman_Archer:ExecuteUbergraph_Highwayman_Archer 228-712"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Archer:ExecuteUbergraph_Highwayman_Archer",
+				"11b6abadeed6"
+			],
+			[
+				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
+				"35f58bb2737e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit.Highwayman_Bandit_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Shield Charge",
+				"damage": null,
+				"reach": "3.5 to 8.5 m",
+				"notes": [
+					"Turns to face you before charging"
+				],
+				"evidence": [
+					"Code: Highwayman_Bandit:ExecuteUbergraph_Highwayman_Bandit 303-354, 916, 1835-1924"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Blunt hits break it faster",
+				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
+				"evidence": [
+					"Code: Highwayman_Bandit:Damage From Player Melee 5605-6857"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit:Damage From Player Melee",
+				"be4bccf27b1c"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit:ExecuteUbergraph_Highwayman_Bandit",
+				"483a07877804"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit1.Highwayman_Bandit1_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Break its shield with melee hits",
+				"detail": null,
+				"evidence": [
+					"Code: Highwayman_Bandit1:Damage From Player Melee 785-975",
+					"Code: Highwayman_Bandit1:Break Shield 0"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit1:Break Shield",
+				"0ad7b6cfaa5e"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Bandit1:Damage From Player Melee",
+				"2816bb819c8d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Firethrower.Highwayman_Firethrower_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Fire Bottle",
+				"damage": "50 a second",
+				"reach": "Within 30 m",
+				"notes": [
+					"Leaves a patch of fire for 10 s"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233. PhysicsMolotov:ExecuteUbergraph_PhysicsMolotov 1217-1456. AOE_Fire:ExecuteUbergraph_AOE_Fire 15, 381, 2000-2140",
+					"Code: PhysicsMolotov:ExecuteUbergraph_PhysicsMolotov 640-840, 902-1456, AOE_Fire:ExecuteUbergraph_AOE_Fire 15-56, 381, 2000-2227 and both class records",
+					"Code: Highwayman_Firethrower:ExecuteUbergraph_Highwayman_Firethrower 203-874, Magantee:ExecuteUbergraph_Magantee 260-1058"
+				]
+			},
+			{
+				"name": "Dropped Weapon",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves its weapon on the ground"
+				],
+				"evidence": [
+					"Code: Highwayman_Firethrower:ExecuteUbergraph_Highwayman_Firethrower 1075-1249"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Firethrower:ExecuteUbergraph_Highwayman_Firethrower",
+				"f4ccaaa6600c"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Magantee:ExecuteUbergraph_Magantee",
+				"e1da7bedf150"
+			],
+			[
+				"/Game/AOE_Fire:ExecuteUbergraph_AOE_Fire",
+				"61c9a0080cf1"
+			],
+			[
+				"/Game/EnemyProjectiles/PhysicsMolotov:ExecuteUbergraph_PhysicsMolotov",
+				"c73cce31d0c2"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/HillTroll_Green.HillTroll_Green_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Three-Swing Combo",
+				"damage": "30, 30, then 75",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Each swing knocks you back farther",
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 166-344, 6880, 8565-8699, 9263, 10484"
+				]
+			},
+			{
+				"name": "Heavy Swing",
+				"damage": "100",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 166-344, 6880, 8565-8699, 9263, 10484"
+				]
+			},
+			{
+				"name": "Ogrestench",
+				"damage": null,
+				"reach": "On a hit",
+				"notes": [
+					"A hit can give you Ogrestench"
+				],
+				"evidence": [
+					"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 47-82, 6752. DiseaseManager:ExecuteUbergraph_DiseaseManager 9351-9622"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"Kill_HillTroll"
+		],
+		"evidence": [
+			"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 10601 (Kill_HillTroll)"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/HillTroll_Green:ExecuteUbergraph_HillTroll_Green",
+				"3cb4b27b0ab0"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/HillTroll.HillTroll_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Three-Swing Combo",
+				"damage": "30, 30, then 75",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Each swing knocks you back farther",
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: HillTroll:ExecuteUbergraph_HillTroll 260-438, 6856, 8464-8647, 9162, 10383"
+				]
+			},
+			{
+				"name": "Heavy Swing",
+				"damage": "100",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: HillTroll:ExecuteUbergraph_HillTroll 260-438, 6856, 8464-8647, 9162, 10383"
+				]
+			},
+			{
+				"name": "Ogrestench",
+				"damage": null,
+				"reach": "On a hit",
+				"notes": [
+					"A hit can give you Ogrestench"
+				],
+				"evidence": [
+					"Code: HillTroll:ExecuteUbergraph_HillTroll 6728, 10572-10607. DiseaseManager:ExecuteUbergraph_DiseaseManager 9351-9622"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"Kill_HillTroll"
+		],
+		"evidence": [
+			"Code: HillTroll:ExecuteUbergraph_HillTroll 10495 (Kill_HillTroll)"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/HillTroll:ExecuteUbergraph_HillTroll",
+				"8c8424d3a972"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Hobgoblin_Runner.Hobgoblin_Runner_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Hobgoblin_Runner:ExecuteUbergraph_Hobgoblin_Runner 4064, 7905-7941"
+				]
+			},
+			{
+				"name": "Club Combo",
+				"damage": "50 per light hit, 150 per heavy hit",
+				"reach": "Within 2.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Hobgoblin_Runner:ExecuteUbergraph_Hobgoblin_Runner 278-377, 5151-5174, 9036, 9835, 11533-13198"
+				]
+			},
+			{
+				"name": "Rock Throw",
+				"damage": "50",
+				"reach": "Up to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: Hobgoblin_Runner:ExecuteUbergraph_Hobgoblin_Runner 900-1393, 5215-5238, 13384-13963"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Hobgoblin_Runner:ExecuteUbergraph_Hobgoblin_Runner",
+				"57a4ede3d661"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/InfectedEnt.InfectedEnt_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Heavy Punch",
+				"damage": "150",
+				"reach": "Within 12.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: InfectedEnt:ExecuteUbergraph_InfectedEnt 7749-7772, 24175-24373, 24995, 25752"
+				]
+			},
+			{
+				"name": "Stomp",
+				"damage": "75",
+				"reach": "Within 12.5 m",
+				"notes": [
+					"Throws you back if you are within 7.5 m"
+				],
+				"evidence": [
+					"Code: InfectedEnt:ExecuteUbergraph_InfectedEnt 20205, 22099, 24160-24343"
+				]
+			},
+			{
+				"name": "Ivy Strikes",
+				"damage": "35",
+				"reach": "12.5 to 35 m",
+				"notes": [
+					"Marks spots around you before ivy erupts and throws you upward"
+				],
+				"evidence": [
+					"Code: InfectedEnt:ExecuteUbergraph_InfectedEnt 2422, 7685-7708, 20190, 25907-26391. EnemySpecialAttackManager:Special Ground Attack (Around Player) 0-180, EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 2715-2756, 52360-52733"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [
+			"Kill_Ent"
+		],
+		"evidence": [
+			"Code: InfectedEnt:ExecuteUbergraph_InfectedEnt 648 (Kill_Ent)"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:Special Ground Attack (Around Player)",
+				"5c0565cf703b"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/InfectedEnt:ExecuteUbergraph_InfectedEnt",
+				"65c1eb06043d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Ironhide_Arbalist.Ironhide_Arbalist_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Ironhide_Arbalist:ExecuteUbergraph_Ironhide_Arbalist 2496-2706"
+				]
+			},
+			{
+				"name": "Launching Kick",
+				"damage": "35",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you back hard"
+				],
+				"evidence": [
+					"Code: Ironhide_Arbalist:ExecuteUbergraph_Ironhide_Arbalist 4579, 10404"
+				]
+			},
+			{
+				"name": "Crossbow Bolt",
+				"damage": "50",
+				"reach": "3 to 25 m",
+				"notes": [],
+				"evidence": [
+					"Code: Ironhide_Arbalist:ExecuteUbergraph_Ironhide_Arbalist 4643, 8843"
+				]
+			},
+			{
+				"name": "Grenade",
+				"damage": "100",
+				"reach": "25 to 35 m",
+				"notes": [
+					"Explodes after 1.5 s in a 2.5 m radius"
+				],
+				"evidence": [
+					"Code: Ironhide_Arbalist:ExecuteUbergraph_Ironhide_Arbalist 702, 4771. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 7109-7385. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Ironhide_Arbalist:ExecuteUbergraph_Ironhide_Arbalist",
+				"f8d6e2b6cff9"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Ironhide_Berserker.Ironhide_Berserker_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Counterattack",
+				"damage": "60",
+				"reach": "Melee",
+				"notes": [
+					"Knocks you back harder than its sweep"
+				],
+				"evidence": [
+					"Code: Ironhide_Berserker:ExecuteUbergraph_Ironhide_Berserker 1240, 7051-7115, 9274"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Ironhide_Berserker:ExecuteUbergraph_Ironhide_Berserker 3685-3895"
+				]
+			},
+			{
+				"name": "Sweeping Swing",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"Knocks you back",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Ironhide_Berserker:ExecuteUbergraph_Ironhide_Berserker 1240, 7051-7115, 9274"
+				]
+			},
+			{
+				"name": "Grenade",
+				"damage": "100",
+				"reach": "7.5 to 35 m",
+				"notes": [
+					"Explodes after 1.5 s in a 2.5 m radius"
+				],
+				"evidence": [
+					"Code: Ironhide_Berserker:ExecuteUbergraph_Ironhide_Berserker 1883, 7243. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 7109-7385. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Aim around the shield",
+				"detail": "Arrows that hit the shield drain guard instead of health.",
+				"evidence": [
+					"Code: Ironhide_Berserker:Damage From Player Arrow 179-662"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Ironhide_Berserker:Damage From Player Arrow",
+				"bdccd6115d00"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Ironhide_Berserker:ExecuteUbergraph_Ironhide_Berserker",
+				"0c8893367365"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/JetpackGoblin.JetpackGoblin_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Flying Dash",
+				"damage": null,
+				"reach": "While flying",
+				"notes": [
+					"Dashes before attacking"
+				],
+				"evidence": [
+					"Code: JetpackGoblin:ExecuteUbergraph_JetpackGoblin 249, 933, 2363-2654, 4370, 4895-5671, 5817, 8257"
+				]
+			},
+			{
+				"name": "Rifle Shot",
+				"damage": "30",
+				"reach": null,
+				"notes": [
+					"The shot can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: JetpackGoblin:ExecuteUbergraph_JetpackGoblin 5671, 6687",
+					"Code: EnemyBullet_Projectile:FindClosestTarget 16-49, 604-720, 1030-1384, EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 15-98, 1492, 2301-2370, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record"
+				]
+			},
+			{
+				"name": "Death Blast",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"The blast can hurt other enemies, but not you"
+				],
+				"evidence": [
+					"Code: JetpackGoblin:ExecuteUbergraph_JetpackGoblin 249, 933, 2363-2654, 4370, 4895-5671, 5817, 8257"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/JetpackGoblin:ExecuteUbergraph_JetpackGoblin",
+				"d951557a7dbd"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile",
+				"a32047105f18"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:FindClosestTarget",
+				"bfeb0a06a24a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/LesserSandSerpent.LesserSandSerpent_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Poison Bite",
+				"damage": "15",
+				"reach": "Within 2 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: LesserSandSerpent:ExecuteUbergraph_LesserSandSerpent 700-787, 2128, 2696-2885, 3665"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/LesserSandSerpent:ExecuteUbergraph_LesserSandSerpent",
+				"9d6a204c53ce"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/LesserStoneElemental.LesserStoneElemental_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Heavy Strike",
+				"damage": "75",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Knocks you back"
+				],
+				"evidence": [
+					"Code: LesserStoneElemental:ExecuteUbergraph_LesserStoneElemental 1832-1855, 4192-4762"
+				]
+			},
+			{
+				"name": "Burrow",
+				"damage": null,
+				"reach": "2.5 to 15 m",
+				"notes": [
+					"Dives underground"
+				],
+				"evidence": [
+					"Code: LesserStoneElemental:ExecuteUbergraph_LesserStoneElemental 126, 1896-1919, 2045-2084, 2547-2585"
+				]
+			},
+			{
+				"name": "Rock Throw",
+				"damage": "50",
+				"reach": "2.5 to 25 m",
+				"notes": [],
+				"evidence": [
+					"Code: LesserStoneElemental:ExecuteUbergraph_LesserStoneElemental 1960-1983, 2045-2070, 2585-3009, 4877"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/LesserStoneElemental:ExecuteUbergraph_LesserStoneElemental",
+				"2141082d5ada"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/LesserTroll.LesserTroll_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 2618-2828"
+				]
+			},
+			{
+				"name": "Club Combo",
+				"damage": null,
+				"reach": "Within 7.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 1414-1429, 3386, 6318-6426, 7547-7744"
+				]
+			},
+			{
+				"name": "Log Throw",
+				"damage": "50 on contact",
+				"reach": "From 15 m",
+				"notes": [
+					"The log also bursts within 3.5 m"
+				],
+				"evidence": [
+					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 7744-7909, 8726-8923. ThrownEnemyLog:ExecuteUbergraph_ThrownEnemyLog 2604, 3503-3673"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/LesserTroll:ExecuteUbergraph_LesserTroll",
+				"5fa2fcc9779f"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/ThrownEnemyLog:ExecuteUbergraph_ThrownEnemyLog",
+				"3e412d246ef2"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/LobGob.LobGob_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: LobGob:ExecuteUbergraph_LobGob 4535-4745"
+				]
+			},
+			{
+				"name": "Poison Cloud",
+				"damage": null,
+				"reach": "Within 3 m",
+				"notes": [
+					"Poisons you if you are within 2.8 m"
+				],
+				"evidence": [
+					"Code: LobGob:ExecuteUbergraph_LobGob 3240-3429, 7390-7413, 11891"
+				]
+			},
+			{
+				"name": "Poisoned Fruit",
+				"damage": "50",
+				"reach": "Up to 35 m",
+				"notes": [
+					"Lobs fruit that poisons you"
+				],
+				"evidence": [
+					"Code: LobGob:ExecuteUbergraph_LobGob 1375-1868, 7454-7541, 11826-11896"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/LobGob:ExecuteUbergraph_LobGob",
+				"85feae2eb682"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/LongbowBandit.LongbowBandit_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat Kick",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Staggers you"
+				],
+				"evidence": [
+					"Code: LongbowBandit:ExecuteUbergraph_LongbowBandit 11744",
+					"Code: FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 462626-462842"
+				]
+			},
+			{
+				"name": "Bow Shot",
+				"damage": null,
+				"reach": "11 to 75 m",
+				"notes": [
+					"An arcing arrow can knock you off your mount"
+				],
+				"evidence": [
+					"Code: LongbowBandit:ExecuteUbergraph_LongbowBandit 319-405, 2897, 5284-5646, 13005-13577, 16255-16386, 19484, 22622-22693",
+					"Code: EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate 711-867, 2453-3519, 3690-3785, 4092-4171 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/LongbowBandit:ExecuteUbergraph_LongbowBandit",
+				"2844eabbc500"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate",
+				"9de20734c942"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Magantee.Magantee_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Poison Spit",
+				"damage": "50",
+				"reach": null,
+				"notes": [
+					"Lobs a shot that poisons you"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: Magantee:ExecuteUbergraph_Magantee 260-1058",
+					"Code: BP_Projectile_WaterBall01GreenENEMYPOISON1:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYPOISON1 867-1173, BP_GAP_UnrealProjectile:UserConstructionScript 0, DiseaseManager:ExecuteUbergraph_DiseaseManager 7377-7906 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Magantee:ExecuteUbergraph_Magantee",
+				"e1da7bedf150"
+			],
+			[
+				"/Game/BloodlinesAlpha/UI/CharacterSheet/DiseaseManager:ExecuteUbergraph_DiseaseManager",
+				"df2dd5d4b5a2"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYPOISON1:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYPOISON1",
+				"d08e25b599b4"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Magantis.Magantis_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Spawn Magantee",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Spawns [Magantee](creature:magantee) from its mouth"
+				],
+				"evidence": [
+					"Code: Magantis:ExecuteUbergraph_Magantis 15-372, 641, 1984-1994, 2050-2570"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Magantis:ExecuteUbergraph_Magantis",
+				"6734a1e226d5"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Mounted_Horseman_Bandit.Mounted_Horseman_Bandit_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Mounted Strike",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"You can block the strike"
+				],
+				"evidence": [
+					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
+				"14e3accb3df3"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Mounted_Raider.Mounted_Raider_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Mounted Strike",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"You can block the strike"
+				],
+				"evidence": [
+					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
+				"14e3accb3df3"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar_Heavy.MountedGoblin_Boar_Heavy_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Mounted Strike",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"You can block the strike"
+				],
+				"evidence": [
+					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
+				"14e3accb3df3"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar_Ranged.MountedGoblin_Boar_Ranged_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Arcing Arrow",
+				"damage": "Scales with level",
+				"reach": null,
+				"notes": [
+					"Can knock you off your mount"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
+					"Code: MountedEnemyAnimBP_Ranged:ExecuteUbergraph_MountedEnemyAnimBP_Ranged 2689"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
+				"35f58bb2737e"
+			],
+			[
+				"/Game/MountedEnemyAnimBP_Ranged:ExecuteUbergraph_MountedEnemyAnimBP_Ranged",
+				"738c463d6123"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar.MountedGoblin_Boar_C",
+		"ordinaryHit": "damage",
+		"attacks": [
+			{
+				"name": "Mounted Strike",
+				"damage": "Scales with level",
+				"reach": "Melee",
+				"notes": [
+					"You can block the strike"
+				],
+				"evidence": [
+					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the mounted slash dealt the level-scaled Damage of 40.25.",
+					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: three mounted swings dealt 40.25 at level 2, rather than DamageMelee of 25.",
+			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
+				"14e3accb3df3"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemyLevelManager:Set Stat Multiplier",
+				"c2e996dea715"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Mushroom_Sentient.Mushroom_Sentient_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Swing",
+				"damage": "25",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Mushroom_Sentient:ExecuteUbergraph_Mushroom_Sentient 7044-7067, 9698, 10396, 11018"
+				]
+			},
+			{
+				"name": "Charge",
+				"damage": "50",
+				"reach": "3.5 to 10 m",
+				"notes": [
+					"Knocks you off your feet"
+				],
+				"evidence": [
+					"Code: Mushroom_Sentient:ExecuteUbergraph_Mushroom_Sentient 1606, 2005-2323, 6980-7003"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Mushroom_Sentient:ExecuteUbergraph_Mushroom_Sentient",
+				"850b24a27c08"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Necromancer_Magician.Necromancer_Magician_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Teleport Away",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Teleports to get away from you"
+				],
+				"evidence": [
+					"Code: Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician 15, 8636-8659, 11622, 17265-17496"
+				]
+			},
+			{
+				"name": "Necromancy Bolt",
+				"damage": "50",
+				"reach": "Up to 40 m",
+				"notes": [],
+				"evidence": [
+					"Code: Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician 8508-8531, 8757-9281, 13091-13184, 14835, 15968"
+				]
+			},
+			{
+				"name": "Poison Bolt",
+				"damage": "50",
+				"reach": "Up to 40 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician 13091-13184, 13755-13944, 14850, 15983"
+				]
+			},
+			{
+				"name": "Raise Shamblers",
+				"damage": null,
+				"reach": "Up to 40 m",
+				"notes": [
+					"Raises up to five [Shamblers](creature:shambler) near itself"
+				],
+				"evidence": [
+					"Code: Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician 5256, 13199-13253, 14835-14906. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 54445-54498"
+				]
+			},
+			{
+				"name": "Raise Walkers",
+				"damage": null,
+				"reach": "Up to 40 m",
+				"notes": [
+					"Raises [Walkers](creature:undead-walker) around you"
+				],
+				"evidence": [
+					"Code: Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician 11251-11580, 13253, 15826-16062. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 54445-54498"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician",
+				"8d60b90aa6d7"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/OneEyedBat.OneEyedBat_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Green Bolt",
+				"damage": "10",
+				"reach": "3.5 to 25 m",
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: OneEyedBat:ExecuteUbergraph_OneEyedBat 1598-2144, 2773-2796, 2901-2924, 3579-4084, 7390. BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 1242-1310",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "15",
+				"reach": null,
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: OneEyedBat:ExecuteUbergraph_OneEyedBat 5091"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/OneEyedBat:ExecuteUbergraph_OneEyedBat",
+				"d556165118f4"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Pigman_Spawned.Pigman_Spawned_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Upward Launch",
+				"damage": null,
+				"reach": "Under 20 m",
+				"notes": [
+					"Throws you into the air"
+				],
+				"evidence": [
+					"Code: BossAnimBP_HeavyWeapon:ExecuteUbergraph_BossAnimBP_HeavyWeapon 1626. Pigman_Spawned:ExecuteUbergraph_Pigman_Spawned 966, 1018-1249"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Pigman_Spawned:ExecuteUbergraph_Pigman_Spawned",
+				"1a7576b88dce"
+			],
+			[
+				"/Game/Animations/BossAnimBP_HeavyWeapon:ExecuteUbergraph_BossAnimBP_HeavyWeapon",
+				"7fad486e3dff"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Raider_Arakh.Raider_Arakh_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Launching Kick",
+				"damage": "35",
+				"reach": "Melee",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: Raider_Arakh:ExecuteUbergraph_Raider_Arakh 1429-2033"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Raider_Arakh:ExecuteUbergraph_Raider_Arakh 3743-3856"
+				]
+			},
+			{
+				"name": "Forward Strike",
+				"damage": "50",
+				"reach": "Within 3 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Raider_Arakh:ExecuteUbergraph_Raider_Arakh 1992, 7136, 9437, 11442-11577, 11998"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Raider_Arakh:ExecuteUbergraph_Raider_Arakh",
+				"fcb19d3dbe8f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Raider_Geomancer.Raider_Geomancer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Magic Bolt",
+				"damage": "20",
+				"reach": "6 to 35 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Code: Raider_Geomancer:ExecuteUbergraph_Raider_Geomancer 1908, 4571, 4757-4972, 5406"
+				]
+			},
+			{
+				"name": "Erupting Ground",
+				"damage": "50",
+				"reach": "6 to 35 m",
+				"notes": [
+					"Erupts under you and throws you upward"
+				],
+				"evidence": [
+					"Code: Raider_Geomancer:ExecuteUbergraph_Raider_Geomancer 15-819, 4789-4923, 5461-5885. LaunchingEarthAttack:ExecuteUbergraph_LaunchingEarthAttack 2304-2345"
+				]
+			},
+			{
+				"name": "Launching Strike",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block the hit"
+				],
+				"evidence": [
+					"Code: Raider_Geomancer:ExecuteUbergraph_Raider_Geomancer 4635, 6133-6268, 6697"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemySpecialAttacks/LaunchingEarthAttack:ExecuteUbergraph_LaunchingEarthAttack",
+				"1083a91ca8f3"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Raider_Geomancer:ExecuteUbergraph_Raider_Geomancer",
+				"75c6cd81e735"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/RogueSpearman.RogueSpearman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Blunt hits break it faster",
+				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
+				"evidence": [
+					"Code: RogueSpearman:Damage From Player Melee 2106-2808",
+					"Code: Goblin_Base:ExecuteUbergraph_Goblin_Base 14713-14796, 152295"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ExecuteUbergraph_Goblin_Base",
+				"32b59417cb15"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/RogueSpearman:Damage From Player Melee",
+				"add17fedf61d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Runeweaver.Runeweaver_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Close Strike",
+				"damage": "35",
+				"reach": "Within 2.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Runeweaver:ExecuteUbergraph_Runeweaver 8218-8241, 17236-17434, 18054"
+				]
+			},
+			{
+				"name": "Web Shot",
+				"damage": "50",
+				"reach": "2.5 to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: Runeweaver:ExecuteUbergraph_Runeweaver 16830, 18204-18402"
+				]
+			},
+			{
+				"name": "Wall Spit",
+				"damage": "50",
+				"reach": "While climbing",
+				"notes": [
+					"Jumps onto a wall and can spit from there"
+				],
+				"evidence": [
+					"Code: Runeweaver:ExecuteUbergraph_Runeweaver 87, 4708-6609, 7734-7780, 8282-8305, 14170-14443, 16396, 17236-17434, 18204-18387. Runeweaver:Leap Around Player 0"
+				]
+			},
+			{
+				"name": "Web Trap",
+				"damage": "25",
+				"reach": "Near the trap",
+				"notes": [
+					"The trap releases an expanding ring that can slow you"
+				],
+				"evidence": [
+					"Code: Runeweaver:ExecuteUbergraph_Runeweaver 19969-20048. WebTrap:ExecuteUbergraph_WebTrap 639-741, 1754-1919, 2385-2574. ExpandingRingDamage:ExecuteUbergraph_ExpandingRingDamage 143"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemySpecialAttacks/ExpandingRingDamage:ExecuteUbergraph_ExpandingRingDamage",
+				"b0c6cbac6fd6"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemySpecialAttacks/WebTrap:ExecuteUbergraph_WebTrap",
+				"ef2974e3a6ae"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Runeweaver:ExecuteUbergraph_Runeweaver",
+				"57ce11489d8f"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Runeweaver:Leap Around Player",
+				"8ed43ebd5dec"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Sandscourge.Sandscourge_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Tail Flick",
+				"damage": "50",
+				"reach": "Within 5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Sandscourge:ExecuteUbergraph_Sandscourge 2464-2487, 2538-2672, 3240"
+				]
+			},
+			{
+				"name": "Poison Tail Stab",
+				"damage": "30",
+				"reach": "Within 5 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: Sandscourge:ExecuteUbergraph_Sandscourge 2538, 3394, 3962-4151"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Sandscourge:ExecuteUbergraph_Sandscourge",
+				"e998782cb10a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/SandSerpent.SandSerpent_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Bite",
+				"damage": "45",
+				"reach": "Within 3.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: SandSerpent:ExecuteUbergraph_SandSerpent 2303-2326, 2932-3500"
+				]
+			},
+			{
+				"name": "Poison Spit",
+				"damage": "20",
+				"reach": "3.5 to 25 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: SandSerpent:ExecuteUbergraph_SandSerpent 2367-2390, 3695-4308, 4728, 5075"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/SandSerpent:ExecuteUbergraph_SandSerpent",
+				"07fd3c2e7a2a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/ScarecrowEnemy.ScarecrowEnemy_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Pitchfork Combo",
+				"damage": "2 × 15",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hits"
+				],
+				"evidence": [
+					"Code: ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy 15-104, 1755, 4378-4561"
+				]
+			},
+			{
+				"name": "Launching Pitchfork Strike",
+				"damage": "15",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you up",
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy 193, 4378-4546, 5045"
+				]
+			},
+			{
+				"name": "Pitchfork Thrust",
+				"damage": "15",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy 806, 4378-4546, 5524"
+				]
+			},
+			{
+				"name": "Pitchfork Throw",
+				"damage": "10",
+				"reach": "3.5 to 9 m",
+				"notes": [],
+				"evidence": [
+					"Code: ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy 282-316, 1819"
+				]
+			},
+			{
+				"name": "Scarecrow Disguise",
+				"damage": null,
+				"reach": "Where it stands",
+				"notes": [
+					"Hides its body and gear behind a scarecrow"
+				],
+				"evidence": [
+					"Code: ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy 3490-3908"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/ScarecrowEnemy:ExecuteUbergraph_ScarecrowEnemy",
+				"4c0aeabca0ab"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Slime_Green.Slime_Green_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Sticky Puddle",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves a patch of glue"
+				],
+				"evidence": [
+					"Code: Slime_Green:ExecuteUbergraph_Slime_Green 3892. GlueGround:ExecuteUbergraph_GlueGround 460, 1573",
+					"Code: Slime_Green:ExecuteUbergraph_Slime_Green 3892-4202"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Slime_Green:ExecuteUbergraph_Slime_Green",
+				"57bb94ae62db"
+			],
+			[
+				"/Game/BloodlinesAlpha/Weapons/GlueGround:ExecuteUbergraph_GlueGround",
+				"2210ac755065"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Slime_Red_Small.Slime_Red_Small_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burning Puddle",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves a patch that can set you burning",
+					"The patch lasts 3 s"
+				],
+				"evidence": [
+					"Code: Slime_Red_Small:ExecuteUbergraph_Slime_Red_Small 3892-3934",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027",
+					"Code: Slime_Red_Small:ExecuteUbergraph_Slime_Red_Small 3892-4239"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Slime_Red_Small:ExecuteUbergraph_Slime_Red_Small",
+				"5534b7ab5649"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Slime_Red.Slime_Red_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Explosive Orb",
+				"damage": "100",
+				"reach": "Up to 15 m",
+				"notes": [
+					"Lobs an orb that explodes after 1.5 s"
+				],
+				"evidence": [
+					"Code: Slime_Red:ExecuteUbergraph_Slime_Red 576-663, 6005-6194. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 7109-7385, 8328-8338. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			},
+			{
+				"name": "Burning Puddle",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves a patch that can set you burning"
+				],
+				"evidence": [
+					"Code: Slime_Red:ExecuteUbergraph_Slime_Red 4186. FireGround:ExecuteUbergraph_FireGround 1504-2027",
+					"Code: FireGround:ExecuteUbergraph_FireGround 1504-2027",
+					"Code: Slime_Red:ExecuteUbergraph_Slime_Red 4186-4496"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Slime_Red:ExecuteUbergraph_Slime_Red",
+				"775a79b115ba"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			],
+			[
+				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
+				"23677348c7e0"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Small_Green_Slime.Small_Green_Slime_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Sticky Puddle",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves a patch of glue"
+				],
+				"evidence": [
+					"Code: Small_Green_Slime:ExecuteUbergraph_Small_Green_Slime 3778. GlueGround:ExecuteUbergraph_GlueGround 460, 1573",
+					"Code: Small_Green_Slime:ExecuteUbergraph_Small_Green_Slime 3778-4088"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Small_Green_Slime:ExecuteUbergraph_Small_Green_Slime",
+				"e9fb475ecf98"
+			],
+			[
+				"/Game/BloodlinesAlpha/Weapons/GlueGround:ExecuteUbergraph_GlueGround",
+				"2210ac755065"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/StormwardFaithful.StormwardFaithful_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Melee",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: StormwardFaithful:ExecuteUbergraph_StormwardFaithful 1893-2420"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: StormwardFaithful:ExecuteUbergraph_StormwardFaithful 6947-7060"
+				]
+			},
+			{
+				"name": "Sword Combo",
+				"damage": "15 per hit",
+				"reach": "Within 3 m",
+				"notes": [],
+				"evidence": [
+					"Code: StormwardFaithful:ExecuteUbergraph_StormwardFaithful 1934-2110, 3634-5362, 13105-13192, 15995, 18825-20523"
+				]
+			},
+			{
+				"name": "Sword Strike",
+				"damage": "35",
+				"reach": "Within 3 m",
+				"notes": [],
+				"evidence": [
+					"Code: StormwardFaithful:ExecuteUbergraph_StormwardFaithful 1934-2110, 3634-5362, 13105-13192, 15995, 18825-20523"
+				]
+			},
+			{
+				"name": "Lightning Bolt",
+				"damage": "50",
+				"reach": "Up to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: StormwardFaithful:ExecuteUbergraph_StormwardFaithful 278, 13361-13384"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/StormwardFaithful:ExecuteUbergraph_StormwardFaithful",
+				"67f93e13bd0e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/SuicideGoblin.SuicideGoblin_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Explosion",
+				"damage": null,
+				"reach": "Where it explodes",
+				"notes": [],
+				"evidence": [
+					"Code: SuicideGoblin:ExecuteUbergraph_SuicideGoblin 168-251, 507, 637. GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 1107-1175"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/SuicideGoblin:ExecuteUbergraph_SuicideGoblin",
+				"94ff2b865dcb"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Sungrub.Sungrub_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Close Strike",
+				"damage": "35",
+				"reach": "Within 2.1 m",
+				"notes": [],
+				"evidence": [
+					"Code: Sungrub:ExecuteUbergraph_Sungrub 52-75, 499, 1067"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Sungrub:ExecuteUbergraph_Sungrub",
+				"f3bed069f714"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/ThreeSistersDisciple.ThreeSistersDisciple_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Launching Kick",
+				"damage": "50",
+				"reach": "Melee",
+				"notes": [
+					"Throws you back even if you block"
+				],
+				"evidence": [
+					"Code: ThreeSistersDisciple:ExecuteUbergraph_ThreeSistersDisciple 1519-2046"
+				]
+			},
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: ThreeSistersDisciple:ExecuteUbergraph_ThreeSistersDisciple 5541-5654"
+				]
+			},
+			{
+				"name": "Sword Strikes",
+				"damage": "25 or 40",
+				"reach": "Within 3 m",
+				"notes": [
+					"You can block the strikes"
+				],
+				"evidence": [
+					"Code: ThreeSistersDisciple:ExecuteUbergraph_ThreeSistersDisciple 11474, 16307-16490, 16914, 17469, 18024"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/ThreeSistersDisciple:ExecuteUbergraph_ThreeSistersDisciple",
+				"5e0b02368fce"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Bonebag.Undead_Bonebag_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Bone Throw",
+				"damage": "50",
+				"reach": "Up to 45 m",
+				"notes": [],
+				"evidence": [
+					"Code: Undead_Bonebag:ExecuteUbergraph_Undead_Bonebag 1195, 4827-4914"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Bonebag:ExecuteUbergraph_Undead_Bonebag",
+				"17368537daa6"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Breaker.Undead_Breaker_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Sword Slam",
+				"damage": "50",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Undead_Breaker:ExecuteUbergraph_Undead_Breaker 4760-4783, 9144-9164, 9602, 10156"
+				]
+			},
+			{
+				"name": "Launching Slash",
+				"damage": "40",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block the hit"
+				],
+				"evidence": [
+					"Code: Undead_Breaker:ExecuteUbergraph_Undead_Breaker 4760-4783, 9144-9164, 9602, 10156"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Breaker:ExecuteUbergraph_Undead_Breaker",
+				"5e13af309687"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_CryptTarge.Undead_CryptTarge_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 4347-4557"
+				]
+			},
+			{
+				"name": "Shield Shove",
+				"damage": "30",
+				"reach": "Within 4.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 6764-6787, 15270-15295, 15760, 15951-15978, 16402"
+				]
+			},
+			{
+				"name": "Stab",
+				"damage": "45",
+				"reach": "Within 4.5 m",
+				"notes": [
+					"Pushes you back"
+				],
+				"evidence": [
+					"Code: Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 6764-6787, 15270-15295, 15760, 15951-15978, 16402"
+				]
+			},
+			{
+				"name": "Mending Pulse",
+				"damage": null,
+				"reach": "4.5 to 35 m",
+				"notes": [
+					"Restores up to 100 health to itself and creatures within 2.5 m",
+					"Refills up to 50 points of its own guard"
+				],
+				"evidence": [
+					"Code: Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 1692, 2484-2555, 6828-6979, 13517. EnemySpecialAttackManager:Radial Heal 0-108, EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 16051-16161, 16460-16709",
+					"Code: Undead_CryptTarge:Damage From Player Arrow 179-662. Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 2626-2719, 14229-14253, 14896."
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Aim around the shield",
+				"detail": "Arrows that hit the shield drain guard instead of health. Its healing spell can refill guard.",
+				"evidence": [
+					"Code: Undead_CryptTarge:Damage From Player Arrow 179-662",
+					"Code: Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge 2626-2719, 14229-14253, 14896"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:Radial Heal",
+				"977ef64a60a0"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_CryptTarge:Damage From Player Arrow",
+				"72926655145a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_CryptTarge:ExecuteUbergraph_Undead_CryptTarge",
+				"08dd0ac85dc1"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_KnowledgeBearer.Undead_KnowledgeBearer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Launching Kick",
+				"damage": "25",
+				"reach": "Within 5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 15, 3866-3889, 15652-15691, 16798, 19734"
+				]
+			},
+			{
+				"name": "Sword Swipe",
+				"damage": "75",
+				"reach": "5 to 7.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 3930-3953, 15017-15071, 16798, 17440"
+				]
+			},
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "5 to 7.5 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 1534, 10013, 10331-10354, 13200-13312, 13768, 14627"
+				]
+			},
+			{
+				"name": "Downward Strike",
+				"damage": "150",
+				"reach": "Within 7.5 m",
+				"notes": [
+					"You cannot block the hit"
+				],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 15, 3866-3889, 15652-15691, 16798, 19734",
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 3930-3953, 15017-15071, 16798, 17440"
+				]
+			},
+			{
+				"name": "Closing Combo",
+				"damage": "25 and 50",
+				"reach": "7.5 to 15 m",
+				"notes": [
+					"Closes the gap while striking"
+				],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 3220-3361, 3994-4017, 15706-15760, 16223, 18608-19231"
+				]
+			},
+			{
+				"name": "Dash Slash",
+				"damage": "100",
+				"reach": "7.5 to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer 3220-3361, 3994-4017, 15706-15760, 16223, 18608-19231"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_KnowledgeBearer:ExecuteUbergraph_Undead_KnowledgeBearer",
+				"660b947e0aed"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Lancer.Undead_Lancer_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Undead_Lancer:ExecuteUbergraph_Undead_Lancer 2452-2662"
+				]
+			},
+			{
+				"name": "Launching Thrust",
+				"damage": "10",
+				"reach": "Within 3 m",
+				"notes": [
+					"Throws you up and back"
+				],
+				"evidence": [
+					"Code: Undead_Lancer:ExecuteUbergraph_Undead_Lancer 956, 1175, 5118-5205, 8575-8760, 10374"
+				]
+			},
+			{
+				"name": "Lance Combo",
+				"damage": "50 per hit",
+				"reach": "Within 6.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Undead_Lancer:ExecuteUbergraph_Undead_Lancer 956, 1175, 5118-5205, 8575-8760, 10374"
+				]
+			},
+			{
+				"name": "Long Lunge",
+				"damage": null,
+				"reach": "6.5 to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: Undead_Lancer:ExecuteUbergraph_Undead_Lancer 5310-5333, 9364-9815"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Shield",
+				"value": "Aim around the shield",
+				"detail": "Arrows that hit the shield drain guard instead of health.",
+				"evidence": [
+					"Code: Undead_Lancer:Damage From Player Arrow 179-662"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Lancer:Damage From Player Arrow",
+				"41e0d315aa31"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Lancer:ExecuteUbergraph_Undead_Lancer",
+				"eda0c06acb88"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Magician.Undead_Magician_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Can back away when you get close"
+				],
+				"evidence": [
+					"Code: Undead_Magician:ExecuteUbergraph_Undead_Magician 9995-10049"
+				]
+			},
+			{
+				"name": "Necromancy Bolt",
+				"damage": "50",
+				"reach": "Up to 40 m",
+				"notes": [],
+				"evidence": [
+					"Code: Undead_Magician:ExecuteUbergraph_Undead_Magician 7222-7245, 7407-7931, 11462-11555, 13136"
+				]
+			},
+			{
+				"name": "Poison Bolt",
+				"damage": "50",
+				"reach": "Up to 40 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: Undead_Magician:ExecuteUbergraph_Undead_Magician 11462-11555, 12061-12250, 13151"
+				]
+			},
+			{
+				"name": "Raise Shamblers",
+				"damage": null,
+				"reach": "Up to 40 m",
+				"notes": [
+					"Raises up to five [Shamblers](creature:shambler) near itself"
+				],
+				"evidence": [
+					"Code: Undead_Magician:ExecuteUbergraph_Undead_Magician 5241, 11462-11570, 13136-13207"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Magician:ExecuteUbergraph_Undead_Magician",
+				"5e691d7bf95b"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Neckslasher.Undead_Neckslasher_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher 5277-5365"
+				]
+			},
+			{
+				"name": "Bladed Barrage",
+				"damage": "15, then 25",
+				"reach": "Within 3 m",
+				"notes": [
+					"The finisher knocks you back"
+				],
+				"evidence": [
+					"Code: Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher 2872-2981, 7007-7030, 10554, 12437-12712"
+				]
+			},
+			{
+				"name": "Shuriken Barrage",
+				"damage": "2 × 50",
+				"reach": "3 to 12 m",
+				"notes": [
+					"Can follow up with a 15-damage strike"
+				],
+				"evidence": [
+					"Code: Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher 3070, 3468-3557, 7071-7094, 11414-11453, 13221-13386"
+				]
+			},
+			{
+				"name": "Poison Strike",
+				"damage": "75",
+				"reach": "3 to 12 m",
+				"notes": [
+					"Poisons you"
+				],
+				"evidence": [
+					"Code: Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher 11125-11314, 11414-11973"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher",
+				"0d00b02773ce"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Paladin.Undead_Paladin_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Sword Slam",
+				"damage": "50",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"You can block the hit"
+				],
+				"evidence": [
+					"Code: Undead_Paladin:ExecuteUbergraph_Undead_Paladin 8990-9013, 13965-13985, 14423, 14977"
+				]
+			},
+			{
+				"name": "Launching Slash",
+				"damage": "40",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you back",
+					"You cannot block the hit"
+				],
+				"evidence": [
+					"Code: Undead_Paladin:ExecuteUbergraph_Undead_Paladin 8990-9013, 13965-13985, 14423, 14977"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Regenerating shield",
+				"value": "Stand in the marked circle to dispel it",
+				"detail": "Its shield keeps refilling until you dispel it.",
+				"evidence": [
+					"Code: Undead_Paladin:ExecuteUbergraph_Undead_Paladin 1948-2024, 2449-2812, 3462-3538, 13147-13210, 15119-15171, 15259-15681, 15718-15781."
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Paladin:ExecuteUbergraph_Undead_Paladin",
+				"d30a4cc128e1"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Scriptkeeper.Undead_Scriptkeeper_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Undead_Scriptkeeper:ExecuteUbergraph_Undead_Scriptkeeper 1519, 6020, 7604-7627, 10459-10571, 10729, 11312"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Scriptkeeper:ExecuteUbergraph_Undead_Scriptkeeper",
+				"e0977623e18d"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Shambler.Undead_Shambler_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Undead_Shambler:ExecuteUbergraph_Undead_Shambler 1519, 6066, 7437-7460, 9027-9139, 9792, 11021"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Shambler:ExecuteUbergraph_Undead_Shambler",
+				"7031b12dfcd5"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Walker.Undead_Walker_C",
+		"ordinaryHit": "damage",
+		"attacks": [
+			{
+				"name": "Grab and Bite",
+				"damage": "15",
+				"reach": "Within 6 m",
+				"notes": [
+					"Grabs you before biting"
+				],
+				"evidence": [
+					"Code: Undead_Walker:ExecuteUbergraph_Undead_Walker 1519, 6066, 7437-7460, 9027-9139, 9792, 11021"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T22-23-24-810Z-creature-attacks-b: six ordinary level-4 hits dealt the level-scaled Damage of 29, not DamageMelee of 200.",
+			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemyLevelManager:Set Stat Multiplier",
+				"c2e996dea715"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Undead_Walker:ExecuteUbergraph_Undead_Walker",
+				"9f2b86088c29"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/UndeadArcher.UndeadArcher_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Arcing Arrow",
+				"damage": "Scales with level",
+				"reach": null,
+				"notes": [
+					"Can knock you off your mount"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
+					"Code: UndeadArcher:ExecuteUbergraph_UndeadArcher 228-712"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UndeadArcher:ExecuteUbergraph_UndeadArcher",
+				"77ada592085c"
+			],
+			[
+				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
+				"35f58bb2737e"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/UndeadCrossbowman.UndeadCrossbowman_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Bone Bolt",
+				"damage": "50",
+				"reach": "6 to 45 m",
+				"notes": [
+					"Needs a clear shot"
+				],
+				"evidence": [
+					"Code: UndeadCrossbowman:ExecuteUbergraph_UndeadCrossbowman 2021, 4905-4992, 6885"
+				]
+			},
+			{
+				"name": "Retreat",
+				"damage": null,
+				"reach": "Within 6 m",
+				"notes": [
+					"Backs away rather than shooting"
+				],
+				"evidence": [
+					"Code: UndeadCrossbowman:ExecuteUbergraph_UndeadCrossbowman 5033-5056. UndeadCrossbowman:Flee 0"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UndeadCrossbowman:ExecuteUbergraph_UndeadCrossbowman",
+				"c8e22c4501f8"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UndeadCrossbowman:Flee",
+				"5d8d02f7e138"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/UndeadTrollBellkeeper.UndeadTrollBellkeeper_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Staggering Kick",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"Staggers you if you do not block"
+				],
+				"evidence": [
+					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 10410-10523"
+				]
+			},
+			{
+				"name": "Bell Strike",
+				"damage": "50 per hit",
+				"reach": "Up to 15 m",
+				"notes": [],
+				"evidence": [
+					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 406-491, 1076-1147, 1707-1778, 5063-5105, 11598-11669"
+				]
+			},
+			{
+				"name": "Cursed Ground",
+				"damage": null,
+				"reach": "At range",
+				"notes": [
+					"Raises [Shamblers](creature:shambler) from cursed ground"
+				],
+				"evidence": [
+					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 7934, 8019-8076, 8267-8643, 8756"
+				]
+			},
+			{
+				"name": "Self-Heal",
+				"damage": null,
+				"reach": "When hurt",
+				"notes": [
+					"Can restore 100 health"
+				],
+				"evidence": [
+					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 491, 5591-5866"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Lanterns",
+				"value": "Break a lantern to stun it",
+				"detail": "Each lantern has 250 health. Breaking one also damages the Bellkeeper.",
+				"evidence": [
+					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 15121-15154, 15204-16965, 17429-18092, 18093-18463, 18468-18743."
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper",
+				"773accb3fd78"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/UndeadZombie_Wandering.UndeadZombie_Wandering_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Bone Throw",
+				"damage": "50",
+				"reach": "3.5 to 35 m",
+				"notes": [],
+				"evidence": [
+					"Code: UndeadZombie_Wandering:ExecuteUbergraph_UndeadZombie_Wandering 1383-1420, 1825, 4709-4746, 5536-5559. Enemy_Bone_Projectile:ExecuteUbergraph_Enemy_Bone_Projectile 946"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UndeadZombie_Wandering:ExecuteUbergraph_UndeadZombie_Wandering",
+				"b91db0054430"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/Enemy_Bone_Projectile:ExecuteUbergraph_Enemy_Bone_Projectile",
+				"c78b6c1a1852"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/UneadZombie_Sprinter.UneadZombie_Sprinter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Tracking Vomit",
+				"damage": null,
+				"reach": "Within 7.5 m",
+				"notes": [
+					"Turns to track you before vomiting"
+				],
+				"evidence": [
+					"Code: UneadZombie_Sprinter:ExecuteUbergraph_UneadZombie_Sprinter 663-819, 1441-1748, 2453, 3821-3911, 4943-4966"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/UneadZombie_Sprinter:ExecuteUbergraph_UneadZombie_Sprinter",
+				"3752d6c49c39"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/VampireHunter.VampireHunter_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Rifle Shot",
+				"damage": null,
+				"reach": "10 to 175 m",
+				"notes": [
+					"Fires a bullet that can curve toward its target"
+				],
+				"evidence": [
+					"Code: VampireHunter:ExecuteUbergraph_VampireHunter 713-918, 3907, 4001-4383, 5153, 6902-6958, EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 1492",
+					"Code: EnemyBullet_Projectile:FindClosestTarget 16-49, 604-720, 1030-1384, EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 15-98, 1492, 2301-2370, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record",
+					"Code: VampireHunter:ExecuteUbergraph_VampireHunter 713-1015. EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile 1492"
+				]
+			},
+			{
+				"name": "Grenade",
+				"damage": "100",
+				"reach": "At range",
+				"notes": [
+					"Lands near you and explodes after 1.5 s within a 5 m radius"
+				],
+				"evidence": [
+					"Code: VampireHunter:ExecuteUbergraph_VampireHunter 2218-2494, 2959-3155, 7551-7582, 8359. Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy 1347-1504"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/VampireHunter:ExecuteUbergraph_VampireHunter",
+				"5b8d16248d4b"
+			],
+			[
+				"/Game/Blueprints/Grenade_Base_ENemy:ExecuteUbergraph_Grenade_Base_ENemy",
+				"bfd48bef512d"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:ExecuteUbergraph_EnemyBullet_Projectile",
+				"a32047105f18"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/EnemyBullet_Projectile:FindClosestTarget",
+				"bfeb0a06a24a"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/VampireLord.VampireLord_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Claw Swipe",
+				"damage": "75",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Throws you back"
+				],
+				"evidence": [
+					"Code: VampireLord:ExecuteUbergraph_VampireLord 4651-4662, 5816-5839, 11843-11956, 12455, 13062, 13617"
+				]
+			},
+			{
+				"name": "Grab and Bite",
+				"damage": "25",
+				"reach": "Within 3.5 m",
+				"notes": [
+					"Grabs you and drops you to the ground after biting"
+				],
+				"evidence": [
+					"Code: VampireLord:Check if Player is being bit already 0-535. VampireLord:ExecuteUbergraph_VampireLord 157, 627-698, 4232, 8039-8141, 10802, 11961-12400"
+				]
+			},
+			{
+				"name": "Homing Bolt",
+				"damage": "20",
+				"reach": "3.5 to 12.5 m",
+				"notes": [
+					"Can curve toward its target"
+				],
+				"evidence": [
+					"Code: VampireLord:ExecuteUbergraph_VampireLord 3284-3634, 5880-5903, 13814-14292. BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 1242-1310",
+					"Code: BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget 16-49, 604-720, 1030-1384, BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO 780-1161, 1242-1310, BP_GAP_UnrealProjectile:UserConstructionScript 0 and class record"
+				]
+			},
+			{
+				"name": "Teleport",
+				"damage": null,
+				"reach": "At range or when hurt",
+				"notes": [
+					"Can teleport after raising its arms and striking downward",
+					"Teleports at three-quarters health"
+				],
+				"evidence": [
+					"Code: VampireLord:ExecuteUbergraph_VampireLord 1235-1422, 5683-5770, 13829-13854, 14347-14809, 14938-15457, 16445. EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager 46655-47193"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager",
+				"8d47ae7e146a"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/VampireLord:Check if Player is being bit already",
+				"76ff3a30561f"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/VampireLord:ExecuteUbergraph_VampireLord",
+				"e1a6f842a0d1"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:ExecuteUbergraph_BP_Projectile_WaterBall01GreenENEMYNECRO",
+				"8a2bff358764"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
+				"ef672d6e2f90"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Warp_Husk.Warp_Husk_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Scream",
+				"damage": null,
+				"reach": "Up to 12.5 m",
+				"notes": [],
+				"evidence": [
+					"Code: Warp_Husk:ExecuteUbergraph_Warp_Husk 3139-3218, 4002-4089, 5609-6235, 7130, 7464"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Warp_Husk:ExecuteUbergraph_Warp_Husk",
+				"5f391c2ff567"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/WarpbowHelot.WarpbowHelot_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Retreat Kick",
+				"damage": "15",
+				"reach": "Within 2.5 m",
+				"notes": [
+					"Staggers you"
+				],
+				"evidence": [
+					"Code: WarpbowHelot:ExecuteUbergraph_WarpbowHelot 1575",
+					"Code: FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2 462626-462842"
+				]
+			},
+			{
+				"name": "Bow Shot",
+				"damage": null,
+				"reach": "11 to 75 m",
+				"notes": [
+					"An arcing arrow can knock you off your mount"
+				],
+				"evidence": [
+					"Code: WarpbowHelot:ExecuteUbergraph_WarpbowHelot 2051-2137, 3957, 7240-7319, 13524-14096, 18044, 19539",
+					"Code: EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate 711-867, 2453-3519, 3690-3785, 4092-4171 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/WarpbowHelot:ExecuteUbergraph_WarpbowHelot",
+				"f74578caa39e"
+			],
+			[
+				"/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:ExecuteUbergraph_FirstPersonCharacter2",
+				"a70e1516bfd7"
+			],
+			[
+				"/Game/EnemyArrow_Accurate:ExecuteUbergraph_EnemyArrow_Accurate",
+				"9de20734c942"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/WildWolf.WildWolf_C",
+		"ordinaryHit": "damage",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"evidence": [
+			"Run 2026-11-28T20-33-31-817Z-creature-hits: ordinary left bites each dealt 50.75 at level 4.",
+			"Run 2026-11-28T20-40-36-547Z-creature-hits-wolf-retry: both ordinary bite variants dealt the level-scaled Damage of 50.75, not DamageMelee of 35.",
+			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the front bite also did 50.75 at level 4.",
+			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330",
+			"Code: Goblin_Base:ExecuteUbergraph_Goblin_Base 130094-130184, 130429-130856, 131070-131521"
+		],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/EnemyLevelManager:Set Stat Multiplier",
+				"c2e996dea715"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ExecuteUbergraph_Goblin_Base",
+				"32b59417cb15"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/WormMonster.WormMonster_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Burrowing Strike",
+				"damage": "15",
+				"reach": "On contact",
+				"notes": [
+					"A block can fail if you are low on stamina"
+				],
+				"evidence": [
+					"Code: WormMonster:Go Underground__UpdateFunc 0. WormMonster:ExecuteUbergraph_WormMonster 3286-3795"
+				]
+			},
+			{
+				"name": "Arcing Shot",
+				"damage": "50 on contact",
+				"reach": "At range",
+				"notes": [
+					"The ball bursts on impact"
+				],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: BP_Projectile_WaterBall01Green_ENEMY1:ExecuteUbergraph_BP_Projectile_WaterBall01Green_ENEMY1 55-449, 683-981, BP_GAP_UnrealProjectile:UserConstructionScript 0, GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY 20-63, 1081-1175 and both class records"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/WormMonster:ExecuteUbergraph_WormMonster",
+				"e5533c0ba4be"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/WormMonster:Go Underground__UpdateFunc",
+				"8c5c6c946792"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:UserConstructionScript",
+				"2cbad6c5cbb8"
+			],
+			[
+				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01Green_ENEMY1:ExecuteUbergraph_BP_Projectile_WaterBall01Green_ENEMY1",
+				"538e829c3fbf"
+			],
+			[
+				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
+				"697743d6f96f"
+			]
+		]
+	},
+	{
+		"class": "/Game/EnemyUnits/UndeadHeavySoldier1.UndeadHeavySoldier1_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Dropped Weapon",
+				"damage": null,
+				"reach": "Where it dies",
+				"notes": [
+					"Leaves its weapon on the ground"
+				],
+				"evidence": [
+					"Code: UndeadHeavySoldier1:ExecuteUbergraph_UndeadHeavySoldier1 817-1146"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/EnemyUnits/UndeadHeavySoldier1:ExecuteUbergraph_UndeadHeavySoldier1",
+				"8f89ffe2b37b"
+			]
+		]
+	},
+	{
+		"class": "/Game/RockElemental_Child.RockElemental_Child_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Ground Strikes",
+				"damage": "75 per hit",
+				"reach": "At range",
+				"notes": [],
+				"evidence": [
+					"Code: RockElemental:ExecuteUbergraph_RockElemental 1464. RockElemental_Child:ExecuteUbergraph_RockElemental_Child 10413-10526",
+					"Code: RockElemental:ExecuteUbergraph_RockElemental 1464. GroundAttacks_Enemy:ExecuteUbergraph_GroundAttacks_Enemy 1876-2019, 2554-2697, 3232-3375, 3910-4053, 4588-4731, 5266-5409"
+				]
+			},
+			{
+				"name": "Upward Jolt",
+				"damage": "10",
+				"reach": "Nearby",
+				"notes": [
+					"Throws you upward"
+				],
+				"evidence": [
+					"Code: RockElemental:ExecuteUbergraph_RockElemental 1464. RockElemental_Child:ExecuteUbergraph_RockElemental_Child 10413-10526"
+				]
+			},
+			{
+				"name": "Boulder Throw",
+				"damage": "150",
+				"reach": null,
+				"notes": [],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: /Game/RockElemental:ExecuteUbergraph_RockElemental 233-435, 674-887",
+					"Code: Preset_PhysicsObject_Boulder1:ExecuteUbergraph_Preset_PhysicsObject_Boulder1 478-617, 760-835 and class record"
+				]
+			}
+		],
+		"defences": [
+			{
+				"label": "Foot weak spots",
+				"value": "Break both feet first",
+				"detail": "Each foot has 300 health. Hit its feet with melee or arrows before aiming for its body.",
+				"evidence": [
+					"Code: RockElemental_Child:Damage From Player Arrow 0-430",
+					"Code: RockElemental_Child:Damage From Player Melee 0-337, 488-927, 1165-1278, 4237-4283",
+					"Code: RockElemental_Child:ExecuteUbergraph_RockElemental_Child 1015-1333, 4848-4925, 5323-5641, 7053-7148, 7413-7731, 8809-8904, 9715-9792"
+				]
+			}
+		],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GroundAttacks_Enemy:ExecuteUbergraph_GroundAttacks_Enemy",
+				"fb4de126987a"
+			],
+			[
+				"/Game/Blueprints/Preset_PhysicsObject_Boulder1:ExecuteUbergraph_Preset_PhysicsObject_Boulder1",
+				"135517851a70"
+			],
+			[
+				"/Game/RockElemental_Child:Damage From Player Arrow",
+				"0e762edb48d7"
+			],
+			[
+				"/Game/RockElemental_Child:Damage From Player Melee",
+				"e33b2712cedf"
+			],
+			[
+				"/Game/RockElemental_Child:ExecuteUbergraph_RockElemental_Child",
+				"0e5795967165"
+			],
+			[
+				"/Game/RockElemental:ExecuteUbergraph_RockElemental",
+				"3ef4eb6bc7ed"
+			]
+		]
+	},
+	{
+		"class": "/Game/RockElemental.RockElemental_C",
+		"ordinaryHit": "unknown",
+		"attacks": [
+			{
+				"name": "Ground Strikes",
+				"damage": "75 per hit",
+				"reach": "At range",
+				"notes": [],
+				"evidence": [
+					"Code: RockElemental:ExecuteUbergraph_RockElemental 1464. GroundAttacks_Enemy:ExecuteUbergraph_GroundAttacks_Enemy 1876-2019, 2554-2697, 3232-3375, 3910-4053, 4588-4731, 5266-5409"
+				]
+			},
+			{
+				"name": "Boulder Throw",
+				"damage": "150",
+				"reach": null,
+				"notes": [],
+				"evidence": [
+					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
+					"Code: /Game/RockElemental:ExecuteUbergraph_RockElemental 233-435, 674-887",
+					"Code: Preset_PhysicsObject_Boulder1:ExecuteUbergraph_Preset_PhysicsObject_Boulder1 478-617, 760-835 and class record"
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/BP_NPC_Base:PerformRangedAttack",
+				"f605efd27799"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GroundAttacks_Enemy:ExecuteUbergraph_GroundAttacks_Enemy",
+				"fb4de126987a"
+			],
+			[
+				"/Game/Blueprints/Preset_PhysicsObject_Boulder1:ExecuteUbergraph_Preset_PhysicsObject_Boulder1",
+				"135517851a70"
+			],
+			[
+				"/Game/RockElemental:ExecuteUbergraph_RockElemental",
+				"3ef4eb6bc7ed"
+			]
+		]
+	}
+]

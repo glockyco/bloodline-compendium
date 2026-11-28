@@ -40,5 +40,92 @@
 			"icon": null
 		}
 	],
-	"events": []
+	"events": [],
+	"fight": {
+		"variants": [
+			{
+				"classes": 1,
+				"places": [
+					{
+						"kind": "place",
+						"key": "Place:Glass Reach",
+						"name": "Glass Reach",
+						"slug": "glass-reach",
+						"icon": null
+					}
+				],
+				"events": [],
+				"levels": {
+					"base": 2,
+					"weights": [
+						[-1, 10],
+						[0, 30],
+						[1, 10]
+					],
+					"rows": [
+						{ "level": 3, "health": 125, "experience": 13, "gold": 7, "damage": 23 },
+						{ "level": 4, "health": 130, "experience": 14.5, "gold": 7, "damage": 25.38 },
+						{ "level": 5, "health": 135, "experience": 16, "gold": 8, "damage": 28 }
+					]
+				},
+				"armor": 120,
+				"guard": null,
+				"ordinaryHit": "damage",
+				"attacks": [
+					{
+						"name": "Thorn Lash",
+						"damage": "40, then 5 a second",
+						"reach": "Within 4\u00a0m",
+						"notes": [
+							"Lands 0.5 s after it rears",
+							"Tears a worn [Mosswoven Coat](item:mosswoven-coat)"
+						]
+					}
+				],
+				"defences": {
+					"blockChance": 10,
+					"guardBlocks": false,
+					"staggerChance": 50,
+					"knockdown": {
+						"force": 60,
+						"ragdoll": true,
+						"by": [
+							{
+								"kind": "skill",
+								"key": "/Invented/Skills/CinderFlick",
+								"name": "Cinder Flick",
+								"slug": "cinder-flick",
+								"icon": "cinderpear"
+							}
+						],
+						"notBy": [
+							{
+								"kind": "item",
+								"key": "/Invented/Items/Lanternedge",
+								"name": "Lanternedge",
+								"slug": "lanternedge",
+								"icon": "lanternedge"
+							}
+						]
+					},
+					"dismember": false,
+					"execute": true,
+					"disarmChance": null,
+					"critSockets": "unknown",
+					"resists": ["Pyromancy"],
+					"weaknesses": [],
+					"own": [{ "label": "Bark Plates", "value": "Break both arms first", "detail": null }]
+				},
+				"behaviour": {
+					"attacks": true,
+					"notice": { "distance": 2500, "sight": true },
+					"flees": false,
+					"climbs": false,
+					"kicksObjects": true,
+					"moves": "foot"
+				},
+				"quests": [{ "name": "Clear the Reach", "objective": "ClearReach" }]
+			}
+		]
+	}
 }

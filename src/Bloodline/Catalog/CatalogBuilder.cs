@@ -158,7 +158,23 @@ internal static class CatalogBuilder
             GatheringMechanism.Spots(context),
             records.HarvestPresets
         );
-        var creatures = CreatureProducer.Produce(items.Items);
+        // Keep the source class before names are merged in the graph.
+        var creatures = CreatureProducer.Produce(
+            items.Items,
+            context,
+            candidates
+                .Select(candidate => candidate.Source.Entity)
+                .Where(entity => entity.Kind == EntityKind.Creature && entity.Key is not null)
+                .ToLookup(
+                    entity => entity.Name,
+                    entity => entity.Key!.Split('#')[0],
+                    StringComparer.Ordinal
+                ),
+            coverage,
+            path =>
+                skills.References.GetValueOrDefault(path)
+                ?? prepared.Grouped.References.GetValueOrDefault(path)
+        );
         var placePages = PlaceProducer.Produce(
             items.Items,
             graphResult
@@ -230,15 +246,17 @@ internal static class CatalogBuilder
                     .. skills.Skills.Select(skill =>
                         EntityVersions.Reference(skill, EntityKind.Skill)
                     ),
+                    .. creatures.Pages.Select(page => WorldSourceData.Creature(page.Name)),
+                    .. placePages.Pages.Select(page => WorldSourceData.Place(page.Name)),
                 ],
                 overviews,
-                [
-                    .. items.Items.SelectMany(item =>
+                items
+                    .Items.SelectMany(item =>
                         item.Sources.SelectMany(source =>
                             source.Triggers.Select(trigger => ("A source of " + item.Name, trigger))
                         )
-                    ),
-                ]
+                    )
+                    .Concat(creatures.LinkedTexts)
             ),
             Skills = skills,
         };
@@ -290,7 +308,7 @@ internal static class CatalogBuilder
         CatalogRecords records,
         IReadOnlyList<EntityReference> entities,
         IReadOnlyList<EntityReference> overviews,
-        IReadOnlyList<(string Owner, string Text)> triggers
+        IEnumerable<(string Owner, string Text)> texts
     )
     {
         var targets = LinkedText.Targets([.. entities, .. overviews]);
@@ -298,7 +316,7 @@ internal static class CatalogBuilder
         foreach (var (target, reference) in KnownIssues.Links(records.Issues, targets))
             used[target] = reference;
         MechanicProducer.Links(records.Mechanics, targets, used);
-        foreach (var (owner, text) in triggers)
+        foreach (var (owner, text) in texts)
             LinkedText.Resolve(owner, text, targets, used);
         foreach (var overview in overviews)
             used[LinkedText.Target(overview)] = overview;

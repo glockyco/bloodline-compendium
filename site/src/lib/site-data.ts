@@ -55,6 +55,11 @@ export type SourceEventKind = "worldMap" | "calendar";
 export type OddsEvent = "container" | "lootSpot" | "kill" | "delivery" | "use" | "catch" | "pick" | "chiselstone";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureOrdinaryHit".
+ */
+export type CreatureOrdinaryHit = "unknown" | "damage" | "none";
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "RelationDirection".
  */
 export type RelationDirection = "outgoing" | "incoming";
@@ -292,6 +297,7 @@ export interface WeaponFamily {
 export interface CreaturePage {
   drops: CreatureDrop[];
   events: SourceEvent[];
+  fight: CreatureFight | null;
   key: string;
   kind: EntityKind;
   name: string;
@@ -360,6 +366,135 @@ export interface Odds {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureFight".
+ */
+export interface CreatureFight {
+  variants: CreatureVariant[];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureVariant".
+ */
+export interface CreatureVariant {
+  armor: number | null;
+  attacks: CreatureAttack[];
+  behaviour: CreatureBehaviour;
+  classes: number;
+  defences: CreatureDefences;
+  events: SourceEvent[];
+  guard: number | null;
+  levels: CreatureLevels | null;
+  ordinaryHit: CreatureOrdinaryHit;
+  places: EntityReference[];
+  quests: CreatureQuest[];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureAttack".
+ */
+export interface CreatureAttack {
+  damage: string | null;
+  name: string;
+  notes: string[];
+  reach: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureBehaviour".
+ */
+export interface CreatureBehaviour {
+  attacks: boolean | null;
+  climbs: boolean | null;
+  flees: boolean | null;
+  kicksObjects: boolean | null;
+  moves: "foot" | "flies" | "rides" | "animal" | null;
+  notice: CreatureNotice | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureNotice".
+ */
+export interface CreatureNotice {
+  distance: number;
+  sight: boolean;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureDefences".
+ */
+export interface CreatureDefences {
+  blockChance: number | null;
+  critSockets: "none" | "human" | "own" | "unknown" | null;
+  disarmChance: number | null;
+  dismember: boolean | null;
+  execute: boolean | null;
+  guardBlocks: boolean | null;
+  knockdown: CreatureKnockdown | null;
+  own: CreatureOwnDefence[];
+  resists: string[] | null;
+  staggerChance: number | null;
+  weaknesses: string[] | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureKnockdown".
+ */
+export interface CreatureKnockdown {
+  by: EntityReference[];
+  force: number;
+  notBy: EntityReference[];
+  ragdoll: boolean;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureOwnDefence".
+ */
+export interface CreatureOwnDefence {
+  detail: string | null;
+  label: string;
+  value: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureLevels".
+ */
+export interface CreatureLevels {
+  base: number;
+  rows: CreatureLevel[];
+  weights: number[][];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureLevel".
+ */
+export interface CreatureLevel {
+  damage: number | null;
+  experience: number;
+  gold: number;
+  health: number;
+  level: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreatureQuest".
+ */
+export interface CreatureQuest {
+  name: string;
+  objective: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureIndex".
  */
 export interface CreatureIndex {
@@ -372,6 +507,7 @@ export interface CreatureIndex {
  */
 export interface CreatureSummary {
   drops: number;
+  fight: CreatureFight | null;
   key: string;
   name: string;
   places: number;
