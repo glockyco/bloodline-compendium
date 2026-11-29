@@ -1,38 +1,35 @@
 ---
 name: game-issues
-description: Decide who owns a disagreement between the catalog, the game's code and the running game, record reproduced game defects in issues/known-issues.json, recheck them after a game update, and draft reports for the game's developer. Use when a tooltip, a fact or an observation disagrees with another, when Coverage lists a tooltip difference, after a game update, or before reporting a defect.
+description: Triage disagreements between the catalog, game code and the running game. Use for tooltip differences, reproduced game defects, rechecks after updates or reports to the game's developer.
 ---
 
 # Game issues
 
-A known issue is a defect in The Bloodline itself that a lab run reproduced. The registry `issues/known-issues.json` holds every entry. `issues/known-issues.schema.json` is generated from `KnownIssue` in `src/Bloodline/SiteData/SiteDataModel.cs` by `bun run types`. The catalog publishes the entries as `issues.json`, notes them on the item pages whose shown values they affect, and the site lists them on its Known Issues page.
-
 ## Who owns a disagreement
 
-Decide the owner before recording anything, as the `verification/game-claims` spec requires:
+Assign responsibility before recording the finding. See [game claims](../../../openspec/specs/verification/game-claims/spec.md) for the contract.
 
-| Finding | Owner | Where it goes |
-| --- | --- | --- |
-| The catalog publishes a value that the game does not apply | The catalog | A fix where the catalog produces the value, with a regression test on invented data |
-| A tool misreads behaviour that is correct | The tool | A fix in the tool |
-| The game contradicts its own code, data or interface, reproduced in a lab run | The game | An entry in `issues/known-issues.json` |
-| Code suggests a defect that no run has reproduced | Open | An open question in the change's design, not an entry |
-| No cause is known | Open | Coverage, which lists tooltip differences without a cause by itself |
+| Finding | Action |
+| --- | --- |
+| The catalog publishes a value the game does not apply | Fix the producer and add a regression test on invented data. |
+| A tool misreads correct behaviour | Fix the tool. |
+| A lab run shows the game contradicting its own code, data or interface | Add a game issue to `issues/known-issues.json`. |
+| Code suggests a defect no run has reproduced | Record an open question in the change's design. |
+| The cause is unknown | Use the catalog's maintainer report. It lists unexplained tooltip differences without a manual entry. |
 
-Item pages always show the value the game applies. A tooltip that shows another value is a known issue, not the fact.
+Keep the applied value on the item page. If the different tooltip value is a reproduced defect, note it separately.
 
 ## Add an entry
 
-1. Observe every claim the entry makes in the running game on the build it names, as the [runtime-checks skill](../runtime-checks/SKILL.md) describes under "What an observation must show". Every item the entry notes needs its own observation, because a condition in the data can include items that behave correctly. A script that checks them all in one run, such as `tools/runtime/checks/noted-armor.mjs`, keeps that cheap. Add the steps to `tools/runtime/checks/issues.sh`, so a recheck repeats them.
-2. Write the entry. `effect` and `workaround` speak to players and come first. `steps` are what a player can do without mods, each with what they should see. `observed` states what the runs showed. `cause` is derived from the game's code and data, and `citations` name the functions as `package:function`, as `records/code/index.json` lists them. `builds` lists the Steam builds the runs used. A new entry has `"report": "notReported"` and `"reportUrl": null`.
-3. Make the catalog note the affected pages. A tooltip cause in `src/Bloodline/Catalog/TooltipCheck.cs` marked as an issue notes every page where its difference concerns a shown value. Other defects need a detector in `src/Bloodline/Catalog/KnownIssues.cs` that lists only items a run observed.
-4. Run `catalog` and check the notes on the Known Issues page and on an affected item. The catalog fails when a note or tooltip cause names an entry that does not exist, and when an entry cites a function that the build's code index lacks or did not parse completely.
-5. Name the runs that reproduced the defect in the commit body, not in the entry.
+1. Observe each claim and every entity the issue notes on the build it names. A matching data condition can also include entities that behave correctly. Follow [runtime-checks](../runtime-checks/SKILL.md) for what counts as an observation. A batch check such as `tools/runtime/checks/noted-armor.mjs` can cover many entities in one run. Add the reproduction to `tools/runtime/checks/issues.sh` so it is repeated after updates.
+2. Use `KnownIssue` in [`SiteDataModel.cs`](../../../src/Bloodline/SiteData/SiteDataModel.cs) for fields and the [known issues spec](../../../openspec/specs/site/known-issues/spec.md) for player-facing content. Follow `compare-options` for that wording. Use each build's `records/code/index.json` for citations. Start with `"report": "notReported"` and `"reportUrl": null`.
+3. For item tooltip defects, see [`TooltipCheck.cs`](../../../src/Bloodline/Catalog/TooltipCheck.cs) and `KnownIssues.Attach`. Add a detector in [`KnownIssues.cs`](../../../src/Bloodline/Catalog/KnownIssues.cs) for other item defects. For kinds using `KnownIssues.RegistryNotes`, key the notes by entity in the registry.
+4. Run `catalog` and verify the entry on Known Issues and an affected page. Missing issue references and invalid function citations are catalog errors. Name the reproducing runs in the commit body, not the entry.
 
 ## Recheck after a game update
 
-After extracting and cataloging a new build, run the tooltip sweep and every check in `tools/runtime/checks/` once on the new build. Add the build to the `builds` of each entry whose result did not change. Look into every result that changed: remove the entry together with its tooltip cause or detector when the defect is gone, and repeat the check when its result can vary. Coverage then lists any tooltip difference that is left.
+After extracting and cataloging the new build, run the tooltip sweep and repeat the [runtime checks](../runtime-checks/SKILL.md#checks). Add the build to `builds` for defects that still reproduce. Investigate changed results, repeating variable checks as needed. Remove a fixed issue together with its notes, tooltip cause or detector. Review the new catalog's maintainer report for unexplained differences.
 
 ## Report to the developer
 
-`bun scripts/issue-report.mjs <issue-id>` prints a report for the game's Discord from the entry. Without an ID it prints every entry that is not reported yet. Ask before posting a report. After posting, set `report` to `reported` and `reportUrl` to the message link.
+Use [`scripts/issue-report.mjs`](../../../scripts/issue-report.mjs) to draft the Discord report. Follow the posting approval rule in [AGENTS.md](../../../AGENTS.md). After posting, set `report` to `reported` and `reportUrl` to the message link.

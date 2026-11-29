@@ -1,0 +1,3 @@
+# Keep trial expectations out of searches, so an agent under trial cannot find them by grepping for its task.
+# Open these files by path to run or change the trials.
+/.agent/trials/

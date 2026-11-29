@@ -1,25 +1,25 @@
 ---
 name: page-design
-description: Design or change what a page, section, card, tooltip or preview of The Bloodline Compendium shows and how it is laid out. Use before writing site code for any visible change, to decide whether it applies an approved pattern, chooses within one or needs research and options first, and again when an answer rejects a design.
+description: Classify a visible change to The Bloodline Compendium before writing site code. Apply an approved design, compare choices within one or research and compare a new design. Use again when feedback reopens a design.
 ---
 
 # Page design
 
-How much process a visible change needs depends on how much of it is already decided. Work that out first from what you can check in the repository, and say it in one line before you start, with what the case means and the fact it rests on, such as "Explore, research and options first: the site has no approved way to picture a creature." The line lets the owner correct the amount of work before any of it is spent.
+Before starting, state the case, what it requires and the fact that decides it. For example: "Explore, research and options first: the site has no approved way to picture a creature." This makes the scope clear before work starts.
 
 | Case | It holds when | What to do |
 | --- | --- | --- |
-| Apply | Nothing is left to choose. The owner named the exact change, such as "put this section above that one", or an approved pattern covers this exact thing and you can name it: a requirement in `openspec/`, an accepted comparison in `artifacts/design/process/trial/`, or a component that other pages use for the same job. | Build it with the existing parts. No board and no comparison. Inspect the page at both widths, have `visual-review` compare it with its siblings, and commit. |
-| Choose | The way to show the thing is settled and a choice inside it is open: a wording, a label, an order, a count, or which of two forms the site already uses. A goal from the owner, such as "these two should look like they belong together", is Choose, because it leaves open how. | One comparison with two or three options built from what the site already has. No board. See "Choose" below. |
-| Explore | The site shows this kind of thing for the first time, such as a new kind of page, section, card, picture, chart or control, or an answer rejected a design for it. | All four stages below, with pictures of things that have a look before any option, every surface where the kind appears, and a sign-off before deploying. |
+| Apply | Nothing is left to choose. The request specifies the change, or a spec, an accepted comparison in `artifacts/design/process/trial/` or a shared component already settles it. This includes defects a sibling or shared component already handles, such as a lone tile on the last row. | Use the existing parts. No board or comparison. Follow the browser review in [AGENTS.md](../../../AGENTS.md) and commit. |
+| Choose | The form is settled, but wording, order, count or a choice between forms the site already uses is open. "Make these sections look like they belong together" leaves that choice open. | Compare two or three options using existing forms. No board. |
+| Explore | The site shows this kind of thing for the first time, such as a new kind of page, section, card, picture, chart or control, or feedback reopens the design. | Follow all four stages. The case stays Explore after the choice, so the built design needs the sign-off in stage 4 before deployment. |
 
-When you cannot name the pattern or the earlier decision, the case is not Apply. When an option needs a form the site does not have yet, the case is not Choose. When two cases still fit, take the heavier one for something players see. A defect, such as a short last line or a wrong alignment, is Apply when a sibling page or a shared component already does it right.
+Name the exact request or precedent for Apply. If any option needs a new form, use Explore. If two cases still fit a visible change, use the more thorough one. Work that continues a comparison keeps the comparison's case, so building and fixing the chosen option of an Explore comparison ends with its sign-off.
 
-A design for a new kind of page covers every surface where things of the kind appear: their list, their page, their preview, their rows or cards on other pages, and the home page and the header menu, which lead players to what they look for. The evidence file names each surface under Surfaces, and every option shows each surface it changes.
+`compare-options` supplies the comparison rules. This skill adds the project's design evidence and review gates.
 
 ## Choose: one comparison
 
-A choice of wording alone follows `compare-options` and nothing else here. It has no evidence file, and `scripts/check-comparison.mjs` then checks only its question card and screenshots. For a choice that changes layout, build each option as stage 3 describes and write the evidence file in this short form:
+Wording alone uses `compare-options`, with no evidence file or design gate. For other choices, prepare screenshots as in stage 3 and write this short evidence file:
 
 ```markdown
 # Evidence for <decision>
@@ -44,49 +44,39 @@ Then follow stage 4.
 
 ## Explore: four stages
 
-A new design goes through four stages in this order. Each stage ends in a file, and the next stage starts from that file. No site code for the design exists before stage 3, because a design that is already built gets asked as "ship this?" and then patched answer by answer.
-
-The `compare-options` skill gives the rules of a comparison. This skill adds what this project does before and around it. A change of wording alone needs only `compare-options`.
+Work in order from board and data to brief to options to review. Site code for the design starts in stage 3, because building it sooner turns a choice into a request to approve finished work.
 
 ## 1. Board, census and pictures
 
-Start the `design-research` agent with the topic, such as "creature pages", and the questions a player brings to the page. It writes `artifacts/design/references/<topic>/board.md`: how this site, the sibling compendiums, large wikis and the game itself show the thing, each with a screenshot, then the assets the catalog has and the patterns worth an option. A topic keeps one board. When it exists, the agent extends it.
+Start `design-research` with the topic and player questions. It builds or extends the topic's [reference board](../../../.omp/agents/design-research.md). Read the board and open its screenshots when it returns.
 
-When things of the kind have a look, such as creatures, people, items and places, start producing their pictures at the same time, as `.agent/skills/runtime-checks/SKILL.md` describes for renders, because options drafted without them read as lists of facts. Options wait for the pictures. When a kind cannot have pictures, the Inventory says why.
+While it works, start pictures for kinds that have a look, such as creatures, people, items and places. Use the [runtime-checks skill](../runtime-checks/SKILL.md) for renders. Wait for pictures so options are designed around them, not built as lists of facts. If the kind cannot have pictures, explain in the Inventory.
 
-While these run, survey what the game holds for this kind of thing, so the design starts from all of it and not from the fields someone remembered. Draft nothing for the design yet.
+Survey the game data in parallel so the design starts from the whole kind, not a few familiar fields. The catalog producer names the ancestor class. Take and read its census:
 
-1. Take the census of the kind's classes:
+```sh
+bun scripts/census.mjs artifacts/<build>/records --descendants-of <class path> > artifacts/design/references/<topic>/census.md
+```
 
-   ```sh
-   bun scripts/census.mjs artifacts/<build>/records --descendants-of <class path> > artifacts/design/references/<topic>/census.md
-   ```
+Keep one census and one `data.md` per topic. Refresh the census after a game update. For non-class records such as dialogues, replace the census link with `No census: <reason>` and read ten records whole.
 
-   The class is the ancestor of every thing of this kind, which the kind's producer under `src/Bloodline/Catalog/` names. The census lists every field that differs between the classes, every setting of the game's components on them, and every function they define. Read it whole.
+Write `data.md` beside the census:
 
-2. Write `artifacts/design/references/<topic>/data.md` beside it, with one row for each thing a player could learn:
+```markdown
+# Data: <topic>
 
-   ```markdown
-   # Data: <topic>
+[Census](census.md)
 
-   [Census](census.md)
+| A player learns | Census names | Known from | On the page |
+| --- | --- | --- | --- |
+| <such as how hard its melee hits> | <fields and functions, separated by commas> | <Read: a function, Seen: a lab run, or Name only> | <Yes, Later: a task, or No: a reason> |
+```
 
-   | A player learns | Census names | Known from | On the page |
-   | --- | --- | --- | --- |
-   | <such as how hard its melee hits> | <fields and functions, separated by commas> | <Read: a function, Seen: a lab run, or Name only> | <Yes, Later: a task, or No: a reason> |
-   ```
+- Give each census function and each field that a function reads a row. Group names that tell a player the same thing. Looks, sounds and animation share a `No` row. Include unread fields whose values matter to players, such as a family tag.
+- Use `Read: <function>` after reading it with `nix develop -c python3 tools/script-view.py <package> [function]` and `Seen: <lab run>` after an observation. `Name only` cannot go on the page because names do not establish behaviour.
+- Mark page content `Yes`. Use `Later: <task number>` for work the design does not depend on, linked by task number to the active change's `tasks.md`. Use `No: <reason>` for omissions a player would accept. Read or check everything a player question asks about now, including attacks, abilities and defences when relevant. Unread code does not justify an omission.
 
-   Every function of the census and every field that a function reads goes into one row. Group names that tell a player the same thing. Looks, sounds and animation share a row with "No". A field that no function reads still gets a row when its values mean something to a player, such as a family tag.
-
-3. Fill "Known from" honestly. `Read: <function>` holds after you read the function with `nix develop -c python3 tools/script-view.py <package> [function]`, which the README describes. `Seen: <lab run>` holds after a lab run showed it. Everything else is `Name only`, and a row known by name only never goes on the page, because a name is intent and not behaviour.
-
-4. Fill "On the page". `Yes` means the page of this kind shows it. `Later: <task number>` is for what needs work the design does not depend on, such as renders, and names its task in the active change's `tasks.md`. `No: <reason>` gives a reason a player would accept. Unread code is never a reason for `Later` or `No`: read or check now whatever a player question asks about, such as attacks, abilities and defences on a creature page.
-
-5. Run `bun scripts/check-comparison.mjs --data <data.md>` and fill every gap it prints.
-
-A topic keeps one census and one data file. Take the census again after a game update. A kind whose records are not classes, such as dialogues, has no census: start `data.md` with a line "No census: <reason>" and fill its rows from ten of its records read whole.
-
-When the agent returns, read the board and open every screenshot yourself.
+Run `bun scripts/check-comparison.mjs --data <data.md>` and fix every gap.
 
 ## 2. Brief
 
@@ -135,30 +125,32 @@ Case: Explore. <why nothing approved covers this, or the answer that rejected th
 - <a decision in `openspec/` or an earlier comparison that applies, and what transfers>
 ```
 
-The inventory lists everything the board's pages show for this kind of page, not only what the catalog has today. A row with "No" in the last column needs a reason a player would accept. When the reason is missing data or a missing asset, add the work to the active change's `tasks.md`, so the page gets it later. Compare it with `data.md`: what other pages show and the game holds is "Yes" in both. Surfaces lists every place a player meets things of the kind, the home page and the menu included, so that the options design all of them.
+Inventory everything comparable pages show, even what the catalog lacks. Mark a fact `Yes` in both Inventory and `data.md` if comparable pages show it and the game holds it. Give a player-relevant reason for each Inventory omission and add missing data or assets to the active change's `tasks.md` so they are not lost.
+
+List every surface players meet the kind on, including the home page and menu, so the design does not stop at the detail page.
 
 ## 3. Options
 
-Draft two to four options that differ in structure, such as a table by level, a calculator for the player's own level and a card of fixed figures. Each starts from a pattern of the board. Draft them yourself, as `compare-options` says.
+Draft two to four structurally different options yourself, each based on a board pattern. Compare forms such as a table, a calculator and a card of fixed figures, not changes to column count or colour.
 
-Every option lays out the whole page: each row that `data.md` or the inventory marks "Yes" has its place in every option, and the screenshots show it there, because a section designed alone leaves the rest without a place. The same holds for every surface that Surfaces marks "Yes": each option's screenshots show the list, the preview and the home page section as well as the page.
+Show the whole page and every changed surface in every option. Screenshots must include everything marked `Yes` in Data, Inventory and Surfaces, with pictures on every surface for kinds that have a look. A section designed alone leaves the rest without a place.
 
-Build each option only as far as its screenshots need, as its own component beside the page, such as `CreatureStats.option-a.svelte`, and let the page pick one with `?option=a` while the comparison is open. The catalog data the options share may be produced first, because facts do not depend on the choice. Previews, links from other pages, tests and fixtures wait for the answer. Every option renders the same real data on the real page at 1440 and 390 pixels, on at least two pages that differ, such as a short and a long one.
+Build each option as a temporary component beside the page, such as `CreatureStats.option-a.svelte`, selected by `?option=a`. Shared catalog data may come first because facts do not depend on the choice. Implement previews and links as far as the screenshots need. Finish integrating the chosen design and add its tests and fixtures after the answer.
 
-Write the review file as `compare-options` describes, with each option's letter at the start of its line and of its screenshot rows. A question asks which option to use. It never asks whether one design should ship.
+Use the same real data for each option on at least two contrasting pages, such as a short and a long one, at 1440 and 390 pixels and any additional width where the layout changes. Include hover screenshots of a new kind's preview at both widths.
 
 ## 4. Check, ask, build
 
-1. Run `bun scripts/check-comparison.mjs <review file>` and fill every gap it prints.
-2. Start the `comparison-check` agent with the review file's path and nothing else. Fix what it reports and run both again.
-3. Open the review file with `plannotator annotate <review file>`, without `--gate`, and stop.
-4. After the answer, finish the chosen option on every surface, delete the other option files and the `?option=` switch, and have the `visual-review` agent compare the pages with their siblings.
-5. Fix every finding of the review. For an Explore design, ask about a finding you leave in the sign-off, with its reason.
-6. For an Explore design, ask for a sign-off: open screenshots of every surface at 1440 and 390 pixels, with the findings left from step 5, with `plannotator annotate --gate`, and stop. A sign-off approves finished work and needs no question card. Never open a comparison with `--gate`, because its answer is a choice and not an approval. A Choose design needs no sign-off, because its comparison already showed the finished form.
-7. Record the decision as `compare-options` says and commit. Deploy an Explore design only after its sign-off approves.
+Ask which option to use, not whether one built design should ship. Give each card at most two sentences of context, one line per option, screenshots and a one-sentence recommendation reason. Start each option and its screenshot rows with its letter. In a design comparison, keep references, earlier decisions, option checks and page defects in the evidence file and link it once. List what is `Later` in one line. A card should take about a minute to read.
+
+1. Run `bun scripts/check-comparison.mjs <review file>` and fix every gap. Then give `comparison-check` only the review path, so the author cannot narrow the review. Fix its findings and repeat both checks.
+2. Open the comparison with `plannotator annotate <review file>` and stop for the choice. The `--gate` flag is for finished work.
+3. Finish the chosen option on every surface, delete the other option files and `?option=`, and follow the browser and sibling review in [AGENTS.md](../../../AGENTS.md). Fix the findings. If an Explore finding remains, ask about it in the sign-off and explain why it is open.
+4. For Explore, open screenshots of every finished surface at 1440 and 390 pixels with `plannotator annotate --gate` and stop for sign-off. This approves finished work, so it needs no question card. Choose needs no second approval because it compares forms already in use.
+5. Record the decision as `compare-options` describes and commit. Follow the Explore deployment rule in AGENTS.md even when deployment is already authorized.
 
 ## After a rejection
 
-An answer that rejects every option, or that calls the design plain, uninspired, narrow or its own thing, says the board or the inventory was too thin. An answer that asks where something is, or that misses information, says `data.md` was too thin or its rows were dismissed too easily. An answer that misses the kind on a surface, such as the home page or the menu, says Surfaces was too thin. Do not adjust the rejected design. Go back to stage 1 with the owner's words as questions for the board and the data file, then write new options. Quote those words in the evidence file under Earlier decisions and say how each new option answers them.
+When feedback rejects the design or exposes missing content or surfaces, go back to stage 1 rather than patching it. Feedback about an uninspired design tests the board or Inventory. Missing information tests `data.md` and its omissions. Missing entry points test Surfaces. Turn the feedback into questions for the board and data file, quote it under Earlier decisions and explain how each new option answers it.
 
-An answer that names one defect in an otherwise accepted option is different: fix it, look for the same defect elsewhere on the page, and keep the rest.
+Keep choices the feedback accepted, such as a level picker when the rest of the page needs redesign. When feedback names only a defect in an otherwise accepted option, fix it and look for the same defect elsewhere on the page.
