@@ -21,14 +21,14 @@
 - [ ] 3.6 Read and publish what the objects of calendar and world map events give: the crashed and damaged airship, the meteors of a Meteor Storm, the Moonstone Meteorite, the Warp Strider's chest, Badbarrel's waves, hostages, the hordes, Sandstorm, Lost Spirits, Deathfog, the Merchant Caravan's stock and the Caravan Ambush's merchant
 - [ ] 3.7 Recover container-specific loot for the GenericLootableObject placements that rebuild their pool from the entire loot table. Check each allowed type and tag combination and verify the odds as character level changes
 - [ ] 3.8 Distinguish Blueprint class references used for casts or effects from classes passed to spawn calls in reviewed spawn sites. Start with the player and popup references in UndeadRitual's Stopped Ritual
-- [ ] 3.9 Read the Christmas presents in Whitebrook Haven and Thronhild, which give their gift item for a number of Christmas Cookies held, with the cookies, the ornament challenge and the Naughty-List Goblins, and publish them after their comparison
+- [ ] 3.9 Finish the Christmas presents in Whitebrook Haven and Thronhild. Their gift rows, cookie cost and cookie locations are built and the cookie spawn function is reviewed. Trace the ornament challenge and the cookie counts that make the Naughty-List Goblins spawn, compare their explanation, observe a present opening in the lab, and publish the rows after review
 - [ ] 3.10 Read what still names the items without a way, by the system that names them: recipes that no station offers (Atacamite Ingot, Cannon), weapons that creatures carry but do not drop (Baleshield, Flaying Dagger), items only windows name (Hidden Flintlock, Manacrystal Attachment), conversations not yet read (Medicine for Cormick, Jeffery's Silk Pants), gathering spots (Crownberry, Milk Cap), container classes (Dwarven Waraxe, Grave Shield), objects in the world (Eldflame Root, The Sunbreaker), the Betrayer Tomb Cage Key, the Highwayman Note given by Braid Fastfingers, and the Random Item Loot spawner in Entrance to Monlodir
 
 ## 4. Creatures and what they drop
 
 - [x] 4.1 Read the creature fields no page describes, such as Arcane Kill Item, Necromancy Kill Item, Divine Favor, Soul Essence and Items that can be dropped, and observe each in the lab
 - [x] 4.2 Compare and build how those drops show on item pages
-- [ ] 4.3 Compare and build a page for the debuffs a creature can carry, such as Divine Bond and Soulsap, and link the debuff names in the Harvested from Kills rows to it
+- Moved to `add-cross-linking` tasks 5.1 and 5.2, which read the effects and build their pages: a page for the debuffs a creature can carry, such as Divine Bond and Soulsap, linked from the debuff names in the Harvested from Kills rows
 
 ## 5. Mounts and taming
 

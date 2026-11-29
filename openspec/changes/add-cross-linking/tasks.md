@@ -3,7 +3,7 @@
 ## 1. Link coverage check
 
 - [x] 1.1 Count plain-text names per kind on the built pages of a real-data build, and verify the creature count matches the creatures item and skill pages show without a link (166)
-- [x] 1.2 Check built pages for unlinked names with longest-first whole-phrase matching and the skips the design names, and verify with `site/tests/link-coverage.test.js` that a row naming Golden Talon Wand Shaft as plain text is reported
+- [x] 1.2 Check built pages for unlinked names with longest-first whole-phrase matching and the skips the link-coverage spec names, and verify with `site/tests/link-coverage.test.js` that a row naming Golden Talon Wand Shaft as plain text is reported
 - [ ] 1.3 Add `wanted:` link targets: the site renders them as text, the build lists them with their pages in `artifacts/link-coverage.json` and the catalog fails on a wanted name an entity now holds, and verify with Divine Bond on the Harvested from Kills rows
 - [x] 1.4 Record today's counts in `coverage/link-coverage.json`, make real-data builds fail on a rise, naming the new names, and on an unlowered fall, describe the record in the README, and verify both failures against the recorded counts
 
@@ -37,7 +37,7 @@
 
 ## 5. Effects
 
-- [ ] 5.1 Read the creature debuffs, weapon enchantments and armor attunements and how each is applied, and record the readings in this design
+- [ ] 5.1 Read the creature debuffs, weapon enchantments and armor attunements and how each is applied, and record the readings with their citations in the effects topic's `data.md`, as the page-design skill describes. This includes the debuffs a creature can carry, such as Divine Bond and Soulsap, which `add-game-map` 4.3 handed over
 - [ ] 5.2 Compare and build effect pages and their preview, replace the `wanted:` marks for Divine Bond, Soulsap, Arcane Enchantment and Arcane Pulse with links, and verify the Harvested from Kills rows link them
 
 ## 6. People and merchants
