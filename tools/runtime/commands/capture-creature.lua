@@ -1,22 +1,56 @@
--- lab setup: spawns the creature class, restores its declared mesh if absent, stops AI and montages, and poses it on a studio floor or in its flying or swimming idle
+-- lab setup: spawns the creature, settles its movement and samples the game's idle animation for its rig on a studio floor or in flight
 local world = UEHelpers.GetWorld()
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
+local skeletalComponent = StaticFindObject("/Script/Engine.SkeletalMeshComponent")
+local animSequence = StaticFindObject("/Script/Engine.AnimSequence")
 local function scale(v, s) return { X = v.X * s, Y = v.Y * s, Z = v.Z * s } end
 local function add(a, b) return { X = a.X + b.X, Y = a.Y + b.Y, Z = a.Z + b.Z } end
 local function dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 local up = { X = 0, Y = 0, Z = 1 }
 local walking, swimming, flying = 1, 4, 5
 local movementNames = { [0] = "none", "walking", "nav walking", "falling", "swimming", "flying", "custom" }
-local airborneFlags = {
-  "Fall", "Falling", "Falling ", "Falling?", "Is Falling", "Is Falling?", "IsFalling",
-  "IsInAir", "IsInAir?", "Is In Air", "InAir", "bIsFalling", "bIsInAir",
+
+-- At zero speed some graphs keep the creature crouched or aiming. Wolf's spawn howl can also outlast the
+-- settling period. Use neutral game clips since anim_idle_breathing holds one hand out even on unarmed Goblins.
+local modular = "SK_Character_Base_01_Skeleton"
+local riderGraphs = { MountedEnemyAnimBP_C = true, MountedEnemyAnimBP_Ranged_C = true }
+local mountRigs = { Boar_Skeleton = true, Horse_Skeleton = true, ["Camel-00-Basemodel_Skeleton"] = true }
+local idleClips = {
+  [modular] = "/Game/MovementAnimsetPro/Idle",
+  SK_BR_Chr_Dwarf_King_01_Skeleton = "/Game/Animations/Dwarf/Idle",
+  SK_BR_Character_Skeleton = "/Game/Animations/Ogre/idle1",
+  SK_Character_Skeleton = "/Game/Animations/Orc_Idle_mixamo_com1",
+  Polygonal_Alien_Horror_Skeleton = "/Game/Creatures/AlienHorror/Polygonal_Alien_Horror_Idle",
+  Polygonal_King_Cobra_Skeleton = "/Game/Creatures/Cobra/Polygonal_King_Cobra_Idle",
+  Polygonal_Giant_Bee_Skeleton = "/Game/Creatures/GiantBee/Polygonal_Giant_Bee_Idle",
+  Polygonal_Alien_Magantee_Skeleton = "/Game/Creatures/Magantis/Magantee/Polygonal_Alien_Magantee_Idle",
+  Polygonal_Alien_Magantis_Skeleton = "/Game/Creatures/Magantis/Polygonal_Alien_Magantis_Idle",
+  Polygonal_Spiderling_Venom_Skeleton = "/Game/Creatures/VenomSpider/Polygonal_Spiderling_Venom_Idle",
+  Crocodile_Skeleton = "/Game/Crocodile/Animations/Idles/Anim_Croco_IP_Idle01",
+  Forest_Golem_Skeleton = "/Game/ForestGolems/Animations/Common/G_C_Idle",
+  SK_LPBomberBug_Skeleton = "/Game/InfinityPBR/LPBomberBug/Animations/Anim_LPBomberBug_FlyIdle",
+  SK_LPSlime_Skeleton = "/Game/InfinityPBR/LPSlime/Animations/Anim_LPSlime_Idle",
+  FishmanLP_Skeleton = "/Game/Infinity_PBR/Fishman_Idle",
+  Mushroom_LP_Skeleton = "/Game/Infinity_PBR/Mushroom/Mushroom_Idle",
+  Swarm06_SK_Skeleton = "/Game/MonsterSwarmSurvivor01Polyart/Animations/Swarm06/Swarm06_Idle_Anim",
+  ["Camel-00-Basemodel_Skeleton"] = "/Game/Mounts/Camel/Camel-01-Idle",
+  griffin_Mesh_Idle_eyeballsplease_Skeleton = "/Game/Mounts/Griffin/griffin_Mesh_Fly_Armature_Griff_Fly",
+  RAM_Basemodel__2__Skeleton = "/Game/Mounts/LonlandRam/RAM_Idle_Base",
+  OwlWalkBake_Skeleton = "/Game/Mounts/Owl/Anims/OwlIdleBake__1__Armature_ArmatureAction",
+  ["Spider-00-Basemodel-00_Skeleton"] = "/Game/Mounts/Runeweaver/Spider-01-Idle-00",
+  SK_Cow_Skeleton = "/Game/OveronFarm/Animations/Cow/Anim_Cow_Idle",
+  SK_Hen_Skeleton = "/Game/OveronFarm/Animations/Hen/Anim_Hen_Idle",
+  SK_Pig_Skeleton = "/Game/OveronFarm/Animations/Pig/Anim_Pig_Idle",
+  Bear_Skeleton = "/Game/PolyArtBear/Animations/Common/Bear_C_Idle",
+  Boar_Skeleton = "/Game/PolyArtBoar/Animations/Common/Boar_C_Idle",
+  Deer_Skeleton = "/Game/PolyArtDeer/Animations/Common/Deer_C_Idle_01",
+  Wolf_Skeleton = "/Game/PolyArtWolf/Animations/Common/Wolf_C_Idle01",
+  WormMonster_Skeleton = "/Game/RPGMonsterWave2PA/Animation/WormMonster/WormMonster_IdleNormalAnim",
+  Rabbit_Skeleton = "/Game/Rabbit/Animations/Common/Rabbit_C_Idle",
+  Horse_Skeleton = "/Game/HorseAnimsetPro/Animations/Horse/Common/Horse_C_Idle_01",
 }
 
--- These movement graphs use a low combat stance at zero speed. Use the studio's standing loop on their rig.
-local lowIdle = {
-  ["AnimBlueprintGeneratedClass /Game/GoblinAnimationBP_2.GoblinAnimationBP_2_C"] = true,
-  ["AnimBlueprintGeneratedClass /Game/EnemySpearman.EnemySpearman_C"] = true,
-}
+local singleNode, idleTime = 1, 0.25
 
 local function clear()
   for _, actor in ipairs(_G.creaturePortraitActors or {}) do
@@ -102,18 +136,53 @@ local function settle(actor)
   movement:SetMovementMode(mode, 0)
 end
 
-local function standingIdle(body)
-  local mesh = body.SkeletalMesh
-  local idle = LoadAsset("/Game/Animations/anim_idle_breathing.anim_idle_breathing")
-  if not (idle and idle:IsValid() and mesh and mesh:IsValid() and mesh.Skeleton:IsValid()
-    and idle.Skeleton:IsValid() and mesh.Skeleton:GetFullName() == idle.Skeleton:GetFullName()) then return nil end
-  body:PlayAnimation(idle, true)
-  return idle:GetFullName()
+local function valid(object) return object and object:IsValid() end
+
+local function idleFor(body, kind, graph)
+  local skeleton = body.SkeletalMesh.Skeleton
+  if not valid(skeleton) then error("The visible skeletal mesh has no skeleton.") end
+  local rig = skeleton:GetFName():ToString()
+  local path = idleClips[rig]
+  if riderGraphs[graph] then
+    path = "/Game/Animations/Rider_Idle02"
+  elseif graph == "Human_UltraswordAnimBP_Large_C" then
+    -- A generic standing pose turns the large weapon in front of the face. Use the two-handed carry.
+    path = "/Game/Animations/Ultrasword/GreatSword_Idle"
+  elseif rig == "OwlWalkBake_Skeleton" and kind == "flying" then
+    path = "/Game/Mounts/Owl/Anims/OwlFlyBake_Armature_Action"
+  elseif rig == modular and kind == "flying" then
+    path = "/Game/GrimReaperSet/Animation/Flying_idle1"
+  elseif rig == modular and kind == "swimming" then
+    path = "/Game/ThirdPerson_SwimIdle"
+  end
+  if not path then error("No portrait idle is selected for " .. skeleton:GetFullName()) end
+  local clip = LoadAsset(path .. "." .. path:match("[^/]+$"))
+  if not (valid(clip) and clip:IsA(animSequence) and valid(clip.Skeleton)
+    and clip.Skeleton:GetFullName() == skeleton:GetFullName()) then
+    error("Portrait idle " .. path .. " does not load on " .. skeleton:GetFullName())
+  end
+  return clip
 end
 
-local function hasExtendedArms(subject)
-  local body = subject.Mesh
-  if not (body and body:IsValid() and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent"))) then return false end
+local function poseTransforms(body)
+  local seen = {}
+  for index = 1, body:GetNumBones() - 1 do
+    seen[index] = body:GetSocketTransform(body:GetBoneName(index), 2)
+  end
+  return seen
+end
+
+local function matchesReference(body, reference)
+  for index, rest in ipairs(reference) do
+    local posed = body:GetSocketTransform(body:GetBoneName(index), 2)
+    local delta = add(posed.Translation, scale(rest.Translation, -1))
+    local a, b = posed.Rotation, rest.Rotation
+    if dot(delta, delta) > 0.0025 or math.abs(dot(a, b) + a.W * b.W) < 0.99995 then return false end
+  end
+  return true
+end
+
+local function hasExtendedArms(subject, body)
   local side = subject:GetActorRightVector()
   local function arm(suffix)
     local shoulder, hand = FName("upperarm_" .. suffix), FName("hand_" .. suffix)
@@ -127,42 +196,64 @@ local function hasExtendedArms(subject)
   return arm("l") * arm("r") < -0.95
 end
 
-local function animationOf(subject)
-  local body = subject.Mesh
-  local animation = body and body:IsValid()
-    and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent")) and body:GetAnimInstance()
-  if animation and animation:IsValid() then return animation end
+local function animationOf(body)
+  local animation = body:GetAnimInstance()
+  if valid(animation) then return animation end
 end
-
 local function activeMontage(animation)
   local montage = animation and animation:GetCurrentActiveMontage()
   if montage and montage:IsValid() then return montage end
 end
 
+local function sampledPose(sample, extendedArms)
+  local body = sample.body
+  local mesh = valid(body) and body.SkeletalMesh
+  if not valid(mesh) or mesh:GetFullName() ~= sample.mesh then
+    error("The creature changed its skeletal mesh after the studio sampled the reference pose.")
+  end
+  local animation = animationOf(body)
+  local current = body:GetAnimationMode() == singleNode and animation and animation.CurrentAsset
+  local idle = current and classPath(current)
+  local position, playRate = body:GetPosition(), body:GetPlayRate()
+  local expected = classPath(sample.clip)
+  local bindPose = extendedArms or matchesReference(body, sample.reference)
+  local physics = body:IsSimulatingPhysics(FName("None"))
+  if bindPose then error("The creature is in its bind pose after sampling " .. expected) end
+  if idle ~= expected or position ~= idleTime or playRate ~= 0 then
+    error("The creature did not hold the selected idle: " .. expected)
+  end
+  if physics then error("The creature's mesh still simulates physics during its idle.") end
+  return {
+    skeleton = mesh.Skeleton:GetFullName(),
+    idle = idle,
+    idleTime = position,
+    playRate = playRate,
+    bindPose = bindPose,
+    physics = physics,
+    originalAnimation = sample.originalAnimation,
+    originalMontage = sample.originalMontage,
+    originalPhysics = sample.originalPhysics,
+  }
+end
+
 local function poseOf(subject)
   local setup, movement = _G.creaturePortraitMotion, subject.CharacterMovement
-  local result = { kind = setup.kind, initialMode = setup.initialMode, idle = setup.idle, standingIdleFrom = setup.standingIdleFrom }
-  result.bindPose = setup.kind == "ground" and hasExtendedArms(subject)
+  local samples = setup.samples
+  local result = samples and sampledPose(samples[1], setup.kind == "ground" and hasExtendedArms(subject, samples[1].body)) or {}
+  result.kind, result.initialMode, result.skeletal = setup.kind, setup.initialMode, samples ~= nil
+  if samples and #samples > 1 then
+    result.mounts = {}
+    for i = 2, #samples do result.mounts[#result.mounts + 1] = sampledPose(samples[i], false) end
+  end
   if movement and movement:IsValid() then
     result.mode = movementNames[movement.MovementMode]
     result.falling = movement:IsFalling()
     result.grounded = movement:IsMovingOnGround()
     result.crouched = subject.bIsCrouched == true
   end
-  local animation = animationOf(subject)
-  result.animationInAir = false
-  if animation then
-    result.animation = animation:GetClass():GetFullName()
-    local montage = activeMontage(animation)
-    result.montage = montage and montage:GetFullName()
-    result.airborneFlags = {}
-    for _, flag in ipairs(airborneFlags) do
-      local value = animation[flag]
-      if type(value) == "boolean" then
-        result.airborneFlags[flag] = value
-        result.animationInAir = result.animationInAir or value
-      end
-    end
+  if result.falling or (result.kind == "ground" and (not result.grounded or result.crouched))
+    or ((result.kind == "flying" or result.kind == "swimming") and result.mode ~= result.kind) then
+    error("The creature did not settle in its " .. result.kind .. " pose (movement: " .. tostring(result.mode) .. ").")
   end
   return result
 end
@@ -228,7 +319,7 @@ local function render(subject)
         shown[#shown + 1] = component
         meshes[#meshes + 1] = mesh:GetFullName()
         component:SetLightingChannels(false, false, true)
-        if component:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent")) then
+        if component:IsA(skeletalComponent) then
           component.bPauseAnims = true
           if not head and actor == subject then head, headName = headOf(component) end
         end
@@ -237,15 +328,8 @@ local function render(subject)
   end
   if #shown == 0 then error("The creature draws no visible mesh: " .. args.creature) end
   local body = subject.Mesh
-  if body and body:IsValid() and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent")) then
-    local animation = body:GetAnimInstance()
-    if animation and animation:IsValid() and body:GetNumBones() == 0 then
-      error("The spawned character has an animation instance but no skeletal mesh. Only its attachments draw.")
-    end
-    if body:GetAnimationMode() == 0 and not (animation and animation:IsValid())
-      and body:DoesSocketExist(FName("hand_l")) and body:DoesSocketExist(FName("hand_r")) then
-      error("The spawned character's animation Blueprint did not initialize. It stands in its bind pose.")
-    end
+  if valid(body) and body:IsA(skeletalComponent) and animationOf(body) and body:GetNumBones() == 0 then
+    error("The spawned character has an animation instance but no skeletal mesh. Only its attachments draw.")
   end
 
   -- Measure component bounds in the camera's frame. An orthographic camera holds the idle pose at the same
@@ -315,20 +399,10 @@ local ok, subject = pcall(function()
   -- Some classes spawn with an empty CharacterMesh0 even though their own class default has a mesh.
   -- Keep the constructed actor and its selected materials and gear. Restore only the missing mesh.
   local body, defaults = actor.Mesh, class:GetCDO().Mesh
-  local idle
-  if body and body:IsValid() and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent"))
-    and body:IsVisible() and not body.bHiddenInGame then
+  if valid(body) and body:IsA(skeletalComponent) then
     body.VisibilityBasedAnimTickOption = 0
-    local mesh = defaults and defaults:IsValid() and defaults.SkeletalMesh
-    if body:GetNumBones() == 0 and mesh and mesh:IsValid() then
-      body:SetSkeletalMesh(mesh, true)
-    end
-    local animation = body:GetAnimInstance()
-    if body:GetAnimationMode() == 0 and not (animation and animation:IsValid())
-      and body:DoesSocketExist(FName("hand_l")) and body:DoesSocketExist(FName("hand_r")) then
-      -- Use the game's standing loop on its rig if the actor's animation graph could not start.
-      idle = standingIdle(body)
-    end
+    local mesh = valid(defaults) and defaults.SkeletalMesh
+    if body:GetNumBones() == 0 and valid(mesh) then body:SetSkeletalMesh(mesh, true) end
   end
   local controller = actor.Controller
   if controller and controller:IsValid() then
@@ -337,7 +411,6 @@ local ok, subject = pcall(function()
     _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller
   end
   settle(actor)
-  _G.creaturePortraitMotion.idle = idle
   actor:SetActorTickEnabled(false)
   studioLight(-30, 139, 2.4, at)
   studioLight(-15, -139, 1.6, at)
@@ -346,36 +419,59 @@ local ok, subject = pcall(function()
 end)
 if not ok then clear() error(subject) end
 local finish = defer()
-local function capture()
-  local captured, result = pcall(render, subject)
-  if captured then finish(result) else clear() finish(nil, result) end
+local function step(frames, run)
+  ExecuteInGameThreadAfterFrames(frames, function()
+    local ok, result = pcall(run)
+    if not ok then clear() finish(nil, result)
+    elseif result then finish(result) end
+  end)
 end
-ExecuteInGameThreadAfterFrames(36, function()
-  local ok, changed = pcall(function()
-    local setup = _G.creaturePortraitMotion
-    local animation = animationOf(subject)
-    if setup.kind == "ground" then
-      local from = animation and animation:GetClass():GetFullName()
-      if lowIdle[from] or hasExtendedArms(subject) then
-        local idle = standingIdle(subject.Mesh)
-        if idle then
-          setup.idle = idle
-          setup.standingIdleFrom = from
-          return true
-        end
+local function prepareIdle(body, kind, graph)
+  local animation = animationOf(body)
+  local montage = activeMontage(animation)
+  local sample = {
+    body = body,
+    mesh = body.SkeletalMesh:GetFullName(),
+    clip = idleFor(body, kind, graph),
+    originalAnimation = animation and animation:GetClass():GetFullName(),
+    originalMontage = montage and montage:GetFullName(),
+    originalPhysics = body:IsSimulatingPhysics(FName("None")),
+  }
+  if montage then animation:Montage_Stop(0, montage) end
+  if sample.originalPhysics then body:SetSimulatePhysics(false) end
+  -- An empty single-node instance evaluates the reference pose even for rigs without a T pose.
+  body.VisibilityBasedAnimTickOption = 0
+  body.bEnableUpdateRateOptimizations = false
+  body:SetAnimationMode(singleNode)
+  body:SetAnimation(nil)
+  return sample
+end
+step(36, function()
+  local body = subject.Mesh
+  if not (valid(body) and body:IsA(skeletalComponent) and body:GetNumBones() > 0) then return render(subject) end
+  local setup = _G.creaturePortraitMotion
+  local graph = body.AnimClass
+  local name = valid(graph) and graph:GetFName():ToString()
+  local samples = { prepareIdle(body, setup.kind, name) }
+  setup.samples = samples
+  if riderGraphs[name] then
+    -- The mount and its saddle evaluate independently. Armor worn by the rider already follows its body.
+    for _, component in ipairs(components(subject, "/Script/Engine.SkeletalMeshComponent")) do
+      local mesh = component.SkeletalMesh
+      if component:IsVisible() and not component.bHiddenInGame and valid(mesh)
+        and valid(mesh.Skeleton) and mountRigs[mesh.Skeleton:GetFName():ToString()] then
+        samples[#samples + 1] = prepareIdle(component, setup.kind)
       end
     end
-    local montage = activeMontage(animation)
-    if not montage then return false end
-    animation:Montage_Stop(0, montage)
-    local movement = subject.CharacterMovement
-    if setup.kind == "ground" and not movement:IsMovingOnGround() then
-      movement:StopMovementImmediately()
-      movement:SetMovementMode(walking, 0)
+    if #samples == 1 then error("The mounted creature has no visible mount to pose.") end
+  end
+  step(4, function()
+    for _, sample in ipairs(samples) do
+      sample.reference = poseTransforms(sample.body)
+      sample.body:PlayAnimation(sample.clip, true)
+      sample.body:SetPosition(idleTime, false)
+      sample.body:SetPlayRate(0)
     end
-    return true
+    step(4, function() return render(subject) end)
   end)
-  if not ok then clear() finish(nil, changed)
-  elseif changed then ExecuteInGameThreadAfterFrames(12, capture)
-  else capture() end
 end)

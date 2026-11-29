@@ -1,5 +1,7 @@
 // Checks every kept model render of a build and publishes those that pass for the catalog.
 // Usage: bun tools/runtime/publish-renders.mjs <build-id>
+// Use <build-id> --scenes for reviewed place and event screenshots.
+// Use <build-id> --scene-sheet <path-prefix> [slug ...] to review the candidates.
 // The latest render of each item and body counts. A render passes when it has an alpha channel, is at least 64
 // pixels on its shorter side, draws the item on at least 3% of its area and leaves its outer pixel rows and columns
 // transparent, so nothing is cut off. Passing renders are scaled to at most 640 pixels on their longer side and
@@ -17,9 +19,23 @@ import {
   reduced,
   renderProblem,
 } from "./renders.mjs";
+import { publishSceneRenders } from "./scene-renders.mjs";
 
 const build = process.argv[2];
 if (!build) throw new Error("Name the build: publish-renders.mjs <build-id>");
+if (process.argv[3] === "--scenes") {
+  process.exit((await publishSceneRenders(build)) ? 1 : 0);
+}
+if (process.argv[3] === "--scene-sheet") {
+  const [sheet, ...options] = process.argv.slice(4);
+  if (!sheet) throw new Error("Name a path prefix after --scene-sheet.");
+  await publishSceneRenders(build, {
+    sheet: resolve(sheet),
+    filters: options.filter((option) => option !== "--latest"),
+    latest: options.includes("--latest"),
+  });
+  process.exit(0);
+}
 const root = resolve(import.meta.dirname, "../..");
 const runtime = join(root, "artifacts", build, "runtime");
 const site = join(root, "artifacts", build, "site");

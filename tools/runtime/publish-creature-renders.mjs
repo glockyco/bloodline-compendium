@@ -51,16 +51,24 @@ const save = (name, data) =>
   writeFile(join(target, name), JSON.stringify(data, null, 2) + "\n");
 
 function poseProblem(pose) {
-  if (!pose?.kind)
-    return "The capture has no idle pose reading. Retake it with the current sweep.";
+  if (!pose?.kind || typeof pose.skeletal !== "boolean")
+    return "The capture has no fixed idle pose reading. Retake it with the current sweep.";
+  for (const sample of pose.skeletal ? [pose, ...(pose.mounts ?? [])] : []) {
+    if (
+      !sample.skeleton ||
+      !sample.idle ||
+      sample.idleTime !== 0.25 ||
+      sample.playRate !== 0
+    )
+      return "A skeletal mesh did not hold a fixed frame from its reviewed idle.";
+    if (sample.physics !== false)
+      return "A skeletal mesh may still simulate physics.";
+    if (sample.bindPose !== false)
+      return "A skeletal mesh may still be in its bind pose.";
+  }
   if (pose.falling || pose.mode === "falling")
     return "The creature was falling at capture time.";
-  if (pose.bindPose) return "The creature was still in its bind pose.";
-  if (pose.montage)
-    return `The creature was playing a montage: ${pose.montage}.`;
   if (pose.kind === "ground") {
-    if (pose.animationInAir)
-      return "The animation Blueprint was in an airborne state.";
     if (!pose.grounded || !["walking", "nav walking"].includes(pose.mode))
       return `The creature was not grounded (movement mode: ${pose.mode ?? "unknown"}).`;
     if (pose.crouched) return "The creature was crouching at capture time.";
@@ -177,7 +185,7 @@ for (const [slug, creature] of creatures) {
       if (shown.has(image.hash)) continue;
       shown.add(image.hash);
       pictures.push({
-        name: creature.name,
+        name: `${creature.name} ${shown.size}`,
         file: join(target, `${image.hash}.webp`),
       });
     }

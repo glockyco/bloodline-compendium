@@ -1,6 +1,6 @@
 // Captures two independent spawns of each published creature class from the catalog's portrait class list.
 // Usage: bun tools/runtime/creature-sweep.mjs <build-id> [--creatures <slug>,...] [--again]
-// Kept captures with pose readings and recorded failures let the sweep resume. --creatures selects pages by slug.
+// Kept idle samples and recorded failures let the sweep resume. --creatures selects pages by slug.
 // --again retries failed captures and replaces earlier captures of the selected classes.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -37,19 +37,27 @@ const failure = JSON.parse(
 );
 const kept = await keptPortraits(runtime);
 const wanted = new Map();
+const selected = new Set();
+const failedAfterKeep = (name) =>
+  failure[name] && failure[name].at > (kept.get(name)?.at ?? "");
 for (const [slug, creature] of creatures) {
   if (only && !only.has(slug)) continue;
   for (const path of creature.classes)
     for (const sample of [1, 2]) {
       const name = portraitName(path, sample);
-      if (again || (!kept.get(name)?.pose && !failure[name]))
+      selected.add(name);
+      if (
+        again ||
+        (typeof kept.get(name)?.pose?.skeletal !== "boolean" &&
+          !failedAfterKeep(name))
+      )
         wanted.set(name, { path, sample, name: creature.name });
     }
 }
 console.log(
   `${kept.size} portraits kept, ${Object.keys(failure).length} failures recorded, ${wanted.size} captures to make.`,
 );
-if (!wanted.size) process.exit(0);
+if (!wanted.size) process.exit([...selected].some(failedAfterKeep) ? 1 : 0);
 
 const status = () => JSON.parse(lab("status"));
 const local = status();
@@ -99,6 +107,9 @@ function capture(path, sample, name) {
 }
 const stopped = /Timed out|not running|no session|reply session/i;
 let count = 0;
+let failed = [...selected].filter(
+  (name) => !wanted.has(name) && failedAfterKeep(name),
+).length;
 for (const [name, creature] of wanted) {
   const captureOne = () => capture(creature.path, creature.sample, name);
   let error = captureOne();
@@ -110,6 +121,7 @@ for (const [name, creature] of wanted) {
   }
   const hadFailure = name in failure;
   if (error) {
+    failed++;
     console.error(
       `${creature.name} (${creature.path}, sample ${creature.sample}): ${error}`,
     );
@@ -129,6 +141,5 @@ for (const [name, creature] of wanted) {
   if (++count % 20 === 0)
     console.log(`${count} of ${wanted.size} captures attempted.`);
 }
-console.log(
-  `${count} captures attempted. ${Object.keys(failure).length} captures failed in this build.`,
-);
+console.log(`${count} captures attempted. ${failed} selected samples failed.`);
+if (failed) process.exitCode = 1;
