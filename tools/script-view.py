@@ -3,8 +3,9 @@
 
 Usage: tools/script-view.py <package> [<function>] [--grep REGEX]
 
-Runs `bloodline script` and renders each statement as `index: text`, with assignments, calls, jumps and spawns
-written out, so a reading can be checked without decoding the JSON by hand.
+Runs `bloodline script` and renders each statement as `index: text`, with assignments, calls, jumps, spawns and the
+execution-flow `push` and `pop` statements written out. A `pop` ends a branch, and a `push N` makes the next `pop`
+continue at N, so a reading of which branch runs what must keep them.
 """
 
 import json
@@ -101,7 +102,7 @@ def main():
     for statement in json.loads(output):
         line = render(statement)
         line = re.sub(r"\w+ = BeginDeferredActorSpawnFromClass\(self, ([^,]+),.*", r"SPAWN \1", line)
-        if line in ("pop", "end") or line.startswith("push "):
+        if line == "end":
             continue
         if grep and not grep.search(line):
             continue
