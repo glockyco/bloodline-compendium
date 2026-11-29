@@ -21,7 +21,7 @@
 	let anchor: HTMLAnchorElement | null = null;
 	let tapped: HTMLAnchorElement | null = null;
 	let touch = false;
-	let hovering = false;
+	let hovered: HTMLAnchorElement | null = null;
 	let pointer: { x: number; y: number } | null = null;
 	let intent: ReturnType<typeof setTimeout> | undefined;
 	let stopPlacing: (() => void) | undefined;
@@ -58,21 +58,23 @@
 		const link = anchor;
 		stopPlacing?.();
 		stopPlacing = placeBeside(
-			linkLine(link, () => (hovering ? pointer : null)),
+			linkLine(link, () => (hovered === link ? pointer : null)),
 			panel
 		);
 	});
 	// The page that held the link goes away, so its tooltip goes with it.
 	beforeNavigate(() => {
-		hovering = false;
+		hovered = null;
 		close();
 	});
 	onMount(() => {
-		const over = (event: PointerEvent) => {
-			const link = linkOf(event.target);
-			if (!link || event.pointerType === 'touch') return;
-			hovering = true;
+		const move = (event: PointerEvent) => {
+			if (event.pointerType === 'touch') return;
 			pointer = { x: event.clientX, y: event.clientY };
+			const link = linkOf(event.target);
+			// A layout change can move a link under a stationary pointer. Only pointer motion starts hover intent.
+			if (!link || link === hovered) return;
+			hovered = link;
 			if (link === anchor) return;
 			clearTimeout(intent);
 			// The details load while the pointer rests, so the preview shows when the intent delay ends.
@@ -80,14 +82,11 @@
 			if (path) void loadPreview(path);
 			intent = setTimeout(() => void show(link), 160);
 		};
-		const move = (event: PointerEvent) => {
-			if (event.pointerType !== 'touch') pointer = { x: event.clientX, y: event.clientY };
-		};
 		const out = (event: PointerEvent) => {
 			const link = linkOf(event.target);
-			if (!link || event.pointerType === 'touch' || link.contains(event.relatedTarget as Node))
+			if (!link || link !== hovered || event.pointerType === 'touch' || link.contains(event.relatedTarget as Node))
 				return;
-			hovering = false;
+			hovered = null;
 			clearTimeout(intent);
 			// A keyboard focus keeps its tooltip after the pointer leaves.
 			if (link === anchor && !link.matches(':focus-visible')) close();
@@ -98,7 +97,7 @@
 			if (link && !touch && link.matches(':focus-visible')) void show(link);
 		};
 		const blur = (event: FocusEvent) => {
-			if (linkOf(event.target) && !hovering) close();
+			if (linkOf(event.target) && !hovered) close();
 		};
 		const down = (event: PointerEvent) => {
 			touch = event.pointerType === 'touch';
@@ -135,7 +134,6 @@
 				panel.scrollBy({ top: step * 40 });
 			}
 		};
-		document.addEventListener('pointerover', over);
 		document.addEventListener('pointermove', move, { passive: true });
 		document.addEventListener('pointerout', out);
 		document.addEventListener('focusin', focus);
@@ -146,7 +144,6 @@
 		document.addEventListener('keydown', key, true);
 		return () => {
 			close();
-			document.removeEventListener('pointerover', over);
 			document.removeEventListener('pointermove', move);
 			document.removeEventListener('pointerout', out);
 			document.removeEventListener('focusin', focus);

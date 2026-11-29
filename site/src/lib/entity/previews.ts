@@ -1,4 +1,10 @@
-import type { EntityKind, EntityKindDefinition, Fact, ItemPage } from '../site-data.js';
+import type {
+	CreaturePortrait,
+	EntityKind,
+	EntityKindDefinition,
+	Fact,
+	ItemPage
+} from '../site-data.js';
 
 /** What an item link's preview shows: the item's tooltip. */
 export interface ItemPreview {
@@ -59,8 +65,7 @@ export interface DisciplinePreview {
 }
 
 /**
- * What a resource, profession, mechanic or creature link's preview shows: the facts its list shows, or a mechanic's
- * introduction, as lines under its name.
+ * The facts a resource, profession, mechanic or place preview shows as lines under its name.
  */
 export interface SummaryPreview<Kind extends SummaryKind = SummaryKind> {
 	kind: Kind;
@@ -69,7 +74,14 @@ export interface SummaryPreview<Kind extends SummaryKind = SummaryKind> {
 	lines: string[];
 }
 
-type SummaryKind = 'resource' | 'profession' | 'mechanic' | 'creature' | 'place';
+export interface CreaturePreview {
+	kind: 'creature';
+	name: string;
+	portrait: CreaturePortrait | null;
+	lines: string[];
+}
+
+type SummaryKind = 'resource' | 'profession' | 'mechanic' | 'place';
 
 /**
  * The previews of a hosted kind's entries on one host page, keyed by their anchor, which a link's fragment picks.
@@ -93,7 +105,7 @@ export type Preview =
 	| SummaryPreview<'resource'>
 	| SummaryPreview<'profession'>
 	| SummaryPreview<'mechanic'>
-	| SummaryPreview<'creature'>
+	| CreaturePreview
 	| SummaryPreview<'place'>;
 
 /** A preview resource: one entity's preview, or the previews of a hosted kind's entries on one page. */

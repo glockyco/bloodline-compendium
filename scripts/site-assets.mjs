@@ -119,6 +119,24 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     await rename(path + ".partial", path);
   }
 
+  // Scene images can change at the same slug, unlike content-named portraits.
+  for (const kind of ["places", "events"]) {
+    const source = join(dataDirectory, "..", "renders", kind);
+    for (const entry of await readdir(source, { withFileTypes: true }).catch(
+      (error) => {
+        if (error.code === "ENOENT") return [];
+        throw error;
+      },
+    )) {
+      if (!entry.isFile() || !entry.name.endsWith(".webp")) continue;
+      const path = join(target, "renders", kind, entry.name);
+      written.add(path);
+      await mkdir(dirname(path), { recursive: true });
+      await copyFile(join(source, entry.name), path + ".partial");
+      await rename(path + ".partial", path);
+    }
+  }
+
   // Fixture builds use invented art, so checks never need the network or the publisher's art.
   const hero = fixtures
     ? join(site, "fixtures/store-art/hero.jpg")

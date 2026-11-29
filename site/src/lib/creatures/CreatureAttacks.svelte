@@ -28,8 +28,8 @@
 			: (row.damage ?? '');
 	const columns = $derived(
 		[
-			{ label: 'Damage', value: damage },
-			{ label: 'Range', value: (row: Row) => row.reach ?? '' }
+			{ label: 'Damage', value: damage, numeric: true },
+			{ label: 'Range', value: (row: Row) => row.reach ?? '', numeric: false }
 		].filter((column) => rows.some((row) => column.value(row)))
 	);
 	const none = (value: string) => value || 'None';
@@ -48,14 +48,14 @@
 			items={rows}
 			label="Attacks of {name}"
 			headings={['Attack', ...columns.map(({ label }) => label)]}
-			numeric={false}
+			numeric={columns.map(({ numeric }) => numeric)}
 			collapse={false}
 			>{#snippet row(attack, index)}<tr
 					><td
 						>{attack.name}{#if attack.notes.length}<p class="source-places">
 								<LinkedText text={attack.notes.join('. ') + '.'} />
 							</p>{/if}</td
-					>{#each columns as column (column.label)}<td class="value"
+					>{#each columns as column (column.label)}<td class="value" class:numeric={column.numeric}
 							>{#if attack.ordinary && column.label === 'Damage' && variant.ordinaryHit === 'unknown'}<Hint
 									text="Unknown"
 									hint="Its ordinary hits have not been measured yet."
@@ -68,7 +68,7 @@
 
 <style>
 	/* A value stays on one line beside the attack's name, which wraps instead. */
-	:global(.relation-panel td.value) {
+	td.value {
 		white-space: nowrap;
 	}
 </style>

@@ -9,6 +9,12 @@
 	const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 	const date = (value: string) => dateFormat.format(new Date(value));
 	const steam = 'https://store.steampowered.com/app/1159290/The_Bloodline/';
+	const pictograms = [
+		{ name: 'Boot Kick', author: 'Lorc', path: 'lorc/boot-kick' },
+		{ name: 'Knocked Out Stars', author: 'Delapouite', path: 'delapouite/knocked-out-stars' },
+		{ name: 'Fall Down', author: 'sbed', path: 'sbed/fall-down' },
+		{ name: 'Severed Hand', author: 'DarkZaitzev', path: 'darkzaitzev/severed-hand' }
+	];
 </script>
 
 <SeoHead
@@ -54,6 +60,24 @@
 				Shieldbearer Studios, 505 Pulse or 505 Games. The Bloodline and its names, artwork and
 				assets belong to their owners.
 			</p>
+		</section>
+		<section aria-labelledby="pictograms">
+			<h2 id="pictograms">Creature Pictograms</h2>
+			<p>
+				These pictograms from <a href="https://game-icons.net/" rel="external">Game-icons.net</a>
+				are licensed under
+				<a href="https://creativecommons.org/licenses/by/3.0/" rel="external">CC BY 3.0</a>.
+				Their backgrounds were removed, and the shapes use the surrounding text color. Boot Kick
+				leaves out the impact burst.
+			</p>
+			<ul>
+				{#each pictograms as { name, author, path } (path)}
+					<li>
+						<a href={`https://game-icons.net/1x1/${path}.html`} rel="external">{name}</a>
+						by {author}
+					</li>
+				{/each}
+			</ul>
 		</section>
 		<section aria-labelledby="more-compendiums">
 			<h2 id="more-compendiums">More Compendiums</h2>

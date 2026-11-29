@@ -2,7 +2,6 @@
 	import type { Snippet } from 'svelte';
 	import { formatNumber } from '#lib/format.js';
 	import Section from '#lib/ui/Section.svelte';
-	import Hint from '#lib/ui/Hint.svelte';
 	import ScalingChance from './ScalingChance.svelte';
 	import { levelOutcomes, type LevelOutcome } from './fight.js';
 	import type { CreatureLevels } from '#lib/site-data.js';
@@ -13,28 +12,15 @@
 	 */
 	let {
 		levels,
-		armor,
-		guard,
 		scope,
 		onlevel
 	}: {
 		levels: CreatureLevels;
-		/** Its armor, or null for a shield user, whose guard stands in its place. */
-		armor: number | null;
-		/** The stamina a shield user's guard holds, which its health bar shows in place of armor. */
-		guard: number | null;
 		/** A line below the figures, such as which of the name's creatures they describe. */
 		scope?: Snippet;
-		/** Called with the chosen level's row, which other sections read so every figure on the page is for one level. */
-		onlevel?: (level: LevelOutcome) => void;
+		/** Keeps the portrait and attacks in step with the creature level the reader chooses. */
+		onlevel: (level: LevelOutcome, playerLevel?: number) => void;
 	} = $props();
-	const armorHint = $derived(
-		guard !== null
-			? 'Blows on its shield drain the guard, which refills over time.'
-			: armor
-				? 'Each hit comes off armor while any is left, the hit that breaks it too, and only then off health.'
-				: undefined
-	);
 	let playerLevel = $state<number | undefined>(1);
 	let chosenLevel = $state<number>();
 	let invalidLevel = $state(false);
@@ -44,16 +30,14 @@
 	const lowest = $derived(outcomes[0].level);
 	const highest = $derived(outcomes.at(-1)!.level);
 	const possible = $derived(outcomes.filter((row) => row.chance > 0));
-	$effect(() => {
-		onlevel?.(selected);
-	});
+	$effect(() => onlevel(selected, invalidLevel ? undefined : (playerLevel ?? 1)));
 </script>
 
-<Section id="stats" title="Combat Stats">
+<Section id="stats" title="Combat Stats" class="combat-stats">
 	<div class="surface picker">
 		<div class="controls">
 			<div class="control">
-				<label for="stats-your-level">Your level</label>
+				<label class="field-label" for="stats-your-level">Your level</label>
 				<input
 					id="stats-your-level"
 					type="number"
@@ -72,7 +56,7 @@
 				/>
 			</div>
 			<div class="control">
-				<label for="stats-creature-level">Creature level</label>
+				<label class="field-label" for="stats-creature-level">Creature level</label>
 				<div class="stepper">
 					<button
 						type="button"
@@ -110,18 +94,7 @@
 					>
 				</div>
 			</div>
-			{#if !invalidLevel}
-				{#if chosenLevel === undefined}
-					<p class="muted likely">
-						{likeliest.length === 1 ? 'Most likely at your level' : `Most likely levels: ${tied}`}
-					</p>
-				{:else}
-					<button type="button" onclick={() => (chosenLevel = undefined)}
-						>Show Most Likely Level</button
-					>
-					{#if likeliest.length > 1}<p class="muted likely">Most likely levels: {tied}</p>{/if}
-				{/if}
-			{/if}
+			{@render likelyLevel()}
 		</div>
 		{#if invalidLevel}
 			<p class="muted detail" aria-live="polite">
@@ -129,31 +102,17 @@
 			</p>
 		{:else}
 			<dl class="results" aria-live="polite">
-				<div>
-					<dt>Max health</dt>
-					<dd>{formatNumber(selected.health)}</dd>
-				</div>
-				<div>
-					<dt>{guard === null ? 'Armor' : 'Guard'}</dt>
-					<dd>
-						{#if armorHint}<Hint
-								text={formatNumber(guard ?? armor ?? 0)}
-								hint={armorHint}
-								id="scaling-armor"
-							/>{:else}{formatNumber(armor ?? 0)}{/if}
-					</dd>
-				</div>
 				<!-- The game adds a kill's experience to a whole-number total, so each kill gives it rounded. -->
 				<div>
-					<dt>Experience</dt>
+					<dt class="field-label">Experience</dt>
 					<dd>{formatNumber(Math.round(selected.experience))} <small>per kill</small></dd>
 				</div>
 				<div>
-					<dt>Gold</dt>
+					<dt class="field-label">Gold</dt>
 					<dd>{formatNumber(selected.gold)} <small>per kill</small></dd>
 				</div>
 				<div>
-					<dt>Chance of this level</dt>
+					<dt class="field-label">Chance of this level</dt>
 					<dd>
 						<ScalingChance level={selected.level} chance={selected.chance} id="scaling-selected" />
 					</dd>
@@ -173,7 +132,23 @@
 	</div>
 </Section>
 
+{#snippet likelyLevel()}
+	{#if !invalidLevel}
+		{#if chosenLevel === undefined}
+			<p class="muted likely">
+				{likeliest.length === 1 ? 'Most likely at your level' : `Most likely levels: ${tied}`}
+			</p>
+		{:else}
+			<button type="button" onclick={() => (chosenLevel = undefined)}>Show Most Likely Level</button>
+			{#if likeliest.length > 1}<p class="muted likely">Most likely levels: {tied}</p>{/if}
+		{/if}
+	{/if}
+{/snippet}
+
 <style>
+	:global(.combat-stats) {
+		grid-template-rows: auto minmax(0, 1fr);
+	}
 	.picker {
 		container-type: inline-size;
 		display: grid;
@@ -228,18 +203,28 @@
 		position: relative;
 		z-index: var(--layer-table-heading);
 	}
-	.likely {
-		margin: 0;
+	.likely,
+	.detail {
 		font-size: var(--type-meta);
+		line-height: var(--leading-meta);
 	}
 	.results {
 		position: relative;
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: var(--gap-inline);
+		grid-template-columns: repeat(2, minmax(0, 1fr)) max-content;
+		gap: var(--gap-line) var(--gap-inline);
 		margin: 0;
-		padding-block: var(--inset) 0;
+		padding-block-start: var(--inset);
 		border-top: var(--border-width) solid var(--border);
+	}
+	.results > div {
+		display: grid;
+		grid-template-rows: subgrid;
+		grid-row: span 2;
+		align-items: center;
+	}
+	.results dd {
+		align-self: baseline;
 	}
 	.results :global(.hinted) {
 		position: static;
@@ -247,38 +232,33 @@
 	.results :global(.hint) {
 		max-width: min(100%, var(--size-tooltip));
 	}
-	dt {
-		color: var(--text-muted);
-		font-size: var(--type-meta);
-	}
 	dd {
-		margin: 0;
-		font-size: var(--type-2);
+		font-size: var(--type-1);
 		font-weight: var(--weight-strong);
+		line-height: var(--leading-data);
 	}
 	dd small {
 		display: inline;
 		white-space: nowrap;
 		font-size: var(--type-meta);
 		font-weight: var(--weight-regular);
+		line-height: var(--leading-meta);
 	}
 	.detail {
-		font-size: var(--type-meta);
-		margin: 0;
 		text-wrap: balance;
 	}
-	/* Five results stay on one line, or two to a line with the chance alone across the last. */
 	@container (width < 40rem) {
-		.results {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			row-gap: var(--gap-block);
-		}
-		.results > :last-child {
-			grid-column: 1 / -1;
-		}
 		.control {
 			display: grid;
 			grid-template-columns: calc(var(--size-relation-number) + var(--gap-block)) 1fr;
+		}
+	}
+	@container (width < 24rem) {
+		.results {
+			grid-template-columns: repeat(2, minmax(min-content, 1fr)) max-content;
+		}
+		.results dt {
+			align-self: start;
 		}
 	}
 </style>

@@ -38,9 +38,23 @@
 			"name": "Glass Reach",
 			"slug": "glass-reach",
 			"icon": null
+		},
+		{ "kind": "place", "key": null, "name": "Elder Grove", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Fern Bank", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Birch Hollow", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Cattail Marsh", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Dove Hill", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Alder Ridge", "slug": null, "icon": null },
+		{ "kind": "place", "key": null, "name": "Fox Run", "slug": null, "icon": null },
+		{ "kind": "place", "key": "Place:Ashford", "name": "Ashford", "slug": "ashford", "icon": null }
+	],
+	"events": [
+		{
+			"kind": "worldMap",
+			"name": "Bramble Patrol",
+			"page": { "kind": "mechanic", "key": null, "name": "World Map Events", "slug": null, "icon": null }
 		}
 	],
-	"events": [],
 	"fight": {
 		"variants": [
 			{

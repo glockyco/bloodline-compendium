@@ -28,9 +28,12 @@
 		categoryPlurals?: Record<string, string>;
 		/** The fixed columns to show for the shown rows. */
 		fixed: (shown: R[]) => FixedDisplay<R>[];
-		/** The row's name cell. */
 		/** The row's name with its meta line, the leading columns' text phones show under it, and its status note. */
 		name: Snippet<[R, string | null, string | null]>;
+		/** A second view of the same filtered and sorted results. */
+		alternate?: Snippet<[R[]]>;
+		/** A numeric facet narrowed to any value inside inclusive bounds. */
+		rangeFacet?: string;
 		/** Short notes for statuses that browsing hides, keyed by status. */
 		statusNotes: Record<string, string>;
 		/** The reveal's text: how to show the hidden rows, and how to hide them again. */
@@ -38,6 +41,8 @@
 		valueLabel: (facet: ListFacet, value: string) => string;
 		/** The list's address with the given query and hash. */
 		path: (query: string) => string;
+		/** Matching rows that appear in a separate, collapsed group after the main results. */
+		endGroup?: { title: string; contains: (row: R) => boolean };
 	}
 	let {
 		rows: all,
@@ -46,10 +51,13 @@
 		categoryPlurals = {},
 		fixed,
 		name,
+		alternate,
+		rangeFacet,
 		statusNotes,
 		reveal,
 		valueLabel,
-		path
+		path,
+		endGroup
 	}: Props = $props();
 	let dialog: HTMLDialogElement;
 	let narrowing = $state<Record<string, string>>({});
@@ -65,26 +73,54 @@
 		mounted = true;
 		categoryStartsClosed = currentUrl.searchParams.has('category');
 	});
-	const list = $derived(
-		readState(mounted ? currentUrl.searchParams : new URLSearchParams(), model)
-	);
-	const items = $derived(
-		sortItems(
-			all.filter((item) => matches(item, list, model)),
-			list.sort
-		)
-	);
+	type Range = { from: number | null; to: number | null };
+	const emptyRange: Range = { from: null, to: null };
+	const rangeBounds = ['from', 'to'] as const;
+	function positiveInteger(text: string | null): number | null {
+		const number = Number(text);
+		return Number.isSafeInteger(number) && number > 0 ? number : null;
+	}
+	const range = $derived<Range>(mounted && rangeFacet
+		? {
+			from: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}From`)),
+			to: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}To`))
+		}
+		: emptyRange);
+	const rangeChip = $derived(range.from != null && range.to != null
+		? `Creature level ${formatNumber(range.from)} to ${formatNumber(range.to)}`
+		: range.from != null
+			? `Creature level ${formatNumber(range.from)} or higher`
+			: range.to != null ? `Creature level ${formatNumber(range.to)} or lower` : null);
+	const list = $derived.by(() => {
+		const state = readState(mounted ? currentUrl.searchParams : new URLSearchParams(), model);
+		if (rangeFacet) delete state.facets[rangeFacet];
+		return state;
+	});
+	const candidates = $derived.by(() => {
+		const facet = rangeFacet;
+		const { from, to } = range;
+		if (!facet || (from == null && to == null)) return all;
+		return all.filter((row) => row.facets[facet]?.some((value) => {
+			const level = Number(value);
+			return (from == null || level >= from) && (to == null || level <= to);
+		}));
+	});
+	const items = $derived(sortItems(candidates.filter((item) => matches(item, list, model)), list.sort));
+	const primary = $derived(endGroup ? items.filter((item) => !endGroup.contains(item)) : items);
+	const endRows = $derived(endGroup ? items.filter(endGroup.contains) : []);
+	let endOpen = $state(false);
 	// Rows a reader would see by showing those without a known way to get them.
 	const hiddenCount = $derived(
 		list.reveal || list.name || list.facets.availability?.length
 			? 0
-			: all.filter(
+			: candidates.filter(
 					(item) =>
 						hiddenAvailability.includes(item.status) &&
 						matches(item, { ...list, reveal: true }, model)
 				).length
 	);
-	const groups = $derived(facetGroups(all, items, list, model, valueLabel));
+	const groups = $derived(facetGroups(candidates, items, list, model, valueLabel));
+	const numericFacet = $derived(model.facets.find(({ id }) => id === rangeFacet));
 	const columns = $derived(shownColumns(items, list, model));
 	const selectedCategories = $derived(list.facets.category ?? []);
 	// The stat picker offers the stats that rows of the selected categories have, or every stat while none is
@@ -110,13 +146,14 @@
 	const activeCount = $derived(
 		Object.values(list.facets).reduce((sum, values) => sum + values.length, 0) +
 			list.stats.length +
-			Number(Boolean(list.name))
+			Number(Boolean(list.name)) +
+			Number(Boolean(rangeChip))
 	);
 	// The first rows render at once and the rest follow in small batches while the browser is idle, so a long list never
 	// delays a click, such as leaving the page before every row is built.
 	let built = $state(60);
 	$effect(() => {
-		const total = items.length;
+		const total = primary.length;
 		let count = 60;
 		built = count;
 		let handle: number | undefined;
@@ -136,11 +173,14 @@
 			if (handle !== undefined) cancel(handle);
 		};
 	});
-	const shownRows = $derived(items.slice(0, built));
+	const shownRows = $derived(primary.slice(0, built));
 	const count = (n: number) => `${formatNumber(n)} ${n === 1 ? noun.one : noun.many}`;
 
-	function apply(next: ListState) {
-		const search = writeState(next, model).toString();
+	function apply(next: ListState, nextRange = range) {
+		const params = writeState(next, model);
+		if (rangeFacet && nextRange.from != null) params.set(`${rangeFacet}From`, String(nextRange.from));
+		if (rangeFacet && nextRange.to != null) params.set(`${rangeFacet}To`, String(nextRange.to));
+		const search = params.toString();
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass the kind's resolved list path.
 		return goto(path((search ? '?' + search : '') + currentUrl.hash), {
 			shallow: true
@@ -148,8 +188,8 @@
 	}
 	// A removed filter takes its control with it, so focus moves to a control that stays: the next active filter,
 	// or the name search once none is left.
-	async function remove(next: ListState) {
-		await apply(next);
+	async function remove(next: ListState, nextRange = range) {
+		await apply(next, nextRange);
 		await tick();
 		(
 			document.querySelector<HTMLElement>('.chips .chip') ??
@@ -243,7 +283,11 @@
 		</div>
 		<div class="bar">
 			<p role="status" aria-live="polite">
-				<strong>{formatNumber(items.length)}</strong> of {count(all.length)}
+				{#if rangeFacet && !activeCount && items.length === all.length}
+					{count(all.length)}
+				{:else}
+					<strong>{formatNumber(items.length)}</strong> of {count(all.length)}
+				{/if}
 			</p>
 			{#if activeCount}<ul class="chips" aria-label="Active filters">
 					{#if list.name}<li>
@@ -271,6 +315,13 @@
 									></button
 								>
 							</li>{/each}{/each}
+					{#if rangeChip}
+						<li>
+							<button type="button" class="chip" onclick={() => remove(list, emptyRange)}>
+								{rangeChip} <span aria-hidden="true">×</span><span class="sr-only">Remove creature level filter</span>
+							</button>
+						</li>
+					{/if}
 					{#each list.stats as filter, position (filter.column)}<li>
 							<button
 								type="button"
@@ -296,7 +347,7 @@
 									match: 'all',
 									reveal: false,
 									sort: list.sort
-								})}>Clear all</button
+								}, emptyRange)}>Clear all</button
 						>
 					</li>
 				</ul>{/if}
@@ -308,27 +359,58 @@
 					>{list.reveal ? reveal.hide : reveal.show(formatNumber(hiddenCount))}</button
 				>{/if}
 		</div>
-		<label class="phone-sort"
-			>Sort by <select
-				value={`${list.sort.column}:${list.sort.direction}`}
-				onchange={(event) => {
-					const [column, direction] = event.currentTarget.value.split(':');
-					apply({ ...list, sort: { column, direction: direction === 'desc' ? 'desc' : 'asc' } });
-				}}
-				>{#each sortColumns as column (column.id)}{#each column.numeric ? ['desc', 'asc'] : ['asc', 'desc'] as direction (direction)}<option
-							value={`${column.id}:${direction}`}
-							>{column.label}, {column.numeric
-								? direction === 'desc'
-									? 'highest first'
-									: 'lowest first'
-								: direction === 'asc'
-									? 'A to Z'
-									: 'Z to A'}</option
-						>{/each}{/each}</select
-			></label
+		{@render sortPicker()}
+		{#if alternate && shownRows.length}{@render alternate(shownRows)}
+		{:else if primary.length || !endGroup}{@render table(shownRows)}
+		{:else if !items.length}<div class="list">{@render empty()}</div>{/if}
+		{#if endGroup && endRows.length}
+			<details class="end-group" bind:open={endOpen}>
+				<summary>
+					<span>{endGroup.title}</span>
+					<span class="count">{formatNumber(endRows.length)}</span>
+					<span class="chevron" aria-hidden="true"></span>
+				</summary>
+				{#if endOpen}
+					{#if alternate}{@render alternate(endRows)}{:else}{@render table(endRows)}{/if}
+				{/if}
+			</details>
+		{/if}
+		<noscript><p>
+			Name filtering, filters and sorting need JavaScript. Follow a link to read its complete page.
+		</p></noscript>
+	</div>
+</div>
+
+{#snippet sortPicker()}
+	<label class="phone-sort" class:alternate-sort={alternate}>
+		Sort by
+		<select
+			value={`${list.sort.column}:${list.sort.direction}`}
+			onchange={(event) => {
+				const [column, direction] = event.currentTarget.value.split(':');
+				apply({ ...list, sort: { column, direction: direction === 'desc' ? 'desc' : 'asc' } });
+			}}
 		>
-		<div class="list">
-			<div class="table-scroll">
+			{#each sortColumns as column (column.id)}
+				{#each column.numeric ? ['desc', 'asc'] : ['asc', 'desc'] as direction (direction)}
+					<option value={`${column.id}:${direction}`}>
+						{column.label}, {column.numeric
+							? direction === 'desc' ? 'highest first' : 'lowest first'
+							: direction === 'asc' ? 'A to Z' : 'Z to A'}
+					</option>
+				{/each}
+			{/each}
+		</select>
+	</label>
+{/snippet}
+
+{#snippet empty()}
+	<p class="empty">No {noun.many} match these filters. Change a filter or clear all to browse again.</p>
+{/snippet}
+
+{#snippet table(rows: R[])}
+	<div class="list">
+		<div class="table-scroll">
 				<table>
 					<thead
 						><tr
@@ -354,7 +436,7 @@
 						></thead
 					>
 					<tbody
-						>{#each shownRows as item (item.key)}<tr>
+						>{#each rows as item (item.key)}<tr>
 								<td class="name"
 									>{@render name(
 										item,
@@ -394,18 +476,9 @@
 					>
 				</table>
 			</div>
-			{#if !items.length}<p class="empty">
-					No {noun.many} match these filters. Change a filter or clear all to browse again.
-				</p>{/if}
+			{#if !items.length}{@render empty()}{/if}
 		</div>
-		<noscript
-			><p>
-				Name filtering, filters and sorting need JavaScript. Follow a link to read its complete
-				page.
-			</p></noscript
-		>
-	</div>
-</div>
+{/snippet}
 
 {#snippet facet(group: (typeof groups)[number])}
 	{@const selected = list.facets[group.facet.id] ?? []}
@@ -545,9 +618,28 @@
 				>{/if}
 		</details>
 	{/if}
-	{#each groups.filter((group) => group.facet.id !== 'category' && !group.facet.categories.length) as group (group.facet.id)}{@render facet(
+	{#each groups.filter((group) => group.facet.id !== 'category' && group.facet.id !== rangeFacet && !group.facet.categories.length) as group (group.facet.id)}{@render facet(
 			group
 		)}{/each}
+	{#if numericFacet}
+		<div class="group range-facet" role="group" aria-label={numericFacet.label}>
+			{#each rangeBounds as bound (bound)}
+				<label>
+					{bound === 'from' ? 'From Level' : 'To Level'}
+					<input
+						type="number"
+						min="1"
+						step="1"
+						value={range[bound] ?? ''}
+						oninput={(event) => {
+							if (event.currentTarget.validity.valid)
+								apply(list, { ...range, [bound]: positiveInteger(event.currentTarget.value) });
+						}}
+					/>
+				</label>
+			{/each}
+		</div>
+	{/if}
 {/snippet}
 
 <style>
@@ -623,6 +715,16 @@
 		margin-left: auto;
 		color: var(--text-muted);
 		text-decoration-style: dotted;
+	}
+	.end-group > summary {
+		padding: var(--inset);
+		border: var(--border-width) solid var(--border);
+		border-radius: var(--radius-1);
+		background: var(--surface-panel);
+		font-weight: var(--weight-strong);
+	}
+	.end-group[open] > summary {
+		margin-block-end: var(--gap-inline);
 	}
 	/* One surface whose cells carry the only inset, so text lines up with the surfaces on item pages. As a grid
 	   item it would grow to its content, so it keeps a zero minimum width and its table scrolls inside it. */
@@ -751,6 +853,11 @@
 	.filters-button {
 		display: none;
 	}
+	.alternate-sort {
+		display: flex;
+		align-items: center;
+		gap: var(--gap-inline);
+	}
 	/* A desktop column names its unit under its heading, so its cells leave it out. */
 	.cell-unit {
 		display: none;
@@ -764,6 +871,22 @@
 	.group:first-of-type {
 		border-top: 0;
 		padding-top: 0;
+	}
+	.range-facet {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gap-inline);
+		font-size: var(--type-0);
+		font-weight: var(--weight-strong);
+	}
+	.range-facet label {
+		display: grid;
+		gap: var(--gap-line);
+		min-width: 0;
+	}
+	.range-facet input {
+		min-width: 0;
+		width: 100%;
 	}
 	summary {
 		display: flex;

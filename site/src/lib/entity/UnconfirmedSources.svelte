@@ -7,8 +7,10 @@
 	import Section from '#lib/ui/Section.svelte';
 	import type { Source } from '#lib/site-data.js';
 	import { scopeReasons } from './reason-scope.js';
+	import CreatureSources from './CreatureSources.svelte';
+	import SourcePreview from './SourcePreview.svelte';
 	/** The ways to get an entity that only the game files name, each with the reason it is not a way in the world. */
-	let { sources, idPrefix = '' }: { sources: Source[]; idPrefix?: string } = $props();
+	let { sources, idPrefix = '', itemPage = false }: { sources: Source[]; idPrefix?: string; itemPage?: boolean } = $props();
 	// How much a spot gives before it regrows is no reason, unless it gives nothing.
 	const reasonsOf = (source: Source) => [
 		...source.notes.filter((note) => !/^Gives up to [1-9]/.test(note)),
@@ -36,6 +38,37 @@
 		}
 		return scopeReasons(rows, ({ source }) => reasonsOf(source));
 	});
+	const layouts = $derived.by(() => {
+		const creatures: {
+			source: Source;
+			id: string;
+			relationIds: string[];
+			reasons: string[];
+		}[] = [];
+		const table: ((typeof scoped.rows)[number] & { id: string })[] = [];
+		let band: string[] | null = null;
+		let needsHeading = false;
+		for (const [index, entry] of scoped.rows.entries()) {
+			const id = `${idPrefix}unconfirmed-source-${index + 1}`;
+			if (entry.band) {
+				band = entry.band;
+				needsHeading = true;
+			}
+			const { source, relationIds } = entry.row;
+			if (source.kind === 'enemyDrop' && source.entity?.kind === 'creature') {
+				creatures.push({
+					source,
+					id,
+					relationIds,
+					reasons: entry.reasons.length ? entry.reasons : (band ?? [])
+				});
+			} else {
+				table.push({ ...entry, id, band: needsHeading ? band : null });
+				needsHeading = false;
+			}
+		}
+		return { creatures, table };
+	});
 </script>
 
 {#if scoped.rows.length}<Section
@@ -44,22 +77,33 @@
 		count={scoped.rows.length}
 		line={scoped.lines.join(' ')}
 	>
+		<SourcePreview label="Only in the Game Files" count={scoped.rows.length} enabled={itemPage}>
+			{#snippet children(preview)}
+		{@const tablePreview = preview && {
+			...preview,
+			limit: Math.max(0, preview.limit - layouts.creatures.length)
+		}}
+		{#if layouts.creatures.length}
+			<CreatureSources rows={layouts.creatures} {preview} />
+		{/if}
+		{#if layouts.table.length && (!tablePreview || tablePreview.limit || tablePreview.shown)}
 		<RelationTable
-			items={scoped.rows}
+			items={layouts.table}
 			label="Only in the Game Files"
 			headings={['Interaction']}
 			numeric={false}
-			>{#snippet row({ row: { source, relationIds }, reasons, band }, index)}{#if band}<tr
+			embeddedPreview={tablePreview}
+			>{#snippet row({ row: { source, relationIds }, reasons, band, id })}{#if band}<tr
 						class="group-heading"
 						><th scope="colgroup"
 							>{#each band as reason (reason)}<span class="band-reason">{reason}</span>{/each}</th
 						></tr
 					>{/if}<tr
-					id={`${idPrefix}unconfirmed-source-${index + 1}`}
+					{id}
 					data-relation-id={relationIds.join(' ')}
 					data-relation-direction="incoming"
-					><td
-						><p class="method">{sourceHeadings[source.kind]}</p>
+					><td>
+						<p class="method">{sourceHeadings[source.kind]}</p>
 						<span class="relation-name"
 							><EntityLink entity={source.entity}>{source.name}</EntityLink></span
 						>
@@ -72,10 +116,14 @@
 									/>{/each}
 							</p>{/if}{#each reasons as reason (reason)}<p class="source-places">
 								{reason}
-							</p>{/each}</td
+							</p>{/each}
+					</td
 					></tr
 				>{/snippet}</RelationTable
 		>
+		{/if}
+			{/snippet}
+		</SourcePreview>
 	</Section>{/if}
 
 <style>

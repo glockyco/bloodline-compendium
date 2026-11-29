@@ -1,36 +1,36 @@
-import { formatNumber, formatPercent, levelRange } from '../format.js';
+import { formatNumber, formatPercent, plural } from '../format.js';
 import type {
 	CreatureFight,
 	CreatureLevels,
 	CreatureVariant,
 	EntityReference
 } from '../site-data.js';
+import { lowestLevel } from './levels.js';
 
-/**
- * A creature's preview lines, by the variant a player meets in the most places: its levels, health over them, its
- * armor or guard and its attacks. Null when no variant has levels, so the preview says where it lives instead.
- */
+/** Fighting stats for the preview, with the lowest encounter alongside the most common variant's defences. */
 export function fightLines(fight: CreatureFight | null): string[] | null {
-	const variant = fight?.variants.toSorted(
-		(a, b) => b.places.length + b.events.length - (a.places.length + a.events.length)
-	)[0];
-	const rows = variant?.levels?.rows;
-	if (!variant || !rows?.length) return null;
-	const first = rows[0];
-	const last = rows.at(-1)!;
+	let variant: CreatureVariant | undefined;
+	let mostPlaces = -1;
+	for (const candidate of fight?.variants ?? []) {
+		const places = candidate.places.length + candidate.events.length;
+		if (places > mostPlaces) {
+			variant = candidate;
+			mostPlaces = places;
+		}
+	}
+	if (!variant) return null;
+	const lowest = lowestLevel(fight);
+	const attacks = variant.attacks.length + Number(variant.ordinaryHit !== 'none');
 	return [
-		`Level ${levelRange(first.level, last.level)}`,
-		`Max health ${levelRange(first.health, last.health)}`,
+		...(lowest
+			? [`Level ${formatNumber(lowest.level)}+ · ${formatNumber(lowest.health)} max health`]
+			: []),
 		...(variant.guard !== null
 			? [`Guard ${formatNumber(variant.guard)}`]
 			: variant.armor
 				? [`Armor ${formatNumber(variant.armor)}`]
 				: []),
-		...(variant.attacks.length
-			? [
-					`${variant.attacks.length} ${variant.attacks.length === 1 ? 'attack' : 'attacks'} of its own`
-				]
-			: [])
+		plural(attacks, 'attack', 'attacks')
 	];
 }
 
@@ -98,7 +98,7 @@ export function defenceFacts(
 			label: 'Guard',
 			value: `${formatNumber(variant.guard)} stamina instead of armor`,
 			detail:
-				'Blows on its shield drain the guard. It refills 5 a second after 5\u00a0s without a hit. Once empty, it is Exhausted for 10\u00a0s.'
+				'Its shield is its guard. Hits on the shield drain guard, which refills 5 a second after 5\u00a0s without a hit. Once guard runs out, the creature is Exhausted for 10\u00a0s.'
 		});
 	if (defences.guardBlocks)
 		facts.push({ label: 'Blocks your swings', value: 'With its shield, while its guard lasts' });

@@ -13,15 +13,35 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 
 #### Scenario: The order of a creature page
 - **WHEN** a reader opens a creature page
-- **THEN** it shows its sections one below the other in this order: Combat Stats, Defences, Attacks, Behaviour, Counts For, Drops and Where to Find It, as on the Armored Hill Troll page
+- **THEN** the title stays in the usual page-title position and the sections follow in this order: Combat Stats, Defences, Attacks, Behaviour, Counts For, Drops and Where to Find It. A strip under Combat Stats shows the ordinary hit at the selected level when known, highlights a defence fact and links to the places and drops. For example, Crypt Targe links its knockdown move from the strip.
 
 #### Scenario: Combat stats at one level
 - **WHEN** a reader enters their own level or steps the creature level on a creature page
-- **THEN** Combat Stats shows, for that creature level, its max health, its armor or a shield user's guard, the experience and gold one kill gives and the chance of that level at the reader's level, so the Armored Hill Troll at level 25 shows 1,780 max health
+- **THEN** the page shows its max health, armor or guard, experience and gold per kill and the chance of meeting that creature level at the reader's level. The level, health and protection appear with the whole-body portrait, such as 1,780 max health on the Armored Hill Troll at level 25.
 
 #### Scenario: A creature preview
 - **WHEN** a reader hovers a creature link
-- **THEN** the preview describes the creature, by its checked stats once the lab has confirmed them, and never by its drops
+- **THEN** the preview shows a round head portrait beside its lowest encounter level and max health, its armor or guard when present and its attack count, never its drops. A creature without combat facts says where it lives.
+
+#### Scenario: Reading a creature's reactions and behaviour
+- **WHEN** a reader checks Defences and Behaviour
+- **THEN** "Combat Reactions" groups Block, Stagger, Knockdown, Parry disarm, Dismember and Execute. Behaviour uses two columns where they fit, with one sentence per fact, including negatives such as "Never runs away." Every concept has a fitting pictogram beside its label or sentence.
+
+#### Scenario: Fighting a creature with a shield guard
+- **WHEN** a reader checks Armor and Guard on Crypt Targe
+- **THEN** one paragraph identifies the shield as its guard, explains how hits and arrows drain it and when it refills, and advises aiming around the shield.
+
+#### Scenario: Finding a drop or place
+- **WHEN** a reader looks up Goblin Looter
+- **THEN** drops use cards with the per-kill chance on the right and one line for where an item drops when locations differ. Where to Find It shows the first eight places alphabetically in one grid of cards, whether or not every place has a scene. "Show 23 More Places" adds the other 23 named places to the same grid without hiding the separate events.
+
+#### Scenario: Finding which creature drops an item
+- **WHEN** a reader looks up Goblin Fang
+- **THEN** Dropped by has one compact row per creature source with its round portrait, name, lowest level, place and event counts when known, and per-kill chance. Its location count opens the named destinations.
+
+#### Scenario: Revealing more item sources
+- **WHEN** Dropped by or Only in the Game Files on an item page has more than ten rows
+- **THEN** the section initially shows ten rows and one "Show N More" button whose count is the number of remaining rows. Activating it reveals all remaining rows in the same section.
 
 #### Scenario: A place page
 - **WHEN** place pages are published
@@ -33,7 +53,7 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 
 #### Scenario: Cards in a section
 - **WHEN** a section of a place page holds more cards than one line
-- **THEN** its cards wrap at up to four a line where the last line is fullest, a section of four or fewer keeps the width of four a line, and short cards sit two to a phone screen
+- **THEN** cards fill upper rows first and wrap at up to four per row without widening cards in a partial row. Short cards sit two to a phone screen where they fit. A creature card pairs a round head portrait with the linked name, such as Goblin Bonker on Pine Forest camp.
 
 #### Scenario: Divine Bond
 - **WHEN** effect pages are published

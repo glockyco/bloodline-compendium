@@ -6,6 +6,8 @@
 	import IconTile from '#lib/ui/IconTile.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import { formatNumber } from '#lib/format.js';
+	import HomeSampleGrid from './HomeSampleGrid.svelte';
+	import HomeWorld from './HomeWorld.svelte';
 	let { data } = $props();
 </script>
 
@@ -38,10 +40,9 @@
 			<Search variant="hero" placeholder="Search items, skills and more" />
 		</div>
 		<div class="actions">
-			{#each data.actions as action, index (action.href)}<ButtonLink
-					href={action.href}
-					secondary={index > 0}>{action.label}</ButtonLink
-				>{/each}
+			{#each data.actions as action, index (action.href)}
+				<ButtonLink href={action.href} secondary={index > 0}>{action.label}</ButtonLink>
+			{/each}
 		</div>
 		<p class="links">
 			<a href="https://store.steampowered.com/app/1159290/The_Bloodline/" rel="external"
@@ -55,18 +56,18 @@
 <div class="content">
 	{#each data.sections as section (section.kind)}<Section id={section.id} title={section.title}
 			>{#snippet action()}<a href={section.all.href}>{section.all.text}</a>{/snippet}
-			<ul class="tile-grid">
-				{#each section.tiles as tile (tile.href)}<li>
-						<IconTile
-							href={tile.href}
-							icon={tile.icon}
-							name={tile.name}
-							meta={tile.meta}
-							game={tile.game}
-						/>
-					</li>{/each}
-			</ul>
-		</Section>{/each}
+			<HomeSampleGrid
+				items={section.tiles}
+				key={(tile) => tile.href}
+				columns={section.kind === 'item' ? [2, 3, 4] : [3, 3, 3]}
+			>
+				{#snippet card(tile)}
+					<IconTile href={tile.href} icon={tile.icon} name={tile.name} meta={tile.meta} game={tile.game} />
+				{/snippet}
+			</HomeSampleGrid>
+		</Section>
+		{#if section.kind === 'item'}<HomeWorld {...data.world} />{/if}
+	{/each}
 </div>
 
 <style>

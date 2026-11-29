@@ -12,14 +12,13 @@
 	import { markHydrated } from '#lib/hydration.js';
 	import ReleaseInfo from '#lib/ReleaseInfo.svelte';
 	import CompendiumSwitcher from '#lib/CompendiumSwitcher.svelte';
+	import BrowseMenu from '#lib/BrowseMenu.svelte';
 	import { iconUrl, otherCompendiums } from '#lib/compendiums.js';
 	import { browseKinds } from '#lib/entities.js';
 	import { wrongFactHref } from '#lib/seo.js';
 	let { data, children } = $props();
-	// Every kind with pages, in the registry's order, leads from the footer, and the kinds players browse most lead
-	// from the header too.
+	// The menu groups destinations while the footer lists them in registry order.
 	const browse = $derived(browseKinds(data.kinds));
-	const headerKinds = ['item', 'discipline', 'skill', 'profession'];
 	// Home opens with the game's art, so its header sits on the art and its search sits in the hero.
 	const home = $derived(page.url.pathname === '/');
 	// A list with its own name search drops the header's below desktop width, to reach its results sooner.
@@ -68,12 +67,7 @@
 				><span class="game">The Bloodline</span><span class="kind">Compendium</span></span
 			>
 		</a>
-		<nav aria-label="Main">
-			{#each browse.filter((entry) => headerKinds.includes(entry.kind)) as entry (entry.path)}<a
-					href={entry.path}
-					aria-current={current(entry.path)}>{entry.label}</a
-				>{/each}
-		</nav>
+		<BrowseMenu {browse} {current} />
 		{#if !home}<div class="header-search" class:on-list={list}><Search /></div>{/if}
 		<div class="tools">
 			<CompendiumSwitcher />
@@ -186,11 +180,6 @@
 		font-size: var(--type-1);
 		color: var(--gold);
 	}
-	nav {
-		display: flex;
-		gap: var(--gap-groups);
-	}
-	nav a,
 	.support {
 		display: inline-flex;
 		align-items: center;
@@ -199,13 +188,9 @@
 		font-weight: var(--weight-strong);
 		text-decoration: none;
 	}
-	nav a:hover,
 	.support:hover {
 		color: var(--text);
 		text-decoration: underline;
-	}
-	nav a[aria-current='page'] {
-		box-shadow: inset 0 calc(-1 * var(--marker-width)) 0 var(--gold);
 	}
 	.header-search {
 		flex: 1;
@@ -350,8 +335,7 @@
 			display: none;
 		}
 	}
-	/* A phone puts the brand and its tools on the first row, the navigation across the second, as one bar of
-	   destinations, and the search on the third. Support stays in the footer. */
+	/* On phones the Browse button and compendium switcher share the brand's row. Search sits below them. */
 	@media (width < 40rem) {
 		.footer-inner .others {
 			grid-template-columns: minmax(0, 1fr);
@@ -360,17 +344,12 @@
 			min-height: var(--size-control);
 		}
 		.bar {
-			gap: var(--gap-line) var(--gap-groups);
+			gap: var(--gap-line) var(--gap-inline);
 		}
 		.tools,
 		.header-search + .tools {
 			order: 2;
 			margin-left: auto;
-		}
-		.bar > nav {
-			order: 3;
-			flex-basis: 100%;
-			justify-content: space-between;
 		}
 		.support {
 			display: none;

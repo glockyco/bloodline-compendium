@@ -3,6 +3,8 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import RelationTable from '#lib/RelationTable.svelte';
 	import Section from '#lib/ui/Section.svelte';
+	import CreatureSources from './CreatureSources.svelte';
+	import SourcePreview from './SourcePreview.svelte';
 	import {
 		placeUnknownReasons,
 		sourceColumns,
@@ -24,9 +26,11 @@
 	 */
 	let {
 		sources,
+		itemPage = false,
 		idPrefix = ''
 	}: {
 		sources: Source[];
+		itemPage?: boolean;
 		idPrefix?: string;
 	} = $props();
 	const confirmedSources = $derived(sources.filter((source) => !source.unconfirmed));
@@ -157,6 +161,8 @@
 </script>
 
 {#each groups as group (group.kind)}
+	{@const useCreatureLayout = itemPage && group.kind === 'enemyDrop' &&
+		group.sources.every((source) => source.entity?.kind === 'creature')}
 	<Section
 		class="source-group"
 		id={idPrefix + 'source-' + group.kind}
@@ -164,10 +170,22 @@
 		count={group.sources.length}
 		line={sourceIntros[group.kind]}
 	>
+		<SourcePreview label={sourceHeadings[group.kind]} count={group.sources.length} enabled={itemPage && group.kind === 'enemyDrop'}>
+			{#snippet children(preview)}
+		{#if useCreatureLayout}
+			{@const rows = group.sources.map((source, index) => ({
+				source,
+				id: `${idPrefix}source-${group.kind}-${index + 1}`,
+				relationIds: [source.relationId, ...(source.alsoRelationIds ?? [])]
+			}))}
+			<CreatureSources {rows} {preview} />
+		{:else}
 		<RelationTable
 			items={group.sources}
 			label={sourceHeadings[group.kind]}
 			headings={group.headings}
+			stackPairs={group.kind === 'containerLoot'}
+			embeddedPreview={preview}
 			>{#snippet row(source, index)}{@const lost =
 					group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
 						class="group-heading"
@@ -194,6 +212,9 @@
 					alsoRelationIds={source.alsoRelationIds}
 				/>{/snippet}</RelationTable
 		>
+		{/if}
+			{/snippet}
+		</SourcePreview>
 	</Section>
 {/each}
 

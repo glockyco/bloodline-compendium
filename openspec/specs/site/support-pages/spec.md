@@ -22,6 +22,8 @@ About SHALL be linked from the site and included in the sitemap. It SHALL explai
 ### Requirement: Home leads to the reference
 The home page SHALL explain what readers can look up, show release information and lead to search, every browse list, the tools and commonly browsed item groups without repeating the full lists.
 
+The hero SHALL show exactly two browse buttons, "Browse Items" and "Browse Skills", until a map is available. Once the map is available, the two buttons SHALL be "Open the Map" and "Browse Items".
+
 #### Scenario: Starting a lookup
 - **WHEN** a reader opens the home page
 - **THEN** they can search or go directly to a browse list or tool

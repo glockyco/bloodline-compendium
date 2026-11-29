@@ -29,6 +29,8 @@
 	--gold: #e6bb72;
 	--border: #322a44;
 	--border-control: #4a3f63;
+	/* Lift the portrait backing so a dark coat still has a visible outline. */
+	--surface-portrait: linear-gradient(170deg, color-mix(in srgb, var(--border-control) 66%, var(--text-muted)), var(--border-control));
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;

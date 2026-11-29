@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { createReadStream, statSync } from 'node:fs';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { assetDirectory } from '../scripts/asset-directory.mjs';
 
 const imageTypes: Record<string, string> = {
@@ -25,11 +25,18 @@ function generatedImages(): Plugin {
 		name: 'bloodline-generated-images',
 		configureServer(server) {
 			const root = assetDirectory(import.meta.dirname, process.env.BLOODLINE_SITE_DATA);
+			const data = resolve(process.env.BLOODLINE_SITE_DATA ?? 'fixtures/site-data');
+			const renders = resolve(data, '../renders');
 			server.middlewares.use((request, response, next) => {
 				const path = normalize(decodeURIComponent((request.url ?? '').split('?')[0]));
-				const file = join(root, path);
+				const directory = /^\/renders\/(?:places|events)\//.test(path)
+					? renders
+					: path.startsWith('/renders/creatures/')
+						? data
+						: root;
+				const file = join(directory, directory === renders ? path.slice('/renders/'.length) : path);
 				const type = imageTypes[extname(file)];
-				if (!type || !file.startsWith(root + sep)) return next();
+				if (!type || !file.startsWith(directory + sep)) return next();
 				if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return next();
 				response.setHeader('content-type', type);
 				response.setHeader('cache-control', 'no-cache');

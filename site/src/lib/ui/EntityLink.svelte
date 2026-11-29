@@ -16,7 +16,7 @@
 		icon?: boolean;
 		children?: Snippet;
 	} = $props();
-	const path = $derived(entityPath(entity, page.data.kinds));
+	const href = $derived(entityPath(entity, page.data.kinds));
 	const shownIcon = $derived(icon && entity.icon ? entity.icon : null);
 </script>
 
@@ -31,8 +31,8 @@
 
 <!-- A name without a page carries its kind, which a link's address already shows, so the link coverage check can
 count it. A name is its text, so only an entity shown with other text carries its name. -->
-{#if path}<a
-		href={path}
+{#if href}<a
+		{href}
 		class={[className, shownIcon && 'with-icon']}
 		data-game
 		data-name={children ? entity.name : undefined}

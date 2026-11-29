@@ -5,6 +5,7 @@
 	import SpellsongTooltip from '../skills/SpellsongTooltip.svelte';
 	import DisciplineTooltip from '../skills/DisciplineTooltip.svelte';
 	import SummaryTooltip from './SummaryTooltip.svelte';
+	import CreaturePreview from '#lib/creatures/CreaturePreview.svelte';
 	import type { Preview } from './previews.js';
 	/** Shows a preview in its kind's tooltip, as Afallon's presenter picks a tooltip per kind. */
 	let { preview }: { preview: Preview } = $props();
@@ -18,6 +19,7 @@
 {:else if preview.kind === 'spellsong'}<SpellsongTooltip song={preview} />
 	{#if preview.route}<p class="route">{preview.route}</p>{/if}
 {:else if preview.kind === 'discipline'}<DisciplineTooltip discipline={preview} />
+{:else if preview.kind === 'creature'}<CreaturePreview {preview} />
 {:else}<SummaryTooltip {preview} />{/if}
 
 <style>

@@ -10,6 +10,7 @@
 		stackOnMobile = true,
 		stackPairs = false,
 		collapse = true,
+		embeddedPreview,
 		row
 	}: {
 		items: T[];
@@ -23,9 +24,13 @@
 		stackPairs?: boolean;
 		/** Whether a long table shows its first rows behind a button, which a table read as a whole turns off. */
 		collapse?: boolean;
+		/** A section can share its preview across more than one list or table. */
+		embeddedPreview?: { limit: number; shown: boolean };
 		row: Snippet<[T, number]>;
 	} = $props();
-	const preview = $derived(collapse && items.length > 10 ? 8 : items.length);
+	const preview = $derived(
+		embeddedPreview ? Math.min(embeddedPreview.limit, items.length) : collapse && items.length > 10 ? 8 : items.length
+	);
 	// Rows past the preview stay in the same table, so their columns line up with the rows above.
 	// The static page carries every entry, so a reader without JavaScript can open them.
 	let shown = $state(!isHydrated());
@@ -54,7 +59,7 @@
 	);
 </script>
 
-<div class="relation-panel">
+<div class="relation-panel" class:more={preview === 0 && embeddedPreview !== undefined}>
 	<table
 		class="relation-table"
 		class:stacked={stackOnMobile && (headings.length > 2 || (stackPairs && headings.length === 2))}
@@ -76,14 +81,14 @@
 					index
 				)}{/each}</tbody
 		>
-		{#if items.length > preview && shown}<tbody class="more"
+		{#if items.length > preview && (embeddedPreview?.shown ?? shown)}<tbody class="more"
 				>{#each items.slice(preview) as item, index (index)}{@render row(
 						item,
 						index + preview
 					)}{/each}</tbody
 			>{/if}
 	</table>
-	{#if items.length > preview}<MoreToggle
+	{#if !embeddedPreview && items.length > preview}<MoreToggle
 			more={`Show ${items.length - preview} more`}
 			less="Show fewer"
 			{label}

@@ -804,7 +804,7 @@ test('a creature page reads its figures at one level, then its defences, attacks
 	page
 }) => {
 	await page.goto('/creatures/bramble-sentinel/');
-	await expect(page.locator('.item-relations h2')).toHaveText([
+	await expect(page.locator('article h2')).toHaveText([
 		'Combat Stats',
 		'Defences',
 		/^Attacks/,
@@ -816,9 +816,10 @@ test('a creature page reads its figures at one level, then its defences, attacks
 	const stats = page.locator('section[aria-labelledby="stats"]');
 	// At character level 1 the likeliest draw lands on the lowest level, 3.
 	await expect(stats.getByRole('spinbutton', { name: 'Creature level' })).toHaveValue('3');
-	await expect(stats.locator('dd').first()).toHaveText('125');
+	const portrait = page.getByRole('complementary', { name: 'Bramble sentinel Portrait' });
+	await expect(portrait.getByText('125', { exact: true })).toBeVisible();
 	await stats.getByRole('button', { name: 'Next Creature Level' }).click();
-	await expect(stats.locator('dd').first()).toHaveText('130');
+	await expect(portrait.getByText('130', { exact: true })).toBeVisible();
 	const attacks = page.getByRole('table', { name: 'Attacks of Bramble sentinel' });
 	await expect(attacks.locator('tbody tr').first()).toContainText('25.38 at level 4');
 	await expect(attacks).toContainText('Thorn Lash');
@@ -827,6 +828,64 @@ test('a creature page reads its figures at one level, then its defences, attacks
 	await expect(defences.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
 	await expect(defences).toContainText('Resists Pyromancy');
 	await expect(page.locator('section[aria-labelledby="behaviour"]')).toContainText(
-		'Within 25\u00a0m, if it can see you'
+		'Notices you within 25\u00a0m if it can see you.'
 	);
+});
+
+test('limits creature places to eight until the reader opens the list, but always shows events', async ({
+	page
+}) => {
+	await page.goto('/creatures/bramble-sentinel/');
+	await page.waitForLoadState('networkidle');
+	const where = page.getByRole('region', { name: /^Where to Find It/ });
+	const show = where.getByRole('button', { name: 'Show 1 More Place', exact: true });
+	const places = where.locator('#creature-places').getByRole('listitem');
+	const event = where.getByText('Bramble Patrol');
+	await expect(places).toHaveCount(8);
+	await expect(places.first()).toHaveText('Alder Ridge');
+	await expect(event).toBeVisible();
+	await expect(where.getByRole('link', { name: 'Glass Reach' })).toHaveCount(0);
+	await expect(show).toHaveAttribute('aria-expanded', 'false');
+	await show.press('Enter');
+	const hide = where.getByRole('button', { name: 'Show Fewer Places' });
+	await expect(hide).toHaveAttribute('aria-expanded', 'true');
+	await expect(places).toHaveCount(9);
+	await expect(places.last().getByRole('link', { name: 'Glass Reach' })).toBeFocused();
+	for (const width of [1440, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		const first = await places.first().boundingBox();
+		const last = await places.last().boundingBox();
+		expect(last!.y).toBeGreaterThan(first!.y);
+		expect(last!.x).toBeCloseTo(first!.x);
+		expect(last!.width).toBeCloseTo(first!.width);
+	}
+	await expect(event).toBeVisible();
+	await hide.click();
+	await expect(places).toHaveCount(8);
+	await expect(show).toHaveAttribute('aria-expanded', 'false');
+	await expect(event).toBeVisible();
+});
+
+test('a place revealed under a stationary pointer does not open a preview', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/creatures/bramble-sentinel/');
+	await page.waitForLoadState('networkidle');
+	const show = page.getByRole('button', { name: 'Show 1 More Place', exact: true });
+	await show.scrollIntoViewIfNeeded();
+	const box = (await show.boundingBox())!;
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	await page.clock.install();
+	await page.mouse.click(x, y);
+	const place = page.getByRole('link', { name: 'Glass Reach', exact: true });
+	await expect(place).toBeVisible();
+	expect(
+		await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.pathname, { x, y })
+	).toBe('/places/glass-reach/');
+	await page.clock.runFor(200);
+	const preview = page.locator('#entity-preview');
+	await expect(preview).toBeHidden();
+	await page.mouse.move(x + 1, y);
+	await page.clock.runFor(200);
+	await expect(preview).toContainText('Glass Reach');
 });

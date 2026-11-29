@@ -16,12 +16,14 @@ import { levelRange, plural } from '../format.js';
 import { plainText } from '../links.js';
 import { resourceLine } from '../resources/summary.js';
 import { fightLines } from '../creatures/fight.js';
+import { firstPortrait } from '../creatures/portrait.js';
 import { entries as itemEntries } from '../../routes/items/[slug]/+page.server.js';
 import { firstRoute, giverPhrase } from '../items/acquisition.js';
 import { placeSections, sourceHeadings, withDefiniteArticle } from '../labels.js';
 import { rankCosts } from '../rules/progression.js';
 import { disciplineContents, skillStatus } from '../skills/describe.js';
 import type {
+	CreaturePreview,
 	DisciplinePreview,
 	HostedPreviews,
 	ItemPreview,
@@ -194,12 +196,12 @@ export const previewSources: {
 		async slugs() {
 			return (await readCreatures()).creatures.map((creature) => creature.slug);
 		},
-		async build(slug): Promise<SummaryPreview<'creature'>> {
+		async build(slug): Promise<CreaturePreview> {
 			const creature = (await readCreatures()).creatures.find((entry) => entry.slug === slug)!;
 			return {
 				kind: 'creature',
 				name: creature.name,
-				icon: null,
+				portrait: firstPortrait(creature),
 				// A preview describes the creature by its fighting stats, not its loot. A creature without them says where
 				// it lives.
 				lines: fightLines(creature.fight) ?? [

@@ -1,193 +1,188 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
-	import Chance from '#lib/ui/Chance.svelte';
-	import Hint from '#lib/ui/Hint.svelte';
-	import EntityLink from '#lib/ui/EntityLink.svelte';
-	import Section from '#lib/ui/Section.svelte';
-	import RelationTable from '#lib/RelationTable.svelte';
-	import Conditions from '#lib/Conditions.svelte';
-	import { formatAmount, pluralName } from '#lib/items/acquisition.js';
-	import { eventLabels } from '#lib/labels.js';
+	import { formatNumber } from '#lib/format.js';
+	import { pluralName } from '#lib/items/acquisition.js';
 	import type { CreaturePage, EntityKindDefinition } from '#lib/site-data.js';
+	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import CreatureStats from './CreatureStats.svelte';
-	import CreatureAttacks from './CreatureAttacks.svelte';
-	import FightFacts from './FightFacts.svelte';
-	import { behaviourFacts, defenceFacts, type LevelOutcome } from './fight.js';
-	/**
-	 * A creature's page, in the order a player needs it before a fight: its figures at a level, its defences, its
-	 * attacks, how it behaves, the quests a kill counts for, what it drops and where it lives.
-	 */
-	let { creature, kinds }: { creature: CreaturePage; kinds: EntityKindDefinition[] } = $props();
-	let level = $state<LevelOutcome>();
-	const reference = $derived({
-		kind: creature.kind,
-		key: creature.key,
-		name: creature.name,
-		slug: creature.slug,
-		icon: null
-	});
-	const drops = $derived(creature.drops);
-	// Classes of one name can live in different areas, so rows name their areas when they differ.
-	const varied = $derived(
-		drops.some(
-			(drop) =>
-				JSON.stringify([drop.places, drop.events]) !==
-				JSON.stringify([drops[0].places, drops[0].events])
-		)
-	);
-	const showAmount = $derived(
-		drops.some((drop) => drop.amount && (drop.amount.min !== 1 || drop.amount.max !== 1))
-	);
-	const headings = $derived(['Item', 'Chance per Kill', ...(showAmount ? ['Quantity'] : [])]);
-	const eventLines = $derived(
-		(Object.keys(eventLabels) as (keyof typeof eventLabels)[])
-			.map((kind) => ({ kind, events: creature.events.filter((event) => event.kind === kind) }))
-			.filter((line) => line.events.length)
-	);
-	// Where classes of one name differ, the page describes those a player meets in the most places. How to show the
-	// others is task 3.5.
+	import CreatureDefences from './CreatureDefences.svelte';
+	import CreaturePortraitCard from './CreaturePortraitCard.svelte';
+	import CreatureTail from './CreatureTail.svelte';
+	import type { LevelOutcome } from './fight.js';
+
+	let {
+		creature,
+		kinds
+	}: {
+		creature: CreaturePage;
+		kinds: EntityKindDefinition[];
+	} = $props();
+	let selection = $state<{
+		slug: CreaturePage['slug'];
+		level: LevelOutcome;
+		playerLevel?: number;
+	}>();
+	const current = $derived(selection?.slug === creature.slug ? selection : undefined);
+	const level = $derived(current?.level);
+	const playerLevel = $derived(current?.playerLevel);
+	// Where creatures of the same name differ, describe the ones met in the most places.
 	const variants = $derived(creature.fight?.variants ?? []);
 	const variant = $derived(
 		variants.toSorted(
 			(a, b) => b.places.length + b.events.length - (a.places.length + a.events.length)
 		)[0]
 	);
-	const defences = $derived(variant ? defenceFacts(variant, page.data.links ?? {}) : []);
-	const behaviour = $derived(variant ? behaviourFacts(variant) : []);
+	const ordinaryHit = $derived(variant?.ordinaryHit === 'damage' && level?.damage != null
+		? `Ordinary hit: ${formatNumber(level.damage)} damage at level ${formatNumber(level.level)}.`
+		: null);
+	const defence = $derived.by(() => {
+		if (!variant) return null;
+		const { defences } = variant;
+		if (defences.knockdown?.ragdoll && !defences.knockdown.by.length && defences.critSockets === 'human')
+			return { text: 'Knocked down only by a leg crit.' };
+		if (defences.weaknesses?.length)
+			return { text: `Weak to ${defences.weaknesses.join(' and ')}.` };
+		if (defences.knockdown?.by[0]) return { skill: defences.knockdown.by[0] };
+		if (defences.resists?.length)
+			return { text: `Resists ${defences.resists.join(' and ')}.` };
+		return null;
+	});
 	const description = $derived(
 		`${creature.name} in The Bloodline: its health, armor and rewards at each level, its defences and attacks, what it drops with the chance of each item per kill, and where to find it.`
 	);
 </script>
 
 <EntityPage
-	entity={reference}
+	entity={{ kind: creature.kind, key: creature.key, name: creature.name, slug: creature.slug, icon: null }}
 	{kinds}
 	title={`${creature.name}, Creature`}
 	{description}
 	icon={null}
 	detail="Creature"
 >
-	<header class="item-heading">
-		<div>
+	<div class="overview">
+		<header class="page-heading">
 			<h1 data-game>{creature.name}</h1>
-			{#if creature.unconfirmed}<p class="line">
-					No creature of this kind is placed anywhere in the world, so what it drops is not
-					confirmed.
-				</p>{/if}
-		</div>
-	</header>
-	<div class="item-relations" data-pagefind-ignore="all">
-		{#if variant?.levels}<CreatureStats
-				levels={variant.levels}
-				armor={variant.armor}
-				guard={variant.guard}
-				scope={variants.length > 1 ? scope : undefined}
-				onlevel={(row) => (level = row)}
-			/>{/if}
-		{#if variant}
-			<FightFacts id="defences" title="Defences" facts={defences} />
-			<CreatureAttacks {variant} {level} name={creature.name} />
-			<FightFacts id="behaviour" title="Behaviour" facts={behaviour} />
-			{#if variant.quests.length}<Section
-					id="quests"
-					title="Counts For"
-					count={variant.quests.length}
-				>
-					<ul class="surface quests">
-						{#each variant.quests as entry (entry.objective)}<li>
-								<EntityLink entity={entry.quest} />
-							</li>{/each}
+			{#if creature.unconfirmed}<p class="muted">
+				No creature of this kind is placed anywhere in the world, so what it drops is not confirmed.
+			</p>{/if}
+		</header>
+		{#key creature.slug}
+			<CreaturePortraitCard
+				name={creature.name}
+				sets={creature.portraits ?? []}
+				hashes={variant?.portraitHashes}
+				{level}
+				{playerLevel}
+				armor={variant?.armor ?? null}
+				guard={variant?.guard ?? null}
+			/>
+		{/key}
+		<div class="summary">
+			{#key creature.slug}
+				{#if variant?.levels}
+					<CreatureStats
+						levels={variant.levels}
+						scope={variants.length > 1 ? scope : undefined}
+						onlevel={(level, playerLevel) =>
+							(selection = { slug: creature.slug, level, playerLevel })}
+					/>
+				{/if}
+			{/key}
+			<div class="surface fight-strip">
+				{#if ordinaryHit || defence}
+					<ul class="fight-facts" aria-label="Fight at a glance">
+						{#if ordinaryHit}<li>{ordinaryHit}</li>{/if}
+						{#if defence}
+							<li>
+								{#if defence.skill}<EntityLink entity={defence.skill} /> knocks it down.
+								{:else}{defence.text}{/if}
+							</li>
+						{/if}
 					</ul>
-				</Section>{/if}
-		{/if}
-		{@render dropsSection()}
-		{@render whereSection()}
+				{/if}
+				<nav aria-label="Creature page sections">
+					<a href="#where">Where to Find It</a>
+					{#if creature.drops.length}<a href="#drops">Drops</a>{/if}
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="item-relations" data-pagefind-ignore="all">
+		{#if variant}<CreatureDefences {variant} portraits={creature.portraits ?? []} />{/if}
+		{#key creature.slug}<CreatureTail {creature} {variant} {level} />{/key}
 	</div>
 </EntityPage>
 
 {#snippet scope()}
-	<p class="muted scope">
-		Some {pluralName(creature.name)} hit and take hits differently. These figures are for the ones in
-		the most places.
+	<p class="muted note">
+		Some {pluralName(creature.name)} hit and take hits differently. These figures are for the ones in the most places.
 	</p>
 {/snippet}
 
-{#snippet dropsSection()}
-	{#if drops.length}<Section id="drops" title="Drops" count={drops.length}>
-			<RelationTable items={drops} label="Items {creature.name} drops" {headings} collapse={false}
-				>{#snippet row(drop, index)}<tr
-						data-relation-id={drop.relationIds[0]}
-						data-relation-direction="outgoing"
-						><td
-							><EntityLink
-								entity={drop.item}
-								icon
-							/>{#each drop.relationIds.slice(1) as id (id)}<span
-									data-relation-id={id}
-									data-relation-direction="outgoing"
-								></span>{/each}<Conditions conditions={drop.conditions} />{#if varied}<p
-									class="source-places"
-								>
-									{#if drop.places.length}{#each drop.places as place, at (place.key ?? place.name)}{at
-												? ', '
-												: ''}<EntityLink
-												entity={place}
-											/>{/each}{:else if !drop.events.length}Location unknown{/if}{#each drop.events as event, at (event.name)}{at ||
-										drop.places.length
-											? ', '
-											: ''}<EntityLink entity={event.page}>{event.name}</EntityLink>{/each}
-								</p>{/if}{#each drop.notes as note (note)}<p class="source-places">
-									{note}
-								</p>{/each}</td
-						><td class="numeric"
-							>{#if drop.odds?.chance != null}<Chance
-									min={drop.odds.chance}
-									max={drop.odds.highestChance ?? drop.odds.chance}
-									id={`drop-${index + 1}-chance`}
-								/>{:else if drop.odds?.unknown}<Hint
-									text="Unknown"
-									hint={drop.odds.unknown}
-									id={`drop-${index + 1}-chance`}
-									soft
-								/>{:else}<span class="muted">Unknown</span>{/if}</td
-						>{#if showAmount}<td class="numeric"
-								>{drop.amount ? formatAmount(drop.amount) : 'Unknown'}</td
-							>{/if}</tr
-					>{/snippet}</RelationTable
-			>
-		</Section>{/if}
-{/snippet}
-
-{#snippet whereSection()}
-	<Section id="where" title="Where to Find It" count={creature.places.length || undefined}>
-		<div class="surface">
-			{#if creature.places.length}<p>
-					{#each creature.places as place, index (place.key ?? place.name)}{index
-							? ', '
-							: ''}<EntityLink entity={place} />{/each}
-				</p>{:else}<p class="muted">Location unknown</p>{/if}
-			{#each eventLines as line (line.kind)}<p>
-					{eventLabels[line.kind][line.events.length === 1 ? 0 : 1] +
-						' '}{#each line.events as event, index (event.name)}{index ? ', ' : ''}<EntityLink
-							entity={event.page}>{event.name}</EntityLink
-						>{/each}
-				</p>{/each}
-		</div>
-	</Section>
-{/snippet}
-
 <style>
-	.scope {
-		margin: 0;
-		font-size: var(--type-meta);
-	}
-	/* The quests read as lines of the surface, as Where to Find It does, without bullets outside its inset. */
-	.quests {
+	.overview {
 		display: grid;
-		gap: var(--gap-line);
+		grid-template-columns: minmax(0, 1fr) min(var(--size-item-side), 40%);
+		grid-template-areas: 'title card' 'summary card';
+		grid-template-rows: auto minmax(0, 1fr);
+		align-items: start;
+		gap: var(--gap-block) var(--gap-section);
+		margin-block-end: var(--gap-section);
+	}
+	.overview > :global(aside) {
+		grid-area: card;
+	}
+	.overview > header {
+		grid-area: title;
+	}
+	.summary {
+		display: grid;
+		grid-area: summary;
+		min-width: 0;
+		gap: var(--gap-block);
+	}
+	.fight-strip {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--gap-inline) var(--gap-block);
+	}
+	.fight-facts,
+	.fight-strip nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--gap-line) var(--gap-block);
+		padding: 0;
 		margin: 0;
-		padding: var(--inset);
 		list-style: none;
+	}
+	.fight-facts li {
+		line-height: inherit;
+	}
+	.fight-strip,
+	.note {
+		font-size: var(--type-meta);
+		line-height: var(--leading-meta);
+	}
+	.fight-strip a {
+		white-space: nowrap;
+	}
+	@media (width >= 64rem) {
+		.summary:has(> :global(.combat-stats)) {
+			align-self: stretch;
+			grid-template-rows: minmax(0, 1fr) auto;
+		}
+		.fight-facts + nav {
+			margin-inline-start: auto;
+		}
+	}
+	@media (width < 40rem) {
+		.overview {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'title' 'card' 'summary';
+			grid-template-rows: auto;
+		}
 	}
 </style>

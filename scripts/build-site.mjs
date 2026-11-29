@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFile, rm, cp, mkdir } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { dirname, resolve, join } from "node:path";
 import { assetGate } from "./asset-gate.mjs";
 import { payloadGate } from "./payload-gate.mjs";
 import { linkCoverageGate } from "./link-coverage.mjs";
@@ -99,6 +99,9 @@ execFileSync("bun", ["run", "vite", "build"], {
 });
 // Generated images live outside static/ so that fixture builds cannot replace what a development server shows.
 await cp(assets.directory, join(site, "build"), { recursive: true });
+// The bundled Lucide and Feather icons must ship with their notices.
+const lucide = dirname(Bun.resolveSync("@lucide/svelte/package.json", site));
+await cp(join(lucide, "LICENSE"), join(site, "build/lucide-license.txt"));
 // The presentation fixture page serves layout checks and review, not readers.
 if (production)
   await rm(join(site, "build/design"), { recursive: true, force: true });

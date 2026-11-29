@@ -1,0 +1,79 @@
+<script lang="ts">
+	import {
+		Bird,
+		ChessKnight,
+		Crosshair,
+		Eye,
+		Footprints,
+		Heart,
+		Lamp,
+		Mountain,
+		Shield,
+		ShieldHalf,
+		Shirt,
+		Skull,
+		Sword,
+		Swords,
+		WandSparkles
+	} from '@lucide/svelte';
+	import kick from './game-icons/boot-kick.svg?url';
+	import knockdown from './game-icons/fall-down.svg?url';
+	import stagger from './game-icons/knocked-out-stars.svg?url';
+	import dismember from './game-icons/severed-hand.svg?url';
+
+	let { kind, size = 'var(--size-icon-inline)' }: { kind: string; size?: string } = $props();
+	const icons: Partial<Record<string, typeof Shield | string>> = {
+		'Attacks you': Sword,
+		'Notices you': Eye,
+		'Runs away': Footprints,
+		'Climbs after you': Mountain,
+		'Kicks objects at you': kick,
+		Flies: Bird,
+		'Rides a mount': ChessKnight,
+		Armor: Shirt,
+		'Armor pieces': Shirt,
+		'Breakable armor': Shirt,
+		Guard: ShieldHalf,
+		Block: Shield,
+		Stagger: stagger,
+		Knockdown: knockdown,
+		'Disarmed by a Parry': Sword,
+		'Disarmed swings': Sword,
+		Dismember: dismember,
+		Execute: Skull,
+		'Combat Reactions': Swords,
+		'Crit Spots': Crosshair,
+		'Foot weak spots': Crosshair,
+		'Mushroom weak spot': Crosshair,
+		Magic: WandSparkles,
+		'Elemental challenge': WandSparkles,
+		'Opening while casting': WandSparkles,
+		'Regenerating shield': ShieldHalf,
+		Shield,
+		Lanterns: Lamp,
+		'Max health': Heart
+	};
+	const Icon = $derived(icons[kind] ?? Shield);
+</script>
+
+{#if typeof Icon === 'string'}
+	<svg
+		class="pictogram"
+		aria-hidden="true"
+		viewBox="0 0 512 512"
+		style:width={size}
+		style:height={size}
+		style:--glyph={`url("${Icon}")`}
+	>
+		<rect width="512" height="512" fill="currentColor" />
+	</svg>
+{:else}
+	<Icon {size} strokeWidth={1.75} aria-hidden="true" />
+{/if}
+
+<style>
+	.pictogram {
+		flex: none;
+		mask: var(--glyph) center / contain no-repeat;
+	}
+</style>

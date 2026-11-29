@@ -27,3 +27,38 @@ An entity name that links SHALL show in the link colour and underlined, with or 
 #### Scenario: A person without a page
 - **WHEN** a dialogue row names The Mad Monk and people have no pages
 - **THEN** the name shows in the row's text colour, and a name in the link colour fails the layout check
+
+### Requirement: Creature list views
+The Creatures index SHALL put its summary below the title and its Table and Gallery switch in the title row. Both views SHALL share name, place, level range and sort state. The level filter SHALL keep a creature if any level at which it can appear falls within the inclusive bounds. Whole-body gallery portraits SHALL use the same blue-purple backing as the detail portrait and home sample. Gallery SHALL omit place counts from its cards and summary.
+
+#### Scenario: Looking for creatures by level
+- **WHEN** a reader filters the Table by Goblin and levels 2 to 5, then switches to Gallery
+- **THEN** the same creatures stay in the results, including Goblin Looter, labelled by its level floor rather than the filter range.
+
+### Requirement: World samples on Home
+Home SHALL link each Creatures, Places and Resources sample to its full list. Pictured, placed creatures span level bands and illustrated resources span gathering categories. Pictured places span area types without repeating a place through its sub-areas. World samples SHALL span at most two rows at full page width.
+
+#### Scenario: Browsing places from Home
+- **WHEN** six places have pictures and a reader opens Home at desktop width
+- **THEN** Places shows all six pictured places in two rows, four followed by two, and links to all places. At widths with two columns, all six places fill three rows.
+
+### Requirement: Consistent card widths
+Cards in a grid SHALL keep the same width at a given viewport width. Cards SHALL fill upper rows first, leaving any unused space at the end of the final row.
+
+#### Scenario: Opening the full list of Goblin Looter places
+- **WHEN** a reader expands the Goblin Looter's place cards
+- **THEN** its first card and the cards in its partial final row have the same width.
+
+### Requirement: Browse navigation
+The header SHALL group the kind links under one Browse button with Lucide icons.
+
+#### Scenario: Opening Browse
+- **WHEN** a reader opens Browse in the header
+- **THEN** Creatures and Places appear in the World group beside their paw and pin icons.
+
+### Requirement: Creature pictogram credits
+Use Lucide for creature concepts it can represent clearly and vendored game-icons.net artwork where it has no fitting shape. Keep the text beside each pictogram. About SHALL name the game-icons.net artwork and its creators, link the source and licence, and say how it was adapted.
+
+#### Scenario: Recognising a kick
+- **WHEN** a reader checks whether a creature kicks objects
+- **THEN** the behaviour sentence is paired with Boot Kick, and About credits Lorc for it.
