@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { assetDirectory } from "./asset-directory.mjs";
 import { storeHeroArt } from "./store-art.mjs";
@@ -103,6 +103,20 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
         .png(),
       true,
     );
+  }
+
+  const portraits = join(dataDirectory, "renders", "creatures");
+  for (const name of await readdir(portraits).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  })) {
+    if (!name.endsWith(".webp")) continue;
+    const path = join(target, "renders", "creatures", name);
+    written.add(path);
+    if (await stat(path).catch(() => null)) continue;
+    await mkdir(dirname(path), { recursive: true });
+    await copyFile(join(portraits, name), path + ".partial");
+    await rename(path + ".partial", path);
   }
 
   // Fixture builds use invented art, so checks never need the network or the publisher's art.

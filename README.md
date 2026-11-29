@@ -61,8 +61,10 @@ bun tools/runtime/harvest-sweep.mjs "$build"
 bun tools/runtime/lab.mjs quit
 bun tools/runtime/render-sweep.mjs "$build"
 bun tools/runtime/render-sweep.mjs "$build" female
+bun tools/runtime/creature-sweep.mjs "$build"
 bun tools/runtime/lab.mjs quit
 bun tools/runtime/publish-renders.mjs "$build"
+bun tools/runtime/publish-creature-renders.mjs "$build"
 dotnet run --project src/Bloodline -- catalog
 ```
 
@@ -75,7 +77,7 @@ dotnet run --project src/Bloodline -- catalog
 
 ## Review real data locally
 
-Review `report.json` and `renders/check.json` in the build's output directory before deploying. Build and serve the preview without uploading:
+Review `report.json`, `renders/check.json` and `renders/creatures/check.json` in the build's output directory before deploying. Build and serve the preview without uploading:
 
 ```sh
 BLOODLINE_SITE_DATA="$site_data" bun run --cwd site build:preview

@@ -6,6 +6,9 @@ namespace Bloodline.Catalog;
 internal sealed record CreatureOutput(CreatureIndex Index, IReadOnlyList<CreaturePage> Pages)
 {
     public IReadOnlyList<(string Owner, string Text)> LinkedTexts { get; init; } = [];
+
+    public IReadOnlyDictionary<string, string[]> PortraitClasses { get; init; } =
+        new Dictionary<string, string[]>();
 }
 
 /// <summary>
@@ -20,7 +23,8 @@ internal static class CreatureProducer
         CatalogContext context,
         ILookup<string, string> classes,
         Coverage coverage,
-        Func<string, EntityReference?> publishedReference
+        Func<string, EntityReference?> publishedReference,
+        IReadOnlyDictionary<string, Dictionary<string, CreaturePortraitSet>>? portraits
     )
     {
         var drops = items
@@ -32,10 +36,27 @@ internal static class CreatureProducer
             )
             .GroupBy(entry => entry.Source.Entity.Key!, StringComparer.Ordinal);
         var pages = new List<CreaturePage>();
+        var portraitClasses = new Dictionary<string, string[]>(StringComparer.Ordinal);
         var fights = new CreatureFightReader(context, coverage, publishedReference);
         foreach (var group in drops)
         {
             var creature = group.First().Source.Entity;
+            var slug = creature.Slug ?? ItemIdentity.Slug(creature.Name);
+            var paths = classes[creature.Name]
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            portraitClasses.Add(slug, paths);
+            var available = portraits?.GetValueOrDefault(slug);
+            Dictionary<string, CreaturePortraitSet>? portraitsByClass = null;
+            if (available is not null)
+            {
+                foreach (var path in paths)
+                {
+                    if (available.TryGetValue(path, out var portrait))
+                        (portraitsByClass ??= new(StringComparer.Ordinal)).Add(path, portrait);
+                }
+            }
             // Rows that read the same, such as one item from two classes of one name, are one row.
             var rows = group
                 .GroupBy(
@@ -88,7 +109,7 @@ internal static class CreatureProducer
             pages.Add(
                 new CreaturePage(
                     creature.Key!,
-                    creature.Slug ?? ItemIdentity.Slug(creature.Name),
+                    slug,
                     creature.Name,
                     rows,
                     [
@@ -106,7 +127,18 @@ internal static class CreatureProducer
                 )
                 {
                     Unconfirmed = sources.All(source => source.Unconfirmed),
-                    Fight = fights.Read(creature.Name, classes[creature.Name]),
+                    Fight = fights.Read(creature.Name, paths, portraitsByClass),
+                    Portraits = portraitsByClass
+                        ?.Values.DistinctBy(set =>
+                            set.Images.Count == 1
+                                ? set.Images[0].Hash
+                                : string.Join(
+                                    ' ',
+                                    set.Images.Select(image => image.Hash)
+                                        .Order(StringComparer.Ordinal)
+                                )
+                        )
+                        .ToArray(),
                 }
             );
         }
@@ -123,12 +155,14 @@ internal static class CreatureProducer
                 {
                     Unconfirmed = page.Unconfirmed,
                     Fight = page.Fight,
+                    Portraits = page.Portraits,
                 }),
             ]),
             ordered
         )
         {
             LinkedTexts = [.. fights.LinkedTexts()],
+            PortraitClasses = portraitClasses,
         };
     }
 }

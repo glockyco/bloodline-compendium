@@ -6,10 +6,15 @@
 // them anyway, such as after a view changed, and the latest render of an item counts. An item that fails is written
 // to render-failures.json in the runtime directory with its error. When the game stopped answering or the character
 // kept a piece on, the game restarts and the item is tried once more.
-import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { keptRenders, publishedItems, renderName } from "./renders.mjs";
+import {
+  keptRenders,
+  lab,
+  labRenderRestart,
+  publishedItems,
+  renderName,
+} from "./renders.mjs";
 
 const build = process.argv[2];
 if (!build)
@@ -25,11 +30,6 @@ const root = resolve(import.meta.dirname, "../..");
 const runtime = join(root, "artifacts", build, "runtime");
 const site = join(root, "artifacts", build, "site");
 const records = join(root, "artifacts", build, "records");
-const lab = (...args) =>
-  execFileSync("bun", [join(import.meta.dirname, "lab.mjs"), ...args], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
 
 const items = await publishedItems(site);
 
@@ -83,18 +83,11 @@ async function readParts() {
 }
 
 function restart() {
-  try {
-    lab("quit");
-  } catch {
-    // The game may no longer answer, and quit then stops its process.
-  }
-  lab("launch", "render", `renders-${body}`);
-  lab(
-    "new-save",
+  labRenderRestart(
+    `renders-${body}`,
     `R${body[0]}${Date.now() % 1e9}`,
     ...(body === "female" ? ["female"] : []),
   );
-  lab("close-tutorials");
 }
 
 const failuresFile = join(runtime, "render-failures.json");

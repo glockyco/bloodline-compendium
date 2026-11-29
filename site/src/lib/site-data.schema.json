@@ -611,6 +611,15 @@
           },
           "type": "array"
         },
+        "portraits": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitSet"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "slug": {
           "type": "string"
         },
@@ -629,6 +638,147 @@
         "fight"
       ],
       "title": "CreaturePage",
+      "type": "object"
+    },
+    "CreaturePortrait": {
+      "properties": {
+        "bounds": {
+          "$ref": "#/$defs/CreaturePortraitBounds"
+        },
+        "critSpots": {
+          "$ref": "#/$defs/CreaturePortraitCritSpots"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "head": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreaturePortraitPoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hash",
+        "width",
+        "height",
+        "head",
+        "bounds",
+        "critSpots"
+      ],
+      "title": "CreaturePortrait",
+      "type": "object"
+    },
+    "CreaturePortraitBounds": {
+      "properties": {
+        "height": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "CreaturePortraitBounds",
+      "type": "object"
+    },
+    "CreaturePortraitCritSpots": {
+      "properties": {
+        "arms": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitPoint"
+          },
+          "type": "array"
+        },
+        "head": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitPoint"
+          },
+          "type": "array"
+        },
+        "legs": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitPoint"
+          },
+          "type": "array"
+        },
+        "torso": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitPoint"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "head",
+        "torso",
+        "arms",
+        "legs"
+      ],
+      "title": "CreaturePortraitCritSpots",
+      "type": "object"
+    },
+    "CreaturePortraitPoint": {
+      "properties": {
+        "bone": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "bone"
+      ],
+      "title": "CreaturePortraitPoint",
+      "type": "object"
+    },
+    "CreaturePortraitSet": {
+      "properties": {
+        "images": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortrait"
+          },
+          "type": "array"
+        },
+        "varies": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "varies",
+        "images"
+      ],
+      "title": "CreaturePortraitSet",
       "type": "object"
     },
     "CreatureQuest": {
@@ -670,6 +820,15 @@
         },
         "places": {
           "type": "integer"
+        },
+        "portraits": {
+          "items": {
+            "$ref": "#/$defs/CreaturePortraitSet"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "slug": {
           "type": "string"
@@ -742,6 +901,15 @@
             "$ref": "#/$defs/EntityReference"
           },
           "type": "array"
+        },
+        "portraitHashes": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "quests": {
           "items": {

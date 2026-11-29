@@ -302,6 +302,7 @@ export interface CreaturePage {
   kind: EntityKind;
   name: string;
   places: EntityReference[];
+  portraits?: CreaturePortraitSet[] | null;
   slug: string;
   unconfirmed?: boolean;
   [k: string]: unknown;
@@ -387,6 +388,7 @@ export interface CreatureVariant {
   levels: CreatureLevels | null;
   ordinaryHit: CreatureOrdinaryHit;
   places: EntityReference[];
+  portraitHashes?: string[] | null;
   quests: CreatureQuest[];
   [k: string]: unknown;
 }
@@ -495,6 +497,60 @@ export interface CreatureQuest {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreaturePortraitSet".
+ */
+export interface CreaturePortraitSet {
+  images: CreaturePortrait[];
+  varies: boolean | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreaturePortrait".
+ */
+export interface CreaturePortrait {
+  bounds: CreaturePortraitBounds;
+  critSpots: CreaturePortraitCritSpots;
+  hash: string;
+  head: CreaturePortraitPoint | null;
+  height: number;
+  width: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreaturePortraitBounds".
+ */
+export interface CreaturePortraitBounds {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreaturePortraitCritSpots".
+ */
+export interface CreaturePortraitCritSpots {
+  arms: CreaturePortraitPoint[];
+  head: CreaturePortraitPoint[];
+  legs: CreaturePortraitPoint[];
+  torso: CreaturePortraitPoint[];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CreaturePortraitPoint".
+ */
+export interface CreaturePortraitPoint {
+  bone: string;
+  x: number;
+  y: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureIndex".
  */
 export interface CreatureIndex {
@@ -511,6 +567,7 @@ export interface CreatureSummary {
   key: string;
   name: string;
   places: number;
+  portraits?: CreaturePortraitSet[] | null;
   slug: string;
   unconfirmed?: boolean;
   [k: string]: unknown;

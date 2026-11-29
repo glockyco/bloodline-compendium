@@ -127,6 +127,11 @@ internal sealed class RecordLayout(string outputDirectory, long buildId)
     /// <summary>The checked model renders that <c>tools/runtime/publish-renders.mjs</c> writes, with their index.</summary>
     public string RendersDirectory => System.IO.Path.Combine(BuildDirectory, "renders");
 
+    public string CreatureRendersDirectory => System.IO.Path.Combine(RendersDirectory, "creatures");
+
+    public string CreaturePortraitClassesFile =>
+        System.IO.Path.Combine(BuildDirectory, "creature-portrait-classes.json");
+
     public string CodeIndexFile => System.IO.Path.Combine(RecordsDirectory, "code", "index.json");
 
     public string ClaimsFile => System.IO.Path.Combine(BuildDirectory, "claims.json");

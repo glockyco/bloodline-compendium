@@ -52,7 +52,9 @@ internal static class CatalogBuilder
         IReadOnlyList<Exclusion>? exclusions = null,
         IReadOnlyList<ISourceMechanism>? mechanisms = null,
         string? iconsDirectory = null,
-        IReadOnlyDictionary<string, IReadOnlyList<ItemRender>>? renders = null
+        IReadOnlyDictionary<string, IReadOnlyList<ItemRender>>? renders = null,
+        IReadOnlyDictionary<string, Dictionary<string, CreaturePortraitSet>>? creaturePortraits =
+            null
     )
     {
         exclusions ??= Exclusions.Reviewed;
@@ -173,7 +175,8 @@ internal static class CatalogBuilder
             coverage,
             path =>
                 skills.References.GetValueOrDefault(path)
-                ?? prepared.Grouped.References.GetValueOrDefault(path)
+                ?? prepared.Grouped.References.GetValueOrDefault(path),
+            creaturePortraits
         );
         var placePages = PlaceProducer.Produce(
             items.Items,

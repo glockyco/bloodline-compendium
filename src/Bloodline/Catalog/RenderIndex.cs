@@ -56,6 +56,33 @@ internal static class RenderIndex
         return renders;
     }
 
+    public static IReadOnlyDictionary<
+        string,
+        Dictionary<string, CreaturePortraitSet>
+    > LoadCreaturePortraits(string directory)
+    {
+        var file = Path.Combine(directory, "index.json");
+        if (!File.Exists(file))
+            return new Dictionary<string, Dictionary<string, CreaturePortraitSet>>();
+        var index =
+            JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, CreaturePortraitSet>>>(
+                File.ReadAllText(file),
+                Options
+            ) ?? throw new InvalidDataException($"{file} is empty.");
+        foreach (
+            var image in index
+                .Values.SelectMany(classes => classes.Values)
+                .SelectMany(set => set.Images)
+        )
+        {
+            if (!File.Exists(Path.Combine(directory, image.Hash + ".webp")))
+                throw new InvalidDataException(
+                    $"{file} names {image.Hash}.webp, which does not exist."
+                );
+        }
+        return index;
+    }
+
     private static RenderBody Body(string name, string file) =>
         name switch
         {

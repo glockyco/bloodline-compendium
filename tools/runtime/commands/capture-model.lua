@@ -18,7 +18,6 @@
 -- subject's pixels. lab.mjs combines them into a transparent picture. Armor must be in the inventory of a character
 -- that wears nothing, and the character sheet must be open.
 local world = UEHelpers.GetWorld()
-local rendering = StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
 local preview = live("3DMeshCapture_BP_C")
 if not preview then error("The level has no character preview, 3DMeshCapture_BP") end
@@ -463,16 +462,7 @@ local function capture()
     component.bCaptureEveryFrame = false
     -- Published renders are at most 640 pixels, and lab.mjs combines four samples into each output pixel.
     local size = args.size or 1280
-    -- ESceneCaptureSource 0 is the scene colour that the preview captures, 5 the device depth, which is 0 only
-    -- where nothing was drawn. ETextureRenderTargetFormat 3, RGBA8 in sRGB, stores the scene colour as the sheet
-    -- shows it.
-    for _, pass in ipairs({ { "color", 0 }, { "mask", 5 } }) do
-      local target = rendering:CreateRenderTarget2D(world, size, size, 3, { R = 0, G = 0, B = 0, A = 0 }, false)
-      component.TextureTarget = target
-      component.CaptureSource = pass[2]
-      component:CaptureScene()
-      rendering:ExportRenderTarget(world, target, args.directory, args.file .. "-" .. pass[1] .. ".png")
-    end
+    exportModelPasses(world, component, args, size)
     -- The frame, so lab.mjs can turn the subject's pixels in the capture back into a centre and a radius.
     local frame = {
       center = center,

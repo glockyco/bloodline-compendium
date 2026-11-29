@@ -1000,7 +1000,36 @@ internal sealed record CreatureSummary(string Key, string Slug, string Name, int
 
     [JsonRequired]
     public CreatureFight? Fight { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CreaturePortraitSet>? Portraits { get; init; }
 }
+
+/// <summary>Distinct spawn looks of one class, or of several classes with the same captures.</summary>
+internal sealed record CreaturePortraitSet(bool? Varies, IReadOnlyList<CreaturePortrait> Images);
+
+/// <summary>An image in <c>renders/creatures/</c>. Pixel positions count from the top left.</summary>
+internal sealed record CreaturePortrait(
+    string Hash,
+    int Width,
+    int Height,
+    CreaturePortraitPoint? Head,
+    CreaturePortraitBounds Bounds,
+    CreaturePortraitCritSpots CritSpots
+);
+
+/// <summary>The crit sockets confirmed on the posed creature. Projection does not imply visibility.</summary>
+internal sealed record CreaturePortraitCritSpots(
+    IReadOnlyList<CreaturePortraitPoint> Head,
+    IReadOnlyList<CreaturePortraitPoint> Torso,
+    IReadOnlyList<CreaturePortraitPoint> Arms,
+    IReadOnlyList<CreaturePortraitPoint> Legs
+);
+
+/// <summary>The projected position of an identified bone or socket.</summary>
+internal sealed record CreaturePortraitPoint(double X, double Y, string Bone);
+
+internal sealed record CreaturePortraitBounds(int X, int Y, int Width, int Height);
 
 internal sealed record CreatureFight(IReadOnlyList<CreatureVariant> Variants);
 
@@ -1016,7 +1045,11 @@ internal sealed record CreatureVariant(
     IReadOnlyList<CreatureAttack> Attacks,
     IReadOnlyList<CreatureQuest> Quests,
     CreatureOrdinaryHit OrdinaryHit
-);
+)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? PortraitHashes { get; init; }
+}
 
 internal sealed record CreatureLevels(
     int Base,
@@ -1119,6 +1152,9 @@ internal sealed record CreaturePage(
 
     [JsonRequired]
     public CreatureFight? Fight { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CreaturePortraitSet>? Portraits { get; init; }
 }
 
 /// <summary>

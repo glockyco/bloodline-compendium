@@ -854,6 +854,7 @@ async function writeModel({ pixels, out, box }, target) {
     .extract(crop)
     .png()
     .toFile(target);
+  return crop;
 }
 
 /**
@@ -925,6 +926,27 @@ async function captureModel(config, lab, args) {
       "the sheet to show the item",
     );
   }
+  return keepModel(config, lab, session, args, "capture-model");
+}
+
+async function captureCreature(config, lab, args) {
+  const session = await requireSession(config);
+  if (session.mode !== "render" || !args.creature || !args.name)
+    throw new Error(
+      'Launch render and name the creature and capture: lab.mjs capture-creature {"creature": "...", "name": "..."}',
+    );
+  try {
+    return await keepModel(config, lab, session, args, "capture-creature");
+  } finally {
+    if (gameProcesses(config).includes(session.pid))
+      await game(config, lab, "capture-creature", { clear: true }).catch(
+        () => {},
+      );
+  }
+}
+
+async function keepModel(config, lab, session, args, command) {
+  const creature = command === "capture-creature";
   const passes = (file) => [
     join(lab.captures, `${file}-color.png`),
     join(lab.captures, `${file}-mask.png`),
@@ -943,11 +965,15 @@ async function captureModel(config, lab, args) {
   let composed;
   for (let attempt = 0; ; attempt++) {
     const file = `capture-${Date.now()}`;
-    result = await game(config, lab, "capture-model", {
-      item: args.item,
-      part: args.part,
-      subject,
-      again: attempt > 0 && subject === undefined,
+    result = await game(config, lab, command, {
+      ...(creature
+        ? { creature: args.creature, yaw: args.yaw, size: 2304 }
+        : {
+            item: args.item,
+            part: args.part,
+            subject,
+            again: attempt > 0 && subject === undefined,
+          }),
       frame,
       directory: config.windowsPath(lab.captures),
       file,
@@ -969,23 +995,56 @@ async function captureModel(config, lab, args) {
     const size = composed.out.width;
     const cut =
       left === 0 || top === 0 || right === size - 1 || bottom === size - 1;
-    const small = Math.max(right - left + 1, bottom - top + 1) < size / 2;
+    const small =
+      Math.max(right - left + 1, bottom - top + 1) <
+      size * (creature ? 0.76 : 0.5);
     if (!cut && !small) break;
     if (attempt === 3)
       throw new Error(
         cut
           ? "The subject touches the edge of the model capture and may be cut off."
-          : "The subject fills less than half of the model capture.",
+          : "The subject is too small in the model capture.",
       );
     frame = refinedFrame(composed, result.frame);
   }
-  await writeModel(composed, target);
+  const crop = await writeModel(composed, target);
+  let portrait;
+  if (creature) {
+    const { box, out } = composed;
+    const { width, height, left, top } = crop;
+    const project = (point) => {
+      if (!point) return null;
+      const x = point.x * out.width - left;
+      const y = point.y * out.height - top;
+      return x >= 0 && x < width && y >= 0 && y < height
+        ? { x, y, bone: point.bone }
+        : null;
+    };
+    portrait = {
+      width,
+      height,
+      head: project(result.head),
+      critSpots: Object.fromEntries(
+        Object.entries(result.critSpots).map(([group, points]) => [
+          group,
+          (Array.isArray(points) ? points : []).map(project).filter(Boolean),
+        ]),
+      ),
+      bounds: {
+        x: box.left - left,
+        y: box.top - top,
+        width: box.right - box.left + 1,
+        height: box.bottom - box.top + 1,
+      },
+    };
+  }
   await record(config, session, {
     command: "keep",
     file: relative(root, target),
     sha256: await sha256(target),
+    ...(portrait && { portrait, creature: args.creature, sample: args.sample }),
   });
-  return { ...result, file: relative(root, target) };
+  return { ...result, ...portrait, file: relative(root, target) };
 }
 
 // --- Entry -----------------------------------------------------------------------------------------------------
@@ -1003,6 +1062,7 @@ In the game (arguments are one JSON object):
   new-save <name> [female]        start a new game and create a character, with the female body if named
   capture-screen <name> [noui]    keep an engine screenshot in the run (render mode)
   capture-model <json>            keep a model render in the run (render mode)
+  capture-creature <json>         keep a creature portrait in the run (render mode)
   eval <file> [json]              run a Lua file with the command helpers and args
   ${"<command> [json]"}                run tools/runtime/commands/<command>.lua`;
 
@@ -1059,6 +1119,8 @@ async function main([command, ...rest]) {
       );
     case "capture-model":
       return captureModel(config, lab, JSON.parse(rest[0] ?? "{}"));
+    case "capture-creature":
+      return captureCreature(config, lab, JSON.parse(rest[0] ?? "{}"));
     case "eval": {
       if (!rest[0])
         throw new Error("Name the Lua file: lab.mjs eval <file> [json]");

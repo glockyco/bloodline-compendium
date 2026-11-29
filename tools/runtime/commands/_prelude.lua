@@ -181,3 +181,15 @@ local function texts(widget)
   end)
   return shown, hidden
 end
+
+--- Exports scene colour in sRGB and device depth, which is zero wherever no opaque surface was drawn.
+local function exportModelPasses(world, capture, args, size)
+  local rendering = StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary")
+  for _, pass in ipairs({ { "color", 0 }, { "mask", 5 } }) do
+    local target = rendering:CreateRenderTarget2D(world, size, size, 3, { R = 0, G = 0, B = 0, A = 0 }, false)
+    capture.TextureTarget = target
+    capture.CaptureSource = pass[2]
+    capture:CaptureScene()
+    rendering:ExportRenderTarget(world, target, args.directory, args.file .. "-" .. pass[1] .. ".png")
+  end
+end

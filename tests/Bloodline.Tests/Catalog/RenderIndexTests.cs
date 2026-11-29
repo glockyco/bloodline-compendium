@@ -46,5 +46,34 @@ public sealed class RenderIndexTests : IDisposable
     }
 
     [Fact]
+    public void ReadsCreaturePortraitsWithTheirProjectedPointsAndRequiresTheirImage()
+    {
+        var file = Path.Combine(directory, "aa.webp");
+        File.WriteAllText(file, "");
+        Index(
+            """
+            {"hound":{"/Invented/Hound.Hound_C":{
+                "varies":false,
+                "images":[{"hash":"aa","width":600,"height":900,
+                    "head":{"x":140,"y":195,"bone":"head"},
+                    "bounds":{"x":40,"y":40,"width":520,"height":820},
+                    "critSpots":{"head":[{"x":140,"y":195,"bone":"head"}],"torso":[],"arms":[],"legs":[]}
+                }]
+            }}}
+            """
+        );
+        var appearance = RenderIndex.LoadCreaturePortraits(directory)["hound"][
+            "/Invented/Hound.Hound_C"
+        ];
+        Assert.False(appearance.Varies);
+        var image = Assert.Single(appearance.Images);
+        Assert.Equal(new CreaturePortraitPoint(140, 195, "head"), image.Head);
+        Assert.Equal(image.Head, Assert.Single(image.CritSpots.Head));
+        Assert.Equal(new CreaturePortraitBounds(40, 40, 520, 820), image.Bounds);
+        File.Delete(file);
+        Assert.Throws<InvalidDataException>(() => RenderIndex.LoadCreaturePortraits(directory));
+    }
+
+    [Fact]
     public void HasNoRendersWithoutAnIndex() => Assert.Empty(RenderIndex.Load(directory));
 }

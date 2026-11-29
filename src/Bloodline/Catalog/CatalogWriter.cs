@@ -119,6 +119,21 @@ internal static class CatalogWriter
                     Path.Combine(staging, "renders", render + ".webp")
                 );
             }
+            var portraitsDirectory = Path.Combine(staging, "renders", "creatures");
+            Directory.CreateDirectory(portraitsDirectory);
+            foreach (
+                var hash in catalog
+                    .Creatures.Pages.SelectMany(creature => creature.Portraits ?? [])
+                    .SelectMany(portrait => portrait.Images)
+                    .Select(image => image.Hash)
+                    .Distinct(StringComparer.Ordinal)
+            )
+            {
+                File.Copy(
+                    Path.Combine(layout.CreatureRendersDirectory, hash + ".webp"),
+                    Path.Combine(portraitsDirectory, hash + ".webp")
+                );
+            }
             if (Directory.Exists(layout.SiteDirectory))
             {
                 Directory.Move(layout.SiteDirectory, previous);
@@ -135,6 +150,10 @@ internal static class CatalogWriter
                 }
                 throw;
             }
+            CanonicalJson.Write(
+                layout.CreaturePortraitClassesFile,
+                catalog.Creatures.PortraitClasses
+            );
             CanonicalJson.Write(layout.ClaimsFile, new ClaimReport(build.BuildId, catalog.Claims));
             CanonicalJson.Write(layout.ReportFile, catalog.Report);
             if (catalog.Tooltips is null)

@@ -67,7 +67,10 @@ internal static class CatalogCommand
                 var catalog = CatalogBuilder.Build(
                     records,
                     iconsDirectory: layout.IconsDirectory,
-                    renders: RenderIndex.Load(layout.RendersDirectory)
+                    renders: RenderIndex.Load(layout.RendersDirectory),
+                    creaturePortraits: RenderIndex.LoadCreaturePortraits(
+                        layout.CreatureRendersDirectory
+                    )
                 );
                 var provenance = new SiteBuild(
                     records.Build.AppId,

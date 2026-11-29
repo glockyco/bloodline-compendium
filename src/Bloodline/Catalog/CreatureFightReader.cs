@@ -295,7 +295,11 @@ internal sealed class CreatureFightReader
         }
     }
 
-    public CreatureFight? Read(string name, IEnumerable<string> paths)
+    public CreatureFight? Read(
+        string name,
+        IEnumerable<string> paths,
+        IReadOnlyDictionary<string, CreaturePortraitSet>? portraits = null
+    )
     {
         var classes = paths
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -345,6 +349,7 @@ internal sealed class CreatureFightReader
                     group.Facts with
                     {
                         Classes = group.Sites.Count,
+                        PortraitHashes = PortraitHashes(group.Sites, portraits),
                         Places =
                         [
                             .. group
@@ -365,6 +370,21 @@ internal sealed class CreatureFightReader
                     }
                 ),
             ]);
+    }
+
+    private static IReadOnlyList<string>? PortraitHashes(
+        List<ClassSites> sites,
+        IReadOnlyDictionary<string, CreaturePortraitSet>? portraits
+    )
+    {
+        if (portraits is null || portraits.Count == 0)
+            return null;
+        var hashes = sites
+            .SelectMany(site => portraits.GetValueOrDefault(site.Path)?.Images ?? [])
+            .Select(image => image.Hash)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        return hashes.Length == 0 ? null : hashes;
     }
 
     private sealed record ClassSites(

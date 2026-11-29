@@ -411,23 +411,44 @@ public sealed class CreatureFightTests
                 [new ActorRecord("Placed", enemy.Path, new JsonObject())]
             ))
             .ToArray();
+        static CreaturePortrait Image(string hash) =>
+            new(hash, 800, 1024, new(380, 114, "head"), new(40, 40, 720, 944), new([], [], [], []));
+        var rolling = new CreaturePortraitSet(true, [Image("one"), Image("two")]);
+        var fixedLook = new CreaturePortraitSet(false, [Image("three")]);
         var result = CatalogBuilder.Build(
             Context([item, .. records], levels: levels).Records,
             [],
-            [new EnemyDropMechanism()]
+            [new EnemyDropMechanism()],
+            creaturePortraits: new Dictionary<string, Dictionary<string, CreaturePortraitSet>>
+            {
+                ["wolf"] = new()
+                {
+                    [records[0].Path] = rolling,
+                    [records[1].Path] = fixedLook,
+                    [records[2].Path] = rolling,
+                },
+            }
         );
         Assert.NotNull(result.Creatures);
         var page = Assert.Single(result.Creatures.Pages);
+        Assert.Equal(
+            records.Select(enemy => enemy.Path).Order(StringComparer.Ordinal),
+            result.Creatures.PortraitClasses[page.Slug]
+        );
+        Assert.Equal([rolling, fixedLook], page.Portraits);
         Assert.NotNull(page.Fight);
         Assert.Equal(2, page.Fight.Variants.Count);
         var armored = Assert.Single(page.Fight.Variants, variant => variant.Armor == 10);
         Assert.Equal(2, armored.Classes);
         Assert.Equal(["Place:Place A", "Place:Place C"], armored.Places.Select(place => place.Key));
+        Assert.Equal(["one", "two"], armored.PortraitHashes);
         var other = Assert.Single(page.Fight.Variants, variant => variant.Armor == 20);
         Assert.Equal(1, other.Classes);
         Assert.Equal("Place:Place B", Assert.Single(other.Places).Key);
+        Assert.Equal(["three"], other.PortraitHashes);
         var summary = Assert.Single(result.Creatures.Index.Creatures);
         Assert.Equal(page.Fight, summary.Fight);
+        Assert.Equal(page.Portraits, summary.Portraits);
     }
 
     private static CreatureVariant Read(
