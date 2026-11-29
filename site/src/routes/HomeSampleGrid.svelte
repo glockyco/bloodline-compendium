@@ -48,12 +48,18 @@
 		background: var(--surface-hover);
 	}
 	@media (width < 40rem) {
-		ul { grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr)); }
+		ul {
+			grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr));
+		}
 	}
 	@media (40rem <= width < 64rem) {
-		ul { grid-template-columns: repeat(var(--tablet-columns), minmax(0, 1fr)); }
+		ul {
+			grid-template-columns: repeat(var(--tablet-columns), minmax(0, 1fr));
+		}
 	}
 	@media (width >= 64rem) {
-		ul { grid-template-columns: repeat(var(--wide-columns), minmax(0, 1fr)); }
+		ul {
+			grid-template-columns: repeat(var(--wide-columns), minmax(0, 1fr));
+		}
 	}
 </style>

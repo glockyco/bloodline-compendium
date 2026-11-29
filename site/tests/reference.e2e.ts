@@ -183,7 +183,7 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await expect(page.locator('article')).not.toContainText('Selection weight');
 	await page.goto('/items/mosswoven-coat/');
 	await expect(page.locator('.source-group')).toContainText('20%');
-	await expect(page.locator('.source-group')).toContainText('Chance per Kill');
+	await expect(page.locator('.source-group')).toContainText('in 1 place');
 	await page.goto('/items/cinderpear/');
 	// A merchant that takes the item as payment is listed apart from the recipes that use it.
 	await expect(page.getByRole('table', { name: 'Used for' })).not.toContainText('Orris');
@@ -880,7 +880,10 @@ test('a place revealed under a stationary pointer does not open a preview', asyn
 	const place = page.getByRole('link', { name: 'Glass Reach', exact: true });
 	await expect(place).toBeVisible();
 	expect(
-		await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.pathname, { x, y })
+		await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.pathname, {
+			x,
+			y
+		})
 	).toBe('/places/glass-reach/');
 	await page.clock.runFor(200);
 	const preview = page.locator('#entity-preview');

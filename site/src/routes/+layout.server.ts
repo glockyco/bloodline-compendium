@@ -35,5 +35,12 @@ export async function load() {
 		const level = lowestLevel(creature.fight)?.level;
 		if (level != null) creatureLevels[creature.slug] = level;
 	}
-	return { release: build.release, kinds, links, creaturePortraits, creatureLevels, sceneSlugs: { places, events } };
+	return {
+		release: build.release,
+		kinds,
+		links,
+		creaturePortraits,
+		creatureLevels,
+		sceneSlugs: { places, events }
+	};
 }

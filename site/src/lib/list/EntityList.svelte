@@ -80,17 +80,23 @@
 		const number = Number(text);
 		return Number.isSafeInteger(number) && number > 0 ? number : null;
 	}
-	const range = $derived<Range>(mounted && rangeFacet
-		? {
-			from: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}From`)),
-			to: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}To`))
-		}
-		: emptyRange);
-	const rangeChip = $derived(range.from != null && range.to != null
-		? `Creature level ${formatNumber(range.from)} to ${formatNumber(range.to)}`
-		: range.from != null
-			? `Creature level ${formatNumber(range.from)} or higher`
-			: range.to != null ? `Creature level ${formatNumber(range.to)} or lower` : null);
+	const range = $derived<Range>(
+		mounted && rangeFacet
+			? {
+					from: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}From`)),
+					to: positiveInteger(currentUrl.searchParams.get(`${rangeFacet}To`))
+				}
+			: emptyRange
+	);
+	const rangeChip = $derived(
+		range.from != null && range.to != null
+			? `Creature level ${formatNumber(range.from)} to ${formatNumber(range.to)}`
+			: range.from != null
+				? `Creature level ${formatNumber(range.from)} or higher`
+				: range.to != null
+					? `Creature level ${formatNumber(range.to)} or lower`
+					: null
+	);
 	const list = $derived.by(() => {
 		const state = readState(mounted ? currentUrl.searchParams : new URLSearchParams(), model);
 		if (rangeFacet) delete state.facets[rangeFacet];
@@ -100,12 +106,19 @@
 		const facet = rangeFacet;
 		const { from, to } = range;
 		if (!facet || (from == null && to == null)) return all;
-		return all.filter((row) => row.facets[facet]?.some((value) => {
-			const level = Number(value);
-			return (from == null || level >= from) && (to == null || level <= to);
-		}));
+		return all.filter((row) =>
+			row.facets[facet]?.some((value) => {
+				const level = Number(value);
+				return (from == null || level >= from) && (to == null || level <= to);
+			})
+		);
 	});
-	const items = $derived(sortItems(candidates.filter((item) => matches(item, list, model)), list.sort));
+	const items = $derived(
+		sortItems(
+			candidates.filter((item) => matches(item, list, model)),
+			list.sort
+		)
+	);
 	const primary = $derived(endGroup ? items.filter((item) => !endGroup.contains(item)) : items);
 	const endRows = $derived(endGroup ? items.filter(endGroup.contains) : []);
 	let endOpen = $state(false);
@@ -178,7 +191,8 @@
 
 	function apply(next: ListState, nextRange = range) {
 		const params = writeState(next, model);
-		if (rangeFacet && nextRange.from != null) params.set(`${rangeFacet}From`, String(nextRange.from));
+		if (rangeFacet && nextRange.from != null)
+			params.set(`${rangeFacet}From`, String(nextRange.from));
 		if (rangeFacet && nextRange.to != null) params.set(`${rangeFacet}To`, String(nextRange.to));
 		const search = params.toString();
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass the kind's resolved list path.
@@ -318,7 +332,9 @@
 					{#if rangeChip}
 						<li>
 							<button type="button" class="chip" onclick={() => remove(list, emptyRange)}>
-								{rangeChip} <span aria-hidden="true">×</span><span class="sr-only">Remove creature level filter</span>
+								{rangeChip} <span aria-hidden="true">×</span><span class="sr-only"
+									>Remove creature level filter</span
+								>
 							</button>
 						</li>
 					{/if}
@@ -340,14 +356,17 @@
 							type="button"
 							class="clear"
 							onclick={() =>
-								remove({
-									name: '',
-									facets: {},
-									stats: [],
-									match: 'all',
-									reveal: false,
-									sort: list.sort
-								}, emptyRange)}>Clear all</button
+								remove(
+									{
+										name: '',
+										facets: {},
+										stats: [],
+										match: 'all',
+										reveal: false,
+										sort: list.sort
+									},
+									emptyRange
+								)}>Clear all</button
 						>
 					</li>
 				</ul>{/if}
@@ -375,9 +394,12 @@
 				{/if}
 			</details>
 		{/if}
-		<noscript><p>
-			Name filtering, filters and sorting need JavaScript. Follow a link to read its complete page.
-		</p></noscript>
+		<noscript
+			><p>
+				Name filtering, filters and sorting need JavaScript. Follow a link to read its complete
+				page.
+			</p></noscript
+		>
 	</div>
 </div>
 
@@ -395,8 +417,12 @@
 				{#each column.numeric ? ['desc', 'asc'] : ['asc', 'desc'] as direction (direction)}
 					<option value={`${column.id}:${direction}`}>
 						{column.label}, {column.numeric
-							? direction === 'desc' ? 'highest first' : 'lowest first'
-							: direction === 'asc' ? 'A to Z' : 'Z to A'}
+							? direction === 'desc'
+								? 'highest first'
+								: 'lowest first'
+							: direction === 'asc'
+								? 'A to Z'
+								: 'Z to A'}
 					</option>
 				{/each}
 			{/each}
@@ -405,79 +431,81 @@
 {/snippet}
 
 {#snippet empty()}
-	<p class="empty">No {noun.many} match these filters. Change a filter or clear all to browse again.</p>
+	<p class="empty">
+		No {noun.many} match these filters. Change a filter or clear all to browse again.
+	</p>
 {/snippet}
 
 {#snippet table(rows: R[])}
 	<div class="list">
 		<div class="table-scroll">
-				<table>
-					<thead
-						><tr
-							>{#each sortColumns as column (column.id)}<th
-									scope="col"
+			<table>
+				<thead
+					><tr
+						>{#each sortColumns as column (column.id)}<th
+								scope="col"
+								class:numeric={column.numeric}
+								aria-sort={ariaSort(column.id)}
+								><button type="button" class="sort" onclick={() => sort(column.id)}
+									><span class="sort-label"
+										>{column.label}{#if 'unit' in column && column.unit}<small class="unit"
+												>{column.unit}</small
+											>{/if}</span
+									><span
+										class="sort-mark"
+										class:idle={list.sort.column !== column.id}
+										aria-hidden="true"
+										>{list.sort.column === column.id && list.sort.direction === 'desc'
+											? '▼'
+											: '▲'}</span
+									></button
+								></th
+							>{/each}</tr
+					></thead
+				>
+				<tbody
+					>{#each rows as item (item.key)}<tr>
+							<td class="name"
+								>{@render name(
+									item,
+									leading.map((column) => column.text(item)).join(' · ') || null,
+									statusNotes[item.status] ?? null
+								)}</td
+							>
+							{#each leading as column (column.id)}<td
+									class="lead"
 									class:numeric={column.numeric}
-									aria-sort={ariaSort(column.id)}
-									><button type="button" class="sort" onclick={() => sort(column.id)}
-										><span class="sort-label"
-											>{column.label}{#if 'unit' in column && column.unit}<small class="unit"
-													>{column.unit}</small
-												>{/if}</span
-										><span
-											class="sort-mark"
-											class:idle={list.sort.column !== column.id}
-											aria-hidden="true"
-											>{list.sort.column === column.id && list.sort.direction === 'desc'
-												? '▼'
-												: '▲'}</span
-										></button
-									></th
-								>{/each}</tr
-						></thead
-					>
-					<tbody
-						>{#each rows as item (item.key)}<tr>
-								<td class="name"
-									>{@render name(
-										item,
-										leading.map((column) => column.text(item)).join(' · ') || null,
-										statusNotes[item.status] ?? null
-									)}</td
-								>
-								{#each leading as column (column.id)}<td
-										class="lead"
-										class:numeric={column.numeric}
-										class:short={column.text(item).length <= 16}
-										data-label={column.label}
-										>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
-												item
-											)}{/if}</td
-									>{/each}
-								{#each columns as column (column.id)}{@const unit = cellUnit(item, column)}<td
-										class:numeric={column.numeric}
-										class:short={(cellText(item, column.id) + unit).length <= 16}
-										class:absent={!item.cells[column.id]}
-										data-label={cellText(item, column.id) ? column.label : undefined}
-										><span
-											>{cellText(item, column.id) || 'None'}{#if unit}<span class="cell-unit"
-													>{unit}</span
-												>{/if}</span
-										></td
-									>{/each}
-								{#each trailing as column (column.id)}<td
-										class="trail"
-										class:numeric={column.numeric}
-										data-label={column.label}
-										>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
-												item
-											)}{/if}</td
-									>{/each}
-							</tr>{/each}</tbody
-					>
-				</table>
-			</div>
-			{#if !items.length}{@render empty()}{/if}
+									class:short={column.text(item).length <= 16}
+									data-label={column.label}
+									>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
+											item
+										)}{/if}</td
+								>{/each}
+							{#each columns as column (column.id)}{@const unit = cellUnit(item, column)}<td
+									class:numeric={column.numeric}
+									class:short={(cellText(item, column.id) + unit).length <= 16}
+									class:absent={!item.cells[column.id]}
+									data-label={cellText(item, column.id) ? column.label : undefined}
+									><span
+										>{cellText(item, column.id) || 'None'}{#if unit}<span class="cell-unit"
+												>{unit}</span
+											>{/if}</span
+									></td
+								>{/each}
+							{#each trailing as column (column.id)}<td
+									class="trail"
+									class:numeric={column.numeric}
+									data-label={column.label}
+									>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
+											item
+										)}{/if}</td
+								>{/each}
+						</tr>{/each}</tbody
+				>
+			</table>
 		</div>
+		{#if !items.length}{@render empty()}{/if}
+	</div>
 {/snippet}
 
 {#snippet facet(group: (typeof groups)[number])}

@@ -13,7 +13,9 @@
 		$props();
 	const facts = $derived(defenceFacts(variant, page.data.links ?? {}));
 	const guard = $derived(facts.find(({ label }) => label === 'Guard'));
-	const shield = $derived(guard ? variant.defences.own.find(({ label }) => label === 'Shield') : undefined);
+	const shield = $derived(
+		guard ? variant.defences.own.find(({ label }) => label === 'Shield') : undefined
+	);
 	const guardText = $derived(
 		guard?.detail
 			? [guard.detail, shield?.detail, shield && `${shield.value}.`].filter(Boolean).join(' ')
@@ -41,11 +43,15 @@
 			.flatMap(({ images }) => images)
 			.filter(({ hash }) => !hashes?.length || hashes.includes(hash));
 		return regionNames
-			.filter(([region]) => variant.defences.critSockets === 'human' ||
-				images.some(({ critSpots }) => critSpots[region].length))
+			.filter(
+				([region]) =>
+					variant.defences.critSockets === 'human' ||
+					images.some(({ critSpots }) => critSpots[region].length)
+			)
 			.map(([, label]) => label);
 	});
-	const armorRule = 'Each hit comes off armor while any is left, the hit that breaks it too, and only then off health.';
+	const armorRule =
+		'Each hit comes off armor while any is left, the hit that breaks it too, and only then off health.';
 	const matchups = $derived([
 		{ label: 'Resists', names: variant.defences.resists ?? [] },
 		{ label: 'Weak to', names: variant.defences.weaknesses ?? [] }
@@ -63,10 +69,16 @@
 			return { mark: chance, condition: conditional ? conditional + '.' : undefined };
 		}
 		if (label === 'Disarmed by a Parry' && variant.defences.disarmChance !== null) {
-			return { mark: `≈${formatPercent((Math.min(100, variant.defences.disarmChance) + 1) / 101)}` };
+			return {
+				mark: `≈${formatPercent((Math.min(100, variant.defences.disarmChance) + 1) / 101)}`
+			};
 		}
 		if (value === 'Not by any knockdown move') return { mark: 'No', condition: `${value}.` };
-		return { mark: 'Yes', condition: value.replace(/^Always, /, '').replace(/^./, (letter) => letter.toUpperCase()) + '.' };
+		return {
+			mark: 'Yes',
+			condition:
+				value.replace(/^Always, /, '').replace(/^./, (letter) => letter.toUpperCase()) + '.'
+		};
 	}
 
 	function discipline(name: string): EntityReference | undefined {
@@ -75,7 +87,11 @@
 </script>
 
 {#snippet names(list: EntityReference[])}
-	{#each list as move, index (move.key ?? move.name)}{index ? (index === list.length - 1 ? ' and ' : ', ') : ''}<EntityLink entity={move} />{/each}
+	{#each list as move, index (move.key ?? move.name)}{index
+			? index === list.length - 1
+				? ' and '
+				: ', '
+			: ''}<EntityLink entity={move} />{/each}
 {/snippet}
 
 {#snippet reaction({ label, fact: factLabel }: (typeof reactions)[number])}
@@ -90,11 +106,11 @@
 		{#if condition}<dd class="muted"><LinkedText text={condition} /></dd>{/if}
 		{#if fact?.detail}<dd class="muted"><LinkedText text={fact.detail} /></dd>{/if}
 		{#if fact?.moves}<dd class="muted">
-			{@render names(fact.moves.by)}
-			{fact.moves.by.length === 1 ? 'knocks' : 'knock'} it down,
-			{@render names(fact.moves.notBy)}
-			{fact.moves.notBy.length === 1 ? 'does' : 'do'} not.
-		</dd>{/if}
+				{@render names(fact.moves.by)}
+				{fact.moves.by.length === 1 ? 'knocks' : 'knock'} it down,
+				{@render names(fact.moves.notBy)}
+				{fact.moves.notBy.length === 1 ? 'does' : 'do'} not.
+			</dd>{/if}
 	</div>
 {/snippet}
 
@@ -160,22 +176,25 @@
 				<FightGlyph kind="Magic" />
 				Magic
 			</h3>
-			{#if !magic?.detail}<p class="value">{magic ? 'No resistances or weaknesses' : 'Unknown'}</p>{:else}
+			{#if !magic?.detail}<p class="value">
+					{magic ? 'No resistances or weaknesses' : 'Unknown'}
+				</p>{:else}
 				<dl class="matchups">
 					{#each matchups as { label, names } (label)}
 						{#if names.length}<div>
-							<dt class="field-label">{label}</dt>
-							<dd class="schools value">
-								{#each names as name (name)}
-									{@const entity = discipline(name)}
-									{#if entity}<EntityLink {entity} icon />{:else}<span>{name}</span>{/if}
-								{/each}
-							</dd>
-						</div>{/if}
+								<dt class="field-label">{label}</dt>
+								<dd class="schools value">
+									{#each names as name (name)}
+										{@const entity = discipline(name)}
+										{#if entity}<EntityLink {entity} icon />{:else}<span>{name}</span>{/if}
+									{/each}
+								</dd>
+							</div>{/if}
 					{/each}
 				</dl>
 				<p class="muted">
-					{#if matchups[0].names.length}It takes 25% of the usual damage from magic it resists. {/if}
+					{#if matchups[0].names.length}It takes 25% of the usual damage from magic it resists.
+					{/if}
 					{#if matchups[1].names.length}It takes 125% of the usual damage from magic it is weak to.{/if}
 				</p>
 			{/if}
@@ -195,13 +214,19 @@
 		align-content: start;
 		gap: var(--gap-block);
 	}
-	.armor { grid-area: armor; }
+	.armor {
+		grid-area: armor;
+	}
 	.reactions {
 		grid-area: reactions;
 		align-self: start;
 	}
-	.crit { grid-area: crit; }
-	.magic { grid-area: magic; }
+	.crit {
+		grid-area: crit;
+	}
+	.magic {
+		grid-area: magic;
+	}
 	h3,
 	.rule .field-label {
 		display: flex;

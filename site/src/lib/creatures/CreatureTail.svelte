@@ -23,7 +23,10 @@
 	const drops = $derived(dropPresentation(creature));
 	const places = $derived(creature.places.toSorted((a, b) => a.name.localeCompare(b.name, 'en')));
 	const eventGroups = $derived([
-		{ title: 'World Map Events', events: creature.events.filter(({ kind }) => kind === 'worldMap') },
+		{
+			title: 'World Map Events',
+			events: creature.events.filter(({ kind }) => kind === 'worldMap')
+		},
 		{ title: 'Calendar Events', events: creature.events.filter(({ kind }) => kind === 'calendar') }
 	]);
 	const destinations = $derived(places.length + creature.events.length);
@@ -45,25 +48,38 @@
 		const names = [...drop.places.map(({ name }) => name), ...drop.events.map(({ name }) => name)];
 		if (!names.length) return null;
 		const part = [
-			drop.places.length && `${drop.places.length} ${drop.places.length === 1 ? 'place' : 'places'}`,
+			drop.places.length &&
+				`${drop.places.length} ${drop.places.length === 1 ? 'place' : 'places'}`,
 			drop.events.length && `${drop.events.length} ${drop.events.length === 1 ? 'event' : 'events'}`
-		].filter(Boolean).join(' and ');
+		]
+			.filter(Boolean)
+			.join(' and ');
 		return {
-			text: anywhere ? 'Anywhere it lives'
-				: drop.places.length && !drop.events.length ? `In ${drop.places.length} of its places` : `In ${part}`,
+			text: anywhere
+				? 'Anywhere it lives'
+				: drop.places.length && !drop.events.length
+					? `In ${drop.places.length} of its places`
+					: `In ${part}`,
 			hint: names.toSorted((a, b) => a.localeCompare(b, 'en')).join(', ')
 		};
 	}
 
 	function sentence(label: string, value: string): string {
 		switch (label) {
-			case 'Attacks you': return 'Never attacks you.';
-			case 'Moves': return `${value}.`;
-			case 'Notices you': return `Notices you ${value.toLowerCase().replace(', if', ' if')}.`;
-			case 'Runs away': return value === 'Never' ? 'Never runs away.' : 'Can run away.';
-			case 'Climbs after you': return value === 'No' ? 'Does not climb after you.' : 'Can climb after you.';
-			case 'Kicks objects at you': return value === 'No' ? 'Does not kick objects at you.' : 'Can kick objects at you.';
-			default: return `${label}: ${value}.`;
+			case 'Attacks you':
+				return 'Never attacks you.';
+			case 'Moves':
+				return `${value}.`;
+			case 'Notices you':
+				return `Notices you ${value.toLowerCase().replace(', if', ' if')}.`;
+			case 'Runs away':
+				return value === 'Never' ? 'Never runs away.' : 'Can run away.';
+			case 'Climbs after you':
+				return value === 'No' ? 'Does not climb after you.' : 'Can climb after you.';
+			case 'Kicks objects at you':
+				return value === 'No' ? 'Does not kick objects at you.' : 'Can kick objects at you.';
+			default:
+				return `${label}: ${value}.`;
 		}
 	}
 </script>
@@ -85,7 +101,9 @@
 	{#if variant.quests.length}
 		<Section id="quests" title="Counts For" count={variant.quests.length}>
 			<ul class="surface rows quests">
-				{#each variant.quests as entry (entry.objective)}<li><EntityLink entity={entry.quest} /></li>{/each}
+				{#each variant.quests as entry (entry.objective)}<li>
+						<EntityLink entity={entry.quest} />
+					</li>{/each}
 			</ul>
 		</Section>
 	{/if}
@@ -95,15 +113,31 @@
 		<ul class="drops">
 			{#each drops.rows as { drop, anywhere, separateRoll, notes }, index (drop.relationIds[0])}
 				{@const location = drops.allAnywhere ? null : locationLine(drop, anywhere)}
-				<li class="surface drop" data-relation-id={drop.relationIds[0]} data-relation-direction="outgoing">
-					{#each drop.relationIds.slice(1) as id (id)}<span data-relation-id={id} data-relation-direction="outgoing"></span>{/each}
+				<li
+					class="surface drop"
+					data-relation-id={drop.relationIds[0]}
+					data-relation-direction="outgoing"
+				>
+					{#each drop.relationIds.slice(1) as id (id)}<span
+							data-relation-id={id}
+							data-relation-direction="outgoing"
+						></span>{/each}
 					<div class="drop-main">
 						<IconSlot icon={drop.item.icon ?? null} size="pair" />
 						<EntityLink entity={drop.item} />
 						<div class="odds value">
 							<span>
-								{#if drop.odds?.chance != null}<Chance min={drop.odds.chance} max={drop.odds.highestChance ?? drop.odds.chance} id={`drop-${index + 1}-chance`} />
-								{:else if drop.odds?.unknown}<Hint text="Unknown" hint={drop.odds.unknown} id={`drop-${index + 1}-chance`} soft />
+								{#if drop.odds?.chance != null}<Chance
+										min={drop.odds.chance}
+										max={drop.odds.highestChance ?? drop.odds.chance}
+										id={`drop-${index + 1}-chance`}
+									/>
+								{:else if drop.odds?.unknown}<Hint
+										text="Unknown"
+										hint={drop.odds.unknown}
+										id={`drop-${index + 1}-chance`}
+										soft
+									/>
 								{:else}Unknown{/if}
 							</span>
 							<span class="muted note">per kill</span>
@@ -112,7 +146,11 @@
 					<Conditions conditions={drop.conditions} />
 					{#if !drops.allAnywhere}
 						<p class="muted note drop-location">
-							{#if location}<Hint text={location.text} hint={location.hint} id={`drop-${index + 1}-location`} />
+							{#if location}<Hint
+									text={location.text}
+									hint={location.hint}
+									id={`drop-${index + 1}-location`}
+								/>
 							{:else}Location unknown{/if}
 						</p>
 					{/if}
@@ -146,8 +184,16 @@
 						{/each}
 					</ul>
 					{#if morePlaces > 0}
-						<button class="more-places" type="button" aria-expanded={expanded} aria-controls="creature-places" onclick={togglePlaces}>
-							{expanded ? 'Show Fewer Places' : `Show ${morePlaces} More ${morePlaces === 1 ? 'Place' : 'Places'}`}
+						<button
+							class="more-places"
+							type="button"
+							aria-expanded={expanded}
+							aria-controls="creature-places"
+							onclick={togglePlaces}
+						>
+							{expanded
+								? 'Show Fewer Places'
+								: `Show ${morePlaces} More ${morePlaces === 1 ? 'Place' : 'Places'}`}
 						</button>
 					{/if}
 				</div>
@@ -156,8 +202,11 @@
 				{#if events.length}
 					<div class="event-group">
 						<h3>{title}</h3>
-						{@render eventCards(events.toSorted((a, b) => a.name.localeCompare(b.name, 'en'))
-							.map(({ page: entity, name }) => ({ entity, name })))}
+						{@render eventCards(
+							events
+								.toSorted((a, b) => a.name.localeCompare(b.name, 'en'))
+								.map(({ page: entity, name }) => ({ entity, name }))
+						)}
 					</div>
 				{/if}
 			{/each}
@@ -166,8 +215,14 @@
 </Section>
 
 <style>
-	ul { margin: 0; list-style: none; }
-	.rows { display: grid; gap: var(--gap-inline); }
+	ul {
+		margin: 0;
+		list-style: none;
+	}
+	.rows {
+		display: grid;
+		gap: var(--gap-inline);
+	}
 	.behaviour {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		column-gap: var(--gap-block);
@@ -181,10 +236,21 @@
 		align-items: center;
 		gap: var(--gap-inline);
 	}
-	.behaviour li span { grid-column: 2; }
-	.behaviour li :global(svg) { color: var(--gold); }
-	.drops, .destinations { gap: var(--gap-block); padding: 0; }
-	.drops { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-render)), 1fr)); }
+	.behaviour li span {
+		grid-column: 2;
+	}
+	.behaviour li :global(svg) {
+		color: var(--gold);
+	}
+	.drops,
+	.destinations {
+		gap: var(--gap-block);
+		padding: 0;
+	}
+	.drops {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-render)), 1fr));
+	}
 	.destinations {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -213,18 +279,24 @@
 		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 	}
-	.value { font-weight: var(--weight-strong); }
+	.value {
+		font-weight: var(--weight-strong);
+	}
 	.note {
 		font-size: var(--type-meta);
 		font-weight: var(--weight-regular);
 		line-height: var(--leading-meta);
 	}
-	.drop-location :global(.hinted) { position: static; }
+	.drop-location :global(.hinted) {
+		position: static;
+	}
 	.drop-location :global(.hint) {
 		inset: auto auto auto var(--inset);
 		max-width: calc(100% - 2 * var(--inset));
 	}
-	.more-places { justify-self: start; }
+	.more-places {
+		justify-self: start;
+	}
 	.where-groups {
 		display: grid;
 		gap: var(--gap-groups);
@@ -235,9 +307,13 @@
 		gap: var(--gap-block);
 	}
 	@media (width >= 64rem) {
-		.destinations { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.destinations {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 	@media (width < 40rem) {
-		.behaviour { grid-template-columns: minmax(0, 1fr); }
+		.behaviour {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>

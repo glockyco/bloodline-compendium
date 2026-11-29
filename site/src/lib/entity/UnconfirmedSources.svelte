@@ -10,7 +10,11 @@
 	import CreatureSources from './CreatureSources.svelte';
 	import SourcePreview from './SourcePreview.svelte';
 	/** The ways to get an entity that only the game files name, each with the reason it is not a way in the world. */
-	let { sources, idPrefix = '', itemPage = false }: { sources: Source[]; idPrefix?: string; itemPage?: boolean } = $props();
+	let {
+		sources,
+		idPrefix = '',
+		itemPage = false
+	}: { sources: Source[]; idPrefix?: string; itemPage?: boolean } = $props();
 	// How much a spot gives before it regrows is no reason, unless it gives nothing.
 	const reasonsOf = (source: Source) => [
 		...source.notes.filter((note) => !/^Gives up to [1-9]/.test(note)),
@@ -79,49 +83,49 @@
 	>
 		<SourcePreview label="Only in the Game Files" count={scoped.rows.length} enabled={itemPage}>
 			{#snippet children(preview)}
-		{@const tablePreview = preview && {
-			...preview,
-			limit: Math.max(0, preview.limit - layouts.creatures.length)
-		}}
-		{#if layouts.creatures.length}
-			<CreatureSources rows={layouts.creatures} {preview} />
-		{/if}
-		{#if layouts.table.length && (!tablePreview || tablePreview.limit || tablePreview.shown)}
-		<RelationTable
-			items={layouts.table}
-			label="Only in the Game Files"
-			headings={['Interaction']}
-			numeric={false}
-			embeddedPreview={tablePreview}
-			>{#snippet row({ row: { source, relationIds }, reasons, band, id })}{#if band}<tr
-						class="group-heading"
-						><th scope="colgroup"
-							>{#each band as reason (reason)}<span class="band-reason">{reason}</span>{/each}</th
-						></tr
-					>{/if}<tr
-					{id}
-					data-relation-id={relationIds.join(' ')}
-					data-relation-direction="incoming"
-					><td>
-						<p class="method">{sourceHeadings[source.kind]}</p>
-						<span class="relation-name"
-							><EntityLink entity={source.entity}>{source.name}</EntityLink></span
-						>
-						<Conditions conditions={requirements(source)} />
-						<!-- Nobody has tried a recipe that its station does not list, so its ingredients let a reader try. -->
-						{#if source.inputs.length}<Ingredients inputs={source.inputs} inline />{/if}
-						{#if source.places.length}<p class="source-places">
-								{#each source.places as place, index (index)}{index ? ', ' : ''}<EntityLink
-										entity={place}
-									/>{/each}
-							</p>{/if}{#each reasons as reason (reason)}<p class="source-places">
-								{reason}
-							</p>{/each}
-					</td
-					></tr
-				>{/snippet}</RelationTable
-		>
-		{/if}
+				{@const tablePreview = preview && {
+					...preview,
+					limit: Math.max(0, preview.limit - layouts.creatures.length)
+				}}
+				{#if layouts.creatures.length}
+					<CreatureSources rows={layouts.creatures} {preview} />
+				{/if}
+				{#if layouts.table.length && (!tablePreview || tablePreview.limit || tablePreview.shown)}
+					<RelationTable
+						items={layouts.table}
+						label="Only in the Game Files"
+						headings={['Interaction']}
+						numeric={false}
+						embeddedPreview={tablePreview}
+						>{#snippet row({ row: { source, relationIds }, reasons, band, id })}{#if band}<tr
+									class="group-heading"
+									><th scope="colgroup"
+										>{#each band as reason (reason)}<span class="band-reason">{reason}</span
+											>{/each}</th
+									></tr
+								>{/if}<tr
+								{id}
+								data-relation-id={relationIds.join(' ')}
+								data-relation-direction="incoming"
+								><td>
+									<p class="method">{sourceHeadings[source.kind]}</p>
+									<span class="relation-name"
+										><EntityLink entity={source.entity}>{source.name}</EntityLink></span
+									>
+									<Conditions conditions={requirements(source)} />
+									<!-- Nobody has tried a recipe that its station does not list, so its ingredients let a reader try. -->
+									{#if source.inputs.length}<Ingredients inputs={source.inputs} inline />{/if}
+									{#if source.places.length}<p class="source-places">
+											{#each source.places as place, index (index)}{index ? ', ' : ''}<EntityLink
+													entity={place}
+												/>{/each}
+										</p>{/if}{#each reasons as reason (reason)}<p class="source-places">
+											{reason}
+										</p>{/each}
+								</td></tr
+							>{/snippet}</RelationTable
+					>
+				{/if}
 			{/snippet}
 		</SourcePreview>
 	</Section>{/if}

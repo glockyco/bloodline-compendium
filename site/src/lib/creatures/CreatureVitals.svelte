@@ -3,7 +3,13 @@
 	import FightGlyph from './FightGlyph.svelte';
 	import type { LevelOutcome } from './fight.js';
 
-	let { level, playerLevel, armor, guard, compact = false }: {
+	let {
+		level,
+		playerLevel,
+		armor,
+		guard,
+		compact = false
+	}: {
 		level: Pick<LevelOutcome, 'level' | 'health'>;
 		playerLevel: number;
 		armor: number | null;
@@ -23,12 +29,17 @@
 	</div>
 	<dl class="bars">
 		<div class="bar health">
-			<dt><FightGlyph kind="Max health" size="1em" /> <span class:sr-only={compact}>Max health</span></dt>
+			<dt>
+				<FightGlyph kind="Max health" size="1em" /> <span class:sr-only={compact}>Max health</span>
+			</dt>
 			<dd>{formatNumber(level.health)}</dd>
 		</div>
 		{#if protection > 0}
 			<div class="bar protection">
-				<dt><FightGlyph kind={protectionLabel} size="1em" /> <span class:sr-only={compact}>{protectionLabel}</span></dt>
+				<dt>
+					<FightGlyph kind={protectionLabel} size="1em" />
+					<span class:sr-only={compact}>{protectionLabel}</span>
+				</dt>
 				<dd>{formatNumber(protection)}</dd>
 			</div>
 		{/if}

@@ -8,7 +8,13 @@
 </script>
 
 <EntityLink
-	entity={{ kind: 'creature', key: creature.key, name: creature.name, slug: creature.slug, icon: null }}
+	entity={{
+		kind: 'creature',
+		key: creature.key,
+		name: creature.name,
+		slug: creature.slug,
+		icon: null
+	}}
 	class="creature-gallery-card"
 >
 	<div class="art">

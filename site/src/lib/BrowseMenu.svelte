@@ -1,12 +1,26 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ChevronDown, ClipboardList, Cog, Hammer, MapPin, Network, Package, PawPrint, Pickaxe, Zap } from '@lucide/svelte';
+	import {
+		ChevronDown,
+		ClipboardList,
+		Cog,
+		Hammer,
+		MapPin,
+		Network,
+		Package,
+		PawPrint,
+		Pickaxe,
+		Zap
+	} from '@lucide/svelte';
 	import { tick } from 'svelte';
 	import type { browseKinds } from '#lib/entities.js';
 	import type { EntityKind } from '#lib/site-data.js';
 
-	let { browse, current }: {
+	let {
+		browse,
+		current
+	}: {
 		browse: ReturnType<typeof browseKinds>;
 		current: (path: string) => 'page' | undefined;
 	} = $props();
@@ -31,10 +45,12 @@
 		...browse,
 		{ kind: 'planner' as const, label: 'Character Planner', path: resolve('planner/') }
 	]);
-	const grouped = $derived(groups.map(({ name, kinds }) => ({
-		name,
-		links: kinds.flatMap((kind) => destinations.filter((entry) => entry.kind === kind))
-	})));
+	const grouped = $derived(
+		groups.map(({ name, kinds }) => ({
+			name,
+			links: kinds.flatMap((kind) => destinations.filter((entry) => entry.kind === kind))
+		}))
+	);
 	let open = $state(false);
 	let toggle: HTMLButtonElement;
 	let panel: HTMLElement;
@@ -53,7 +69,13 @@
 	}
 
 	function outside(event: PointerEvent) {
-		if (open && event.target instanceof Node && !panel.contains(event.target) && !toggle.contains(event.target)) open = false;
+		if (
+			open &&
+			event.target instanceof Node &&
+			!panel.contains(event.target) &&
+			!toggle.contains(event.target)
+		)
+			open = false;
 	}
 
 	afterNavigate(() => (open = false));
@@ -81,8 +103,8 @@
 			<li>
 				<a href={entry.path} aria-current={current(entry.path)}>
 					{#if Icon}<span class="icon" aria-hidden="true">
-						<Icon size="var(--size-icon-inline)" strokeWidth={1.75} />
-					</span>{/if}
+							<Icon size="var(--size-icon-inline)" strokeWidth={1.75} />
+						</span>{/if}
 					<span class="entry-text">
 						<span class="entry-name">{entry.label}</span>
 						{#if detail}<span class="entry-line">{detail.line}</span>{/if}
@@ -93,7 +115,13 @@
 	</ul>
 {/snippet}
 
-<nav id="browse-destinations" class="browse-panel" aria-label="Browse" hidden={!open} bind:this={panel}>
+<nav
+	id="browse-destinations"
+	class="browse-panel"
+	aria-label="Browse"
+	hidden={!open}
+	bind:this={panel}
+>
 	{#each grouped as group (group.name)}
 		{#if group.links.length}
 			<div>

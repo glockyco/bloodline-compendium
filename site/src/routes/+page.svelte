@@ -62,7 +62,13 @@
 				columns={section.kind === 'item' ? [2, 3, 4] : [3, 3, 3]}
 			>
 				{#snippet card(tile)}
-					<IconTile href={tile.href} icon={tile.icon} name={tile.name} meta={tile.meta} game={tile.game} />
+					<IconTile
+						href={tile.href}
+						icon={tile.icon}
+						name={tile.name}
+						meta={tile.meta}
+						game={tile.game}
+					/>
 				{/snippet}
 			</HomeSampleGrid>
 		</Section>

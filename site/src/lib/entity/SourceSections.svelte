@@ -161,7 +161,9 @@
 </script>
 
 {#each groups as group (group.kind)}
-	{@const useCreatureLayout = itemPage && group.kind === 'enemyDrop' &&
+	{@const useCreatureLayout =
+		itemPage &&
+		group.kind === 'enemyDrop' &&
 		group.sources.every((source) => source.entity?.kind === 'creature')}
 	<Section
 		class="source-group"
@@ -170,49 +172,54 @@
 		count={group.sources.length}
 		line={sourceIntros[group.kind]}
 	>
-		<SourcePreview label={sourceHeadings[group.kind]} count={group.sources.length} enabled={itemPage && group.kind === 'enemyDrop'}>
-			{#snippet children(preview)}
-		{#if useCreatureLayout}
-			{@const rows = group.sources.map((source, index) => ({
-				source,
-				id: `${idPrefix}source-${group.kind}-${index + 1}`,
-				relationIds: [source.relationId, ...(source.alsoRelationIds ?? [])]
-			}))}
-			<CreatureSources {rows} {preview} />
-		{:else}
-		<RelationTable
-			items={group.sources}
+		<SourcePreview
 			label={sourceHeadings[group.kind]}
-			headings={group.headings}
-			stackPairs={group.kind === 'containerLoot'}
-			embeddedPreview={preview}
-			>{#snippet row(source, index)}{@const lost =
-					group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
-						class="group-heading"
-						><th colspan={group.headings.length} scope="colgroup"
-							>{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span></th
-						></tr
-					>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
-						class="group-heading"
-						><th colspan={group.headings.length} scope="colgroup"
-							>{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span data-game
-									>{placeOf(source)}</span
-								>{/if}</th
-						></tr
-					>{/if}<SourceRow
-					{source}
-					showAmount={group.showAmount}
-					showSpawn={group.showSpawn}
-					showContext={group.showContext}
-					showUnit={!group.sharedUnit}
-					showPlaces={!lost && !group.byPlace && group.showPlaces}
-					placeFirst={group.kind === 'pickup'}
-					levelCondition={sourceLevels[group.kind]?.condition}
-					id={`${idPrefix}source-${group.kind}-${index + 1}`}
-					alsoRelationIds={source.alsoRelationIds}
-				/>{/snippet}</RelationTable
+			count={group.sources.length}
+			enabled={itemPage && group.kind === 'enemyDrop'}
 		>
-		{/if}
+			{#snippet children(preview)}
+				{#if useCreatureLayout}
+					{@const rows = group.sources.map((source, index) => ({
+						source,
+						id: `${idPrefix}source-${group.kind}-${index + 1}`,
+						relationIds: [source.relationId, ...(source.alsoRelationIds ?? [])]
+					}))}
+					<CreatureSources {rows} {preview} />
+				{:else}
+					<RelationTable
+						items={group.sources}
+						label={sourceHeadings[group.kind]}
+						headings={group.headings}
+						stackPairs={group.kind === 'containerLoot'}
+						embeddedPreview={preview}
+						>{#snippet row(source, index)}{@const lost =
+								group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
+									class="group-heading"
+									><th colspan={group.headings.length} scope="colgroup"
+										>{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span
+										></th
+									></tr
+								>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
+									class="group-heading"
+									><th colspan={group.headings.length} scope="colgroup"
+										>{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span
+												data-game>{placeOf(source)}</span
+											>{/if}</th
+									></tr
+								>{/if}<SourceRow
+								{source}
+								showAmount={group.showAmount}
+								showSpawn={group.showSpawn}
+								showContext={group.showContext}
+								showUnit={!group.sharedUnit}
+								showPlaces={!lost && !group.byPlace && group.showPlaces}
+								placeFirst={group.kind === 'pickup'}
+								levelCondition={sourceLevels[group.kind]?.condition}
+								id={`${idPrefix}source-${group.kind}-${index + 1}`}
+								alsoRelationIds={source.alsoRelationIds}
+							/>{/snippet}</RelationTable
+					>
+				{/if}
 			{/snippet}
 		</SourcePreview>
 	</Section>

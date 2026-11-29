@@ -21,7 +21,10 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	await place.check();
 	await expect(page).toHaveURL(/place=Glass\+Reach/);
 	await results.getByRole('button', { name: 'Drops' }).click();
-	await expect(results.getByRole('columnheader', { name: 'Drops' })).toHaveAttribute('aria-sort', 'descending');
+	await expect(results.getByRole('columnheader', { name: 'Drops' })).toHaveAttribute(
+		'aria-sort',
+		'descending'
+	);
 	await from.fill('4');
 	await expect(page).toHaveURL(/levelFrom=4/);
 	await to.fill('4');
@@ -30,7 +33,10 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 
 	const filteredUrl = page.url();
 	await view.getByRole('button', { name: 'Gallery' }).click();
-	await expect(view.getByRole('button', { name: 'Gallery' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(view.getByRole('button', { name: 'Gallery' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 	await expect(results.getByRole('table')).toHaveCount(0);
 	await expect(page).toHaveURL(filteredUrl);
 	await expect(search).toHaveValue('Bramble');
@@ -50,13 +56,19 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	await expect(to).toHaveValue('6');
 	await results.getByRole('button', { name: /Remove creature level filter/i }).click();
 	await expect(sentinel).toBeVisible();
-	await expect(results.getByRole('columnheader', { name: 'Drops' })).toHaveAttribute('aria-sort', 'descending');
+	await expect(results.getByRole('columnheader', { name: 'Drops' })).toHaveAttribute(
+		'aria-sort',
+		'descending'
+	);
 });
 
 test('home links its resource sample and omits a shelf of unpictured places', async ({ page }) => {
 	await page.goto('/');
 	const resources = page.getByRole('region', { name: 'Resources' });
-	await expect(resources.getByRole('link', { name: 'All 1 Resources' })).toHaveAttribute('href', '/resources/');
+	await expect(resources.getByRole('link', { name: 'All 1 Resources' })).toHaveAttribute(
+		'href',
+		'/resources/'
+	);
 	await expect(resources.getByRole('link', { name: /Ember orchard/i })).toHaveAttribute(
 		'href',
 		'/resources/ember-orchard/'

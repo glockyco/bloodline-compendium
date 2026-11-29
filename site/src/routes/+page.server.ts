@@ -15,16 +15,17 @@ import { sampleCreatures, samplePlaces, sampleResources } from './home-world.js'
 import type { PageServerLoad } from './$types';
 
 export const load = (async ({ parent }) => {
-	const [kinds, index, disciplines, skills, creatures, places, resources, layout] = await Promise.all([
-		readKinds(),
-		readIndex(),
-		readDisciplines(),
-		readSkills(),
-		readCreatures(),
-		readPlaces(),
-		readResources(),
-		parent()
-	]);
+	const [kinds, index, disciplines, skills, creatures, places, resources, layout] =
+		await Promise.all([
+			readKinds(),
+			readIndex(),
+			readDisciplines(),
+			readSkills(),
+			readCreatures(),
+			readPlaces(),
+			readResources(),
+			parent()
+		]);
 	const skillCount = homeSkills(disciplines, skills).known;
 	return {
 		// The intro promises the skills the site shows a way to get, as the skill list counts them.

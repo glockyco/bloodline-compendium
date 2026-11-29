@@ -32,19 +32,24 @@
 			(a, b) => b.places.length + b.events.length - (a.places.length + a.events.length)
 		)[0]
 	);
-	const ordinaryHit = $derived(variant?.ordinaryHit === 'damage' && level?.damage != null
-		? `Ordinary hit: ${formatNumber(level.damage)} damage at level ${formatNumber(level.level)}.`
-		: null);
+	const ordinaryHit = $derived(
+		variant?.ordinaryHit === 'damage' && level?.damage != null
+			? `Ordinary hit: ${formatNumber(level.damage)} damage at level ${formatNumber(level.level)}.`
+			: null
+	);
 	const defence = $derived.by(() => {
 		if (!variant) return null;
 		const { defences } = variant;
-		if (defences.knockdown?.ragdoll && !defences.knockdown.by.length && defences.critSockets === 'human')
+		if (
+			defences.knockdown?.ragdoll &&
+			!defences.knockdown.by.length &&
+			defences.critSockets === 'human'
+		)
 			return { text: 'Knocked down only by a leg crit.' };
 		if (defences.weaknesses?.length)
 			return { text: `Weak to ${defences.weaknesses.join(' and ')}.` };
 		if (defences.knockdown?.by[0]) return { skill: defences.knockdown.by[0] };
-		if (defences.resists?.length)
-			return { text: `Resists ${defences.resists.join(' and ')}.` };
+		if (defences.resists?.length) return { text: `Resists ${defences.resists.join(' and ')}.` };
 		return null;
 	});
 	const description = $derived(
@@ -53,7 +58,13 @@
 </script>
 
 <EntityPage
-	entity={{ kind: creature.kind, key: creature.key, name: creature.name, slug: creature.slug, icon: null }}
+	entity={{
+		kind: creature.kind,
+		key: creature.key,
+		name: creature.name,
+		slug: creature.slug,
+		icon: null
+	}}
 	{kinds}
 	title={`${creature.name}, Creature`}
 	{description}
@@ -64,8 +75,9 @@
 		<header class="page-heading">
 			<h1 data-game>{creature.name}</h1>
 			{#if creature.unconfirmed}<p class="muted">
-				No creature of this kind is placed anywhere in the world, so what it drops is not confirmed.
-			</p>{/if}
+					No creature of this kind is placed anywhere in the world, so what it drops is not
+					confirmed.
+				</p>{/if}
 		</header>
 		{#key creature.slug}
 			<CreaturePortraitCard
@@ -116,7 +128,8 @@
 
 {#snippet scope()}
 	<p class="muted note">
-		Some {pluralName(creature.name)} hit and take hits differently. These figures are for the ones in the most places.
+		Some {pluralName(creature.name)} hit and take hits differently. These figures are for the ones in
+		the most places.
 	</p>
 {/snippet}
 

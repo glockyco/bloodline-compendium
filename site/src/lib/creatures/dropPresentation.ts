@@ -11,14 +11,21 @@ function encounterKeys(places: EntityReference[], events: SourceEvent[]) {
 
 export function dropPresentation(creature: CreaturePage) {
 	const encounters = encounterKeys(creature.places, creature.events);
-	const separateRollCount = creature.drops.filter(({ notes }) => notes.includes(separateRollNote)).length;
+	const separateRollCount = creature.drops.filter(({ notes }) =>
+		notes.includes(separateRollNote)
+	).length;
 	const rows = creature.drops.map((drop) => {
 		const locations = encounterKeys(drop.places, drop.events);
-		const anywhere = locations.size > 0 && locations.size === encounters.size &&
+		const anywhere =
+			locations.size > 0 &&
+			locations.size === encounters.size &&
 			[...locations].every((key) => encounters.has(key));
-		const separateRoll = separateRollCount > 1 && separateRollCount !== creature.drops.length &&
+		const separateRoll =
+			separateRollCount > 1 &&
+			separateRollCount !== creature.drops.length &&
 			drop.notes.includes(separateRollNote);
-		const notes = separateRollCount > 1 ? drop.notes.filter((note) => note !== separateRollNote) : drop.notes;
+		const notes =
+			separateRollCount > 1 ? drop.notes.filter((note) => note !== separateRollNote) : drop.notes;
 		return { drop, anywhere, separateRoll, notes };
 	});
 	// An item can have more than one drop entry. Keep those chances separate but count the item once.
@@ -26,9 +33,12 @@ export function dropPresentation(creature: CreaturePage) {
 	const allAnywhere = rows.length > 1 && rows.every(({ anywhere }) => anywhere);
 	const line = [
 		allAnywhere && 'Each item can drop wherever this creature lives.',
-		separateRollCount > 1 && (separateRollCount === rows.length
-			? 'These items come from a separate roll, in addition to the normal drop.'
-			: 'Items marked "Separate roll" come from a separate roll, in addition to the normal drop.')
-	].filter(Boolean).join(' ');
+		separateRollCount > 1 &&
+			(separateRollCount === rows.length
+				? 'These items come from a separate roll, in addition to the normal drop.'
+				: 'Items marked "Separate roll" come from a separate roll, in addition to the normal drop.')
+	]
+		.filter(Boolean)
+		.join(' ');
 	return { line: line || undefined, allAnywhere, count, rows };
 }

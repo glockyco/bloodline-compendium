@@ -3,7 +3,11 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import SceneImage from './SceneImage.svelte';
 
-	let { entity, name = entity.name, scene = 'places' }: {
+	let {
+		entity,
+		name = entity.name,
+		scene = 'places'
+	}: {
 		entity: EntityReference;
 		name?: string;
 		scene?: 'places' | 'events';

@@ -12,29 +12,29 @@
 </script>
 
 <CardGrid rows={2} columns={4} label={title}>
-		{#each things as thing (thing.entity.key ?? thing.entity.name)}
-			<Card>
-				<div class="place-heading">
-					<CreatureBust
-						image={page.data.creaturePortraits[thing.entity.slug ?? ''] ?? null}
-						size="2.5rem"
-					/>
-					<div class="place-identity">
-						<EntityLink entity={thing.entity} />
-						<p>
-							{thing.roles
-								.map((role) => placeRoles[role.kind]?.(role.items.length))
-								.filter(Boolean)
-								.join(' · ')}
-						</p>
-					</div>
-				</div>
-				<ItemStrip
-					items={thing.items.map((entry) => entry.item)}
-					label="Items from {thing.entity.name}"
+	{#each things as thing (thing.entity.key ?? thing.entity.name)}
+		<Card>
+			<div class="place-heading">
+				<CreatureBust
+					image={page.data.creaturePortraits[thing.entity.slug ?? ''] ?? null}
+					size="2.5rem"
 				/>
-			</Card>
-		{/each}
+				<div class="place-identity">
+					<EntityLink entity={thing.entity} />
+					<p>
+						{thing.roles
+							.map((role) => placeRoles[role.kind]?.(role.items.length))
+							.filter(Boolean)
+							.join(' · ')}
+					</p>
+				</div>
+			</div>
+			<ItemStrip
+				items={thing.items.map((entry) => entry.item)}
+				label="Items from {thing.entity.name}"
+			/>
+		</Card>
+	{/each}
 </CardGrid>
 
 <style>

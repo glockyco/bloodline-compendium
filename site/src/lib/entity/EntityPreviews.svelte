@@ -84,7 +84,12 @@
 		};
 		const out = (event: PointerEvent) => {
 			const link = linkOf(event.target);
-			if (!link || link !== hovered || event.pointerType === 'touch' || link.contains(event.relatedTarget as Node))
+			if (
+				!link ||
+				link !== hovered ||
+				event.pointerType === 'touch' ||
+				link.contains(event.relatedTarget as Node)
+			)
 				return;
 			hovered = null;
 			clearTimeout(intent);

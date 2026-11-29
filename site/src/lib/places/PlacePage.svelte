@@ -116,9 +116,12 @@
 			id: section.id,
 			text: plural(section.all.length, section.noun[0], section.noun[1]),
 			icon: section.all.find((thing) => thing.items[0]?.item.icon)?.items[0].item.icon ?? null,
-			portrait: section.id === 'creatures'
-				? section.all.map((thing) => page.data.creaturePortraits[thing.entity.slug ?? '']).find(Boolean) ?? null
-				: null
+			portrait:
+				section.id === 'creatures'
+					? (section.all
+							.map((thing) => page.data.creaturePortraits[thing.entity.slug ?? ''])
+							.find(Boolean) ?? null)
+					: null
 		})),
 		...(place.lessons.length
 			? [
@@ -151,12 +154,7 @@
 		</div>
 	</header>
 	<div class="place" data-pagefind-ignore="all">
-		{#if tiles.length}<CardGrid
-				rows={1}
-				columns={4}
-				small
-				label="What is in {place.name}"
-			>
+		{#if tiles.length}<CardGrid rows={1} columns={4} small label="What is in {place.name}">
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}"
 						><span class="tile">
 							<span class="tile-icon">
@@ -164,8 +162,7 @@
 								{:else}<IconSlot icon={tile.icon} size="pair" />{/if}
 							</span>
 							<span>{tile.text.replace(' ', '\u00a0')}</span>
-						</span
-						></Card
+						</span></Card
 					>{/each}
 			</CardGrid>{/if}
 		{#if items.length > 1}<ItemFinder kinds={itemKinds} bind:query bind:selected />{/if}
@@ -225,12 +222,7 @@
 				title="Learned Here"
 				count={place.lessons.length}
 			>
-				<CardGrid
-					rows={2}
-					columns={4}
-					small
-					label="Skills and spellsongs learned in {place.name}"
-				>
+				<CardGrid rows={2} columns={4} small label="Skills and spellsongs learned in {place.name}">
 					{#each place.lessons as lesson (lesson.relationId)}<Card>
 							<p
 								class="name"

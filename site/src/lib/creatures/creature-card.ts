@@ -11,7 +11,10 @@ export interface CreatureCardData {
 	vitals: { level: CreatureLevel; armor: number | null; guard: number | null } | null;
 }
 
-export function creatureCardData(creature: CreatureSummary, fight = creature.fight): CreatureCardData {
+export function creatureCardData(
+	creature: CreatureSummary,
+	fight = creature.fight
+): CreatureCardData {
 	const level = lowestLevel(fight);
 	const variant = level && fight?.variants.find(({ levels }) => levels?.rows[0] === level);
 	return {

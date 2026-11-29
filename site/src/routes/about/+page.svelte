@@ -66,9 +66,9 @@
 			<p>
 				These pictograms from <a href="https://game-icons.net/" rel="external">Game-icons.net</a>
 				are licensed under
-				<a href="https://creativecommons.org/licenses/by/3.0/" rel="external">CC BY 3.0</a>.
-				Their backgrounds were removed, and the shapes use the surrounding text color. Boot Kick
-				leaves out the impact burst.
+				<a href="https://creativecommons.org/licenses/by/3.0/" rel="external">CC BY 3.0</a>. Their
+				backgrounds were removed, and the shapes use the surrounding text color. Boot Kick leaves
+				out the impact burst.
 			</p>
 			<ul>
 				{#each pictograms as { name, author, path } (path)}

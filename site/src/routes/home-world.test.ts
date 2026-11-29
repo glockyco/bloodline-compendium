@@ -9,18 +9,22 @@ import type {
 import sentinel from '../../fixtures/site-data/creatures/bramble-sentinel.json';
 import { sampleCreatures, samplePlaces, sampleResources } from './home-world.js';
 
-const { variants: [variant] } = sentinel.fight as CreatureFight;
+const {
+	variants: [variant]
+} = sentinel.fight as CreatureFight;
 const portraits: CreaturePortraitSet[] = [
 	{
 		varies: false,
-		images: [{
-			hash: 'fixture',
-			height: 10,
-			width: 10,
-			bounds: { x: 0, y: 0, width: 10, height: 10 },
-			head: null,
-			critSpots: { arms: [], head: [], legs: [], torso: [] }
-		}]
+		images: [
+			{
+				hash: 'fixture',
+				height: 10,
+				width: 10,
+				bounds: { x: 0, y: 0, width: 10, height: 10 },
+				head: null,
+				critSpots: { arms: [], head: [], legs: [], torso: [] }
+			}
+		]
 	}
 ];
 
@@ -33,14 +37,16 @@ function creature(name: string, level: number, places: number): CreatureSummary 
 		drops: 1,
 		portraits,
 		fight: {
-			variants: [{
-				...variant,
-				levels: {
-					base: level,
-					rows: [{ level, health: 100, experience: 1, gold: 0, damage: 1 }],
-					weights: []
+			variants: [
+				{
+					...variant,
+					levels: {
+						base: level,
+						rows: [{ level, health: 100, experience: 1, gold: 0, damage: 1 }],
+						weights: []
+					}
 				}
-			}]
+			]
 		}
 	};
 }
@@ -65,13 +71,21 @@ describe('home samples', () => {
 			{ key: 'town', slug: 'arema', name: 'Arema', things: 1 },
 			{ key: 'sewers', slug: 'arema-sewers', name: 'Arema Sewers', things: 44 },
 			{ key: 'mines', slug: 'ancient-mines', name: 'Ancient Mines', things: 5 },
-			{ key: 'refinery', slug: 'ancient-mines-refinery', name: 'Ancient Mines: Refinery', things: 2 },
+			{
+				key: 'refinery',
+				slug: 'ancient-mines-refinery',
+				name: 'Ancient Mines: Refinery',
+				things: 2
+			},
 			{ key: 'coast', slug: 'coast', name: 'Coast', things: 10 },
 			{ key: 'unpictured', slug: 'keep', name: 'Keep', things: 99 }
 		];
 		const pictured = places.slice(0, -1).map(({ slug }) => slug);
 		expect(samplePlaces(places, pictured).map(({ key }) => key)).toEqual([
-			'town', 'forest', 'coast', 'mines'
+			'town',
+			'forest',
+			'coast',
+			'mines'
 		]);
 	});
 
@@ -85,10 +99,9 @@ describe('home samples', () => {
 			{ ...creature('Unconfirmed', 2, 10), unconfirmed: true },
 			{ ...creature('Unknown Level', 2, 10), fight: null }
 		];
-		expect(sampleCreatures([...ineligible, ...scarce, ...common, ...widespread].reverse())).toEqual([
-			...widespread,
-			...common
-		]);
+		expect(sampleCreatures([...ineligible, ...scarce, ...common, ...widespread].reverse())).toEqual(
+			[...widespread, ...common]
+		);
 	});
 
 	it('samples a dozen resources across categories, starting with lower requirements', () => {
@@ -104,7 +117,9 @@ describe('home samples', () => {
 			{ ...resources[0], name: 'No Loot', loot: 0 }
 		];
 		const expected = resources.slice(0, 12).map(({ name }) => name);
-		const names = sampleResources([...ineligible, ...resources.toReversed()]).map(({ name }) => name);
+		const names = sampleResources([...ineligible, ...resources.toReversed()]).map(
+			({ name }) => name
+		);
 		expect(names).toEqual(expected);
 	});
 });

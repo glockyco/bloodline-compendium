@@ -139,7 +139,8 @@
 				{likeliest.length === 1 ? 'Most likely at your level' : `Most likely levels: ${tied}`}
 			</p>
 		{:else}
-			<button type="button" onclick={() => (chosenLevel = undefined)}>Show Most Likely Level</button>
+			<button type="button" onclick={() => (chosenLevel = undefined)}>Show Most Likely Level</button
+			>
 			{#if likeliest.length > 1}<p class="muted likely">Most likely levels: {tied}</p>{/if}
 		{/if}
 	{/if}

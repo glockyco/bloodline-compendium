@@ -94,10 +94,10 @@
 	</div>
 	<p class="muted">
 		{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
-			data.placeCount,
-			'place',
-			'places'
-		)}{/if}.
+				data.placeCount,
+				'place',
+				'places'
+			)}{/if}.
 	</p>
 </header>
 

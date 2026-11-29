@@ -11,7 +11,14 @@
 
 {#if url && missing !== url}
 	{#key url}
-		<img src={url} alt="" width="1600" height="900" loading="lazy" onerror={() => (missing = url)} />
+		<img
+			src={url}
+			alt=""
+			width="1600"
+			height="900"
+			loading="lazy"
+			onerror={() => (missing = url)}
+		/>
 	{/key}
 {/if}
 

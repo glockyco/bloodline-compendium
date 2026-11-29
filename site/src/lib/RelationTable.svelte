@@ -29,7 +29,11 @@
 		row: Snippet<[T, number]>;
 	} = $props();
 	const preview = $derived(
-		embeddedPreview ? Math.min(embeddedPreview.limit, items.length) : collapse && items.length > 10 ? 8 : items.length
+		embeddedPreview
+			? Math.min(embeddedPreview.limit, items.length)
+			: collapse && items.length > 10
+				? 8
+				: items.length
 	);
 	// Rows past the preview stay in the same table, so their columns line up with the rows above.
 	// The static page carries every entry, so a reader without JavaScript can open them.

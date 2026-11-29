@@ -52,7 +52,13 @@
 		{
 			"kind": "worldMap",
 			"name": "Bramble Patrol",
-			"page": { "kind": "mechanic", "key": null, "name": "World Map Events", "slug": null, "icon": null }
+			"page": {
+				"kind": "mechanic",
+				"key": null,
+				"name": "World Map Events",
+				"slug": null,
+				"icon": null
+			}
 		}
 	],
 	"fight": {

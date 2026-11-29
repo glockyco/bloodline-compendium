@@ -25,24 +25,30 @@ export function sampleCreatures(creatures: CreatureSummary[]): CreatureSummary[]
 }
 
 // Lead with different destinations: hills, town, woods, fjord, arena, mine, crag and camp.
-const featuredPlaces = new Map([
-	'the-glennheim-hills',
-	'arema',
-	'elderglen-woods',
-	'drakthul-fjord',
-	'harbingers-arena',
-	'the-mines-of-monlodir',
-	'the-molten-crag',
-	'snowy-cliffside-camp'
-].map((slug, index) => [slug, index]));
+const featuredPlaces = new Map(
+	[
+		'the-glennheim-hills',
+		'arema',
+		'elderglen-woods',
+		'drakthul-fjord',
+		'harbingers-arena',
+		'the-mines-of-monlodir',
+		'the-molten-crag',
+		'snowy-cliffside-camp'
+	].map((slug, index) => [slug, index])
+);
 
 export function samplePlaces(places: PlaceSummary[], picturedSlugs: string[]): PlaceSummary[] {
 	const pictured = new Set(picturedSlugs);
-	const ranked = places.filter(({ slug }) => pictured.has(slug)).sort((a, b) =>
-		(featuredPlaces.get(a.slug) ?? featuredPlaces.size) - (featuredPlaces.get(b.slug) ?? featuredPlaces.size) ||
-		b.things - a.things ||
-		a.name.localeCompare(b.name, 'en')
-	);
+	const ranked = places
+		.filter(({ slug }) => pictured.has(slug))
+		.sort(
+			(a, b) =>
+				(featuredPlaces.get(a.slug) ?? featuredPlaces.size) -
+					(featuredPlaces.get(b.slug) ?? featuredPlaces.size) ||
+				b.things - a.things ||
+				a.name.localeCompare(b.name, 'en')
+		);
 	const names = new Set(places.map(({ name }) => name));
 	const represented = new Set<string>();
 	const sample: PlaceSummary[] = [];
@@ -64,7 +70,9 @@ export function samplePlaces(places: PlaceSummary[], picturedSlugs: string[]): P
 export function sampleResources(resources: ResourceSummary[]): ResourceSummary[] {
 	const illustrated = resources
 		.filter(({ icon, loot }) => icon && loot)
-		.sort((a, b) => (a.level ?? Infinity) - (b.level ?? Infinity) || a.name.localeCompare(b.name, 'en'));
+		.sort(
+			(a, b) => (a.level ?? Infinity) - (b.level ?? Infinity) || a.name.localeCompare(b.name, 'en')
+		);
 	const groups = [...Map.groupBy(illustrated, ({ category }) => category).values()];
 	return selectFromGroups(groups);
 }
