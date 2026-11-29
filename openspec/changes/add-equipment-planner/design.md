@@ -1,13 +1,6 @@
 ## Context
 
-Findings come from Steam build 24464547.
-
-- The character sheet (`UI/CharacterSheet/CharacterSheet`) has 15 equipment widgets: seven body slots, Primary, Secondary, Heavy, Support, Amulet, Mod, Companion and Mount. Its companion slot sits beside a Companion Customization button and its mount slot beside three Mount Selection buttons, which suggests both are chosen through their own screens. No lab run has checked this.
-- The Item Bar has eight slots, separate from Equipment and the two skill bars, as comparison 59 records.
-- Armor is measured: `establish-reference-architecture`'s design records the armor rule from runs, such as a 20-point hit falling to 17.2 with Feral Maw and the Winter Warden Cuirass, and its walking speeds. `issues/known-issues.json` records Leather Pants adding 0 and knee armor counting only after another piece goes on.
-- Walking speed depends on the Light, Medium and Heavy Armor levels. Comparison 46 set those levels aside for Equipment.
-- An assembled weapon's damage, speed and value depend on its parts and the grade of each copy, as `add-crafting-reference`'s design records, so Equipment needs that change's model to hold it. Recipe weapons keep their class values.
-- The planner keeps builds in a versioned link of sections, and an older planner keeps sections it does not know when it saves or shares again, as comparison 60 decided.
+The [armor observations](../archive/2026-11-01-establish-reference-architecture/design.md#what-the-running-game-showed) and [issue registry](../../../issues/known-issues.json) are the evidence for armor and movement totals. The [equipment comparison](../../../artifacts/design/process/trial/77-step-4-review.md) links the character sheet evidence and the earlier planner choices.
 
 ## Goals / Non-Goals
 
@@ -28,9 +21,9 @@ Findings come from Steam build 24464547.
 
 Equipment ships after `add-crafting-reference`, so its slot entries and link sections are designed once for found and crafted gear. Showing found gear first would leave assembled weapons out and need a second design of the same slots.
 
-### 13 slots and the Item Bar
+### Equipment and the Item Bar share an item choice
 
-Equipment covers the 13 worn and held slots, and the Item Bar shares its item choice, as comparison 59 approved. Companion and mount wait for the plan's mounts and companions step, because the sheet appears to pick them through their own screens, which that step's pages explain and check.
+Keep the Item Bar separate from worn and held gear because the game uses it for a different purpose. Reuse the choice from Equipment so the player finds items the same way. Companion and mount wait for their own reference work because the character sheet suggests separate selection flows that still need checking.
 
 ### Slot entries
 
@@ -46,7 +39,7 @@ A build saves its Light, Medium and Heavy Armor levels, as comparison 77 decided
 
 ### Links
 
-Equipment, armor levels and the Item Bar are new sections of the current link version, which older planners keep. A full build must stay within 1,500 characters, and tasks measure it with crafted pieces before the format is fixed.
+Add sections to the existing link version rather than replacing the format. Older planners keep sections they do not understand, so saving or sharing a build there does not discard equipment. Check a full build with crafted pieces against the [link budget](specs/site/skill-planner/spec.md#requirement-build-links) before fixing the encoding.
 
 ## Risks / Trade-offs
 

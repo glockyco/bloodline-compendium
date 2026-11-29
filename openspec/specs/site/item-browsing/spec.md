@@ -6,11 +6,11 @@ Defines how players find and compare items in the item list and through search.
 ## Requirements
 
 ### Requirement: Filters by question
-The item list SHALL offer separate filters for category, weapon type, armor slot, armor class, weapon part, effect, how to get, where to get and availability, in that order, each with values in game terms.
+The item list SHALL let readers filter by what an item is, what it does and how or where to get it, using game terms. The category filter SHALL come before its refinements and item traits before acquisition filters.
 
-#### Scenario: Filter order
-- WHEN a reader opens the item list
-- THEN category precedes weapon type, armor slot, armor class, weapon part, effect, how to get, where to get and availability
+#### Scenario: Finding armor
+- **WHEN** a reader browses armor
+- **THEN** they can narrow it by its slot before choosing how to get it
 
 ### Requirement: Filter values follow other selections
 A filter SHALL show only values that match items under the other active filters, keep selected values visible, and show counts that follow the other filters.
@@ -20,30 +20,32 @@ A filter SHALL show only values that match items under the other active filters,
 - **THEN** the weapon type filter shows only weapon types with matching items and no armor slot, food or part values appear
 
 ### Requirement: Large filters offer narrowing
-A filter SHALL offer a narrowing field only when it has more than ten values.
+A filter with many values SHALL offer a field to find options within that filter. Short filters SHALL list their options without a narrowing field.
 
-#### Scenario: Eleven filter values
-- WHEN a filter has eleven values
-- THEN it offers a narrowing field
+#### Scenario: Long place list
+- **WHEN** a reader types part of a place name in a long place filter
+- **THEN** its options narrow without changing item results until the reader selects an option
 
 ### Requirement: Category filters appear when relevant
-Filters that apply to one category SHALL appear when that category is selected or when they narrow the current list.
+Category-specific filters SHALL appear when their category is selected, when the results belong only to their categories, or when the filter already has a selection.
 
 #### Scenario: Weapon filter applicability
 - WHEN Weapons is selected
 - THEN the applicable weapon filters appear
 
 ### Requirement: Columns for the category
-The list SHALL show columns that suit the selected category: damage, speed and type for weapons, armor, class and slot for armor, healing and effects for food and potions, contributions and fitting weapons for parts, and the number of uses for materials.
-A column that only some weapons have, such as Headshot, Projectiles per Shot or the shield columns, SHALL show only when every listed weapon has it, so all weapons show Damage and Speed and a Bow filter adds Headshot and Projectiles per Shot. A ranged weapon's Damage cell SHALL show its body hit, the number its game card calls Damage. Each name SHALL show its icon in a slot, 36 px in the table and as tall as the name and type lines on phones, because the game's thin weapon icons need an edge to read.
-
-#### Scenario: All weapons
-- **WHEN** a reader selects Weapons
-- **THEN** the list shows one Damage column and no Headshot column
+The list SHALL show comparison columns relevant to the category being browsed. Each row SHALL show the item's icon in a slot beside its name.
 
 #### Scenario: Healing food
 - **WHEN** a reader selects Food and sorts by healing
 - **THEN** the food that heals most comes first and its healing shows in its row
+
+### Requirement: Specialized weapon columns
+By default, the list SHALL show a stat specific to some weapons only when every listed weapon has it. The Damage column SHALL show a ranged weapon's body-hit damage, as on its game card.
+
+#### Scenario: Comparing ranged weapons
+- **WHEN** a reader narrows Weapons to bows with headshot values
+- **THEN** Headshot appears beside Damage, and Damage still shows the body hit
 
 ### Requirement: Stat selections control columns
 Selecting a stat filter SHALL add its column, and the stat picker SHALL offer the stats of the selected category.
@@ -65,6 +67,13 @@ All columns SHALL sort by meaning, so speed words sort from slowest to fastest.
 #### Scenario: Speed sort
 - **WHEN** a reader sorts weapons by speed
 - **THEN** Slow comes before Below Average, Average and Above Average, and Fast comes last
+
+### Requirement: Shareable list state
+Filters and sort order SHALL be recoverable from the list's address. The controls SHALL remain responsive with the complete catalog.
+
+#### Scenario: Sharing a filtered list
+- **WHEN** another reader opens a link copied after filtering and sorting the item list
+- **THEN** the same filters and sort order are restored
 
 ### Requirement: Columns identify units and missing values
 A column SHALL name its unit, and a cell without a value SHALL say whether the value is unknown or does not apply.
@@ -88,7 +97,7 @@ A place filter combined with a way-to-get filter SHALL match an item only throug
 - **THEN** only materials sold by a merchant in Elderglen Woods remain, and Copper Ingot, sold only in Squalls End, does not
 
 ### Requirement: Every item findable
-Name search SHALL match every item, including items without a known source, which SHALL show that status in their row. Browsing MAY leave items without a known source out by default only with a visible count and one action that shows them. Category counts on the home page and the list SHALL agree.
+Name search SHALL find every item and identify items without a known source in their rows. Browsing SHALL hide such items by default and offer a counted action to reveal them. Category counts on the home page and the item list SHALL agree.
 
 #### Scenario: Coconut
 - **WHEN** a reader searches the list for Coconut

@@ -12,43 +12,49 @@ Item pages, lists, tooltips and tools SHALL describe the game: what an item does
 - **WHEN** a reader opens an item with known sources
 - **THEN** no sentence below the sources says that sources may be incomplete or that locations may be unreachable
 
-### Requirement: No pipeline words or identifiers
-Site text, labels, table headers, empty states and accessibility text SHALL NOT use pipeline words such as entity, relation, source as a noun for a game object, coverage, mechanism, record, weight, pick or relative chance, and SHALL NOT show identifiers such as package paths, class names, dialogue states, enum words or error messages. Game names and game text keep their own wording. The voice check SHALL fail on the listed words and on identifier patterns in site text. A console command SHALL show the name a player types, as the only exception.
+### Requirement: No pipeline terms in player text
+Player-facing text, including labels and accessibility text, SHALL use game terms rather than terms from the data pipeline. Game names and quoted game text SHALL keep their wording.
+
+#### Scenario: Describing a loot chance
+- **WHEN** a table explains how likely an item is to drop
+- **THEN** its heading names the chance and its event in terms a player can use
+
+### Requirement: No internal identifiers in player text
+Player-facing text SHALL NOT show internal identifiers or raw errors. A console command SHALL show the name a player must type. Function citations for developers SHALL be kept apart from the player explanation.
 
 #### Scenario: Dialogue state in a condition
-- **WHEN** a condition is built from a dialogue state whose action is unknown
-- **THEN** the page does not show the state's name
+- **WHEN** a condition comes from a dialogue state whose action is unknown
+- **THEN** the explanation does not show the state's name
 
 ### Requirement: Uncertainty attached to its fact
-An unknown or doubtful value SHALL be stated where the value appears, with what it means for the player, such as an unknown unlock requirement or a price no purchase has confirmed. The same caveat SHALL NOT be repeated under every row of a section. A missing value SHALL read Unknown with its reason on hover, focus and tap.
+An unknown or doubtful value SHALL be identified where it appears. When its reason is known, the page SHALL explain what it means for the player and make the reason accessible by hover, focus and tap if it sits behind a hint. A caveat shared by several rows SHALL be stated once for those rows.
 
 #### Scenario: Unknown drop chance
-- **WHEN** an enemy's drop has no established chance
+- **WHEN** an enemy's drop has no established chance and a reason is available
 - **THEN** the chance cell reads Unknown and its reason is available on hover, focus and tap
 
 #### Scenario: Recipe its station does not list
 - **WHEN** the game files hold a recipe that its station's list leaves out
-- **THEN** Only in the Game Files shows its ingredients and a reason that names the station, such as "The recipe exists, but the Engineer's Workbench does not offer it."
-
-#### Scenario: Reason in a player's words
-- **WHEN** a way that only the game files hold gives its reason
-- **THEN** the reason says what a player would tell another, with its detail, such as "This kind of spot can give it, but none of those placed in the world do.", and not how the site knows, as "is not known to" or "the game files" would
+- **THEN** the page shows the recipe and its ingredients separately from confirmed ways to get it and names the station that omits it
 
 #### Scenario: Ways without a place
-- **WHEN** several creatures that drop an item have no place
-- **THEN** their rows stand at the end of the table under one heading that reads Location unknown and "No fixed spawn in any area.", and a single such row reads "Location unknown. No fixed spawn in any area." beside it
+- **WHEN** several creatures that drop an item have no known location
+- **THEN** their rows appear last under one heading that explains why they have no fixed place, while a single row without a group explains it beside the row
 
-### Requirement: Casing, numbers and plurals
-Titles, headings, column headers and buttons SHALL use Title Case and sentences SHALL use sentence case. Counts SHALL agree with their nouns. In a sentence, a chance below 1 percent SHALL read as approximately 1 in N with its event. In a column of chances, every chance SHALL read as a percent, and every chance short of certain SHALL give its reading as about 1 in N on hover, focus and tap. Every number SHALL pass through the shared formatter.
+### Requirement: Casing and plurals
+Site-authored titles, headings, column headers and buttons SHALL use Title Case. Sentences and hints SHALL use sentence case, and counts SHALL agree with their nouns.
 
 #### Scenario: One ingredient
 - **WHEN** a recipe uses one Iron Ingot
 - **THEN** the page reads 1 Iron Ingot, not 1 items
 
+### Requirement: Chances name what they measure
+A sentence SHALL name the event a chance refers to and express rare nonzero chances as an approximate frequency. Chance columns SHALL show probabilities as percentages and offer the equivalent frequency for nonzero, uncertain chances on hover, focus and tap.
+
 #### Scenario: Rare container loot in a sentence
-- **WHEN** a sentence states an item's chance per container of 0.4 percent
-- **THEN** it reads about 1 in 250 per container
+- **WHEN** a sentence gives a rare container drop chance
+- **THEN** it describes how many containers give the item on average rather than giving a bare percentage
 
 #### Scenario: Chance column
-- **WHEN** a column lists chances of 0.59 percent and 82.5 percent
-- **THEN** the cells read 0.59% and 82.5%, and their hints read about 1 in 170 and about 1 in 1.2
+- **WHEN** a table cell shows a chance greater than zero and less than certainty
+- **THEN** the cell shows a percentage and its hint gives the equivalent frequency

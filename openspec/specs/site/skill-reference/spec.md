@@ -6,7 +6,7 @@ Shows disciplines, skills, passives and spellsongs to players the way the game's
 ## Requirements
 
 ### Requirement: Discipline pages read as tree windows
-Each discipline SHALL have a page that shows its skills and its passives in rows by the level that unlocks each, in the game's order, with each row headed by its level, such as "Level 5". Lute SHALL show its spellsongs where the game shows them. On phones the two panels SHALL stack with skills first.
+Each discipline SHALL show its skills, passives and spellsongs in the game's order. Skill and passive rows SHALL identify the level that unlocks them. On phones the panels SHALL stack with skills first.
 
 #### Scenario: Finding a skill by level
 - **WHEN** a reader opens Pyromancy
@@ -17,14 +17,14 @@ Each discipline SHALL have a page that shows its skills and its passives in rows
 - **THEN** the page lists it under the level it requires
 
 ### Requirement: Discipline list
-The discipline list SHALL open with a one-line intro and show one tab per skill window category, as the game's skill window groups them, with each discipline as a card of its icon, name and counts, four cards to a line on wide screens so no category ends with a lone card. A category fragment such as `#magic` SHALL open its tab.
+The discipline list SHALL introduce the list and group its cards by the game's skill window categories. Each card SHALL show the discipline's icon, name and counts. A category link SHALL open that category in the list.
 
-#### Scenario: Opening a category
-- **WHEN** a reader follows a discipline page's link to `/disciplines/#magic`
-- **THEN** the Magic tab is selected and shows its ten disciplines
+#### Scenario: Opening a category from a discipline
+- **WHEN** a reader follows the category link on a discipline page
+- **THEN** the discipline list opens with the matching category selected
 
 ### Requirement: Discipline facts
-A discipline page SHALL state its category, and SHALL open with one sentence that says how it levels, what its level unlocks and how many proficiency points each level up gives, such as "Necromancy levels up as you use it. Its level unlocks the skills below, and each level up gives you 2 proficiency points to spend on its passives." A known issue that affects the discipline SHALL appear in its Bugs section.
+A discipline page SHALL state its category, explain how it levels or what level it checks, and say what its level unlocks and what points it grants where those rules apply. A known issue affecting the discipline SHALL appear in its Bugs section.
 
 #### Scenario: Discipline with a defect
 - **WHEN** a reader opens Blood Magic while its points defect is a known issue
@@ -49,29 +49,29 @@ The site SHALL list every skill with filters for discipline, how to get it and a
 - **THEN** skills without a source are left out and a counted action shows them
 
 ### Requirement: Passives and spellsongs on their discipline
-Each passive and spellsong SHALL have an anchor on its discipline's page. A link to one SHALL lead to that anchor and show its tooltip, with ranks and the cost of each rank for passives, and tune, charges and experience for spellsongs.
+Each passive and spellsong SHALL have a linkable anchor on its discipline page. Its preview SHALL show rank costs for a passive and tune, charges and experience for a spellsong.
 
 #### Scenario: Link to a passive
 - **WHEN** a reader follows a link to a passive
 - **THEN** the discipline page opens at that passive with its tooltip facts visible
 
-### Requirement: Previews on skill links
-Every link to a skill, discipline, passive or spellsong SHALL show a preview on hover, keyboard focus and first touch, loading it on demand, and SHALL lead to its page or anchor without JavaScript. A skill's preview SHALL show its tooltip and its first way to get it, or why none is known. A discipline's preview SHALL show its category and what it contains.
+### Requirement: Skill and discipline preview facts
+Skill and discipline links SHALL follow the [shared preview contract](../presentation/spec.md#requirement-entity-tooltips). A skill preview SHALL show its tooltip and first known way to get it, or its status if none is known. A discipline preview SHALL show its category and what it contains.
 
 #### Scenario: Skill link
-- **WHEN** a reader focuses the Arcane Bolt link on the skill list
-- **THEN** Arcane Bolt's tooltip appears beside the link, followed by "Arcane, Arcane level 1."
+- **WHEN** a reader focuses a skill link in the list
+- **THEN** its tooltip appears with the first way to learn it and any requirement for that way
 
 ### Requirement: Resource pages
-Each gathering resource SHALL have a page with every item it gives and its chance per item, the areas it stands in with how many of it a load holds on average, and, where lab runs measured its preset, the level it needs, what one harvest gives, its bonus chance by level and what happens to a used spot.
+Each gathering resource SHALL have a page listing its items and their chances, and where it appears with the average number of spots per visit. Where measured, the page SHALL show the required level, yield, experience, bonus chance by level and what happens to a used spot.
 
 #### Scenario: A measured deposit
-- **WHEN** a reader opens Coal Deposit
-- **THEN** the page lists Chunk of Coal with its chance, needs Mining level 1, gives 3 items and 7 Mining experience per hit, and lists The Elderglen Woods with the number of deposits a load holds on average
+- **WHEN** a reader opens a deposit with measured harvests
+- **THEN** they can find its possible drops, the mining level it requires, yield per spot, experience per hit and average deposits per visit by area
 
-#### Scenario: A spot that is one of several resources
-- **WHEN** a spawner box draws its preset from a table of Coal and Iron
-- **THEN** each area counts that box toward Coal and Iron by their weight in the table, and the page says that some spots become one of several resources at random
+#### Scenario: A spot that can become different resources
+- **WHEN** a spot can become one of several resources at random
+- **THEN** its contribution to each resource's area average reflects that resource's chance, and the page explains that the spot can change between visits
 
 ### Requirement: Gathering rows on item pages
 An item page SHALL name each resource it is gathered from in one row that links the resource page, with the chance per harvest, the level it needs and the number of areas.

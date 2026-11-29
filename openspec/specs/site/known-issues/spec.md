@@ -20,31 +20,25 @@ Pages showing a value or rule an issue affects SHALL show one note in a shared s
 - **THEN** the page states the applied value and notes the issue with a link
 
 ### Requirement: Known Issues page
-The site SHALL list every entry on one page, player facts first and developer facts below, linked from About and the footer and included in search and the sitemap.
+Known Issues SHALL list every registered issue and start with links to their entries. Each entry SHALL present its player effect, any workaround and affected items before separate, initially collapsed sections for reproduction steps and developer details. The page SHALL be linked from About and the footer and included in search and the sitemap.
 
-Issue headings and their index labels SHALL use Title Case. When a later action restores an effect, name the action that fails. When affected items behave differently, name both outcomes. When items in a disappearing group have different names, do not imply that they match.
+#### Scenario: Opening an entry from the index
+- **WHEN** a reader chooses an issue from the list at the top of the page
+- **THEN** the link reaches its player effect and any workaround or affected items without opening the disclosures
 
-Summaries with distinct outcomes, places or groups SHALL start each part on a new line with an inline label in sentence case. Keep a group that spans places together under one label so the reader sees what belongs to it.
-
-Every numbered step SHALL show the action first and its result on a separate line within the same step so a reader can see what to check before moving on.
-
-#### Scenario: Reading an entry
-- **WHEN** a reader opens an entry
-- **THEN** they see the effect and workaround before steps, cause and evidence
-
-#### Scenario: Knee guards
-- **WHEN** the knee guards issue is listed
-- **THEN** its heading and index label read "Equipping Knee Guards Does Not Update Armor"
-- **AND** one numbered step reads "Equip Broad Knee Guards." with "Their tooltip shows ARMOR: 7, but Armor stays at 0." on the next line
+### Requirement: Titles and summaries distinguish outcomes
+Issue headings and index labels SHALL match and use Title Case. They SHALL name the failing action when a later action restores the effect and distinguish different outcomes or affected groups. Summaries SHALL give separate groups their own lines with sentence-case labels, keeping a group together across places.
 
 #### Scenario: Potions with different outcomes
-- **WHEN** the affected potions are listed
-- **THEN** the heading and index label read "Some Potions Do Nothing or Have the Wrong Effect"
-- **AND** one summary line reads "No effect: Health Potion, Mana Potion and Castleside Cider." with "No effect:" as its inline label
+- **WHEN** an issue covers potions that do nothing and potions that have the wrong effect
+- **THEN** the heading distinguishes the outcomes and the summary lists each group under its own label
 
-#### Scenario: Disappearing items
-- **WHEN** the disappearing items issue is listed
-- **THEN** its heading and index label read "Some Items Disappear After You Take One of Them"
+### Requirement: Reproduction steps pair action and result
+Each numbered step SHALL show the player action first and its result on a separate line within that step.
+
+#### Scenario: Checking armor after equipping guards
+- **WHEN** a reader expands the steps for the knee guards issue
+- **THEN** the step that equips the guards shows what to check on the next line before the following step
 
 ### Requirement: Recheck after each update
 After a game update, every entry SHALL be rechecked. Entries that no longer reproduce SHALL be removed with their notes, and entries that still reproduce SHALL record the new build.

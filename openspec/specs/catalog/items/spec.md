@@ -17,25 +17,25 @@ The catalog SHALL contain every Blueprint class under the game's item base class
 - **THEN** the catalog has an item for it
 
 ### Requirement: Item identity
-Each item SHALL be identified internally by its Blueprint class path. Its public URL SHALL use a readable display-name slug. Duplicate names SHALL use readable type, category or distinguishing stats as qualifiers, with an ordinal only as a last resort. Internal class names and hashes SHALL NOT appear in public slugs. The cutover SHALL NOT retain legacy aliases.
+Each item class SHALL be identified internally by its Blueprint class path. The [item-page spec](../../site/item-page/spec.md) defines public identity and addresses.
 
 #### Scenario: Duplicate display names
-- **WHEN** two items have the same display name but different types
-- **THEN** their public names and slugs distinguish them with readable type qualifiers
+- **WHEN** different item classes have the same display name
+- **THEN** the catalog can resolve each class path independently, even when those classes share a page or version
 
 ### Requirement: Item facts
-Each item SHALL carry its display name, description, category, value and type-specific stats as the records state them. A fact that the records do not determine SHALL be marked unknown and not guessed. Weapon components SHALL expose their part type, damage and speed, with the part as their displayed Type. Iuba and Tithes SHALL be classified as Currency.
+The catalog SHALL publish item facts supported by records of the build and by evidence of how the game uses them. A fact that the evidence cannot determine SHALL be marked unknown, not guessed.
 
-#### Scenario: Weapon facts
-- **WHEN** an item is a weapon
-- **THEN** its entry includes its damage and attack speed
+#### Scenario: Weapon components
+- **WHEN** a component's contribution to an assembled weapon differs from the item's inherited weapon stats
+- **THEN** its entry shows the contribution and identifies its part type
 
 #### Scenario: Unknown fact
 - **WHEN** a fact depends on a field that the records leave out
 - **THEN** the entry marks the fact unknown
 
 ### Requirement: Item sources
-Each item SHALL list the sources that the records show for it, with the place, quantity, chance or price as the data states them. Consumed inputs SHALL be kept apart from the item given.
+Each item SHALL list its sources with the details needed to use them, as far as the evidence establishes. Consumed inputs SHALL be kept apart from the item given. The [applied item facts spec](../applied-item-facts/spec.md) defines when a chance can be published.
 
 #### Scenario: Item sold by a vendor
 - **WHEN** a vendor placed in a level stocks an item
@@ -44,19 +44,6 @@ Each item SHALL list the sources that the records show for it, with the place, q
 #### Scenario: Crafted item
 - **WHEN** a recipe produces an item
 - **THEN** the item lists the recipe with its ingredients, their quantities and the output count
-
-#### Scenario: Verified weighted selection
-- **WHEN** consumer evidence establishes a pool's selection rule and all necessary inputs
-- **THEN** the source shows the computed chance with its per-kill, per-catch, per-harvest or per-roll basis
-- **AND** null outcomes remain in the probability denominator
-
-#### Scenario: Incomplete selection evidence
-- **WHEN** a weight is known but the complete selection rule is not
-- **THEN** the source labels it Relative chance and does not invent an event probability
-
-#### Scenario: Container picks
-- **WHEN** a container chooses several entries from a pool
-- **THEN** the source distinguishes chance per pick from the number of picks instead of claiming a per-open chance
 
 ### Requirement: Items without a known source
 An item SHALL be published whether or not a source is known. An item without a known source SHALL say so.
@@ -84,14 +71,14 @@ Each item SHALL have its icon decoded from the game's texture, or SHALL be marke
 - **THEN** the item is marked as having no icon, no other image stands in for it, and it appears among the coverage gaps
 
 ### Requirement: Coverage gaps
-The catalog SHALL list every known gap: items without a known source, sources without a known place, items without an icon, facts marked unknown, and objects or packages that could not be read.
+The catalog SHALL report each known gap in item facts, sources or assets, and each extraction failure that can affect coverage.
 
 #### Scenario: Unread package
 - **WHEN** extraction records a package as a gap
 - **THEN** the coverage gaps name the package and the error
 
 ### Requirement: Reverse item uses
-The catalog SHALL derive reverse uses from every recipe, cooking, smithing, farming and currency-shop input. Each use SHALL identify its output or purchase, input quantity and applicable conditions without presenting consumed items as acquisition outputs.
+The catalog SHALL derive a reverse use for each item consumed by a confirmed source. The use SHALL identify what the input obtains, how much it consumes and any conditions that apply, without treating the input as an acquisition output.
 
 #### Scenario: Currency purchase
 - **WHEN** a shop consumes an inventory currency item to buy another item

@@ -35,7 +35,7 @@ A shop SHALL NOT be listed as a source of an item it never offers.
 - **THEN** the building is not a source of Leather Pants
 
 ### Requirement: Odds per event
-The catalog SHALL publish a chance for a source only when the game's selection code for that source is read, and SHALL state the event it applies to: per container, per kill, per delivery or per use. The chance SHALL be the chance of getting at least one copy, computed from the selection rule including empty outcomes and the actual number of picks. Where the rule is not read, the source SHALL carry no chance and the reason.
+The catalog SHALL publish a chance only when the game's selection rule and its inputs are known. It SHALL name the event and compute the chance of getting at least one copy using the actual number of picks and including empty outcomes. When the evidence is incomplete, the source SHALL carry no chance and explain why.
 
 #### Scenario: Container with a fixed pick range
 - **WHEN** a container's loot loop runs one pick more than its recorded maximum and a lab run confirms it
@@ -45,26 +45,30 @@ The catalog SHALL publish a chance for a source only when the game's selection c
 - **WHEN** a building makes 3 weighted picks per delivery from a pool whose weights include empty outcomes
 - **THEN** the source states the chance of at least one copy per delivery
 
+#### Scenario: Incomplete selection evidence
+- **WHEN** a pool entry has a recorded weight but the rules for picking from the pool are unknown
+- **THEN** the source explains that the chance is unknown and does not present the weight as an event probability
+
 #### Scenario: Authored pool that no death path rolls
 - **WHEN** an enemy class carries a rare loot pool but its death code never selects from it
 - **THEN** the catalog publishes no drop source for that pool and the maintainer report names it
 
-### Requirement: Ingredient treatments from the live table
-Potion ingredient treatments SHALL come from `AllIngredientEffects`, which the potion crafting window reads. Facts from `ItemInfo.ReagentInfo`, which no game function reads, SHALL NOT be published.
+### Requirement: Ingredient treatments as crafting applies them
+Potion ingredient treatments SHALL show the effects and values the potion crafting window uses, not effects or values that it ignores.
 
-#### Scenario: Gildleaf chopped
-- **WHEN** `AllIngredientEffects` gives Gildleaf's chopped treatment Restore Health 35
-- **THEN** its page shows Restore Health 35 for chopped Gildleaf
+#### Scenario: Conflicting treatment values
+- **WHEN** the crafting window uses a different effect or amount than another record lists for the same treatment
+- **THEN** the catalog shows the effect and amount the window uses
 
 ### Requirement: Potion effects as drinking applies them
-A potion's effects SHALL be the effects that drinking it applies: each slot's `EffectNPower` as the effect number of `PotionEffectTranslatorTable` that `FoodManager:Find Any Apply Potion Effects` applies, and its `DurationofEffectN` as the amount. Its `PotionEffects`, restoration amount and damage fields, which drinking does not read, SHALL NOT be published as its effects.
+A potion's published effects SHALL reflect what drinking it applies, including how much each effect applies or how long it lasts. The catalog SHALL NOT publish an effect from records that drinking ignores.
 
-#### Scenario: Health Potion
-- **WHEN** Health Potion's first slot holds power 345, which is no effect number
-- **THEN** its page shows no effect, as drinking it in the game restores no health
+#### Scenario: Unapplied healing effect
+- **WHEN** a potion's records suggest that it heals but drinking it restores no health and applies no other effect
+- **THEN** the potion has no applied effect in the catalog
 
 ### Requirement: Weapon damage as hits apply it
-A weapon's damage SHALL be what its hits take from an enemy, read from the code its attack runs. A ranged weapon SHALL publish the damage of a body hit and of a head hit per projectile, and its projectiles per shot. A shield SHALL publish no damage.
+A weapon's damage SHALL reflect what its attacks apply in play. A ranged weapon SHALL publish body and head damage per projectile, and its projectiles per shot. A shield SHALL publish its applied block behavior, not ordinary hit damage. Any damage it applies on a charge SHALL be identified separately.
 
 #### Scenario: Crossbow
 - **WHEN** the Crossbow's fire code replaces its bolt with one of `ItemInfo.Damage` 85 and a head hit adds the player's `Arrow/Bullet Damage` of 100
@@ -74,19 +78,19 @@ A weapon's damage SHALL be what its hits take from an enemy, read from the code 
 - **WHEN** its fire code spawns 15 pellets that carry no damage
 - **THEN** its page shows 15 pellets that deal 0 on the body and 20 on the head
 
-#### Scenario: Shield
-- **WHEN** no code that Areman Shield runs reads its damage fields
-- **THEN** its page shows no damage, a block stamina cost of 50% of incoming damage after full blocks are spent, and three extra blocks without stamina cost
+#### Scenario: Shield block and charge
+- **WHEN** a shield reduces stamina loss on a block and deals damage only on a charge
+- **THEN** its page shows the block cost, blocks available before that cost applies, and charge damage separately from ordinary hit damage, which is absent
 
 ### Requirement: Ranged projectile groups
 Projectile groups with different damage or conditions SHALL be shown separately. The first group SHALL supply the card, tooltip comparison and numeric damage columns. The numeric projectile count SHALL include unconditional groups, and conditional groups SHALL carry their condition.
 
-#### Scenario: Rusty Blunderbuss
-- **WHEN** Swing Event replaces the immediate generic pellet with a 100-damage bullet and four delayed generic pellets of 0 remain
-- **THEN** its page shows one projectile of 100 body and 150 head damage, four projectiles of 0 body and 50 head damage, and five projectiles per shot
+#### Scenario: A shot with mixed damage
+- **WHEN** a shot fires one bullet and delayed pellets with different damage
+- **THEN** its page shows the bullet and pellets as separate groups with their own damage and counts all of them in the total per shot
 
-#### Scenario: Crossbow's early generic bolt
-- **WHEN** the generic bolt can hit at close range before Custom Fire Event replaces it
+#### Scenario: A conditional early bolt
+- **WHEN** a crossbow can hit with a different bolt before its usual bolt takes effect
 - **THEN** its page shows the generic bolt's damage as a conditional group and the unconditional projectile count remains one
 
 ### Requirement: On-hit effects

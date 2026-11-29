@@ -14,19 +14,15 @@ The planner SHALL edit a character's level, discipline levels, attribute points,
 - **THEN** the build's walking speed updates from the shared armor rule
 
 ### Requirement: Build links
-A build link SHALL carry the build in the address's query as a versioned, compressed value naming its game build, and SHALL stay within 1,500 characters. Decoding SHALL limit sizes, reject unknown versions and malformed data, and keep keys the current catalog lacks as unresolved entries without substituting others. Every build link SHALL show the planner's fixed link preview.
+A shared link SHALL open a build without relying on saved browser state. It SHALL stay short enough to share in chat, identify the game build and use the planner's fixed social preview. The planner SHALL open links from earlier game builds in a supported format and keep unavailable choices marked without replacing them. The link SHALL preserve equipment and Item Bar choices.
 
-#### Scenario: Renamed skill
-- **WHEN** a link names a skill whose name changed but whose key did not
-- **THEN** the planner shows the current name and keeps the skill in the build
-
-#### Scenario: Oversized link
-- **WHEN** a link's encoded or expanded build exceeds its limit
-- **THEN** decoding stops with a size error and stored characters stay unchanged
+#### Scenario: Renamed or removed skill
+- **WHEN** a reader opens an older build link with a renamed skill and a skill no longer available
+- **THEN** the planner shows the current name for the first skill and marks the second without substituting another
 
 #### Scenario: Full build with equipment
 - **WHEN** a reader shares a build with both skill bars, every equipment slot and the Item Bar filled, including a crafted weapon
-- **THEN** its link stays within 1,500 characters and opening it restores every choice
+- **THEN** its link fits the planner's length limit and opening it restores every choice
 
 #### Scenario: Link from before Equipment
 - **WHEN** a reader opens a build link made before the planner had Equipment

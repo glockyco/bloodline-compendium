@@ -6,7 +6,7 @@ Plans a character's progression with the game's point rules, shares it as a link
 ## Requirements
 
 ### Requirement: Character state
-The planner SHALL edit a character's level, discipline levels, attribute points, unlocked skills, passive ranks and the ten hotbar slots, and SHALL evaluate the whole build with the shared rules after every edit.
+The planner SHALL edit a character's level, discipline levels, attributes, unlocked skills, passive ranks and both skill bars. It SHALL reevaluate the whole build with the shared rules after every edit.
 
 #### Scenario: Editing a level
 - **WHEN** a reader raises the character level
@@ -35,7 +35,7 @@ Unlocking a skill SHALL cost 1 skill point and need its slot's required level in
 - **THEN** another rank is refused and no balance changes
 
 ### Requirement: Blood Magic points entered
-The planner SHALL take Blood Magic proficiency points from the reader, link the known issue that explains why, and check Blood Magic passives against that number.
+The planner SHALL let the reader enter Blood Magic proficiency points and explain which game setting determines them. The planner SHALL check Blood Magic passives against the number entered.
 
 #### Scenario: Blood Magic passive
 - **WHEN** a reader enters 4 Blood Magic points and buys a passive rank costing 2
@@ -56,22 +56,25 @@ Lowering a level or removing points SHALL keep choices that no longer fit, mark 
 - **THEN** the skill stays in the build, marked with the level it needs, and the build shows as invalid
 
 ### Requirement: Hotbar
-A build SHALL place known skills on the game's two rows of five hotbar slots in the game's order.
+A build SHALL place known skills in the game's order on the main and offhand skill bars.
 
-#### Scenario: Skill on a slot
-- **WHEN** a reader places a skill on the third slot of the first row
-- **THEN** the build, its link and its text keep it there
+#### Scenario: Skill on the offhand bar
+- **WHEN** a reader places a skill in a slot on the offhand bar
+- **THEN** the build, its link and its text keep it in that bar and slot
 
 ### Requirement: Build links
-A build link SHALL carry the build in the address's query as a versioned, compressed value naming its game build, and SHALL stay within 1,500 characters. Decoding SHALL limit sizes, reject unknown versions and malformed data, and keep keys the current catalog lacks as unresolved entries without substituting others. Every build link SHALL show the planner's fixed link preview.
+A shared link SHALL open a build without relying on saved browser state. It SHALL stay short enough to share in chat, identify the game build and use the planner's fixed social preview. The planner SHALL open links from earlier game builds in a supported format and keep unavailable choices marked without replacing them.
 
-#### Scenario: Renamed skill
-- **WHEN** a link names a skill whose name changed but whose key did not
-- **THEN** the planner shows the current name and keeps the skill in the build
+#### Scenario: Renamed or removed skill
+- **WHEN** a reader opens an older build link with a renamed skill and a skill no longer available
+- **THEN** the planner shows the current name for the first skill and marks the second without substituting another
+
+### Requirement: Invalid build links are safe to open
+The planner SHALL reject oversized links, unsupported formats and malformed builds without changing stored characters.
 
 #### Scenario: Oversized link
-- **WHEN** a link's encoded or expanded build exceeds its limit
-- **THEN** decoding stops with a size error and stored characters stay unchanged
+- **WHEN** a link is too large to read safely
+- **THEN** the planner explains the size error and stored characters stay unchanged
 
 ### Requirement: Builds as text
 The planner SHALL copy a build as text with its game build, character level, attribute split, disciplines with their levels, hotbar skills in order with their page links, and the build link.
@@ -81,14 +84,14 @@ The planner SHALL copy a build as text with its game build, character level, att
 - **THEN** the text lists the three skills in hotbar order with their links, followed by the build link
 
 ### Requirement: Characters in the browser
-The browser SHALL keep several named characters and the active one in a versioned store, with explicit create, rename, duplicate, select and delete. Opening a build link SHALL show a preview that changes no stored character until the reader saves it. A failed save SHALL keep the plan in memory and say it was not saved.
+The planner SHALL keep several named characters in the browser and let the reader create, rename, duplicate, select and delete them. Opening a build link SHALL preview the build without changing a saved character until the reader saves it. A failed save SHALL keep the plan available and tell the reader it was not saved.
 
 #### Scenario: Link opened beside a saved character
-- **WHEN** a reader opens a build link while a stored character is active
-- **THEN** the planner shows the linked build as a preview and the stored character stays unchanged
+- **WHEN** a reader opens a build link while a saved character is active
+- **THEN** the planner shows the linked build for inspection and the saved character stays unchanged
 
 ### Requirement: Active character on pages
-Discipline and skill pages SHALL show cues for the active character from the planner's evaluator, such as its level against a skill's required level, and SHALL stay neutral without an active character or without JavaScript.
+Discipline and skill pages SHALL show relevant facts for the active character, such as its discipline level against a skill's required level. They SHALL stay neutral without an active character or without JavaScript.
 
 #### Scenario: No active character
 - **WHEN** a skill page opens without an active character

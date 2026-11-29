@@ -35,7 +35,7 @@ The catalog SHALL publish every skill class that the skills table or a live tree
 - **THEN** the skill is published with its tree source and its facts marked unknown
 
 ### Requirement: Where skills come from
-Each skill SHALL list every source the records show: a tree slot with its discipline, required level and skill point cost, a placed skill book with its level, a conversation with its person, and an event in the game's code with reviewed reader text keyed by the cited function. The catalog SHALL fail when a function that grants a skill has no reviewed text or its fingerprint changed since the text was reviewed.
+Each skill SHALL list every evidenced way a player can learn it in normal play, with the requirements and costs for that way. An unreachable grant SHALL NOT count as a way to learn the skill. Cataloging SHALL fail when a scripted grant has not been reviewed or when the game code behind its review changes.
 
 #### Scenario: Skill book outside the trees
 - **WHEN** a placed skill book teaches a skill that no tree holds
@@ -53,11 +53,11 @@ A skill without a source SHALL carry a status: the game does not offer it when o
 - **THEN** its status says that the game does not offer it
 
 ### Requirement: Passives
-Each passive SHALL be published with its discipline, name, description as game text, required discipline level, number of ranks and the cost of each rank, keyed by its tree and widget. A ranked passive's rank k SHALL cost its point cost plus k - 1 times its cost increase. A single-rank passive SHALL cost its point cost once.
+Each passive SHALL appear in its discipline with the game's description, unlock requirement and rank costs. The cost shown for each rank SHALL match what unlocking it charges. A single-rank passive SHALL show only its one cost.
 
 #### Scenario: Ranked passive
-- **WHEN** a passive has point cost 2, cost increase 2 and 5 ranks
-- **THEN** its ranks cost 2, 4, 6, 8 and 10 points
+- **WHEN** a passive's cost rises with each rank
+- **THEN** the listed costs follow the game's increase from the first rank through the last known rank
 
 ### Requirement: Spellsongs
 Each spellsong SHALL be published with its name, description as game text, tune, charges and experience, keyed by its table row, with the placed objects that teach it as sources.
@@ -81,7 +81,7 @@ When a lab run of the build has read the skill trees, the catalog SHALL compare 
 - **THEN** the maintainer report names the passive, the field and both values
 
 ### Requirement: Planner inputs
-The catalog SHALL write the planner's inputs as one payload separate from page documents: disciplines with their rows, skill slots with required levels and the discipline each checks, passives with ranks and costs, skills with names and icons, and rule inputs, naming its game build and format version. An unknown value SHALL stay distinguishable from zero and from no limit.
+The catalog SHALL publish the data the planner needs to evaluate builds as one versioned payload separate from page documents, identifying its game build. Unknown values SHALL remain distinct from zero and from no limit.
 
 #### Scenario: Unknown maximum rank
 - **WHEN** a passive's maximum rank cannot be read

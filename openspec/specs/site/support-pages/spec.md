@@ -1,30 +1,37 @@
 # site/support-pages Specification
 
 ## Purpose
-Defines the pages around the item reference: About, Known Issues, the home page, missing pages, and the maintainer report that replaces Coverage.
+Defines the public pages around the reference and separates them from the private coverage report. The [Known Issues specification](../known-issues/spec.md) defines how the public issue page presents its entries.
 
 ## Requirements
 
 ### Requirement: Maintainer report instead of Coverage
-The site SHALL NOT publish a Coverage page. The catalog SHALL write the gaps it finds, the unread objects, the unresolved conditions, the unexplained tooltip differences and the evidence for item statuses to a maintainer report beside the site data. About SHALL explain once, in player terms, what the reference reads from the game and what it cannot know.
+The site SHALL NOT publish a Coverage page or its private report. The catalog SHALL write a report of its gaps outside the published data. See the [report definition](../../../../src/Bloodline/Catalog/MaintainerReport.cs) for what it records.
 
 #### Scenario: Old Coverage link
 - **WHEN** a reader follows a link to /coverage/
 - **THEN** they reach the missing-page view, and no page of the site links there
 
-### Requirement: Known Issues for players first
-The Known Issues page SHALL open with a list of its issues, and each issue SHALL show its title, its effect on players, any workaround and the affected items. Its steps to reproduce SHALL sit in a collapsed section, and the cause, functions and any bug report link in another collapsed section for developers.
+### Requirement: About the reference
+About SHALL be linked from the site and included in the sitemap. It SHALL explain in player terms how the reference is made, what it does not cover and that it is unofficial. It SHALL distinguish the reviewed release date from the data update and link the patch notes.
 
-#### Scenario: Phone reader
-- **WHEN** a reader opens Known Issues on a phone
-- **THEN** every issue title is reachable from the list at the top without scrolling through another issue's evidence
+#### Scenario: Checking what the site covers
+- **WHEN** a reader opens About
+- **THEN** they see what the site reads, what it leaves out and which release those facts cover
 
-### Requirement: Home and missing pages
-The home page SHALL lead to every kind's list, the tools and the most asked-for item groups, with counts that match the lists. A missing URL SHALL show the site's missing-page view with search and links to every kind's list.
+### Requirement: Home leads to the reference
+The home page SHALL explain what readers can look up, show release information and lead to search, every browse list, the tools and commonly browsed item groups without repeating the full lists.
+
+#### Scenario: Starting a lookup
+- **WHEN** a reader opens the home page
+- **THEN** they can search or go directly to a browse list or tool
+
+### Requirement: Missing pages offer a way back
+A missing address SHALL open the missing-page view and offer search and links to every browse list.
 
 #### Scenario: Unknown URL
 - **WHEN** a reader opens a URL that does not exist
-- **THEN** the page says the page does not exist and offers search and every kind's list
+- **THEN** they can search or choose a browse list from the missing-page view
 
 ### Requirement: Reporting a wrong fact
 Every page SHALL link a form for reporting a wrong fact from its footer, with the page's address filled in, so that a report names the page it is about.

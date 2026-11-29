@@ -6,15 +6,15 @@ Defines how the catalog publishes game content as one graph of entities that ref
 ## Requirements
 
 ### Requirement: Stable entity identity
-Every published entity SHALL have a kind, a key and a display name. The key SHALL be the identifier the game itself uses for the object, such as a class path, a table row name or a level path, and SHALL NOT derive from display text. Entities of kinds that have pages SHALL also have a slug derived from the display name, unique within the kind. A key SHALL NOT change when the display name, slug or page layout changes.
+Every published entity SHALL have a kind, a key and a display name. An entity that represents a single game record SHALL retain its game identifier as its key, independent of its displayed name or address. Each page SHALL have a readable slug unique within its kind. Versions that share a page SHALL resolve to the correct entry on that page.
 
 #### Scenario: Renamed item
 - **WHEN** a game update changes an item's display name but not its class
 - **THEN** the item keeps its key and its slug follows the new name
 
-#### Scenario: Shared display name
-- **WHEN** two entities of one kind share a display name
-- **THEN** both keep distinct keys and receive slugs qualified by readable facts
+#### Scenario: Shared item name
+- **WHEN** two distinct items share a name and a page under the [item-page spec](../../site/item-page/spec.md)
+- **THEN** references to either item still reach the correct version
 
 #### Scenario: Identifier stored in a save
 - **WHEN** a save lists an inventory item by its class path
@@ -39,7 +39,7 @@ The catalog SHALL compute each relation once and publish both directions, so a p
 - **THEN** the item lists the merchant as a source and the merchant lists the item as stock, from the same relation
 
 ### Requirement: Conditions on relations
-A relation the game makes conditional SHALL carry typed conditions, such as a calendar event, a quest or quest stage, a guild rank, a discipline or proficiency level, or a settlement building. A condition the catalog cannot read SHALL be published as unknown, not omitted. Every page, map view and tool that shows the relation SHALL show its conditions.
+A relation the game makes conditional SHALL carry typed conditions. A condition the catalog cannot read SHALL be reported as unknown, not omitted. Wherever the relation is shown, its conditions SHALL be visible.
 
 #### Scenario: Seasonal merchant
 - **WHEN** a merchant sells an item only during a calendar event
@@ -50,11 +50,11 @@ A relation the game makes conditional SHALL carry typed conditions, such as a ca
 - **THEN** the source shows an unknown condition and coverage lists it
 
 ### Requirement: One registry of kinds
-Each kind SHALL be registered once with whether it has pages, its route, its search filter label and its structured-data type, or with the kind whose pages show its entities as anchored entries. Routes, search filters, the sitemap, link targets, tooltips and page metadata SHALL read the registry, so publishing a kind needs no edits elsewhere to make it searchable, listed and linked.
+Each entity kind SHALL be registered once. The site SHALL use that registry to find pages and anchored entries, resolve links and previews, and provide search filters, sitemap entries and page metadata.
 
-#### Scenario: Promoting a kind to pages
-- **WHEN** a kind's registry entry changes to have pages
-- **THEN** its pages appear in search with their kind filter and in the sitemap
+#### Scenario: Registered kind with published pages
+- **WHEN** a kind is registered with published pages
+- **THEN** those pages appear in search with their kind filter and in the sitemap, and references link to them without changes to the pages that contain the references
 
 #### Scenario: Kind shown on another kind's page
 - **WHEN** a kind is registered as shown on its discipline's page
