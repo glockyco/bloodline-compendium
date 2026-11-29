@@ -26,6 +26,7 @@ public sealed class CreatureFightTests
     [InlineData(200, 10, 20, 2, 200, 11.5, 6, 23)]
     [InlineData(100, 10, 20, 30, 500, 53.5, 27, 107)]
     [InlineData(125, 15, 20, 1, 125, 15, 8, 20)]
+    [InlineData(50_000_000, 10, 20, 100, 50_004_444, 158.5, 79, 317)]
     public void LevelRowHasHealthExperienceGoldAndMeasuredDamage(
         double health,
         double experience,

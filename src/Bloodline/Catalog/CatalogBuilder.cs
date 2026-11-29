@@ -26,6 +26,8 @@ internal sealed record CatalogResult(
     public ResourceOutput Resources { get; init; } = new(new ResourceIndex([]), []);
     public CreatureOutput Creatures { get; init; } = new(new CreatureIndex([]), []);
     public PlaceOutput Places { get; init; } = new(new PlaceIndex([]), []);
+    public IReadOnlyDictionary<string, string[]> PlaceLevels { get; init; } =
+        new Dictionary<string, string[]>();
 
     public MechanicOutput Mechanics { get; init; } = new(new MechanicIndex([]), []);
 
@@ -190,6 +192,9 @@ internal static class CatalogBuilder
             graphResult.Graph.Relations,
             context.Events
         );
+        var levelsByPlace = context
+            .Places.All.Where(place => place.Key is not null)
+            .ToLookup(place => place.Name, place => place.Key!, StringComparer.Ordinal);
         // The Known Issues page lists every page of every kind that notes an issue.
         var issues = KnownIssues.Publish(
             records.Issues,
@@ -241,6 +246,11 @@ internal static class CatalogBuilder
             Resources = resources,
             Creatures = creatures,
             Places = placePages,
+            PlaceLevels = placePages.Pages.ToDictionary(
+                place => place.Slug,
+                place => levelsByPlace[place.Name].Order(StringComparer.Ordinal).ToArray(),
+                StringComparer.Ordinal
+            ),
             Mechanics = MechanicProducer.Produce(records.Mechanics),
             Links = Links(
                 records,

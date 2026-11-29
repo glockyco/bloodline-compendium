@@ -548,7 +548,8 @@ internal sealed class CreatureFightReader
             var extraHealth = level <= 1 ? 0 : 5 * Round(Round(healthScale * healthScale) / 5);
             rows[i] = new CreatureLevel(
                 level,
-                health + extraHealth,
+                // The level manager stores MaxHealth as a Blueprint float.
+                (float)(health + extraHealth),
                 xp,
                 Round(xp / 2),
                 damage * scale

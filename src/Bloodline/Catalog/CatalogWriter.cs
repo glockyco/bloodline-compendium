@@ -154,6 +154,10 @@ internal static class CatalogWriter
                 layout.CreaturePortraitClassesFile,
                 catalog.Creatures.PortraitClasses
             );
+            CanonicalJson.Write(
+                Path.Combine(layout.BuildDirectory, "place-levels.json"),
+                catalog.PlaceLevels
+            );
             CanonicalJson.Write(layout.ClaimsFile, new ClaimReport(build.BuildId, catalog.Claims));
             CanonicalJson.Write(layout.ReportFile, catalog.Report);
             if (catalog.Tooltips is null)
