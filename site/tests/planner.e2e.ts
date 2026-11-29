@@ -3,6 +3,53 @@ import { expect, test, type Page } from '@playwright/test';
 const level = (page: Page) => page.getByLabel('Character Level');
 const discipline = (page: Page) => page.getByLabel('Emberlore Level');
 
+/** Stores a saved, active character at level 5, as the planner keeps one in the browser. */
+async function storeWarden(page: Page) {
+	await page.evaluate(() =>
+		localStorage.setItem(
+			'bloodline-planner',
+			JSON.stringify({
+				version: 1,
+				active: 'a',
+				characters: [
+					{
+						id: 'a',
+						name: 'Warden',
+						state: {
+							build: 90000001,
+							attributes: {
+								level: 5,
+								points: Object.fromEntries(
+									[
+										'Strength',
+										'Intelligence',
+										'Dexterity',
+										'Endurance',
+										'Fortitude',
+										'Constitution',
+										'Vitality',
+										'Wisdom',
+										'Willpower'
+									].map((attribute) => [attribute, 1])
+								)
+							},
+							skills: {
+								disciplines: { '/Invented/Trees/Emberlore': 3 },
+								unlocked: ['/Invented/Skills/CinderFlick'],
+								learned: [],
+								passives: {},
+								bloodMagicPoints: null
+							},
+							skillBars: { main: Array(10).fill(null) },
+							later: {}
+						}
+					}
+				]
+			})
+		)
+	);
+}
+
 const total = (page: Page, name: string) =>
 	page.locator('.totals div', { has: page.getByText(name, { exact: true }) }).locator('dd');
 const tab = (page: Page, name: string) => page.getByRole('tab', { name }).click();
@@ -176,6 +223,18 @@ test('a malformed link says so and opens a new character', async ({ page }) => {
 	await expect(level(page)).toHaveValue('1');
 });
 
+test('a malformed link opens the saved character, so an edit cannot overwrite it with a blank build', async ({
+	page
+}) => {
+	await open(page);
+	await storeWarden(page);
+	await page.goto('/planner/?build=v9.abc');
+	await expect(page.locator('.planner[data-ready]')).toBeAttached();
+	await expect(page.getByText('This planner reads v1 links, not v9.')).toBeVisible();
+	await expect(level(page)).toHaveValue('5');
+	await expect(discipline(page)).toHaveValue('3');
+});
+
 test('a skill page does not load the planner', async ({ page }) => {
 	const requests: string[] = [];
 	page.on('request', (request) => requests.push(request.url()));
@@ -190,49 +249,7 @@ test('pages show the active character against their levels, and stay neutral wit
 	await page.goto('/skills/lanternedge-flare/');
 	await page.waitForLoadState('networkidle');
 	await expect(page.locator('.cue')).toHaveCount(0);
-	await page.evaluate(() =>
-		localStorage.setItem(
-			'bloodline-planner',
-			JSON.stringify({
-				version: 1,
-				active: 'a',
-				characters: [
-					{
-						id: 'a',
-						name: 'Warden',
-						state: {
-							build: 90000001,
-							attributes: {
-								level: 5,
-								points: Object.fromEntries(
-									[
-										'Strength',
-										'Intelligence',
-										'Dexterity',
-										'Endurance',
-										'Fortitude',
-										'Constitution',
-										'Vitality',
-										'Wisdom',
-										'Willpower'
-									].map((attribute) => [attribute, 1])
-								)
-							},
-							skills: {
-								disciplines: { '/Invented/Trees/Emberlore': 3 },
-								unlocked: ['/Invented/Skills/CinderFlick'],
-								learned: [],
-								passives: {},
-								bloodMagicPoints: null
-							},
-							skillBars: { main: Array(10).fill(null) },
-							later: {}
-						}
-					}
-				]
-			})
-		)
-	);
+	await storeWarden(page);
 	await page.reload();
 	await expect(page.locator('.cue')).toHaveText(
 		'Warden needs Emberlore level 5 for this skill. It is at level 3. Open in the Character Planner'

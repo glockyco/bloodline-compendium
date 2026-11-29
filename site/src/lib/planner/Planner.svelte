@@ -151,10 +151,12 @@
 						decoded.unresolved.length === 1
 							? 'One choice in this build is not available in this game version. It stays marked in the build.'
 							: `${formatNumber(decoded.unresolved.length)} choices in this build are not available in this game version. They stay marked in the build.`;
+				return;
 			} catch (error) {
+				// A rejected link opens the active character as if no link were given, so the plan on screen is the one
+				// that edits save to, and a blank plan never overwrites a saved character.
 				notice = error instanceof LinkError ? error.message : 'The build link could not be read.';
 			}
-			return;
 		}
 		const current = activeCharacter(store);
 		if (current) plan = completeState(current.state, data);
