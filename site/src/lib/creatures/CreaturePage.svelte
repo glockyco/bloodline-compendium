@@ -95,7 +95,9 @@
 					count={variant.quests.length}
 				>
 					<ul class="surface quests">
-						{#each variant.quests as quest (quest.objective)}<li>{quest.name}</li>{/each}
+						{#each variant.quests as entry (entry.objective)}<li>
+								<EntityLink entity={entry.quest} />
+							</li>{/each}
 					</ul>
 				</Section>{/if}
 		{/if}

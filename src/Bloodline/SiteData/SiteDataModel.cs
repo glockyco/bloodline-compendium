@@ -1089,7 +1089,7 @@ internal sealed record CreatureAttack(
 
 internal sealed record CreatureOwnDefence(string Label, string Value, string? Detail);
 
-internal sealed record CreatureQuest(string Name, string Objective);
+internal sealed record CreatureQuest(EntityReference Quest, string Objective);
 
 internal enum CreatureOrdinaryHit
 {

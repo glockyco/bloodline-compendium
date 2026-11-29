@@ -489,8 +489,8 @@ export interface CreatureLevel {
  * via the `definition` "CreatureQuest".
  */
 export interface CreatureQuest {
-  name: string;
   objective: string;
+  quest: EntityReference;
   [k: string]: unknown;
 }
 /**

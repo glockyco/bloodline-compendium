@@ -124,7 +124,18 @@
 					"kicksObjects": true,
 					"moves": "foot"
 				},
-				"quests": [{ "name": "Clear the Reach", "objective": "ClearReach" }]
+				"quests": [
+					{
+						"quest": {
+							"kind": "quest",
+							"key": "/Invented/Quests.Quests:ClearTheReach",
+							"name": "Clear the Reach",
+							"slug": null,
+							"icon": null
+						},
+						"objective": "ClearReach"
+					}
+				]
 			}
 		]
 	}

@@ -247,21 +247,26 @@ internal sealed class CreatureFightReader
             .ToLookup(placement => placement.Actor.Class, StringComparer.OrdinalIgnoreCase);
         quests = context
             .Records.Tables.Where(table => WorldSourceData.IsTable(table, "DT_UQC_Quests"))
-            .SelectMany(table => table.Rows)
-            .SelectMany(row =>
-                RecordValues
-                    .MapEntries(row.Values["Objectives"])
-                    .Select(pair =>
-                        (
-                            Id: RecordValues.String(pair.Key),
-                            Name: RecordValues.Text(row.Values["DisplayName"])
-                        )
-                    )
+            .SelectMany(table =>
+                table.Rows.SelectMany(row =>
+                {
+                    var name =
+                        RecordValues.Text(row.Values["DisplayName"])
+                        ?? RecordValues.String(row.Values["DisplayName"]);
+                    if (string.IsNullOrWhiteSpace(name))
+                        return [];
+                    var quest = WorldSourceData.Reference(
+                        EntityKind.Quest,
+                        table.Path + ":" + row.Name,
+                        name
+                    );
+                    return RecordValues
+                        .MapEntries(row.Values["Objectives"])
+                        .Select(pair => RecordValues.String(pair.Key))
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Select(id => new CreatureQuest(quest, id!));
+                })
             )
-            .Where(entry =>
-                !string.IsNullOrWhiteSpace(entry.Id) && !string.IsNullOrWhiteSpace(entry.Name)
-            )
-            .Select(entry => new CreatureQuest(entry.Name!, entry.Id!))
             .Distinct()
             .ToLookup(quest => quest.Objective, StringComparer.OrdinalIgnoreCase);
         humanSockets = context.Classes.TryGetValue(BaseClass, out var type) ? Sockets(type) : [];
@@ -748,8 +753,9 @@ internal sealed class CreatureFightReader
                         );
                     return quests[id];
                 })
-                .OrderBy(quest => quest.Name, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(quest => quest.Objective, StringComparer.OrdinalIgnoreCase),
+                .OrderBy(quest => quest.Quest.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(quest => quest.Objective, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(quest => quest.Quest.Key, StringComparer.Ordinal),
         ];
     }
 

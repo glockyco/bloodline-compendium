@@ -633,15 +633,15 @@
     },
     "CreatureQuest": {
       "properties": {
-        "name": {
-          "type": "string"
-        },
         "objective": {
           "type": "string"
+        },
+        "quest": {
+          "$ref": "#/$defs/EntityReference"
         }
       },
       "required": [
-        "name",
+        "quest",
         "objective"
       ],
       "title": "CreatureQuest",

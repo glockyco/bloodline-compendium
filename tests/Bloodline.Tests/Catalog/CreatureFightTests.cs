@@ -18,6 +18,8 @@ public sealed class CreatureFightTests
     private const string Grimclaw = Directory + "GrimclawBurrower";
     private const string HumanoidMesh =
         "/Game/ModularCharacters/ModularParts/SK_Character_Base_01.SK_Character_Base_01";
+    private const string QuestTable =
+        "/Game/UltimateQuestsComp/Datatables/DT_UQC_Quests.DT_UQC_Quests";
 
     [Theory]
     [InlineData(75, 10, 35, 4, 80, 14.5, 7, 50.75)]
@@ -104,7 +106,12 @@ public sealed class CreatureFightTests
         Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
         Assert.NotNull(variant.Levels);
         Assert.All(variant.Levels.Rows, row => Assert.Null(row.Damage));
-        Assert.Equal([new CreatureQuest("Field quest", "KillWolves")], variant.Quests);
+        var quest = Assert.Single(variant.Quests);
+        Assert.Equal("KillWolves", quest.Objective);
+        Assert.Equal(
+            new EntityReference(EntityKind.Quest, QuestTable + ":Field", "Field quest", null, null),
+            quest.Quest
+        );
         var entry = Assert.Single(
             coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
             entry => entry.Label == "Stale creature moves"
@@ -114,7 +121,7 @@ public sealed class CreatureFightTests
     }
 
     [Fact]
-    public void ValidContentContributesMovesOwnDefencesAndNamedObjectives()
+    public void ValidContentContributesMovesOwnDefencesAndQuestReferences()
     {
         var enemy = Enemy("Wolf");
         var variant = Read(Context([enemy], moves: [Moves(enemy, "111111111111")]), enemy);
@@ -126,8 +133,26 @@ public sealed class CreatureFightTests
         Assert.True(variant.Behaviour.Attacks);
         Assert.Equal(
             [
-                new CreatureQuest("Field quest", "KillWolves"),
-                new CreatureQuest("Special quest", "PounceQuest"),
+                new CreatureQuest(
+                    new EntityReference(
+                        EntityKind.Quest,
+                        QuestTable + ":Field",
+                        "Field quest",
+                        null,
+                        null
+                    ),
+                    "KillWolves"
+                ),
+                new CreatureQuest(
+                    new EntityReference(
+                        EntityKind.Quest,
+                        QuestTable + ":Special",
+                        "Special quest",
+                        null,
+                        null
+                    ),
+                    "PounceQuest"
+                ),
             ],
             variant.Quests
         );
@@ -489,7 +514,7 @@ public sealed class CreatureFightTests
     )
     {
         var tables = new TableRecord(
-            "/Game/Datatables/DT_UQC_Quests.DT_UQC_Quests",
+            QuestTable,
             null,
             [
                 new(
