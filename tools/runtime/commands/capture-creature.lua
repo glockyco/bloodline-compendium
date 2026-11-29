@@ -1,16 +1,29 @@
--- lab setup: spawns the creature class, restores its declared mesh if absent, stops its AI and movement, and poses it in studio light
+-- lab setup: spawns the creature class, restores its declared mesh if absent, stops AI and montages, and poses it on a studio floor or in its flying or swimming idle
 local world = UEHelpers.GetWorld()
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
 local function scale(v, s) return { X = v.X * s, Y = v.Y * s, Z = v.Z * s } end
 local function add(a, b) return { X = a.X + b.X, Y = a.Y + b.Y, Z = a.Z + b.Z } end
 local function dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 local up = { X = 0, Y = 0, Z = 1 }
+local walking, swimming, flying = 1, 4, 5
+local movementNames = { [0] = "none", "walking", "nav walking", "falling", "swimming", "flying", "custom" }
+local airborneFlags = {
+  "Fall", "Falling", "Falling ", "Falling?", "Is Falling", "Is Falling?", "IsFalling",
+  "IsInAir", "IsInAir?", "Is In Air", "InAir", "bIsFalling", "bIsInAir",
+}
+
+-- These movement graphs use a low combat stance at zero speed. Use the studio's standing loop on their rig.
+local lowIdle = {
+  ["AnimBlueprintGeneratedClass /Game/GoblinAnimationBP_2.GoblinAnimationBP_2_C"] = true,
+  ["AnimBlueprintGeneratedClass /Game/EnemySpearman.EnemySpearman_C"] = true,
+}
 
 local function clear()
   for _, actor in ipairs(_G.creaturePortraitActors or {}) do
     if actor:IsValid() then actor:K2_DestroyActor() end
   end
   _G.creaturePortraitActors = nil
+  _G.creaturePortraitMotion = nil
 end
 if args.clear then clear() return {} end
 
@@ -39,6 +52,119 @@ local function studioLight(pitch, yaw, intensity, at)
   component:SetLightingChannels(false, false, true)
   component:SetCastShadows(false)
   component:SetIntensity(intensity)
+end
+
+local function studioFloor(actor)
+  local cylinder = actor.CapsuleComponent
+  if not (cylinder and cylinder:IsValid()) then error("The walking creature has no capsule for the studio floor.") end
+  local mesh = LoadAsset("/Game/MaterialMix/ExampleContent/StarterContent/Shapes/SM_Shape_Cube.SM_Shape_Cube")
+  if not (mesh and mesh:IsValid()) then error("The studio floor mesh did not load.") end
+  local at = cylinder:K2_GetComponentLocation()
+  local floor = spawn(StaticFindObject("/Script/Engine.StaticMeshActor"), at)
+  local slab = floor.StaticMeshComponent
+  slab:SetMobility(2)
+  slab:SetStaticMesh(mesh)
+  slab:SetCollisionProfileName(FName("BlockAll"), true)
+  slab:SetWorldScale3D({ X = 20, Y = 20, Z = 1 })
+  local origin, extent, radius = {}, {}, {}
+  system:GetComponentBounds(slab, origin, extent, radius)
+  floor:K2_SetActorLocation(add(at, { X = 0, Y = 0, Z = at.Z - origin.Z - extent.Z - cylinder:GetScaledCapsuleHalfHeight() - 2 }), false, {}, false)
+end
+
+local function settle(actor)
+  local movement, behavior = actor.CharacterMovement, actor.BehaviorComponent
+  if behavior and behavior:IsValid() then behavior:SetComponentTickEnabled(false) end
+  if not (movement and movement:IsValid()) then
+    _G.creaturePortraitMotion = { kind = "stationary" }
+    return
+  end
+  local originalMode = movement.MovementMode
+  local tree = behavior and behavior:IsValid() and behavior.BehaviorTree
+  local flightTree = tree and tree:IsValid() and tree:GetFullName():find("/ExampleFlying/", 1, true)
+  local kind, mode = "ground", walking
+  if originalMode == flying or movement.DefaultLandMovementMode == flying or flightTree then
+    kind, mode = "flying", flying
+  elseif originalMode == swimming then
+    kind, mode = "swimming", swimming
+  end
+  _G.creaturePortraitMotion = { kind = kind, initialMode = movementNames[originalMode] }
+  movement:StopMovementImmediately()
+  if mode == walking then
+    -- Leave collision and walking physics enabled. Disabling either over empty space prevents a grounded idle.
+    studioFloor(actor)
+    actor:SetActorEnableCollision(true)
+    movement.bRunPhysicsWithNoController = true
+    actor:UnCrouch(false)
+  else
+    -- These actors need their native animation state, not gravity or locomotion away from the studio.
+    movement:SetComponentTickEnabled(false)
+  end
+  movement:SetMovementMode(mode, 0)
+end
+
+local function standingIdle(body)
+  local mesh = body.SkeletalMesh
+  local idle = LoadAsset("/Game/Animations/anim_idle_breathing.anim_idle_breathing")
+  if not (idle and idle:IsValid() and mesh and mesh:IsValid() and mesh.Skeleton:IsValid()
+    and idle.Skeleton:IsValid() and mesh.Skeleton:GetFullName() == idle.Skeleton:GetFullName()) then return nil end
+  body:PlayAnimation(idle, true)
+  return idle:GetFullName()
+end
+
+local function hasExtendedArms(subject)
+  local body = subject.Mesh
+  if not (body and body:IsValid() and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent"))) then return false end
+  local side = subject:GetActorRightVector()
+  local function arm(suffix)
+    local shoulder, hand = FName("upperarm_" .. suffix), FName("hand_" .. suffix)
+    if body:GetBoneIndex(shoulder) < 0 or body:GetBoneIndex(hand) < 0 then return 0 end
+    local direction = add(body:GetSocketLocation(hand), scale(body:GetSocketLocation(shoulder), -1))
+    local length = math.sqrt(dot(direction, direction))
+    if length == 0 then return 0 end
+    return dot(direction, side) / length
+  end
+  -- Both arms in a horizontal line signal a bind pose even if the animation Blueprint exists.
+  return arm("l") * arm("r") < -0.95
+end
+
+local function animationOf(subject)
+  local body = subject.Mesh
+  local animation = body and body:IsValid()
+    and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent")) and body:GetAnimInstance()
+  if animation and animation:IsValid() then return animation end
+end
+
+local function activeMontage(animation)
+  local montage = animation and animation:GetCurrentActiveMontage()
+  if montage and montage:IsValid() then return montage end
+end
+
+local function poseOf(subject)
+  local setup, movement = _G.creaturePortraitMotion, subject.CharacterMovement
+  local result = { kind = setup.kind, initialMode = setup.initialMode, idle = setup.idle, standingIdleFrom = setup.standingIdleFrom }
+  result.bindPose = setup.kind == "ground" and hasExtendedArms(subject)
+  if movement and movement:IsValid() then
+    result.mode = movementNames[movement.MovementMode]
+    result.falling = movement:IsFalling()
+    result.grounded = movement:IsMovingOnGround()
+    result.crouched = subject.bIsCrouched == true
+  end
+  local animation = animationOf(subject)
+  result.animationInAir = false
+  if animation then
+    result.animation = animation:GetClass():GetFullName()
+    local montage = activeMontage(animation)
+    result.montage = montage and montage:GetFullName()
+    result.airborneFlags = {}
+    for _, flag in ipairs(airborneFlags) do
+      local value = animation[flag]
+      if type(value) == "boolean" then
+        result.airborneFlags[flag] = value
+        result.animationInAir = result.animationInAir or value
+      end
+    end
+  end
+  return result
 end
 
 local function meshOf(component)
@@ -84,6 +210,7 @@ local function critSpots(subject, project)
 end
 
 local function render(subject)
+  local pose = poseOf(subject)
   local shown, meshes = {}, {}
   local actors = { subject }
   local attached = {}
@@ -162,6 +289,7 @@ local function render(subject)
   end
   return {
     creature = args.creature,
+    pose = pose,
     meshes = meshes,
     frame = { center = center, radius = radius, halfWidth = radius, right = right, up = cameraUp },
     head = head and project(head, headName) or nil,
@@ -178,7 +306,8 @@ end
 clear()
 local class = LoadAsset(args.creature)
 if not (class and class:IsValid()) then error("Class " .. args.creature .. " did not load") end
-local at = add(requirePlayer():K2_GetActorLocation(), { X = 0, Y = 0, Z = 1200 })
+-- Distance keeps attack, alert and proximity timers from choosing the player below the studio.
+local at = add(requirePlayer():K2_GetActorLocation(), { X = 12000, Y = 0, Z = 1200 })
 _G.creaturePortraitActors = {}
 statics:SetGamePaused(world, false)
 local ok, subject = pcall(function()
@@ -186,25 +315,19 @@ local ok, subject = pcall(function()
   -- Some classes spawn with an empty CharacterMesh0 even though their own class default has a mesh.
   -- Keep the constructed actor and its selected materials and gear. Restore only the missing mesh.
   local body, defaults = actor.Mesh, class:GetCDO().Mesh
+  local idle
   if body and body:IsValid() and body:IsA(StaticFindObject("/Script/Engine.SkeletalMeshComponent"))
     and body:IsVisible() and not body.bHiddenInGame then
+    body.VisibilityBasedAnimTickOption = 0
     local mesh = defaults and defaults:IsValid() and defaults.SkeletalMesh
     if body:GetNumBones() == 0 and mesh and mesh:IsValid() then
       body:SetSkeletalMesh(mesh, true)
-      body.VisibilityBasedAnimTickOption = 0
     end
     local animation = body:GetAnimInstance()
     if body:GetAnimationMode() == 0 and not (animation and animation:IsValid())
       and body:DoesSocketExist(FName("hand_l")) and body:DoesSocketExist(FName("hand_r")) then
-      -- A defending bandit's default animation graph targets another skeleton. Use the game's standing
-      -- breathing loop only on its own skeleton instead of photographing the unanimated bind pose.
-      local idle = LoadAsset("/Game/Animations/anim_idle_breathing.anim_idle_breathing")
-      mesh = body.SkeletalMesh
-      if idle and idle:IsValid() and mesh and mesh:IsValid() and mesh.Skeleton:IsValid()
-        and idle.Skeleton:IsValid() and mesh.Skeleton:GetFullName() == idle.Skeleton:GetFullName() then
-        body.VisibilityBasedAnimTickOption = 0
-        body:PlayAnimation(idle, true)
-      end
+      -- Use the game's standing loop on its rig if the actor's animation graph could not start.
+      idle = standingIdle(body)
     end
   end
   local controller = actor.Controller
@@ -213,9 +336,8 @@ local ok, subject = pcall(function()
     if controller.BrainComponent and controller.BrainComponent:IsValid() then controller.BrainComponent:StopLogic("Portrait") end
     _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller
   end
-  if actor.CharacterMovement and actor.CharacterMovement:IsValid() then actor.CharacterMovement:DisableMovement() end
-  if actor.BehaviorComponent and actor.BehaviorComponent:IsValid() then actor.BehaviorComponent:SetComponentTickEnabled(false) end
-  actor:SetActorEnableCollision(false)
+  settle(actor)
+  _G.creaturePortraitMotion.idle = idle
   actor:SetActorTickEnabled(false)
   studioLight(-30, 139, 2.4, at)
   studioLight(-15, -139, 1.6, at)
@@ -224,7 +346,36 @@ local ok, subject = pcall(function()
 end)
 if not ok then clear() error(subject) end
 local finish = defer()
-ExecuteInGameThreadAfterFrames(16, function()
+local function capture()
   local captured, result = pcall(render, subject)
   if captured then finish(result) else clear() finish(nil, result) end
+end
+ExecuteInGameThreadAfterFrames(36, function()
+  local ok, changed = pcall(function()
+    local setup = _G.creaturePortraitMotion
+    local animation = animationOf(subject)
+    if setup.kind == "ground" then
+      local from = animation and animation:GetClass():GetFullName()
+      if lowIdle[from] or hasExtendedArms(subject) then
+        local idle = standingIdle(subject.Mesh)
+        if idle then
+          setup.idle = idle
+          setup.standingIdleFrom = from
+          return true
+        end
+      end
+    end
+    local montage = activeMontage(animation)
+    if not montage then return false end
+    animation:Montage_Stop(0, montage)
+    local movement = subject.CharacterMovement
+    if setup.kind == "ground" and not movement:IsMovingOnGround() then
+      movement:StopMovementImmediately()
+      movement:SetMovementMode(walking, 0)
+    end
+    return true
+  end)
+  if not ok then clear() finish(nil, changed)
+  elseif changed then ExecuteInGameThreadAfterFrames(12, capture)
+  else capture() end
 end)

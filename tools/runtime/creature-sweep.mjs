@@ -1,7 +1,7 @@
 // Captures two independent spawns of each published creature class from the catalog's portrait class list.
 // Usage: bun tools/runtime/creature-sweep.mjs <build-id> [--creatures <slug>,...] [--again]
-// Kept captures and recorded failures let the sweep resume. --creatures selects pages by slug. --again
-// retries failed captures and replaces earlier captures of the selected classes.
+// Kept captures with pose readings and recorded failures let the sweep resume. --creatures selects pages by slug.
+// --again retries failed captures and replaces earlier captures of the selected classes.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -42,7 +42,7 @@ for (const [slug, creature] of creatures) {
   for (const path of creature.classes)
     for (const sample of [1, 2]) {
       const name = portraitName(path, sample);
-      if (again || (!kept.has(name) && !failure[name]))
+      if (again || (!kept.get(name)?.pose && !failure[name]))
         wanted.set(name, { path, sample, name: creature.name });
     }
 }

@@ -1,4 +1,4 @@
-// Checks live creature captures and publishes their distinct looks to the build's renders/creatures directory.
+// Checks the recorded pose and image of live creature captures and publishes distinct looks to renders/creatures.
 // Usage: bun tools/runtime/publish-creature-renders.mjs <build-id> [--sheet <png>]
 // check.json lists failed samples and each creature without a portrait, with reasons. --sheet writes a named
 // contact sheet of the passing images. In the build's runtime directory, creature-render-review.json can map
@@ -50,6 +50,29 @@ const pictures = [];
 const save = (name, data) =>
   writeFile(join(target, name), JSON.stringify(data, null, 2) + "\n");
 
+function poseProblem(pose) {
+  if (!pose?.kind)
+    return "The capture has no idle pose reading. Retake it with the current sweep.";
+  if (pose.falling || pose.mode === "falling")
+    return "The creature was falling at capture time.";
+  if (pose.bindPose) return "The creature was still in its bind pose.";
+  if (pose.montage)
+    return `The creature was playing a montage: ${pose.montage}.`;
+  if (pose.kind === "ground") {
+    if (pose.animationInAir)
+      return "The animation Blueprint was in an airborne state.";
+    if (!pose.grounded || !["walking", "nav walking"].includes(pose.mode))
+      return `The creature was not grounded (movement mode: ${pose.mode ?? "unknown"}).`;
+    if (pose.crouched) return "The creature was crouching at capture time.";
+  } else if (pose.kind === "flying" || pose.kind === "swimming") {
+    if (pose.mode !== pose.kind)
+      return `The creature was not in its ${pose.kind} mode at capture time.`;
+  } else if (pose.kind !== "stationary") {
+    return `Unknown portrait movement kind: ${pose.kind}.`;
+  }
+  return null;
+}
+
 async function check(key) {
   if (checked.has(key)) return checked.get(key);
   const portrait = kept.get(key);
@@ -63,12 +86,18 @@ async function check(key) {
     };
   else {
     const problem =
+      poseProblem(portrait.pose) ??
       review[portrait.sha256] ??
       (await renderProblem(portrait.file, "creature").catch(
         (error) => error.message,
       ));
     result = problem
-      ? { reason: problem, file: portrait.file, sha256: portrait.sha256 }
+      ? {
+          reason: problem,
+          file: portrait.file,
+          sha256: portrait.sha256,
+          pose: portrait.pose,
+        }
       : { portrait };
   }
   checked.set(key, result);
@@ -113,7 +142,7 @@ for (const [slug, creature] of creatures) {
   for (const path of creature.classes) {
     const passing = [];
     for (const sample of [1, 2]) {
-      const { portrait, reason, file, sha256 } = await check(
+      const { portrait, reason, file, sha256, pose } = await check(
         portraitName(path, sample),
       );
       if (portrait) passing.push(portrait);
@@ -127,6 +156,7 @@ for (const [slug, creature] of creatures) {
           reason,
           file,
           sha256,
+          pose,
         });
       }
     }

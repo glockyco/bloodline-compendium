@@ -53,8 +53,10 @@ const modes = {
   // Draws into an off-screen buffer without showing a window, for screenshots and model captures. Textures load
   // whole instead of streaming in, because a capture taken two frames after an item appears showed it in the
   // blurred colours of a texture still loading.
+  // Keep rendering on the game thread. Offscreen startup crashed on the separate render thread in CrossOver.
   render: [
     "-RenderOffScreen",
+    "-onethread",
     "-windowed",
     "-ResX=1600",
     "-ResY=900",
@@ -1023,6 +1025,7 @@ async function keepModel(config, lab, session, args, command) {
     portrait = {
       width,
       height,
+      pose: result.pose,
       head: project(result.head),
       critSpots: Object.fromEntries(
         Object.entries(result.critSpots).map(([group, points]) => [
