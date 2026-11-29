@@ -13,6 +13,7 @@ const entry = (site, linked = true) =>
 			: []),
 		'- Shot: ![](shot.png)',
 		'- Shows: Level, health and drops in an infobox beside a portrait.',
+		'- Looks: A framed portrait above a two-column infobox with icons beside each stat.',
 		'- Borrow: The portrait beside the figures.',
 		''
 	].join('\n');
@@ -94,6 +95,10 @@ const evidence = (options) =>
 		'| Health by level | Path of Exile | Yes | Yes |',
 		'| Portrait | Old School RuneScape | No | No, it needs renders first |',
 		'| Drops | All | Yes | Yes |',
+		'## Surfaces',
+		'| Surface | On the site today | In this change |',
+		'| --- | --- | --- |',
+		'| Creature page | Not shown | Yes |',
 		'## In the game',
 		'![Health bar](references/shot.png)',
 		'## Options',
@@ -197,6 +202,29 @@ it('reports an option that borrows from nothing on the board and one without scr
 		'Option B has no table row with its desktop and phone screenshots.',
 		"Options, B: names no board entry it borrows from. Use an entry's title as the board writes it."
 	]);
+});
+
+it('reports an Explore brief that names no surface where the kind appears', async () => {
+	const problems = await check(
+		review(
+			[
+				'Recommended: A: a table by level',
+				'',
+				'- [ ] A: a table by level',
+				'- [ ] B: a calculator for your level',
+				'- [ ] None of these',
+				'',
+				'Why: A shows every level at once.'
+			],
+			['| A: Wolf | ![](a.png) | ![](a.png) |', '| B: Wolf | ![](b.png) | ![](b.png) |']
+		),
+		evidence([
+			'- A: borrows the level table of Path of Exile: creature page.',
+			'- B: borrows the level input of Afallon: creature page.'
+		]).replace(/## Surfaces\n(\|.*\n)+/, '')
+	);
+	expect(problems).toHaveLength(1);
+	expect(problems[0]).toContain('Surfaces');
 });
 
 const twoForms = review(

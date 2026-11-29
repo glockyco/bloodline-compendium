@@ -119,7 +119,11 @@ export function checkBoard(path) {
           name === "Game" &&
           (entry.fields.get("Run") || entry.fields.get("None"));
         if (!shown && !run) problems.push(`${where} has no screenshot.`);
-        for (const field of ["Shows", "Borrow"])
+        // A page entry says how it looks as well as what it shows, because a design that borrows only the facts
+        // of its references comes out as a list.
+        for (const field of name === "Game"
+          ? ["Shows", "Borrow"]
+          : ["Shows", "Looks", "Borrow"])
           if (!entry.fields.get(field))
             problems.push(`${where} has no "${field}:" line.`);
       }
@@ -338,7 +342,8 @@ export function checkComparison(
   const explore = kind !== "Choose";
   const all = reader(sections(evidence), problems, "The evidence file");
   const section = (name, holds, check) =>
-    explore || !["Board", "Data", "Inventory", "In the game"].includes(name)
+    explore ||
+    !["Board", "Data", "Inventory", "Surfaces", "In the game"].includes(name)
       ? all(name, holds, check)
       : undefined;
   section(
@@ -380,6 +385,16 @@ export function checkComparison(
       if (tableRows(part).length < 3)
         problems.push(
           "Inventory needs a table of at least 3 things that pages of this kind show, with who shows it, whether the catalog has it and whether this change shows it.",
+        );
+    },
+  );
+  section(
+    "Surfaces",
+    "names every place on the site where things of the kind appear and whether this change designs it",
+    (part) => {
+      if (tableRows(part).length < 1)
+        problems.push(
+          "Surfaces needs a table of the places things of the kind appear, such as their list, their page, their preview, cards on other pages, the home page and the menu, with whether this change designs each.",
         );
     },
   );

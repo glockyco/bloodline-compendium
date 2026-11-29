@@ -28,6 +28,8 @@ Then open the comparison, its evidence file, its board and every screenshot, and
 - It judges wording by what it tells a player, not by where a layout cuts it off. Truncation is a layout defect to report, never a reason to prefer one wording.
 - Every entity name visible in the screenshots that has a page on the site is a link, including names in headers, row text and conditions, and every name of a kind without pages is listed as missing a page. A comparison that adds a kind of page shows a hover screenshot of its preview at both widths.
 - The review file is short enough to read in a minute per card: the question, at most two sentences of context, one line per option, the screenshots and a one-sentence reason. Evidence, references, earlier decisions, option checks and page defects belong in the evidence file the review file links once. Report a review file that is longer as a failure, and do not ask for more text in it.
+- Every surface that the evidence's Surfaces table marks Yes is in every option's screenshots. A new kind of page whose options show only its page, without its list, preview, home page section or menu entry, is a gap unless Surfaces gives a reason for each.
+- When things of the kind have a look, every option shows their pictures on every surface. An option without them is a gap unless the Inventory says why the kind has no pictures.
 
 These are corrections the site's owner made by hand. Find this kind of gap before they do:
 
@@ -40,5 +42,7 @@ These are corrections the site's owner made by hand. Find this kind of gap befor
 - "Those are still looking very plain and uninspired." (text cards beside richer sibling pages)
 - "Why is armor hiding down here? Why don't you show it with the other stats? What's with damage stats? Abilities? What else? I feel like you're missing a lot of useful information about creatures. When designing a page, make sure to first get a THOROUGH impression of what data we could show for it!" (a stats section designed from five fields, while the creature classes hold attacks, abilities, blocking, weak spots and behaviour)
 - "Yet more fluff. What's that supposed to tell a reader?" (a sentence about how the game rounds experience, which changes nothing a player does)
+- "This doesn't have any images anywhere. So you failed yet again to follow our rule of getting inspiration from other wikis and just created a terribly boring list" (a creature list as a table of names and counts)
+- "You haven't even integrated the [creatures] into the home page, nor into the menu" (a new kind of page designed as its own page alone)
 
 Report gaps only. Do not rewrite the comparison or choose an option.

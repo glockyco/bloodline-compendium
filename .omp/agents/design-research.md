@@ -15,7 +15,9 @@ The board lives in `artifacts/design/references/<topic>/board.md` with its scree
 
 Work through these in order. Open every page you describe and look at every screenshot you save. Never describe a page from memory or from a search result.
 
-A board holds 8 to 12 entries. Open at most ten wiki candidates and keep the three to five that answer the questions best, because a longer board costs the reader more than it adds. Write `board.md` with its headings as soon as Ours and Siblings are done, and add each later entry to the file when you have it, so a run that stops early still leaves a board.
+A board holds 8 to 16 entries. Open at most ten wiki candidates and keep the three to five that answer the questions best, because a longer board costs the reader more than it adds. Write `board.md` with its headings as soon as Ours and Siblings are done, and add each later entry to the file when you have it, so a run that stops early still leaves a board.
+
+Cover every surface where things of the kind appear, not only the page of one thing: the list of the kind, the page, its preview or card on other pages, and how the home page and the menu lead to it. One entry may show several surfaces of a site, with a shot of each. Say how each page looks as well as what it shows, with its pictures, icons, badges, colours and panels, because a design that borrows only the facts of a page comes out as a list.
 
 1. Ours. The page on this site today, from the development server the task names or `https://the-bloodline.compendiums.org`, and the page of another kind on this site that already solves a similar problem. List the components under `site/src/lib/` that already do part of the job, such as `ui/CardGrid.svelte`, so a design reuses them.
 2. Siblings. Afallon, Ancient Kingdoms and Erenshor, whose addresses are in `site/src/lib/compendiums.ts`. The same person built them and approved their pages, so they show what already passed review. When a checkout lies beside this repository (`../afallon-compendium/apps/site`, `../ancient-kingdoms-mods/website`, `../erenshor-data-mining`), find the component that renders the thing with `grep` and read it, then screenshot the live page. Take at least one page from each sibling that shows this kind of thing.
@@ -51,6 +53,7 @@ Write exactly these sections, because `scripts/check-comparison.mjs` reads them:
 - URL: <address>
 - Shot: ![](<file>.png)
 - Shows: <what it shows and how, in one or two sentences>
+- Looks: <the pictures, icons, colours, badges, bars, charts and panels that carry it>
 - Borrow: <what a design should keep or reuse>
 
 ## Siblings
@@ -61,6 +64,7 @@ Write exactly these sections, because `scripts/check-comparison.mjs` reads them:
 - Source: <component path in the sibling checkout, when there is one>
 - Shot: ![](<file>.png)
 - Shows: <what it shows and how>
+- Looks: <the pictures, icons, colours, badges, bars, charts and panels that carry it>
 - Borrow: <what would work here, and what it needs>
 - Skip: <what would not, and why>
 
