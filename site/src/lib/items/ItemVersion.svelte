@@ -15,7 +15,13 @@
 	import OnHitEffects from '#lib/items/OnHitEffects.svelte';
 	import { detailRows } from '#lib/items/game-card.js';
 	import { sourceHeadings } from '#lib/labels.js';
-	import { recipeKinds, sortSources, useHeadings, pricePhrase } from '#lib/items/acquisition.js';
+	import {
+		recipeKinds,
+		sortSources,
+		useHeadings,
+		pricePhrase,
+		type ItemUseRow
+	} from '#lib/items/acquisition.js';
 	import RecipeLine from '#lib/items/RecipeLine.svelte';
 	import { formatNumber } from '#lib/format.js';
 	import type { ItemPage, SourceKind } from '#lib/site-data.js';
@@ -24,7 +30,7 @@
 		item,
 		idPrefix = ''
 	}: {
-		item: ItemPage;
+		item: { uses: ItemUseRow[] } & ItemPage;
 		idPrefix?: string;
 	} = $props();
 	// Details keep mixed projectile hits together beside the game card.
@@ -41,20 +47,15 @@
 			(a, b) => a.item.name.localeCompare(b.item.name, 'en') || a.name.localeCompare(b.name, 'en')
 		)
 	);
-	// The skill level a use needs shows in its own column, so the condition that states it does not repeat.
-	const levelOf = (use: ItemPage['uses'][number]) =>
-		use.conditions.find((condition) => condition.kind === 'proficiencyLevel')?.value ?? null;
 	// A merchant that takes the item as payment sells something for it, which is not a recipe, so payments get their
 	// own table with the merchant and the price. Uses run from the lowest level they need, as a crafter unlocks them,
 	// and uses without a level follow.
 	const uses = $derived(
 		sortedUses
 			.filter((use) => use.kind !== 'currencyShop')
-			.sort((a, b) => (levelOf(a) ?? Infinity) - (levelOf(b) ?? Infinity))
+			.sort((a, b) => (a.level ?? Infinity) - (b.level ?? Infinity))
 	);
 	const payments = $derived(sortedUses.filter((use) => use.kind === 'currencyShop'));
-	const otherConditions = (use: (typeof uses)[number]) =>
-		use.conditions.filter((condition) => condition.kind !== 'proficiencyLevel');
 	// A long list of uses filters by product name, profession, product type and the level a player has.
 	const useFilters = $derived(
 		uses.length > 10
@@ -65,7 +66,7 @@
 					types: [
 						...new Set(uses.map((use) => use.outputType).filter((value) => value != null))
 					].sort(),
-					leveled: uses.some((use) => levelOf(use) != null)
+					leveled: uses.some((use) => use.level != null)
 				}
 			: null
 	);
@@ -80,7 +81,7 @@
 				(!needle || use.item.name.toLocaleLowerCase('en').includes(needle)) &&
 				(!useProfession || (use.profession?.name ?? useLabel(use.kind)) === useProfession) &&
 				(!useType || use.outputType === useType) &&
-				(useLevel == null || (levelOf(use) ?? 0) <= useLevel)
+				(useLevel == null || (use.level ?? 0) <= useLevel)
 		);
 	});
 	// An item without a confirmed way to get it says so, which every source section would otherwise answer.
@@ -184,13 +185,13 @@
 								data-relation-direction="outgoing"
 								><td
 									><EntityLink entity={use.item} icon /><Conditions
-										conditions={otherConditions(use)}
+										conditions={use.conditions}
 									/></td
 								><td
 									><span
 										>{#if use.profession}<EntityLink entity={use.profession} />{:else}{useLabel(
 												use.kind
-											)}{/if}{#if levelOf(use) != null}{`, level ${formatNumber(levelOf(use)!)}`}{/if}</span
+											)}{/if}{#if use.level != null}{`, level ${formatNumber(use.level)}`}{/if}</span
 									></td
 								><td class="numeric">{formatNumber(use.quantity)}</td></tr
 							>{/snippet}</RelationTable

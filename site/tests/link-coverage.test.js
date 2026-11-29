@@ -52,6 +52,18 @@ it('accepts a name its own row links, the page’s own name, part of a longer na
 	);
 });
 
+it('leaves field, section and filter labels alone without skipping nearby prose', async () => {
+	await site(
+		'<h3 data-link-label>Golden Talon Wand Shaft</h3>' +
+			'<p>Type: <span data-link-label>Arcane</span></p>' +
+			'<label><input type="checkbox"><span data-link-label>Golden Talon Wand Shaft</span></label>' +
+			'<p>Works with Arcane.</p>',
+		(result) => {
+			expect(result.unlinked.get('/items/core/')).toEqual(['Arcane']);
+		}
+	);
+});
+
 it('counts names without a page by their kind', async () => {
 	await site(
 		'<p>Sold by <span data-game data-kind="merchant">Brandt Fenric</span> and <span data-game data-kind="merchant">Brandt Fenric</span>.</p>',

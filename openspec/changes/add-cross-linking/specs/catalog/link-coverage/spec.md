@@ -14,6 +14,10 @@ The game's own words, such as descriptions and quoted dialogue, the page's own n
 - **WHEN** a text says "Arcane Bolt" and Arcane is the name of an item
 - **THEN** the check reports nothing for Arcane
 
+#### Scenario: A label is not an entity mention
+- **WHEN** a creature's stat bar labels a value Guard
+- **THEN** the label does not count as a mention of the creature named Guard. A separate sentence about that creature still needs a link.
+
 ### Requirement: Plain-text names are counted per kind
 The build SHALL count, per kind, the distinct entities that published pages name without a link because their kind has no pages.
 

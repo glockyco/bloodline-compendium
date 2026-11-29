@@ -2,13 +2,25 @@ import type { CreaturePortrait, CreaturePortraitSet } from '#lib/site-data.js';
 
 export type PortraitCrop = 'full' | 'bust';
 
+/** A list or source portrait needs geometry but not the creature's crit spots or bone names. */
+export type BustPortrait = Pick<CreaturePortrait, 'hash' | 'width' | 'height' | 'bounds'> & {
+	head: { x: number; y: number } | null;
+};
+
+export type CreatureReferences = Record<string, { portrait: BustPortrait | null; level?: number }>;
+
+export function bustPortrait(image: CreaturePortrait): BustPortrait {
+	const { hash, width, height, bounds, head } = image;
+	return { hash, width, height, bounds, head: head && { x: head.x, y: head.y } };
+}
+
 export function firstPortrait(creature: {
 	portraits?: CreaturePortraitSet[] | null;
 }): CreaturePortrait | null {
 	return creature.portraits?.[0]?.images[0] ?? null;
 }
 
-export function cropBox(image: CreaturePortrait, crop: PortraitCrop) {
+export function cropBox(image: BustPortrait, crop: PortraitCrop) {
 	const { bounds, head } = image;
 	const uprightBust = crop === 'bust' && bounds.height > 1.25 * bounds.width;
 	const side = uprightBust

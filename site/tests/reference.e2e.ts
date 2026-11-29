@@ -824,6 +824,15 @@ test('a creature page reads its figures at one level, then its defences, attacks
 	await expect(attacks.locator('tbody tr').first()).toContainText('25.38 at level 4');
 	await expect(attacks).toContainText('Thorn Lash');
 	await expect(attacks.getByRole('link', { name: 'Mosswoven Coat' })).toBeVisible();
+	await expect(
+		page.getByRole('list', { name: 'Fight at a glance' }).getByRole('link', { name: 'Emberlore' })
+	).toHaveAttribute('href', '/disciplines/emberlore/');
+	const drops = page.getByRole('region', { name: /^Drops/ });
+	await drops.getByText('In 1 of its places', { exact: true }).click();
+	await expect(drops.getByRole('link', { name: 'Glass Reach' })).toHaveAttribute(
+		'href',
+		'/places/glass-reach/'
+	);
 	const defences = page.locator('section[aria-labelledby="defences"]');
 	await expect(defences.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
 	await expect(defences).toContainText('Resists Pyromancy');

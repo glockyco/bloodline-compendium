@@ -173,6 +173,19 @@ function knockdownFact(
 	return { label, value: 'By some knockdown moves', moves: { by, notBy } };
 }
 
+export function disciplineTarget(name: string): string {
+	return `discipline:${name.toLowerCase().replace(/ /g, '-')}`;
+}
+
+export function magicNames(names: string[], links: Record<string, unknown>): string {
+	return names
+		.map((name) => {
+			const target = disciplineTarget(name);
+			return target in links ? `[${name}](${target})` : name;
+		})
+		.join(' and ');
+}
+
 function magicFact(
 	resists: string[],
 	weaknesses: string[],
@@ -180,17 +193,9 @@ function magicFact(
 ): FightFact {
 	const label = 'Resists or weak to';
 	if (!resists.length && !weaknesses.length) return { label, value: 'Nothing' };
-	// A magic type links to its discipline where the site has that page, such as Cryomancy.
-	const named = (names: string[]) =>
-		names
-			.map((name) => {
-				const target = `discipline:${name.toLowerCase().replace(/ /g, '-')}`;
-				return target in links ? `[${name}](${target})` : name;
-			})
-			.join(' and ');
 	const parts = [
-		...(resists.length ? [`Resists ${named(resists)}`] : []),
-		...(weaknesses.length ? [`weak to ${named(weaknesses)}`] : [])
+		...(resists.length ? [`Resists ${magicNames(resists, links)}`] : []),
+		...(weaknesses.length ? [`weak to ${magicNames(weaknesses, links)}`] : [])
 	];
 	const value = parts.join(', ');
 	return {

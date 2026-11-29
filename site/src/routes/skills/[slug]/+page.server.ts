@@ -1,4 +1,4 @@
-import { readSkill, readSkills } from '#lib/server/data.js';
+import { readCreatureSourceReferences, readSkill, readSkills } from '#lib/server/data.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 
 export const { entries, load } = entityRoute({
@@ -10,8 +10,10 @@ export const { entries, load } = entityRoute({
 		// The heading links the skill's category in the list, as an item's heading links its own.
 		const category = index.categories.find((category) => category.slug === row.category)!;
 		// The page renders its sources, so the relation list stays out of its data.
+		const skill = await readSkill(slug);
 		return {
-			skill: { ...(await readSkill(slug)), relations: [] },
+			skill: { ...skill, relations: [] },
+			creatureReferences: await readCreatureSourceReferences([skill, ...skill.versions], true),
 			category: { slug: category.slug, name: category.name }
 		};
 	}

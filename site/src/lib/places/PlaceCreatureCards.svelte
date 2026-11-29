@@ -16,7 +16,7 @@
 		<Card>
 			<div class="place-heading">
 				<CreatureBust
-					image={page.data.creaturePortraits[thing.entity.slug ?? ''] ?? null}
+					image={page.data.creatureReferences?.[thing.entity.slug ?? '']?.portrait ?? null}
 					size="2.5rem"
 				/>
 				<div class="place-identity">

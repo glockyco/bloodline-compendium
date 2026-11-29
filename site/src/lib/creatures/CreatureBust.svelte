@@ -1,14 +1,13 @@
 <script lang="ts">
-	import type { CreaturePortrait as Portrait } from '#lib/site-data.js';
-	import { cropBox } from './portrait.js';
+	import { cropBox, type BustPortrait } from './portrait.js';
 
 	let {
 		image,
 		size = '3rem',
 		loading = 'lazy'
-	}: { image: Portrait | null; size?: string; loading?: 'lazy' | 'eager' } = $props();
+	}: { image: BustPortrait | null; size?: string; loading?: 'lazy' | 'eager' } = $props();
 
-	function bust(portrait: Portrait) {
+	function bust(portrait: BustPortrait) {
 		const { head, bounds } = portrait;
 		if (!head) return cropBox(portrait, 'bust');
 

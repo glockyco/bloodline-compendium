@@ -133,7 +133,7 @@
 					"disarmChance": null,
 					"critSockets": "unknown",
 					"resists": ["Pyromancy"],
-					"weaknesses": [],
+					"weaknesses": ["Emberlore"],
 					"own": [{ "label": "Bark Plates", "value": "Break both arms first", "detail": null }]
 				},
 				"behaviour": {

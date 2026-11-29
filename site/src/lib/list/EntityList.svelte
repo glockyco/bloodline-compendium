@@ -543,7 +543,7 @@
 							checked={selected.includes(option.value)}
 							onchange={(event) =>
 								toggle(group.facet.id, option.value, event.currentTarget.checked)}
-						/><span class="option-name">{option.label}</span><span class="count"
+						/><span class="option-name" data-link-label>{option.label}</span><span class="count"
 							>{formatNumber(option.count)}</span
 						></label
 					>

@@ -178,9 +178,11 @@ export async function linkCoverage(directory) {
         const attrs = attributes(child);
         if (!top && blockTags.has(child.tagName)) return block(child);
         // Text only a screen reader reads, such as "Details for" a row's name, is no place for a link.
+        // A marked field or control label classifies its value. It does not name an entity.
         if (
           skippedTags.has(child.tagName) ||
           attrs["aria-hidden"] === "true" ||
+          "data-link-label" in attrs ||
           (attrs.class ?? "").split(/\s+/).includes("sr-only")
         )
           return;

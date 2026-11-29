@@ -1,9 +1,24 @@
-import { readCreature, readCreatures } from '#lib/server/data.js';
+import { readCreature, readCreatures, readSceneSlugs } from '#lib/server/data.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 
 export const { entries, load } = entityRoute({
 	name: 'Creature',
 	index: readCreatures,
 	slugs: (index) => index.creatures.map((creature) => creature.slug),
-	load: async (slug) => ({ creature: await readCreature(slug) })
+	load: async (slug) => {
+		const [creature, places, events] = await Promise.all([
+			readCreature(slug),
+			readSceneSlugs('places'),
+			readSceneSlugs('events')
+		]);
+		return {
+			creature,
+			sceneSlugs: {
+				places: places.filter((slug) => creature.places.some((place) => place.slug === slug)),
+				events: events.filter((slug) =>
+					creature.events.some((event) => event.page.fragment === slug)
+				)
+			}
+		};
+	}
 });

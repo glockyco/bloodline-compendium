@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import {
 	formatAmount,
 	firstRoute,
+	itemUseRow,
 	pluralName,
 	sortSources,
 	sourceContext,
@@ -9,8 +10,38 @@ import {
 	summaryContext
 } from './acquisition.js';
 import fixture from '../../../fixtures/site-data/items/lanternedge.json';
-import type { ItemPage, Source, SourceKind } from '../site-data.js';
+import type { ItemPage, ItemUse, RelationCondition, Source, SourceKind } from '../site-data.js';
 const item = fixture as ItemPage;
+
+it('sends a displayed recipe level without a repeated condition or an unused category', () => {
+	const source = item.sources[0];
+	const level: RelationCondition = {
+		kind: 'proficiencyLevel',
+		label: 'Requires level 4',
+		value: 4,
+		entity: null
+	};
+	const condition: RelationCondition = {
+		kind: 'gameState',
+		label: 'Requires a lit forge',
+		value: null,
+		entity: null
+	};
+	const use: ItemUse = {
+		item: source.entity,
+		kind: 'smithing',
+		name: source.name,
+		conditions: [level, condition],
+		relationId: source.relationId,
+		quantity: 3,
+		outputCategory: 'Weapon'
+	};
+	const row = itemUseRow(use);
+	expect(row.level).toBe(4);
+	expect(row.conditions).toEqual([condition]);
+	expect(row).not.toHaveProperty('outputCategory');
+	expect(itemUseRow({ ...use, kind: 'currencyShop' }).conditions).toEqual(use.conditions);
+});
 
 it('keeps item quantities separate from the chance per container', () => {
 	const source = item.sources.find((entry) => entry.kind === 'containerLoot')!;

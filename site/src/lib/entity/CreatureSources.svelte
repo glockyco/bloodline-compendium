@@ -7,7 +7,7 @@
 	import Chance from '#lib/ui/Chance.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Hint from '#lib/ui/Hint.svelte';
-	import DropCreaturePortrait from '#lib/creatures/DropCreaturePortrait.svelte';
+	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 
 	let {
 		rows,
@@ -29,7 +29,8 @@
 		]
 			.filter(Boolean)
 			.join(' and ')}
-		{@const level = page.data.creatureLevels[source.entity.slug ?? '']}
+		{@const creature = page.data.creatureReferences?.[source.entity.slug ?? '']}
+		{@const level = creature?.level}
 		<li
 			{id}
 			class:more={preview !== undefined && index >= preview.limit}
@@ -41,7 +42,7 @@
 					data-relation-direction="incoming"
 				></span>{/each}
 			<div class="source">
-				<DropCreaturePortrait entity={source.entity} size="var(--size-icon-list)" />
+				<CreatureBust image={creature?.portrait ?? null} size="var(--size-icon-list)" />
 				<div class="identity">
 					<EntityLink entity={source.entity} />
 					<div class="metadata">

@@ -1,7 +1,32 @@
-import type { Amount, Odds, OddsEvent, Price, Source, SourceKind } from '../site-data.js';
+import type { Amount, ItemUse, Odds, OddsEvent, Price, Source, SourceKind } from '../site-data.js';
 import { formatChanceRange, formatNumber } from '../format.js';
 import { hasArticle, withDefiniteArticle } from '../labels.js';
 import { buyPrice, neutralMultiplier } from '../rules/price.js';
+
+export type ItemUseRow = ItemUse & { level?: number };
+
+/** A recipe's proficiency requirement appears as a level in its profession column, not as a condition. */
+export function itemUseRow(use: ItemUse): ItemUseRow {
+	const { conditions, item, kind, name, outputType, profession, quantity, relationId } = use;
+	const level =
+		kind === 'currencyShop'
+			? null
+			: conditions.find((condition) => condition.kind === 'proficiencyLevel')?.value;
+	return {
+		item,
+		kind,
+		name,
+		outputType,
+		profession,
+		quantity,
+		relationId,
+		conditions:
+			kind === 'currencyShop'
+				? conditions
+				: conditions.filter((condition) => condition.kind !== 'proficiencyLevel'),
+		...(level != null ? { level } : {})
+	};
+}
 
 /**
  * What the player pays. A trading price is the base value times the multiplier for the player's respect in the

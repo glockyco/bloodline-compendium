@@ -7,7 +7,8 @@ import type { ItemIndex, ItemPage } from '#lib/site-data.js';
 vi.mock('#lib/server/data.js', () => ({
 	readIndex: vi.fn(),
 	readItem: vi.fn(),
-	readSharedMerchantNames: vi.fn()
+	readSharedMerchantNames: vi.fn(),
+	readCreatureSourceReferences: vi.fn().mockResolvedValue({})
 }));
 
 it('prerenders one page per plain slug even when distinct items share it', async () => {

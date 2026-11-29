@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CreaturePortrait } from '#lib/site-data.js';
-import { cropBox, firstPortrait } from './portrait.js';
+import { bustPortrait, cropBox, firstPortrait } from './portrait.js';
 
 const humanoid: CreaturePortrait = {
 	hash: 'humanoid',
@@ -17,6 +17,18 @@ test('the first image of the first portrait set is the thumbnail', () => {
 	expect(firstPortrait({ portraits: [set] })).toBe(humanoid);
 	expect(firstPortrait({ portraits: [{ ...set, images: [] }, set] })).toBeNull();
 	expect(firstPortrait({})).toBeNull();
+});
+
+test('source busts carry only the image and geometry needed for the same crop', () => {
+	const bust = bustPortrait(humanoid);
+	expect(bust).toEqual({
+		hash: humanoid.hash,
+		width: humanoid.width,
+		height: humanoid.height,
+		bounds: humanoid.bounds,
+		head: { x: 330, y: 90 }
+	});
+	expect(cropBox(bust, 'bust')).toEqual(cropBox(humanoid, 'bust'));
 });
 
 test('a humanoid has a centered full crop and a bust centered on the head', () => {

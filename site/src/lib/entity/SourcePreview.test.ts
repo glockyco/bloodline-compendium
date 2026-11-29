@@ -12,7 +12,7 @@ const { hydration } = vi.hoisted(() => ({ hydration: { active: true } }));
 vi.mock('#lib/hydration.js', () => ({ isHydrated: () => hydration.active }));
 vi.mock('../hydration.js', () => ({ isHydrated: () => hydration.active }));
 vi.mock('$app/state', () => ({
-	page: { data: { kinds, creatureLevels: {}, creaturePortraits: {} } }
+	page: { data: { kinds, creatureReferences: {} } }
 }));
 
 function sources(fixture: Source, count: number, prefix: string): Source[] {

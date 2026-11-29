@@ -6,7 +6,7 @@
 	import Hint from '#lib/ui/Hint.svelte';
 	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import Section from '#lib/ui/Section.svelte';
-	import { defenceFacts, type FightFact } from './fight.js';
+	import { defenceFacts, disciplineTarget, type FightFact } from './fight.js';
 	import FightGlyph from './FightGlyph.svelte';
 
 	let { variant, portraits }: { variant: CreatureVariant; portraits: CreaturePortraitSet[] } =
@@ -82,7 +82,7 @@
 	}
 
 	function discipline(name: string): EntityReference | undefined {
-		return page.data.links?.[`discipline:${name.toLowerCase().replace(/ /g, '-')}`];
+		return page.data.links?.[disciplineTarget(name)];
 	}
 </script>
 
@@ -119,14 +119,14 @@
 		<section class="surface armor" aria-labelledby="bestiary-armor">
 			<h3 id="bestiary-armor">
 				<FightGlyph kind={guard ? 'Guard' : 'Armor'} />
-				Armor and Guard
+				<span data-link-label>Armor and Guard</span>
 			</h3>
 			{#if guardText}
 				<p class="muted"><LinkedText text={guardText} /></p>
 			{:else if variant.armor}
 				<p class="muted">{armorRule}</p>
 			{:else if variant.armor === 0}
-				<p class="value">No Armor or Guard</p>
+				<p class="value" data-link-label>No Armor or Guard</p>
 			{:else}
 				<p class="value">Unknown</p>
 			{/if}

@@ -119,7 +119,7 @@
 			portrait:
 				section.id === 'creatures'
 					? (section.all
-							.map((thing) => page.data.creaturePortraits[thing.entity.slug ?? ''])
+							.map((thing) => page.data.creatureReferences?.[thing.entity.slug ?? '']?.portrait)
 							.find(Boolean) ?? null)
 					: null
 		})),

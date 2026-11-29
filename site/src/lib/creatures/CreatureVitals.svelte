@@ -38,7 +38,7 @@
 			<div class="bar protection">
 				<dt>
 					<FightGlyph kind={protectionLabel} size="1em" />
-					<span class:sr-only={compact}>{protectionLabel}</span>
+					<span class:sr-only={compact} data-link-label>{protectionLabel}</span>
 				</dt>
 				<dd>{formatNumber(protection)}</dd>
 			</div>

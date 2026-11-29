@@ -1,5 +1,7 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { lowestLevel } from '#lib/creatures/levels.js';
+import { bustPortrait, firstPortrait, type CreatureReferences } from '#lib/creatures/portrait.js';
 import type {
 	SiteBuild,
 	ItemIndex,
@@ -22,6 +24,7 @@ import type {
 	PlacePage,
 	MechanicIndex,
 	MechanicPage,
+	Source,
 	PlannerData
 } from '#lib/site-data.js';
 const directory = resolve(process.env.BLOODLINE_SITE_DATA || 'fixtures/site-data');
@@ -62,6 +65,56 @@ export const readPlaces = () => json<PlaceIndex>('places.json');
 export const readPlace = (slug: string) => json<PlacePage>('places/' + slug + '.json');
 export const readProfession = (slug: string) =>
 	json<ProfessionPage>('professions/' + slug + '.json');
+
+/** Only the creatures named on this page, with the first bust and the optional level used by drop rows. */
+export async function readCreatureReferences(
+	slugs: ReadonlySet<string>,
+	withLevels = false
+): Promise<CreatureReferences> {
+	const references: CreatureReferences = {};
+	if (!slugs.size) return references;
+	for (const creature of (await readCreatures()).creatures) {
+		if (!slugs.has(creature.slug)) continue;
+		const image = firstPortrait(creature);
+		const level = withLevels ? lowestLevel(creature.fight)?.level : undefined;
+		if (image || level != null)
+			references[creature.slug] = {
+				portrait: image && bustPortrait(image),
+				...(level != null ? { level } : {})
+			};
+	}
+	return references;
+}
+
+export function readCreatureSourceReferences(
+	versions: { sources: Source[] }[],
+	onlyUnconfirmed = false
+): Promise<CreatureReferences> {
+	const slugs = new Set<string>();
+	for (const { sources } of versions)
+		for (const { kind, entity, unconfirmed } of sources)
+			if (
+				kind === 'enemyDrop' &&
+				entity.kind === 'creature' &&
+				entity.slug &&
+				(!onlyUnconfirmed || unconfirmed)
+			)
+				slugs.add(entity.slug);
+	return readCreatureReferences(slugs, true);
+}
+
+export async function readSceneSlugs(kind: 'places' | 'events') {
+	const data = process.env.BLOODLINE_SITE_DATA;
+	if (!data) return [];
+	try {
+		return (await readdir(resolve(data, `../renders/${kind}`), { withFileTypes: true }))
+			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))
+			.map((entry) => entry.name.slice(0, -5));
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+		return [];
+	}
+}
 /**
  * The merchant names that several merchants share, such as Shopkeeper. Such a name is a role, which a sentence
  * writes with "the", while a person's name stands alone.

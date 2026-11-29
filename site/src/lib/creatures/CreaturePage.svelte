@@ -1,14 +1,16 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import { formatNumber } from '#lib/format.js';
 	import { pluralName } from '#lib/items/acquisition.js';
 	import type { CreaturePage, EntityKindDefinition } from '#lib/site-data.js';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import CreatureStats from './CreatureStats.svelte';
 	import CreatureDefences from './CreatureDefences.svelte';
 	import CreaturePortraitCard from './CreaturePortraitCard.svelte';
 	import CreatureTail from './CreatureTail.svelte';
-	import type { LevelOutcome } from './fight.js';
+	import { magicNames, type LevelOutcome } from './fight.js';
 
 	let {
 		creature,
@@ -47,9 +49,10 @@
 		)
 			return { text: 'Knocked down only by a leg crit.' };
 		if (defences.weaknesses?.length)
-			return { text: `Weak to ${defences.weaknesses.join(' and ')}.` };
+			return { text: `Weak to ${magicNames(defences.weaknesses, page.data.links)}.` };
 		if (defences.knockdown?.by[0]) return { skill: defences.knockdown.by[0] };
-		if (defences.resists?.length) return { text: `Resists ${defences.resists.join(' and ')}.` };
+		if (defences.resists?.length)
+			return { text: `Resists ${magicNames(defences.resists, page.data.links)}.` };
 		return null;
 	});
 	const description = $derived(
@@ -108,7 +111,7 @@
 						{#if defence}
 							<li>
 								{#if defence.skill}<EntityLink entity={defence.skill} /> knocks it down.
-								{:else}{defence.text}{/if}
+								{:else if defence.text}<LinkedText text={defence.text} />{/if}
 							</li>
 						{/if}
 					</ul>

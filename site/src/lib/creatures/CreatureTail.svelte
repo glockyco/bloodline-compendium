@@ -45,8 +45,11 @@
 	}
 
 	function locationLine(drop: CreaturePage['drops'][number], anywhere: boolean) {
-		const names = [...drop.places.map(({ name }) => name), ...drop.events.map(({ name }) => name)];
-		if (!names.length) return null;
+		const locations = [
+			...drop.places.map((entity) => ({ entity, name: entity.name })),
+			...drop.events.map(({ page: entity, name }) => ({ entity, name }))
+		];
+		if (!locations.length) return null;
 		const part = [
 			drop.places.length &&
 				`${drop.places.length} ${drop.places.length === 1 ? 'place' : 'places'}`,
@@ -60,7 +63,7 @@
 				: drop.places.length && !drop.events.length
 					? `In ${drop.places.length} of its places`
 					: `In ${part}`,
-			hint: names.toSorted((a, b) => a.localeCompare(b, 'en')).join(', ')
+			locations: locations.sort((a, b) => a.name.localeCompare(b.name, 'en'))
 		};
 	}
 
@@ -144,16 +147,17 @@
 						</div>
 					</div>
 					<Conditions conditions={drop.conditions} />
-					{#if !drops.allAnywhere}
-						<p class="muted note drop-location">
-							{#if location}<Hint
-									text={location.text}
-									hint={location.hint}
-									id={`drop-${index + 1}-location`}
-								/>
-							{:else}Location unknown{/if}
-						</p>
-					{/if}
+					{#if location}
+						<details class="muted note drop-location">
+							<summary>{location.text}</summary>
+							<div class="location-links">
+								{#each location.locations as { entity, name }, index (`${name}:${entity.fragment ?? ''}`)}
+									{#if index},
+									{/if}<EntityLink {entity}>{name}</EntityLink>
+								{/each}
+							</div>
+						</details>
+					{:else if !drops.allAnywhere}<p class="muted note">Location unknown</p>{/if}
 					{#if drop.amount && (drop.amount.min !== 1 || drop.amount.max !== 1)}
 						<p class="muted note">{formatAmount(drop.amount)} items per drop</p>
 					{/if}
@@ -201,7 +205,7 @@
 			{#each eventGroups as { title, events } (title)}
 				{#if events.length}
 					<div class="event-group">
-						<h3>{title}</h3>
+						<h3 data-link-label>{title}</h3>
 						{@render eventCards(
 							events
 								.toSorted((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -287,12 +291,32 @@
 		font-weight: var(--weight-regular);
 		line-height: var(--leading-meta);
 	}
-	.drop-location :global(.hinted) {
-		position: static;
+	.drop-location summary {
+		width: fit-content;
+		list-style: none;
+		text-decoration: underline dotted;
+		text-underline-offset: var(--underline-offset);
+		cursor: pointer;
 	}
-	.drop-location :global(.hint) {
+	.drop-location summary::-webkit-details-marker {
+		display: none;
+	}
+	.location-links {
+		position: absolute;
+		z-index: var(--layer-tooltip);
 		inset: auto auto auto var(--inset);
+		width: max-content;
 		max-width: calc(100% - 2 * var(--inset));
+		max-block-size: var(--size-tooltip);
+		margin-block-start: var(--gap-line);
+		padding: var(--inset-cell) var(--inset);
+		overflow: auto;
+		border: var(--border-width) solid var(--border-control);
+		border-radius: var(--radius-1);
+		background: var(--surface-raised);
+		box-shadow: var(--shadow-raised);
+		color: var(--text);
+		font-size: var(--type-1);
 	}
 	.more-places {
 		justify-self: start;

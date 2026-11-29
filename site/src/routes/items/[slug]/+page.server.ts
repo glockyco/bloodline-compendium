@@ -1,5 +1,16 @@
-import { readIndex, readItem, readSharedMerchantNames } from '#lib/server/data.js';
+import { itemUseRow } from '#lib/items/acquisition.js';
+import {
+	readCreatureSourceReferences,
+	readIndex,
+	readItem,
+	readSharedMerchantNames
+} from '#lib/server/data.js';
 import { entityRoute } from '#lib/server/entity-route.js';
+import type { ItemPage } from '#lib/site-data.js';
+
+function pageVersion(item: ItemPage) {
+	return { ...item, relations: [], uses: item.uses.map(itemUseRow) };
+}
 
 export const { entries, load } = entityRoute({
 	name: 'Item',
@@ -8,16 +19,20 @@ export const { entries, load } = entityRoute({
 	load: async (slug) => {
 		// The page renders every relation from its sources and uses, so the relation list stays out of its data.
 		const item = await readItem(slug);
-		const shared = await readSharedMerchantNames();
+		const versions = [item, ...item.versions];
+		const [shared, creatureReferences] = await Promise.all([
+			readSharedMerchantNames(),
+			readCreatureSourceReferences(versions)
+		]);
 		const names = new Set(
-			[item, ...item.versions].flatMap((version) => version.sources.map((source) => source.name))
+			versions.flatMap((version) => version.sources.map((source) => source.name))
 		);
 		return {
 			item: {
-				...item,
-				relations: [],
-				versions: item.versions.map((version) => ({ ...version, relations: [] }))
+				...pageVersion(item),
+				versions: item.versions.map(pageVersion)
 			},
+			creatureReferences,
 			// Only the names this page's sources use, so the page data stays small.
 			sharedMerchantNames: shared.filter((name) => names.has(name))
 		};
