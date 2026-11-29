@@ -2,7 +2,7 @@ import { attributes } from '../rules/attributes.js';
 import type { PlannerData } from '../site-data.js';
 import { hotbarSlots, type PlannerState } from './state.js';
 
-/** The link format. A link of another version decodes to an error rather than a wrong build. */
+/** Raise this version when the link data changes shape so old links fail instead of opening a wrong build. */
 export const linkVersion = 'v1';
 /** A whole link stays within this many characters, inside Discord's 2,000 with room for a comment. */
 export const maxLinkLength = 1500;

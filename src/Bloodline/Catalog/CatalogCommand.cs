@@ -115,6 +115,11 @@ internal static class CatalogCommand
                     );
                     foreach (var package in unclassified)
                         Console.Error.WriteLine(package);
+                    Console.Error.WriteLine(
+                        "Add a rule to coverage/game-map.json and name its system as a player would. "
+                            + "Give setAside a reason only for packages that change how the game looks or sounds. "
+                            + "Rerun catalog and check setAsidePlaced in map.json for classes that affect play."
+                    );
                     return 1;
                 }
                 Console.WriteLine(
