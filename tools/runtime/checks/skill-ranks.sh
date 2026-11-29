@@ -3,6 +3,8 @@
 # rank 0 and once with all of them at their highest rank. The next `catalog` reads the latest run named skill-ranks
 # and shows a skill's damage passives only where a hit rose by their full bonus. Run inside `nix develop` with the
 # lab launched on a new save, after `begin skill-ranks`.
+# If a skill hits at both ranks but the damage stays the same, recheck its coverage in the
+# spells-ignore-damage-passives entry in issues/known-issues.json.
 #
 #   skill-ranks.sh <build directory> [pattern]
 #

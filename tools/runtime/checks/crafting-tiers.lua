@@ -5,6 +5,8 @@
 -- lists each category's tier, whether the game marks it available, and its items.
 -- Run it with a character in the world:
 -- lab.mjs eval tools/runtime/checks/crafting-tiers.lua '{"field":"Smelting Level","fill":"Get Player Smelting Level and Set Available Items","levels":[0,1,2]}'
+-- For the anvil or engineer's workbench, substitute Weaponsmithing or Engineering for Smelting in field and fill.
+-- Recheck when the crafting window's tier lists change. The catalog uses those lists from the window's class.
 local pawn = requirePlayer()
 local gi = live("BP_PersistantGameInstance_C")
 local library = StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary")

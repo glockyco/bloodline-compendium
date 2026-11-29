@@ -7,6 +7,8 @@
 -- Equip the items first, in a game launched in render mode, because a body the game does not draw keeps its rest
 -- pose. A shield's frame is read with a one-handed weapon or a spear in the other hand, because a shield alone
 -- hangs at the side.
+-- For a render recheck, equip a firearm, crossbow, bow and shield in turn and compare the axes with the comments
+-- in tools/runtime/commands/capture-model.lua.
 local pawn = requirePlayer()
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
 local camera = UEHelpers.GetPlayerController().PlayerCameraManager

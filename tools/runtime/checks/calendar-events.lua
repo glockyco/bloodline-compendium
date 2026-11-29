@@ -1,6 +1,9 @@
--- Lists the live save's generated calendar dates, event names and areas after a new save initializes.
+-- Lists the live save's generated calendar dates, event names and areas after a new save initializes, along with
+-- the available area names and foresight range.
 -- args.holidays lists the holiday preset row names in the order the generator checks them.
 -- lab setup: args.day sets the live and saved day directly, then opens args.open's level package as travel does.
+-- After a game update, check the events and areas against Calendar Events in src/Bloodline/Content/mechanics.json
+-- and the live readings against the pinned calendar functions in src/Bloodline/Catalog/GameEvents.cs.
 local instance = assert(live('BP_PersistantGameInstance_C'), 'No live game instance')
 local managerPath = '/Game/fantasy_gui_4/widgets/templates/popup/CalendarEventManager'
 local manager = live('CalendarEventManager_C')

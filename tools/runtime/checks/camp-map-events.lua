@@ -1,6 +1,9 @@
 -- lab setup: args.enter calls Enter Event on the live world-map actor of that kind, without walking into it.
 -- args.tag instead writes the save tag directly and opens a pine forest camp, bypassing the world-map actor.
--- With neither, observes the active level, the remaining save tag and the event creatures.
+-- With neither, observes the active level, remaining save tag and counts of the spawner and creature classes
+-- listed below. After a game update, compare what the camp brings against World Map Events in
+-- src/Bloodline/Content/mechanics.json and the camp spawner and army functions pinned in
+-- src/Bloodline/Catalog/GameEvents.cs. Check spawns outside the script's count separately.
 local world = UEHelpers.GetWorld()
 local instance = assert(live('BP_PersistantGameInstance_C'), 'No live game instance')
 local save = instance['Save Game Data']

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Walks the steps of the entries in issues/known-issues.json as a player would and takes a screenshot after each
-# step, next to the game's own values, so a recheck shows what the player sees. Run it inside `nix develop` with the
-# lab game launched with `launch render` on a new save.
-# For all checks, set BLOODLINE_SITE_DATA to the regenerated catalog's site directory.
-# Pass `staff` to repeat only the staff checks.
+# Repeats the scripted known issue cases and records live values and screenshots where the case needs them.
+# Run it inside `nix develop` with the lab game launched with `launch render` on a new save.
+# Set BLOODLINE_SITE_DATA to the regenerated catalog's site directory for the full sweep.
+# Pass `staff` to limit the sweep to staff cases and the related proficiency comparison.
+# Use issues/known-issues.json to recheck cases this script does not cover. Run skill-ranks.sh for the spell damage
+# passives. Use quoted-prices.sh for the waitresses' quotes and charges, then check the items received separately.
 set -euo pipefail
 lab() { bun "$(dirname "$0")/../lab.mjs" "$@"; }
 if [[ "${1:-all}" != "staff" ]]; then

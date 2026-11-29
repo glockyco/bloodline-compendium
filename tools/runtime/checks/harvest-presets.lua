@@ -2,7 +2,8 @@
 -- Gives one loaded harvestable each name of its class's Woodcutting Items, Mining Items and Foraging EXP Items lists
 -- as a custom preset, calls NewFunction_0, which its construction script and Begin Play call to apply a preset, and
 -- Check Player Level, and lists the loot table, the level the game then requires and the level it checks, for
--- src/Bloodline/Content/harvest-presets.json.
+-- src/Bloodline/Content/harvest-presets.json. Refresh that file from the check when the preset list or its values
+-- change. The catalog rejects a list that differs from the game's or omits a preset named by a placement.
 -- args.gate instead calls Check Player Level on the first loaded harvestable of each named preset and returns whether
 -- it lets the character harvest.
 -- args.draw instead calls Choose Preset args.draw times on the first loaded harvestable whose preset a table draws and

@@ -2,7 +2,10 @@
 -- Open /Game/Eudros/Overworld_Eudros_Improved with placed-pickups.lua's open and verify the pawn with probe.
 -- Pass {"seconds": 90} to sample while standing still.
 -- lab setup: with args.move, feeds movement input to the pawn to walk a small loop without a keyboard.
--- Each row names the live events and records their terrain, chosen duration, remaining timeline time and distance.
+-- Each row names the live events and records their nearest terrain, chosen duration, remaining timeline time and
+-- distance. After a game update, check the names and terrains against World Map Events in
+-- src/Bloodline/Content/mechanics.json and the live readings against the pinned functions in
+-- src/Bloodline/Catalog/GameEvents.cs.
 local world = UEHelpers.GetWorld()
 local pawn = requirePlayer()
 assert(pawn:GetClass():GetFName():ToString() == 'TopDownCharacter_Working_C', 'Not on the world map')

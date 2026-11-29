@@ -1,7 +1,13 @@
--- lab setup: supplies and equips the requested weapon, restores mana between checks, and spawns a Goblin Brute,
--- or the enemy class args.enemy names,
--- at a measured distance with movement, actor and behavior ticks disabled. Attacks use the live input bindings.
--- Damage, health, armor, combo and proficiency are not edited. Pausing preserves visible bars for screenshots.
+-- lab setup: supplies and equips the weapon, restores mana between checks and spawns a still enemy at a measured
+-- distance. Attacks use the live input bindings. Damage, health, armor, combo and proficiency are not edited.
+-- Use lab.mjs eval in a game started with launch render. Run these actions in order:
+--   {"action":"equip","item":"<weapon class path>"}
+--   {"action":"target","distance":300,"pitch":-8,"enemy":"<enemy class path>"}
+--   {"action":"attack","hold":0.08,"seconds":3}
+-- The target defaults to a Goblin Brute. Pitch is in degrees. The attack samples enemy Health and records input
+-- calls and spawns. Set "block":true to hold alternate fire during the shot, such as to aim and charge a crossbow.
+-- Give the weapon's ammunition first, such as arrows for a crossbow or bullets for a firearm.
+-- The pauseOnHit and pauseDuring options pause the game to preserve visible bars for screenshots.
 local p = requirePlayer()
 local world = UEHelpers.GetWorld()
 local controller = UEHelpers.GetPlayerController()

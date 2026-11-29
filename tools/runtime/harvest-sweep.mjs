@@ -1,9 +1,11 @@
-// Reads every harvestable in play in each level that places harvestables or harvestable spawners, so the catalog can
-// compare them with what it says each level gives.
-// Usage: bun tools/runtime/harvest-sweep.mjs <build-id>, in a lab game that a run has begun and a new save has
-// started. For each level the sweep reads the saved harvestables that loading spawns again, opens the level, waits
-// for its spawners and reads harvest-census.lua. Levels that earlier sweeps of the build already read are skipped, so
-// the sweep can resume.
+// Reads every level that places harvestables or their spawners. The catalog compares the latest census of each
+// level with what it says that level gives, and fails if it finds a difference.
+// Usage: bun tools/runtime/harvest-sweep.mjs <build-id>, in a running lab session on a new save. Do not gather on
+// that save. Loading another level can bring back previously saved harvestables, and the census can miss a
+// restored spot when matching it to the save.
+// For each level the sweep reads the saved harvestable spots, opens the level, waits for its spawners, and
+// passes the spots to harvest-census.lua so it can flag actors that were restored. Levels that earlier sweeps
+// of the build already read are skipped, so the sweep can resume.
 import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";

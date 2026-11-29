@@ -1,7 +1,8 @@
 -- lab setup: opens the skill window and every discipline tree through their bound buttons, without changing anything
 -- Reads the tooltip the game builds for every skill slot of every tree the skill window opens: the slot's own
--- HandleTooltip fills its Skill Tooltip widget, and every text block of that widget is listed in widget order, keyed
--- by the slot's skill class. The catalog compares these texts with each skill's facts.
+-- HandleTooltip fills its Skill Tooltip widget. The check records the text and visibility of each text block,
+-- sorted by widget name and keyed by skill class. Run catalog again to compare the latest reading with the
+-- published skill facts. It prints the result as "Skill tooltip check".
 -- Run it with a character in the world: lab.mjs eval tools/runtime/checks/skill-tooltips.lua
 local pawn = requirePlayer()
 if not pawn["Skill Window Open?"] then pawn["Open/close Skill Window"](pawn) end

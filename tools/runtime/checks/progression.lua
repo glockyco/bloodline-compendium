@@ -6,6 +6,8 @@
 -- - "discipline": calls the passive stat component's args.function, or "<args.discipline> Level Tracking", with
 --   args.exp experience args.times times, the amount multiplied by args.grow after each call, and lists what each
 --   call changed.
+--   Start with a small amount and raise it in steps with args.grow. Granting thousands of levels of experience
+--   in one call can stop the game from answering.
 -- - "grant": calls the passive stat component's own Add Proficiency Points once with each name in args.names, and
 --   lists what each call changed.
 -- - "passive": presses the passive button args.widget of the open tree args.tree args.times times, and lists the

@@ -1,7 +1,8 @@
 -- observation only: reads one map property of every live actor of a class in the loaded level and changes nothing.
 -- args.class names the class, such as "CustomEnemySpawner_C", and args.property the map, such as "Spawns". Lists each
--- actor's name and the map's keys and values as the game holds them, so a run can compare them with the level
--- records. Open the level first with placed-pickups.lua's `open`, and wait for it to load.
+-- actor's name and the map's keys and values as the game holds them. After an extraction change, compare with the
+-- merged level records, not a raw placed actor map that stores a delta of the class map. Open the level first with
+-- placed-pickups.lua's args.open and wait for it to load.
 local function show(value)
   if type(value) ~= "userdata" then return value end
   local ok, text = pcall(function() return value:ToString() end)

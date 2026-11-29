@@ -1,9 +1,9 @@
 -- lab setup: opens the skill window and every discipline tree through their bound buttons, without changing anything
 -- Lists every discipline the skill window reaches: for each category button of the window's category selection and
 -- each discipline button of its menu, the tree widget the button builds, and in that tree every skill slot and
--- passive button with its widget name and the values the game set on it. Every int, float, bool, name, string, text
--- and class field the slot or button class declares is listed, so a catalog producer can be checked against what the
--- game builds. A tree that a button builds again is listed once.
+-- passive button and spellsong button with their widget names and the values the game set on them. A tree that a
+-- button builds again is listed once. Run catalog again to compare the published rows and passives with the latest
+-- reading. It prints the result as "Tree check".
 -- Run it with a character in the world: lab.mjs eval tools/runtime/checks/skill-trees.lua
 local pawn = requirePlayer()
 if not pawn["Skill Window Open?"] then pawn["Open/close Skill Window"](pawn) end

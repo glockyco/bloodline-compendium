@@ -1,9 +1,12 @@
 // Reads the tooltip of every published item in the lab game and, with --capture, takes a screenshot of every batch
-// of eight tooltips as the game draws them.
+// of eight tooltips as the game draws them. Start a lab run on a fresh save with an empty inventory. Use
+// launch render if capturing screenshots.
 // Usage: bun tools/runtime/tooltip-sweep.mjs <build-id> [--capture]. Items that earlier sweeps of the build already
 // read, or with --capture already captured, are skipped, so the sweep can resume. Only shown-only readings count.
 // A batch that stops the game from answering is retried in halves on a restarted game, and an item that stops it
 // alone is written to sweep-failures.json in the runtime directory.
+// Run catalog again to compare each published item with its latest shown-only tooltip. Differences without a known
+// cause are listed in report.json. The game-issues skill explains how to assign them an owner.
 import { execFileSync } from "node:child_process";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
