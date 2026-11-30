@@ -72,7 +72,7 @@ test.describe('planted defects on the fixture page', () => {
 		],
 		[
 			'a link wider than its text',
-			'a[data-preview] { display: inline-block; width: 30rem; }',
+			'a[data-preview] { display: inline-block; width: 30rem !important; }',
 			'reaches past its text'
 		]
 	])
@@ -127,3 +127,40 @@ test('starts a side column level with the first card of the main column', async 
 		expect(Math.abs(side - card), route).toBeLessThan(1);
 	}
 });
+
+for (const width of [1440, 390]) {
+	test(`item strip controls match the tiles and gaps at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/design/');
+		await page.waitForLoadState('networkidle');
+		const strip = page.getByRole('list', { name: 'Test items', exact: true });
+		const toggle = strip.getByRole('button');
+		for (const label of ['+12', 'Less']) {
+			await expect(toggle).toHaveText(label);
+			const geometry = await strip.evaluate((list) => {
+				const tiles = [...list.querySelectorAll('[data-ui="slot"], button')].map((tile) =>
+					tile.getBoundingClientRect()
+				);
+				const tops = [...new Set(tiles.map((tile) => tile.top))];
+				const button = list.querySelector('button')!;
+				const text = document.createRange();
+				text.selectNodeContents(button);
+				const label = text.getBoundingClientRect();
+				const control = button.getBoundingClientRect();
+				return {
+					sizes: [...new Set(tiles.map(({ width, height }) => `${width}x${height}`))],
+					gaps: tops.slice(1).map((top, index) => top - tops[index] - tiles[0].height),
+					labelFits: label.width <= button.clientWidth,
+					labelOffset: Math.abs((control.left + control.right - label.left - label.right) / 2),
+					gap: parseFloat(getComputedStyle(list).rowGap)
+				};
+			});
+			expect(geometry.sizes).toHaveLength(1);
+			expect(geometry.labelFits).toBe(true);
+			expect(geometry.labelOffset).toBeLessThan(1);
+			expect(geometry.gaps).not.toHaveLength(0);
+			for (const gap of geometry.gaps) expect(gap).toBeCloseTo(geometry.gap);
+			await toggle.click();
+		}
+	});
+}

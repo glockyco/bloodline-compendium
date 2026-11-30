@@ -336,6 +336,58 @@ test('previews an item link on keyboard focus and hover', async ({ page }) => {
 	await page.waitForTimeout(400);
 	await expect(preview).toHaveCount(0);
 });
+
+for (const width of [1440, 390]) {
+	test(`a one-row source table does not clip its hint at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/items/cinderpear/');
+		await page.waitForLoadState('networkidle');
+		const table = page.getByRole('table', { name: 'Gathered' });
+		await table.getByRole('button', { name: 'Unknown' }).hover();
+		const hint = page.getByRole('tooltip');
+		await expect(hint).toHaveText('How often the orchard yields it is unknown.');
+		await expect(hint).toBeVisible();
+		const tableBox = (await table.boundingBox())!;
+		const hintBox = (await hint.boundingBox())!;
+		expect(
+			hintBox.y < tableBox.y || hintBox.y + hintBox.height > tableBox.y + tableBox.height
+		).toBe(true);
+		expect(
+			await hint.evaluate((element) => {
+				const { top, bottom, left, right } = element.getBoundingClientRect();
+				return [top + 2, bottom - 2].every((y) =>
+					element.contains(document.elementFromPoint((left + right) / 2, y))
+				);
+			})
+		).toBe(true);
+		await page.keyboard.press('Escape');
+		await expect(hint).toBeHidden();
+	});
+}
+
+test('a drop preview opens beside the link text and leaves the sell price on the item page', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/creatures/bramble-sentinel/');
+	await page.waitForLoadState('networkidle');
+	const drops = page.getByRole('region', { name: /^Drops/ });
+	const link = drops.getByRole('link', { name: 'Mosswoven Coat' });
+	const name = link.getByText('Mosswoven Coat', { exact: true });
+	await name.hover();
+	const preview = page.locator('#entity-preview');
+	await expect(preview).toBeVisible();
+	await expect(preview).toContainText('Mosswoven Coat');
+	await expect(preview).not.toContainText('Sells for');
+	const text = (await name.boundingBox())!;
+	const panel = (await preview.boundingBox())!;
+	const gap = panel.x - (text.x + text.width);
+	expect(gap).toBeGreaterThanOrEqual(0);
+	expect(gap).toBeLessThan(16);
+	await link.click();
+	await expect(page.getByRole('region', { name: 'Details' })).toContainText('Sells for');
+});
+
 test('a first tap previews an item link and a second tap follows it', async ({
 	browser,
 	baseURL

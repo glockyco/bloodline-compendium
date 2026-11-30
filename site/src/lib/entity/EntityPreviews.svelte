@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import TooltipPresenter from './TooltipPresenter.svelte';
 	import { linkPreviewPath, loadPreview, type Preview } from './previews.js';
-	import { linkLine, placeBeside } from '../floating.js';
+	import { linkLine, placeTooltip } from '../floating.js';
 
 	/**
 	 * Shows the tooltip of every link marked data-preview on hover after a short intent, on keyboard focus and on a
@@ -16,13 +16,13 @@
 	let preview = $state<Preview | null>(null);
 	let failed = $state(false);
 	let panel = $state<HTMLElement | undefined>();
-	// A phone docks the preview at the edge away from the link, so it never covers what the reader tapped.
+	// A phone docks at the edge away from the link, so it never covers what the reader tapped.
 	let dockTop = $state(false);
 	let anchor: HTMLAnchorElement | null = null;
 	let tapped: HTMLAnchorElement | null = null;
 	let touch = false;
 	let hovered: HTMLAnchorElement | null = null;
-	let pointer: { x: number; y: number } | null = null;
+	let pointerY: number | null = null;
 	let intent: ReturnType<typeof setTimeout> | undefined;
 	let stopPlacing: (() => void) | undefined;
 	const id = 'entity-preview';
@@ -57,9 +57,11 @@
 		if (!panel || !anchor || (!preview && !failed)) return;
 		const link = anchor;
 		stopPlacing?.();
-		stopPlacing = placeBeside(
-			linkLine(link, () => (hovered === link ? pointer : null)),
-			panel
+		panel.showPopover();
+		stopPlacing = placeTooltip(
+			linkLine(link, () => (hovered === link ? pointerY : null)),
+			panel,
+			true
 		);
 	});
 	// The page that held the link goes away, so its tooltip goes with it.
@@ -70,7 +72,7 @@
 	onMount(() => {
 		const move = (event: PointerEvent) => {
 			if (event.pointerType === 'touch') return;
-			pointer = { x: event.clientX, y: event.clientY };
+			pointerY = event.clientY;
 			const link = linkOf(event.target);
 			// A layout change can move a link under a stationary pointer. Only pointer motion starts hover intent.
 			if (!link || link === hovered) return;
@@ -165,6 +167,7 @@
 		class:dock-top={dockTop}
 		{id}
 		role="tooltip"
+		popover="manual"
 		bind:this={panel}
 	>
 		{#if preview}<TooltipPresenter {preview} />{:else}<p>The details could not be loaded.</p>{/if}
@@ -174,11 +177,11 @@
 	/* Hidden until placed, so it never flashes at the corner of the page. */
 	.entity-preview {
 		position: fixed;
-		z-index: var(--layer-preview);
-		top: 0;
-		left: 0;
+		inset: 0 auto auto 0;
+		margin: 0;
 		visibility: hidden;
 		width: var(--size-tooltip);
+		max-height: var(--floating-max-height);
 		padding: 0;
 		/* One raised panel with one edge, as Afallon's and Ancient Kingdoms' previews are, so the facts under the game
 		   card read as part of it rather than as the table behind it. */
@@ -202,13 +205,11 @@
 	.entity-preview :global(:is([data-ui='tooltip']:has(> :not(.card)), .route):last-child) {
 		padding-bottom: var(--inset);
 	}
-	/* Phones dock the tooltip at the bottom, where it covers no link the reader is reading. */
 	@media (width < 40rem) {
 		.entity-preview {
 			inset: auto var(--gap-block) var(--gap-block) !important;
 			width: auto;
-			max-height: var(--size-preview-phone) !important;
-			visibility: visible;
+			max-height: var(--size-preview-phone);
 		}
 		.entity-preview.dock-top {
 			inset: var(--gap-block) var(--gap-block) auto !important;

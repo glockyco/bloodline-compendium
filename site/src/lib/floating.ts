@@ -8,27 +8,36 @@ import {
 	type ReferenceElement
 } from '@floating-ui/dom';
 
-/**
- * Places `panel` right of `anchor`, or left where the right lacks room, so it never covers the rows above or below
- * the anchor, and shifts it vertically to stay in the viewport. It follows scrolling, resizing and content changes
- * until the returned function stops it. Narrow screens dock the panel at the bottom instead, through its CSS.
- */
-export function placeBeside(anchor: ReferenceElement, panel: HTMLElement): () => void {
+const padding = 12;
+const gap = 10;
+
+/** Keeps an open tooltip in the viewport as its trigger, content or viewport changes. */
+export function placeTooltip(
+	anchor: ReferenceElement,
+	panel: HTMLElement,
+	beside = false
+): () => void {
 	let active = true;
 	const stop = autoUpdate(anchor, panel, () => {
-		// Clearing the height that `size` wrote lets `flip` measure the panel's natural height.
-		panel.style.maxHeight = '';
+		// Let flip measure the panel's natural height before it sizes the chosen side.
+		panel.style.removeProperty('--floating-max-height');
+		const box = anchor.getBoundingClientRect();
+		const width = panel.offsetWidth + gap + padding;
+		const right = document.documentElement.clientWidth - box.right;
+		let placement: 'right-start' | 'left-start' | 'bottom-end' = 'bottom-end';
+		if (beside && right >= width) placement = 'right-start';
+		else if (beside && box.left >= width) placement = 'left-start';
 		void computePosition(anchor, panel, {
-			placement: 'right-start',
+			placement,
 			strategy: 'fixed',
 			middleware: [
-				offset(10),
-				flip({ padding: 12, crossAxis: false, fallbackPlacements: ['left-start'] }),
-				shift({ padding: 12, mainAxis: true, crossAxis: false }),
+				offset(gap),
+				flip({ padding, crossAxis: false }),
+				shift({ padding }),
 				size({
-					padding: 12,
-					apply({ availableHeight, elements }) {
-						elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+					padding,
+					apply({ availableHeight }) {
+						panel.style.setProperty('--floating-max-height', `${Math.max(0, availableHeight)}px`);
 					}
 				})
 			]
@@ -46,22 +55,40 @@ export function placeBeside(anchor: ReferenceElement, panel: HTMLElement): () =>
 }
 
 /**
- * The visible part of a link: the line under the pointer when its name wraps, or its first line, so the panel goes
- * beside the words the reader points at instead of beside the whole paragraph the link spans.
+ * Measures the line of link content, not the larger grid area or row the link may fill.
  */
-export function linkLine(
-	link: HTMLElement,
-	pointer: () => { x: number; y: number } | null
-): ReferenceElement {
+export function linkLine(link: HTMLElement, pointerY: () => number | null): ReferenceElement {
+	const content = document.createRange();
+	content.selectNodeContents(link);
 	return {
 		contextElement: link,
 		getBoundingClientRect() {
-			const rects = [...link.getClientRects()].filter((rect) => rect.width > 0);
-			if (!rects.length) return link.getBoundingClientRect();
-			const at = pointer();
-			const line =
-				(at && rects.find((rect) => at.y >= rect.top && at.y <= rect.bottom)) ?? rects[0];
-			return line;
+			const rects = content.getClientRects();
+			const at = pointerY();
+			let line: DOMRect | undefined;
+			let y = 0;
+			for (const rect of rects) {
+				if (!rect.width || !rect.height) continue;
+				if (at != null && at >= rect.top && at <= rect.bottom) {
+					line = rect;
+					y = at;
+					break;
+				}
+				if (!line) {
+					line = rect;
+					y = rect.top + rect.height / 2;
+				}
+			}
+			if (!line) return link.getBoundingClientRect();
+			let { left, right, top, bottom } = line;
+			for (const rect of rects) {
+				if (!rect.width || y < rect.top || y > rect.bottom) continue;
+				left = Math.min(left, rect.left);
+				right = Math.max(right, rect.right);
+				top = Math.min(top, rect.top);
+				bottom = Math.max(bottom, rect.bottom);
+			}
+			return new DOMRect(left, top, right - left, bottom - top);
 		}
 	};
 }

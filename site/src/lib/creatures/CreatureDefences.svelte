@@ -296,16 +296,6 @@
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
-	.crit {
-		position: relative;
-	}
-	.crit :global(.hinted) {
-		position: static;
-	}
-	.crit :global(.hint) {
-		inset-inline-start: var(--inset);
-		max-width: calc(100% - 2 * var(--inset));
-	}
 	@media (width < 40rem) {
 		.panels {
 			grid-template: 'armor' 'reactions' 'crit' 'magic' / minmax(0, 1fr);

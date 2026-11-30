@@ -1,5 +1,16 @@
 ## MODIFIED Requirements
 
+### Requirement: Entity tooltips
+Contextual links to a reference entry SHALL show a preview in the appropriate tooltip style on hover, keyboard focus and first touch. Previews SHALL load on demand without loading the destination. A second touch SHALL follow the link, and links SHALL still work without JavaScript. Desktop previews SHALL open beside the linked content, or above or below it when there is not enough room on either side. Phone previews SHALL dock at the edge away from the link. Scrollable and overflow-hidden containers SHALL NOT clip previews or hints.
+
+#### Scenario: Item linked from a recipe
+- **WHEN** a reader focuses a recipe ingredient
+- **THEN** its item card and facts appear together in one preview, without the sell price that the item page shows in Details
+
+#### Scenario: Variable chance in a loot table
+- **WHEN** a reader opens the Varies hint in Found as Random Loot
+- **THEN** the whole hint appears, including any part that extends outside the table
+
 ### Requirement: One preview presenter
 Entity links SHALL show previews through one presenter that picks each kind's tooltip, and a kind SHALL get previews only by registering its tooltip and its preview data, so that pages that already link the kind need no change. Every kind with pages SHALL register a preview, and publication SHALL fail for a kind with pages but no preview.
 

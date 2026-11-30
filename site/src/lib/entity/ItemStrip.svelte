@@ -24,7 +24,7 @@
 		</li>{/each}
 	{#if items.length > shown}<li>
 			<button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}
-				>{open ? 'Fewer' : `+${items.length - shown}`}</button
+				>{open ? 'Less' : `+${items.length - shown}`}</button
 			>
 		</li>{/if}
 </ul>
@@ -32,6 +32,7 @@
 <style>
 	.strip {
 		display: flex;
+		align-content: start;
 		flex-wrap: wrap;
 		gap: var(--gap-line);
 		margin: 0;
@@ -42,17 +43,22 @@
 		display: block;
 		border-radius: var(--radius-1);
 	}
-	.strip :global(.strip-link:hover [data-ui='slot']) {
+	.strip :global(.strip-link:hover [data-ui='slot']),
+	.more:hover {
 		border-color: var(--accent);
 	}
 	.more {
-		min-width: var(--size-icon-list);
+		display: grid;
+		place-items: center;
+		width: var(--size-icon-list);
 		height: var(--size-icon-list);
-		padding: 0 var(--inset-cell);
+		min-height: 0;
+		padding: 0;
 		border: var(--marker-width) solid var(--slot-edge);
 		border-radius: var(--radius-1);
 		background: var(--surface-slot);
 		color: var(--accent);
-		font-size: var(--type-meta);
+		font-size: var(--type-0);
+		line-height: var(--leading-meta);
 	}
 </style>

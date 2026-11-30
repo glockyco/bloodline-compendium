@@ -280,7 +280,7 @@ export function itemPreview(item: ItemPage, shared: ReadonlySet<string> = new Se
 		name: item.name,
 		icon: item.icon,
 		description: item.description,
-		facts: item.facts,
+		facts: item.facts.filter((fact) => fact.stat !== 'value'),
 		projectileGroups: item.projectileGroups,
 		onHitEffects: item.onHitEffects,
 		route:

@@ -227,12 +227,6 @@
 	.results dd {
 		align-self: baseline;
 	}
-	.results :global(.hinted) {
-		position: static;
-	}
-	.results :global(.hint) {
-		max-width: min(100%, var(--size-tooltip));
-	}
 	dd {
 		font-size: var(--type-1);
 		font-weight: var(--weight-strong);

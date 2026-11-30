@@ -33,7 +33,7 @@
 count it. A name is its text, so only an entity shown with other text carries its name. -->
 {#if href}<a
 		{href}
-		class={[className, shownIcon && 'with-icon']}
+		class={[className, shownIcon && 'with-icon', !children && 'name-link']}
 		data-game
 		data-name={children ? entity.name : undefined}
 		data-preview={!previewKinds.has(entity.kind) || !(entity.slug ?? entity.host?.slug)
@@ -49,6 +49,10 @@ count it. A name is its text, so only an entity shown with other text carries it
 	>{/if}
 
 <style>
+	/* A name in a grid or a column of rows links only across its content. */
+	.name-link {
+		width: fit-content;
+	}
 	/* The icon and name are one target, and only the name wraps. The underline marks the link as it does without
 	   an icon, so every entity link looks the same. */
 	.with-icon {

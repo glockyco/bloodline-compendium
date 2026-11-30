@@ -6,7 +6,7 @@ import type {
 	ItemPage
 } from '../site-data.js';
 
-/** What an item link's preview shows: the item's tooltip. */
+/** An item's tooltip and where to get it. The sell price is shown on the item page instead. */
 export interface ItemPreview {
 	kind: 'item';
 	versionId: string | null;

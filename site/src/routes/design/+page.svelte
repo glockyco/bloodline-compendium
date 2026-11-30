@@ -14,6 +14,7 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import IconTile from '#lib/ui/IconTile.svelte';
 	import Section from '#lib/ui/Section.svelte';
+	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import { formatNumber } from '#lib/format.js';
 	let { data } = $props();
@@ -44,6 +45,15 @@
 		{ name: 'No Icon', meta: '42 skills', icon: null },
 		{ name: 'Supercalifragilisticexpialidociousness', meta: '7 skills', icon: icons[2] ?? null }
 	]);
+	const stripItems = $derived(
+		Array.from({ length: 24 }, (_, index) => ({
+			kind: 'item' as const,
+			key: `fixture:strip:${index}`,
+			name: `Item ${index + 1}`,
+			slug: null,
+			icon: icons[index % icons.length] ?? null
+		}))
+	);
 	const rows = [
 		{ name: 'A merchant with an extraordinarily long name that must wrap', price: 1234567 },
 		{ name: 'Short', price: 1 }
@@ -113,6 +123,13 @@
 					<IconTile href="#tiles" icon={tile.icon} name={tile.name} meta={tile.meta} />
 				</li>{/each}
 		</ul>
+	</Section>
+
+	<Section id="strips" title="Item Strips">
+		<CardGrid rows={1} columns={4} label="Item strip fixtures">
+			<Card><ItemStrip items={stripItems} label="Test items" /></Card>
+			<Card><ItemStrip items={stripItems} shown={24} label="More test items" /></Card>
+		</CardGrid>
 	</Section>
 
 	<Section

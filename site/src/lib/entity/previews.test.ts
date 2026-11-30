@@ -84,8 +84,10 @@ it("publishes plain names and each version's own tooltip in one preview", () => 
 	const result = itemPreview({ ...base, versions: [second] });
 	expect(result.name).toBe(base.name);
 	expect(result.versionId).toBe('bladea');
+	const facts = base.facts.filter(({ stat }) => stat !== 'value');
+	expect(result.facts).toEqual(facts);
 	expect(result.versions).toMatchObject([
-		{ versionId: 'bladeb', name: base.name, icon: 'second-icon', versions: [] }
+		{ versionId: 'bladeb', name: base.name, icon: 'second-icon', versions: [], facts }
 	]);
 });
 
