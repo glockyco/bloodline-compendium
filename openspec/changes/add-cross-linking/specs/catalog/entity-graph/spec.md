@@ -45,7 +45,11 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 
 #### Scenario: A place page
 - **WHEN** place pages are published
-- **THEN** one page per place shows a section per kind of thing in it, such as people, creatures, resources and containers, each thing as one card with what it does there and the items it gives, then the items on the ground, the skills and spellsongs learned there and the calendar events that can happen there, and a finder narrows the cards to the things that give a chosen item
+- **THEN** one page per place opens with its scene in a band under the title, cut to at most 288 px high, where the catalog has one, then shows a section per kind of thing in it, such as people, creatures, resources and containers, each thing as one card with what it does there and the items it gives, then the items on the ground, the skills and spellsongs learned there and the calendar events that can happen there, and a finder narrows the cards to the things that give a chosen item
+
+#### Scenario: A place preview
+- **WHEN** a reader hovers a link to Drakthul Fjord
+- **THEN** the preview shows the name, the fjord's scene across the card under it and the counts of what is there, such as "24 creatures". A place without a scene, or a link that already shows the scene such as a place card, shows the name and the counts alone.
 
 #### Scenario: Calendar events at a place
 - **WHEN** a place is an area the calendar names

@@ -62,7 +62,7 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	);
 });
 
-test('home links its resource sample and omits a shelf of unpictured places', async ({ page }) => {
+test('home links its resource sample and shows only places with a scene', async ({ page }) => {
 	await page.goto('/');
 	const resources = page.getByRole('region', { name: 'Resources' });
 	await expect(resources.getByRole('link', { name: 'All 1 Resources' })).toHaveAttribute(
@@ -77,5 +77,7 @@ test('home links its resource sample and omits a shelf of unpictured places', as
 		'Browse Items',
 		'Browse Skills'
 	]);
-	await expect(page.getByRole('region', { name: 'Places' })).toHaveCount(0);
+	const places = page.getByRole('region', { name: 'Places' });
+	await expect(places.getByRole('link', { name: 'Glass Reach', exact: true })).toBeVisible();
+	await expect(places.getByRole('link', { name: 'Ashford', exact: true })).toHaveCount(0);
 });

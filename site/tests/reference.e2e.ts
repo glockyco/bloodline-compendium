@@ -953,3 +953,29 @@ test('a place revealed under a stationary pointer does not open a preview', asyn
 	await page.clock.runFor(200);
 	await expect(preview).toContainText('Glass Reach');
 });
+
+test('a place with a scene shows it on its page and in the preview of its links', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/places/glass-reach/');
+	const scene = page.locator('.place .scene img');
+	await expect(scene).toHaveAttribute('src', '/renders/places/glass-reach.webp');
+	// The scene stands between the title and the overview, in a band that keeps the overview on the first screen.
+	expect((await scene.boundingBox())!.height).toBeLessThanOrEqual(288);
+	await page.goto('/places/ashford/');
+	await expect(page.locator('.place .scene')).toHaveCount(0);
+
+	await page.goto('/places/');
+	await page.getByRole('link', { name: 'Glass Reach', exact: true }).hover();
+	const preview = page.locator('#entity-preview');
+	await expect(preview.locator('img[src="/renders/places/glass-reach.webp"]')).toBeVisible();
+	await page.mouse.move(0, 0);
+	await page.getByRole('link', { name: 'Ashford', exact: true }).hover();
+	await expect(preview).toContainText('Ashford');
+	await expect(preview.locator('img')).toHaveCount(0);
+
+	// A place card already shows the scene, so its preview shows only what is there.
+	await page.goto('/');
+	await page.getByRole('region', { name: 'Places' }).getByRole('link', { name: 'Glass Reach' }).hover();
+	await expect(preview).toContainText('Glass Reach');
+	await expect(preview.locator('img')).toHaveCount(0);
+});

@@ -23,6 +23,7 @@
 	import PlaceCreatureCards from './PlaceCreatureCards.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 	import { page } from '$app/state';
+	import SceneImage from './SceneImage.svelte';
 	import type { EntityKindDefinition, PlacePage } from '#lib/site-data.js';
 	/**
 	 * A place's page: who and what is there, each as one card that says what it does and shows the items it gives,
@@ -137,6 +138,7 @@
 	const description = $derived(
 		`${place.name} in The Bloodline: who and what is there, and the items each sells, drops or gives.`
 	);
+	const pictured = $derived(page.data.sceneSlugs?.places.includes(place.slug) ?? false);
 </script>
 
 <EntityPage
@@ -154,6 +156,7 @@
 		</div>
 	</header>
 	<div class="place" data-pagefind-ignore="all">
+		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
 		{#if tiles.length}<CardGrid rows={1} columns={4} small label="What is in {place.name}">
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}"
 						><span class="tile">
@@ -259,6 +262,17 @@
 	.place {
 		display: grid;
 		gap: var(--gap-section);
+	}
+	/* The place's scene opens the page in the frame its card gives it, cut to a band so the overview stays on the
+	   first screen. */
+	.scene {
+		overflow: hidden;
+		border: var(--border-width) solid var(--border);
+		border-radius: var(--radius-2);
+		background: var(--surface-panel);
+	}
+	.scene :global(img) {
+		max-height: var(--size-render);
 	}
 	.tile {
 		display: flex;

@@ -14,6 +14,7 @@
 	 * reads it, and `TooltipPresenter` shows it in its kind's tooltip.
 	 */
 	let preview = $state<Preview | null>(null);
+	let pictured = $state(false);
 	let failed = $state(false);
 	let panel = $state<HTMLElement | undefined>();
 	// A phone docks at the edge away from the link, so it never covers what the reader tapped.
@@ -41,6 +42,7 @@
 		if (anchor !== link || !link.isConnected) return;
 		failed = !loaded;
 		preview = loaded;
+		pictured = link.hasAttribute('data-pictured');
 	}
 	function close() {
 		clearTimeout(intent);
@@ -170,7 +172,7 @@
 		popover="manual"
 		bind:this={panel}
 	>
-		{#if preview}<TooltipPresenter {preview} />{:else}<p>The details could not be loaded.</p>{/if}
+		{#if preview}<TooltipPresenter {preview} {pictured} />{:else}<p>The details could not be loaded.</p>{/if}
 	</div>{/if}
 
 <style>

@@ -6,9 +6,13 @@
 	import DisciplineTooltip from '../skills/DisciplineTooltip.svelte';
 	import SummaryTooltip from './SummaryTooltip.svelte';
 	import CreaturePreview from '#lib/creatures/CreaturePreview.svelte';
+	import PlacePreview from '#lib/places/PlacePreview.svelte';
 	import type { Preview } from './previews.js';
-	/** Shows a preview in its kind's tooltip, as Afallon's presenter picks a tooltip per kind. */
-	let { preview }: { preview: Preview } = $props();
+	/**
+	 * Shows a preview in its kind's tooltip, as Afallon's presenter picks a tooltip per kind. A preview of a link that
+	 * shows the entity's picture leaves the picture out.
+	 */
+	let { preview, pictured = false }: { preview: Preview; pictured?: boolean } = $props();
 </script>
 
 {#if preview.kind === 'item'}<ItemTooltip item={preview} heading="p" />
@@ -20,6 +24,7 @@
 	{#if preview.route}<p class="route">{preview.route}</p>{/if}
 {:else if preview.kind === 'discipline'}<DisciplineTooltip discipline={preview} />
 {:else if preview.kind === 'creature'}<CreaturePreview {preview} />
+{:else if preview.kind === 'place'}<PlacePreview {preview} {pictured} />
 {:else}<SummaryTooltip {preview} />{/if}
 
 <style>

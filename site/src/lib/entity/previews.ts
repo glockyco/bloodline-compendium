@@ -65,7 +65,7 @@ export interface DisciplinePreview {
 }
 
 /**
- * The facts a resource, profession, mechanic or place preview shows as lines under its name.
+ * The facts a resource, profession or mechanic preview shows as lines under its name.
  */
 export interface SummaryPreview<Kind extends SummaryKind = SummaryKind> {
 	kind: Kind;
@@ -81,7 +81,15 @@ export interface CreaturePreview {
 	lines: string[];
 }
 
-type SummaryKind = 'resource' | 'profession' | 'mechanic' | 'place';
+type SummaryKind = 'resource' | 'profession' | 'mechanic';
+
+/** A place's preview: what a visitor finds there, and the slug of its scene where the catalog has one. */
+export interface PlacePreview {
+	kind: 'place';
+	name: string;
+	lines: string[];
+	scene: string | null;
+}
 
 /**
  * The previews of a hosted kind's entries on one host page, keyed by their anchor, which a link's fragment picks.
@@ -106,7 +114,7 @@ export type Preview =
 	| SummaryPreview<'profession'>
 	| SummaryPreview<'mechanic'>
 	| CreaturePreview
-	| SummaryPreview<'place'>;
+	| PlacePreview;
 
 /** A preview resource: one entity's preview, or the previews of a hosted kind's entries on one page. */
 export type PreviewResource =

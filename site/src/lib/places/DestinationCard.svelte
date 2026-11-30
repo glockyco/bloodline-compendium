@@ -14,7 +14,7 @@
 	} = $props();
 </script>
 
-<EntityLink {entity} class="destination-card">
+<EntityLink {entity} class="destination-card" pictured>
 	<span class="scene">
 		<SceneImage kind={scene} slug={scene === 'events' ? entity.fragment : entity.slug} />
 	</span>
@@ -24,6 +24,7 @@
 </EntityLink>
 
 <style>
+	/* The name reads as every entity link does, underlined in the link colour, on a card that frames its scene. */
 	:global(.destination-card) {
 		display: flex;
 		flex-direction: column;
@@ -49,6 +50,8 @@
 	}
 	.name {
 		line-height: var(--leading-data);
+		text-decoration: underline;
+		text-underline-offset: var(--underline-offset);
 		text-wrap: balance;
 	}
 	@media (width < 40rem) {

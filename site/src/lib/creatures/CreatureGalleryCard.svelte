@@ -30,6 +30,8 @@
 </EntityLink>
 
 <style>
+	/* The name alone reads as every entity link does, underlined in the link colour, so the figures beside it are not
+	   underlined with it. */
 	:global(.creature-gallery-card) {
 		display: grid;
 		grid-template-rows: auto auto 1fr;
@@ -73,6 +75,8 @@
 		overflow-wrap: anywhere;
 		font-size: var(--type-1);
 		line-height: var(--leading-data);
+		text-decoration: underline;
+		text-underline-offset: var(--underline-offset);
 	}
 	.facts {
 		display: grid;

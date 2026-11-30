@@ -7,6 +7,7 @@ import {
 	readPlace,
 	readPlaces,
 	readProfessions,
+	readSceneSlugs,
 	readResources,
 	readSharedMerchantNames,
 	readSkill,
@@ -19,7 +20,8 @@ import { fightLines } from '../creatures/fight.js';
 import { firstPortrait } from '../creatures/portrait.js';
 import { entries as itemEntries } from '../../routes/items/[slug]/+page.server.js';
 import { firstRoute, giverPhrase } from '../items/acquisition.js';
-import { placeSections, sourceHeadings, withDefiniteArticle } from '../labels.js';
+import { sourceHeadings, withDefiniteArticle } from '../labels.js';
+import { placeCounts } from '../places/counts.js';
 import { rankCosts } from '../rules/progression.js';
 import { disciplineContents, skillStatus } from '../skills/describe.js';
 import type {
@@ -28,6 +30,7 @@ import type {
 	HostedPreviews,
 	ItemPreview,
 	PassivePreview,
+	PlacePreview,
 	Preview,
 	PreviewResource,
 	SkillPreview,
@@ -216,30 +219,18 @@ export const previewSources: {
 		async slugs() {
 			return (await readPlaces()).places.map((place) => place.slug);
 		},
-		async build(slug): Promise<SummaryPreview<'place'>> {
-			const place = await readPlace(slug);
-			// What a visitor finds there, counted as the page's sections and overview tiles count it.
-			const things = new Set(
-				place.groups.flatMap((group) =>
-					group.things.map(
-						(thing) => `${thing.entity.kind}:${thing.entity.key ?? thing.entity.name}`
-					)
-				)
-			);
+		async build(slug): Promise<PlacePreview> {
+			const [place, scenes] = await Promise.all([readPlace(slug), readSceneSlugs('places')]);
+			const { sections, lessons } = placeCounts(place);
 			return {
 				kind: 'place',
 				name: place.name,
-				icon: null,
+				scene: scenes.includes(slug) ? slug : null,
 				lines: [
-					...placeSections.flatMap((section) => {
-						const count = [...things].filter((key) =>
-							section.kinds.some((kind) => key.startsWith(kind + ':'))
-						).length;
-						return count ? [plural(count, section.noun[0], section.noun[1])] : [];
-					}),
-					...(place.lessons.length
-						? [plural(place.lessons.length, 'skill to learn', 'skills to learn')]
-						: [])
+					...sections
+						.filter(({ count }) => count)
+						.map(({ count, noun }) => plural(count, noun[0], noun[1])),
+					...(lessons ? [plural(lessons, 'skill to learn', 'skills to learn')] : [])
 				]
 			};
 		}

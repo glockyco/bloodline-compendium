@@ -103,11 +103,10 @@ export function readCreatureSourceReferences(
 	return readCreatureReferences(slugs, true);
 }
 
+/** The places or events that have a scene, which the assets step copies from beside the site data, fixtures too. */
 export async function readSceneSlugs(kind: 'places' | 'events') {
-	const data = process.env.BLOODLINE_SITE_DATA;
-	if (!data) return [];
 	try {
-		return (await readdir(resolve(data, `../renders/${kind}`), { withFileTypes: true }))
+		return (await readdir(resolve(directory, `../renders/${kind}`), { withFileTypes: true }))
 			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))
 			.map((entry) => entry.name.slice(0, -5));
 	} catch (error) {

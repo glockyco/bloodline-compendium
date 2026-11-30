@@ -8,12 +8,15 @@
 		entity,
 		class: className,
 		icon = false,
+		pictured = false,
 		children
 	}: {
 		entity: EntityReference;
 		class?: string;
 		/** Shows the entity's icon before its name, inside the same link, because players recognize items by it. */
 		icon?: boolean;
+		/** Whether the link shows the entity's own picture, so its preview leaves the picture out. */
+		pictured?: boolean;
 		children?: Snippet;
 	} = $props();
 	const href = $derived(entityPath(entity, page.data.kinds));
@@ -36,6 +39,7 @@ count it. A name is its text, so only an entity shown with other text carries it
 		class={[className, shownIcon && 'with-icon', !children && 'name-link']}
 		data-game
 		data-name={children ? entity.name : undefined}
+		data-pictured={pictured || undefined}
 		data-preview={!previewKinds.has(entity.kind) || !(entity.slug ?? entity.host?.slug)
 			? undefined
 			: entity.host

@@ -56,7 +56,9 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-card)), 1fr));
 		gap: 0 var(--gap-block);
-		margin: 0;
+		/* Each card keeps the gap under itself, because the rows it shares with its line leave no room for a row gap.
+		   The grid takes the last line's gap back, so what follows sits at its own gap. */
+		margin: 0 0 calc(-1 * var(--gap-block));
 		padding: 0;
 		list-style: none;
 	}

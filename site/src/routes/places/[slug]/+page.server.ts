@@ -1,4 +1,10 @@
-import { readCreatureReferences, readIndex, readPlace, readPlaces } from '#lib/server/data.js';
+import {
+	readCreatureReferences,
+	readIndex,
+	readPlace,
+	readPlaces,
+	readSceneSlugs
+} from '#lib/server/data.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 
 export const { entries, load } = entityRoute({
@@ -7,7 +13,11 @@ export const { entries, load } = entityRoute({
 	slugs: (index) => index.places.map((place) => place.slug),
 	// The item categories name the breakdown's kinds in the plural the item list uses, such as Weapons.
 	load: async (slug) => {
-		const [place, index] = await Promise.all([readPlace(slug), readIndex()]);
+		const [place, index, scenes] = await Promise.all([
+			readPlace(slug),
+			readIndex(),
+			readSceneSlugs('places')
+		]);
 		const creatures = new Set<string>();
 		for (const group of place.groups)
 			for (const { entity } of group.things)
@@ -15,7 +25,8 @@ export const { entries, load } = entityRoute({
 		return {
 			place,
 			categories: index.categories.map(({ slug, plural }) => ({ slug, plural })),
-			creatureReferences: await readCreatureReferences(creatures)
+			creatureReferences: await readCreatureReferences(creatures),
+			sceneSlugs: { places: scenes.filter((scene) => scene === slug), events: [] }
 		};
 	}
 });

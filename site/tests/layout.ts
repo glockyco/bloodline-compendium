@@ -144,15 +144,18 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 				problems.push(`${describe(link)} reaches past its text`);
 		}
 		// Every entity name looks one way: a link is underlined in the link colour, with or without its icon, and a
-		// name without a page never takes the link colour, so a reader can tell which names lead somewhere.
+		// name without a page never takes the link colour, so a reader can tell which names lead somewhere. A card
+		// that holds more than its name may underline the name alone.
 		const sample = document.body.appendChild(document.createElement('a'));
 		sample.href = '/';
 		const linkColour = getComputedStyle(sample).color;
 		sample.remove();
 		for (const link of document.querySelectorAll('main a[data-preview]')) {
 			if (!visible(link)) continue;
-			const style = getComputedStyle(link);
-			if (style.color !== linkColour || !style.textDecorationLine.includes('underline'))
+			const underlined = [link, ...link.querySelectorAll('*')].find((element) =>
+				getComputedStyle(element).textDecorationLine.includes('underline')
+			);
+			if (!underlined || getComputedStyle(underlined).color !== linkColour)
 				problems.push(`${describe(link)} is not underlined in the link colour`);
 		}
 		for (const name of document.querySelectorAll('main span[data-kind]')) {
