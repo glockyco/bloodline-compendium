@@ -81,3 +81,53 @@ test('home links its resource sample and shows only places with a scene', async 
 	await expect(places.getByRole('link', { name: 'Glass Reach', exact: true })).toBeVisible();
 	await expect(places.getByRole('link', { name: 'Ashford', exact: true })).toHaveCount(0);
 });
+
+test('lists places by what is there and reopens the chosen gallery without its table', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/places/');
+	const results = page.locator('#results');
+	await expect(results.getByRole('columnheader')).toHaveText([
+		/Place/,
+		/People/,
+		/Creatures/,
+		/Resources/,
+		/Containers/
+	]);
+	const glass = results.getByRole('row', { name: /Glass Reach/ });
+	await expect(glass.getByRole('cell')).toHaveText(['Glass Reach', '', '1', '', ''], {
+		useInnerText: true
+	});
+
+	const filters = page.getByRole('complementary', { name: 'Place filters' });
+	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).check();
+	await expect(results.getByRole('link', { name: 'Ashford', exact: true })).toBeVisible();
+	await expect(results.getByRole('link', { name: 'Glass Reach', exact: true })).toHaveCount(0);
+	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).uncheck();
+
+	await page
+		.getByRole('group', { name: 'Place view' })
+		.getByRole('button', { name: 'Gallery' })
+		.click();
+	await expect(results.getByRole('link', { name: /Glass Reach/ })).toContainText('1 creature');
+
+	// The table never shows while the page loads again, and the choice belongs to this list alone.
+	await page.addInitScript(() =>
+		document.addEventListener('DOMContentLoaded', () => {
+			const list = document.querySelector('[data-list-results]')!;
+			(window as unknown as { tableShown: boolean }).tableShown =
+				getComputedStyle(list).visibility === 'visible' && list.querySelector('table') !== null;
+		})
+	);
+	await page.reload();
+	await expect(results.getByRole('link', { name: /Glass Reach/ })).toContainText('1 creature');
+	await expect(results.getByRole('table')).toHaveCount(0);
+	expect(await page.evaluate(() => (window as unknown as { tableShown: boolean }).tableShown)).toBe(
+		false
+	);
+	await page.goto('/creatures/');
+	await expect(
+		page.getByRole('group', { name: 'Creature view' }).getByRole('button', { name: 'Table' })
+	).toHaveAttribute('aria-pressed', 'true');
+});

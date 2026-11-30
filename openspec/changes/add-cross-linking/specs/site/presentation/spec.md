@@ -46,6 +46,20 @@ The Creatures index SHALL put its summary below the title and its Table and Gall
 - **WHEN** a reader filters the Table by Goblin and levels 2 to 5, then switches to Gallery
 - **THEN** the same creatures stay in the results, including Goblin Looter, labelled by its level floor rather than the filter range.
 
+### Requirement: A remembered list view
+A list with a Table and Gallery switch SHALL open in the view last chosen on that list in the same browser, and SHALL NOT show the other view first while the page loads.
+
+#### Scenario: Returning to a gallery
+- **WHEN** a reader chooses Gallery on the Places list and opens the list again later
+- **THEN** the gallery shows and the table never appears, while the Creatures list still opens in its table
+
+### Requirement: Place list views
+The Places index SHALL put its summary below the title and its Table and Gallery switch in the title row, and both views SHALL share name, What Is There and sort state. The table SHALL show a column for People, Creatures, Resources and Containers, each counting the things of that section as the place page does, with an empty cell for none. What Is There SHALL filter by every section of a place page, skills to learn and events. A gallery card SHALL show the place's scene, its name and the counts the table shows, each kept on one line.
+
+#### Scenario: Finding a place with a fishing spot
+- **WHEN** a reader ticks Fishing under What Is There and switches to Gallery
+- **THEN** only places with a fishing spot remain, each card showing its scene and counts such as "1 person" and "24 creatures"
+
 ### Requirement: World samples on Home
 Home SHALL link each Creatures, Places and Resources sample to its full list. Pictured, placed creatures span level bands and illustrated resources span gathering categories. Pictured places span area types without repeating a place through its sub-areas. World samples SHALL span at most two rows at full page width.
 

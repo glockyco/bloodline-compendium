@@ -11,6 +11,10 @@
 * {
 	box-sizing: border-box;
 }
+/* Set by the page shell for a list whose saved view is its gallery, until `ViewSwitch.svelte` has shown it. */
+html[data-gallery-pending] [data-list-results] {
+	visibility: hidden;
+}
 body {
 	display: flex;
 	flex-direction: column;

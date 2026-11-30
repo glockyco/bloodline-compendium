@@ -4,6 +4,12 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			// A list whose saved view is its gallery stays hidden until the gallery stands, so its table never shows
+			// first. `ViewSwitch.svelte` keeps the view per list by the first segment of its address.
+			if (localStorage.getItem('list-view:' + location.pathname.split('/')[1]) === 'gallery')
+				document.documentElement.dataset.galleryPending = '';
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

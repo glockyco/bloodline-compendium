@@ -6,11 +6,14 @@
 	let {
 		entity,
 		name = entity.name,
-		scene = 'places'
+		scene = 'places',
+		facts
 	}: {
 		entity: EntityReference;
 		name?: string;
 		scene?: 'places' | 'events';
+		/** Short facts of what is there, under the name, each kept on one line. */
+		facts?: string[];
 	} = $props();
 </script>
 
@@ -20,11 +23,15 @@
 	</span>
 	<span class="caption">
 		<span class="name">{name}</span>
+		{#if facts?.length}<span class="facts"
+				>{#each facts as fact (fact)}<span>{fact}</span>{/each}</span
+			>{/if}
 	</span>
 </EntityLink>
 
 <style>
-	/* The name reads as every entity link does, underlined in the link colour, on a card that frames its scene. */
+	/* The name alone reads as every entity link does, underlined in the link colour, on a card that frames its scene,
+	   so the facts under it are not underlined with it. */
 	:global(.destination-card) {
 		display: flex;
 		flex-direction: column;
@@ -46,18 +53,35 @@
 	.caption {
 		display: grid;
 		align-content: start;
+		gap: var(--gap-line);
 		padding: var(--inset);
 	}
 	.name {
 		line-height: var(--leading-data);
 		text-decoration: underline;
 		text-underline-offset: var(--underline-offset);
-		text-wrap: balance;
+		text-wrap: pretty;
+	}
+	/* The facts wrap whole and without separators, so no line ends or starts on a dot. */
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--gap-block);
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+		line-height: var(--leading-meta);
+	}
+	.facts span {
+		white-space: nowrap;
 	}
 	@media (width < 40rem) {
+		/* A name alone keeps room for two lines, so names in a row of cards end level. Facts under it end the card
+		   instead. */
 		.name {
-			min-block-size: calc(2 * var(--type-1) * var(--leading-data));
 			overflow-wrap: anywhere;
+		}
+		.name:only-child {
+			min-block-size: calc(2 * var(--type-1) * var(--leading-data));
 		}
 	}
 </style>

@@ -297,7 +297,7 @@
 		</div>
 		<div class="bar">
 			<p role="status" aria-live="polite">
-				{#if rangeFacet && !activeCount && items.length === all.length}
+				{#if !activeCount && items.length === all.length}
 					{count(all.length)}
 				{:else}
 					<strong>{formatNumber(items.length)}</strong> of {count(all.length)}

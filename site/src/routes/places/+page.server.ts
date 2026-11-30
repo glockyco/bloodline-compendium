@@ -1,5 +1,21 @@
-import { readPlaces } from '#lib/server/data.js';
+import { placeCounts } from '#lib/places/counts.js';
+import { readPlace, readPlaces, readSceneSlugs } from '#lib/server/data.js';
 
 export async function load() {
-	return { index: await readPlaces() };
+	const [index, scenes] = await Promise.all([readPlaces(), readSceneSlugs('places')]);
+	const places = await Promise.all(
+		index.places.map(async ({ key, name, slug }) => {
+			const place = await readPlace(slug);
+			const { sections, lessons } = placeCounts(place);
+			return {
+				key,
+				name,
+				slug,
+				counts: Object.fromEntries(sections.map(({ id, count }) => [id, count])),
+				lessons,
+				events: place.events.length
+			};
+		})
+	);
+	return { places, sceneSlugs: { places: scenes, events: [] as string[] } };
 }

@@ -7,6 +7,7 @@
 	import EntityList from '#lib/list/EntityList.svelte';
 	import type { FixedDisplay, ListModel, ListRow } from '#lib/list/state.js';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import ViewSwitch from '#lib/list/ViewSwitch.svelte';
 
 	let { data } = $props();
 	let gallery = $state(false);
@@ -88,10 +89,7 @@
 
 <header class="creature-index-header">
 	<h1>Creatures</h1>
-	<div class="view-switch" role="group" aria-label="Creature view">
-		<button type="button" aria-pressed={!gallery} onclick={() => (gallery = false)}>Table</button>
-		<button type="button" aria-pressed={gallery} onclick={() => (gallery = true)}>Gallery</button>
-	</div>
+	<ViewSwitch bind:gallery label="Creature view" />
 	<p class="muted">
 		{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
 				data.placeCount,
@@ -101,7 +99,7 @@
 	</p>
 </header>
 
-<div class="bestiary-results">
+<div class="bestiary-results" data-list-results>
 	<EntityList
 		{rows}
 		{model}
@@ -150,25 +148,6 @@
 		grid-column: 1 / -1;
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
-	}
-	.view-switch {
-		display: inline-flex;
-		gap: var(--gap-line);
-		padding: var(--inset-line);
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-1);
-		background: var(--surface-panel);
-	}
-	.view-switch button {
-		min-height: var(--size-control-compact);
-		padding-inline: var(--inset-cell);
-		border-color: transparent;
-		background: transparent;
-	}
-	.view-switch button[aria-pressed='true'] {
-		border-color: var(--border-control);
-		background: var(--surface-hover);
-		color: var(--accent);
 	}
 	.gallery {
 		display: grid;
