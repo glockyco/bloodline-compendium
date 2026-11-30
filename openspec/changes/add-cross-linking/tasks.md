@@ -41,7 +41,9 @@
 - [ ] 4.5 Read the transitions between levels and list each place's connected places
 - [ ] 4.6 Extract actor positions and compare a map figure for place pages
 - [ ] 4.7 Rebalance the overview tiles of place pages at widths where fewer columns fit than `balancedColumns` chose, where five tiles now wrap to two, two and one, and verify with a rendered five-tile case in `site/tests/presentation.e2e.ts`
-- [ ] 4.8 Compare and build the place's picture in the previews of place links and at the top of place pages, and of world map events where they have previews and pages. Today only place cards show it
+- [ ] 4.8 Compare and build the place's picture in the previews of place links and at the top of place pages, in `artifacts/design/process/trial/132-place-pictures.md`, whose options run under `?card=top` or `side` and `?scene=banner` or `beside`, and the same for world map events where they have previews and pages. Today only place cards show it
+- [ ] 4.9 Read whether the game gives a place a level band, a type such as camp or city, a discovery reward or a description, and add to place pages what it does, as comparable place pages show them beside the picture
+- [ ] 4.10 Compare a gallery for the Places list with each place's scene, as the creature list shows its portraits, against today's table
 
 ## 5. Effects
 
