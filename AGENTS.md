@@ -32,3 +32,4 @@
 - Requirements live in `openspec/specs/`, planned work in `openspec/changes/`. A change's `design.md` records why it chose its approach.
 - Write each fact once, at its producer or in the file a reader opens when it matters, and link to it from elsewhere.
 - Before a session ends, write each finding, decision and piece of open work to its home, because session history is not a record: open work to the change's `tasks.md`, decisions to its specs or `design.md`, and the homes its `design.md` lists under "Where findings live".
+- In commit messages, code comments and replies, name a decision or open work by what it is, such as "the creature hero" or "the places list", and never by its comparison or task number, because those numbers mean nothing to a reader outside the trial files and `tasks.md`.
