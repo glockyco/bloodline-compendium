@@ -4,7 +4,8 @@
 # Set BLOODLINE_SITE_DATA to the regenerated catalog's site directory for the full sweep.
 # Pass `staff` to limit the sweep to staff cases and the related proficiency comparison.
 # Use issues/known-issues.json to recheck cases this script does not cover. Run skill-ranks.sh for the spell damage
-# passives. Use quoted-prices.sh for the waitresses' quotes and charges, then check the items received separately.
+# passives and devastation-arrow.sh for Devastation Arrow on a new save each. Use quoted-prices.sh for the waitresses'
+# quotes and charges, then check the items received separately.
 set -euo pipefail
 lab() { bun "$(dirname "$0")/../lab.mjs" "$@"; }
 if [[ "${1:-all}" != "staff" ]]; then

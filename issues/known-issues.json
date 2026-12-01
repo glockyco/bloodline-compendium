@@ -672,6 +672,38 @@
       "reportUrl": null
     },
     {
+      "id": "devastation-arrow-slows-instead-of-terror",
+      "title": "Devastation Arrow Slows Enemies Instead of Making Them Flee",
+      "effect": "Devastation Arrow's description says it makes nearby enemies flee in terror, but its arrow only damages and slows the enemy it hits. No enemy flees.",
+      "notes": {
+        "/Game/UltimateSkillSystem/SkillSystemSkill/Skill_DevistationArrow.Skill_DevistationArrow_C": {
+          "effect": "The arrow only damages and slows the enemy it hits. No enemy flees in terror."
+        }
+      },
+      "workaround": "To make enemies flee, cast [Mortal Fear](skill:mortal-fear).",
+      "steps": [
+        {
+          "action": "Equip a bow and cast Devastation Arrow at a Hill Troll.",
+          "result": "The arrow deals 350 damage and slows the troll."
+        },
+        {
+          "action": "Watch the troll while it is slowed.",
+          "result": "It does not flee."
+        }
+      ],
+      "expected": "The arrow makes the enemies near the one it hits flee in terror, as the description says.",
+      "observed": "A Hill Troll hit by the arrow lost 350 Health and had Slow as its only status effect, and its behaviour was Defend, not Flee. The game called Apply Slow Debuff and none of Apply Terror Debuff, Begin Terror and Radial Terror Effect. An earlier cast at a two-handed goblin also applied only Slow. Mortal Fear switched another Hill Troll to Flee in the same session.",
+      "cause": "The skill spawns its arrow without giving it a debuff, so the arrow applies its default Debuff Info, which is Slow. Neither the skill nor its arrow calls the status effect manager's Terror functions.",
+      "citations": [
+        "/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/DevistationArrow_Projectile:Effect on Enemy Upon Impact",
+        "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:Apply Projectile Debuff",
+        "/Game/AIBehaviorToolkit/Blueprints/EnemyStatusEffectManager:Apply Debuff to Enemy"
+      ],
+      "builds": [24464547],
+      "report": "notReported",
+      "reportUrl": null
+    },
+    {
       "id": "sellers-name-another-price",
       "title": "Some Sellers Take a Different Price than They Name",
       "effect": "Mysha Bullock, Heidi Blanchard and Silent Wyn name one price and take another.",
