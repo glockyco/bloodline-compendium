@@ -90,6 +90,114 @@ public sealed class CreatureFightTests
         Assert.Equal(new CreatureNotice(7500, true), variant.Behaviour.Notice);
     }
 
+    [Theory]
+    [InlineData("AttackRangedBehaviorConfig", "Friendly", 1500, true)]
+    [InlineData("IdleBehaviorConfig", "Player", 300, true)]
+    [InlineData("IdleBehaviorConfig", "Friendly", 0, false)]
+    [InlineData("IdleBehaviorConfig", "Enemy", 10000, false)]
+    [InlineData("FleeBehaviorConfig", "Player", 500, false)]
+    public void DistanceRuleOfAnotherBehaviourThatLeadsToFleeMakesItRunAway(
+        string config,
+        string tag,
+        double distance,
+        bool flees
+    )
+    {
+        var enemy = Enemy("Archer");
+        enemy.Components!["BehaviorComponent"].Properties[config] = Parse(
+            $$"""
+            {"WithinDistanceTriggers":[
+              {"ActorTag":"{{tag}}","BehaviorTo":{"$enum":"Behavior::Flee","display":"Flee"},"Distance":{{distance}}}
+            ]}
+            """
+        );
+        Assert.Equal(flees, Read(Context([enemy]), enemy).Behaviour.Flees);
+    }
+
+    [Theory]
+    [InlineData(true, 1, true)]
+    [InlineData(true, 0, false)]
+    [InlineData(false, 1, false)]
+    public void CloseRangeFleeNeedsTheClassesOwnCloseRangeAttack(
+        bool hasCloseRange,
+        double chance,
+        bool flees
+    )
+    {
+        var archer = Enemy("Bandit_Longbowman");
+        var enemy = archer with
+        {
+            Components = new Dictionary<string, ComponentRecord>(archer.Components!)
+            {
+                ["EnemySpecialAttackManager"] = new(
+                    Directory
+                        + "BehaviorTree/EnemySpecialAttackManager.EnemySpecialAttackManager_C",
+                    Parse(
+                        $$"""{"Has Close Range Attack?":{{(hasCloseRange ? "true" : "false")}},"Chance of Triggering Close Range Attack":{{chance}}}"""
+                    )
+                ),
+            },
+        };
+        Assert.Equal(flees, Read(Context([enemy]), enemy).Behaviour.Flees);
+    }
+
+    [Fact]
+    public void CrossbowmanWhoseFleeIsBoundOnlyOnOverlapIsNotSettled()
+    {
+        var enemy = Enemy("UndeadCrossbowman");
+        Assert.Null(Read(Context([enemy]), enemy).Behaviour.Flees);
+    }
+
+    [Fact]
+    public void BearThatASittingBearCanStartFleeingRunsAway()
+    {
+        var enemy = Enemy("Bear");
+        Assert.True(Read(Context([enemy]), enemy).Behaviour.Flees);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void KickingObjectsNeedsTheBaseTick(bool callsParent, bool kicks)
+    {
+        var enemy = Enemy("Kicker");
+        enemy.Properties["Can Pick Up Objects?"] = true;
+        var tick = new CodeFunction(
+            Directory + "Kicker",
+            Directory + "Kicker",
+            "ReceiveTick",
+            false,
+            "222222222222",
+            CodeParseStatus.Complete,
+            [],
+            [],
+            callsParent ? [Base + ":ReceiveTick"] : [],
+            []
+        );
+        Assert.Equal(
+            kicks,
+            Read(Context([enemy], functions: [tick]), enemy).Behaviour.KicksObjects
+        );
+    }
+
+    [Theory]
+    [InlineData("BT_GenericAI", 300, true)]
+    [InlineData("BT_GenericAI", 0, false)]
+    [InlineData("BT_ShooterAI", 300, false)]
+    public void ClimbingFollowsTheTreesParkourServiceAndHeightLimitNotCanParkour(
+        string tree,
+        double heightLimit,
+        bool climbs
+    )
+    {
+        var enemy = Enemy("Climber");
+        var behaviour = enemy.Components!["BehaviorComponent"].Properties;
+        behaviour["BehaviorTree"] = Parse($$"""{"$ref":"/Game/Trees/{{tree}}.{{tree}}"}""");
+        behaviour["HeightLimit"] = heightLimit;
+        behaviour["CanParkour"] = !climbs;
+        Assert.Equal(climbs, Read(Context([enemy]), enemy).Behaviour.Climbs);
+    }
+
     [Fact]
     public void ChangedContentFunctionLeavesOutTheWholeEntryAndReportsIt()
     {
@@ -532,7 +640,8 @@ public sealed class CreatureFightTests
         IReadOnlyList<CreatureMoveEntry>? moves = null,
         IReadOnlyList<LevelRecord>? levels = null,
         string drawFingerprint = "f2aac1db9656",
-        string booterFingerprint = "17426feb6f1b"
+        string booterFingerprint = "17426feb6f1b",
+        IReadOnlyList<CodeFunction>? functions = null
     )
     {
         var tables = new TableRecord(
@@ -610,6 +719,46 @@ public sealed class CreatureFightTests
                     Function(Behaviour, "SetDefaults", "0a26f4f0989a"),
                     Function(Behaviour, "PlayAnimation", "07eecddfb061"),
                     Function(Behaviour, "DoRangedAttack", "d2f420505ff6"),
+                    Function(Behaviour, "OnDelayTrigger", "8b973cf721dd"),
+                    Function(Behaviour, "ChangeBehavior", "435071dbb340"),
+                    Function(Base, "Damage From Player Arrow", "27ed23f553dc"),
+                    Function(Base, "ReceiveTick", "82a621aae347"),
+                    Function(Base, "Check area around self for physics objects", "cae79665fdea"),
+                    Function(
+                        "/Game/BloodlinesAlpha/Weapons/Arrow",
+                        "ExecuteUbergraph_Arrow",
+                        "0684cf3f2cd9"
+                    ),
+                    Function(
+                        Directory + "BehaviorTree/Services/BTS_CheckDistance",
+                        "ExecuteUbergraph_BTS_CheckDistance",
+                        "f7ddd59db8b5"
+                    ),
+                    Function(
+                        Directory + "BehaviorTree/Services/BTS_Parkour",
+                        "ExecuteUbergraph_BTS_Parkour",
+                        "dcb404ff7d9c"
+                    ),
+                    Function(
+                        Directory + "BehaviorTree/EnemySpecialAttackManager",
+                        "ExecuteUbergraph_EnemySpecialAttackManager",
+                        "8d47ae7e146a"
+                    ),
+                    Function(
+                        Directory + "Bandit_Longbowman",
+                        "ExecuteUbergraph_Bandit_Longbowman",
+                        "8a41fd95e269"
+                    ),
+                    Function(
+                        Directory + "UndeadCrossbowman",
+                        "ExecuteUbergraph_UndeadCrossbowman",
+                        "c8e22c4501f8"
+                    ),
+                    Function(
+                        Directory + "Bear_Sitting",
+                        "ExecuteUbergraph_Bear_Sitting",
+                        "04fc24317602"
+                    ),
                     Function(
                         Directory + "BehaviorTree/Tasks/BTT_AttackTarget",
                         "ExecuteUbergraph_BTT_AttackTarget",
@@ -657,6 +806,7 @@ public sealed class CreatureFightTests
                                 : "111111111111"
                         )
                     ),
+                    .. functions ?? [],
                 ],
                 [],
                 []

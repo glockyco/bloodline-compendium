@@ -116,6 +116,74 @@ internal sealed class CreatureFightReader
             [Blueprints + "Undead_Lancer.Undead_Lancer_C"] = ("Undead_Lancer", "eda0c06acb88"),
         };
 
+    // Classes that bind a flee event to the special attack manager's close range dispatcher at BeginPlay. The
+    // crossbowman's and the arbalist's Flee event and the bowmen's and the pyromancer's Close Range Moves, which calls
+    // Begin Flee, each play a timeline whose update calls ChangeBehavior with Flee. The Stitch Snitch's Close Range
+    // Attack evades backwards and then asks its manager to flee to nearby friendlies, which seeks an ally within
+    // 15000 units or flees when there is none. The manager broadcasts only when the class's own manager has a close
+    // range attack with a chance above 0.
+    private static readonly Dictionary<string, (string Class, string Fingerprint)> FleeClasses =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [Blueprints + "BanditCrossbowman.BanditCrossbowman_C"] = (
+                "BanditCrossbowman",
+                "96b190241d54"
+            ),
+            [Blueprints + "Ironhide_Arbalist.Ironhide_Arbalist_C"] = (
+                "Ironhide_Arbalist",
+                "f8d6e2b6cff9"
+            ),
+            [Blueprints + "Bandit_Longbowman.Bandit_Longbowman_C"] = (
+                "Bandit_Longbowman",
+                "8a41fd95e269"
+            ),
+            [Blueprints + "Bandit_Shortbowman.Bandit_Shortbowman_C"] = (
+                "Bandit_Shortbowman",
+                "e8bcec23d4a9"
+            ),
+            [Blueprints + "Goblin_Bowman.Goblin_Bowman_C"] = ("Goblin_Bowman", "252a33a346f5"),
+            [Blueprints + "Bandit_Pyromancer.Bandit_Pyromancer_C"] = (
+                "Bandit_Pyromancer",
+                "0de01ba0c002"
+            ),
+            [Blueprints + "Goblin_StitchSnitch.Goblin_StitchSnitch_C"] = (
+                "Goblin_StitchSnitch",
+                "52c54b8f73e5"
+            ),
+        };
+
+    // The undead crossbowman binds its Flee event only in ReceiveActorBeginOverlap, so whether it ever runs away
+    // depends on what overlaps it in play, which the code does not settle.
+    private static readonly Dictionary<
+        string,
+        (string Class, string Fingerprint)
+    > UnsettledFleeClasses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [Blueprints + "UndeadCrossbowman.UndeadCrossbowman_C"] = (
+            "UndeadCrossbowman",
+            "c8e22c4501f8"
+        ),
+    };
+
+    // Spawned classes whose spawner can start them in Flee. A sitting bear that a ranged hit or general damage wakes
+    // sets its ranged trigger and switches the Bear it spawns to Flee instead of melee attack.
+    private static readonly Dictionary<
+        string,
+        (string Spawner, string Fingerprint)
+    > SpawnerFleeClasses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [Blueprints + "Bear.Bear_C"] = ("Bear_Sitting", "04fc24317602"),
+    };
+
+    // The behaviour trees whose root runs the parkour service. The records hold no behaviour trees, so this list
+    // comes from reading the tree assets.
+    private static readonly HashSet<string> ParkourTrees = new(StringComparer.Ordinal)
+    {
+        "BT_GenericAI",
+        "BT_MountedAI",
+        "BT_PackAnimalAI",
+    };
+
     private sealed class Rules(CreatureCode code)
     {
         public readonly bool Levels = code.Holds(
@@ -180,18 +248,42 @@ internal sealed class CreatureFightReader
         public readonly bool Notice = code.Holds(
             (Behaviour + ":CheckForDistanceTriggers", "220e6c3e04ec")
         );
+
+        // A creature runs away whenever it enters the Flee behaviour: on a property route, on a distance or delay
+        // rule of the behaviour it is in, which the distance service on the root of every behaviour tree checks and
+        // ChangeBehavior arms, or from its own code.
         public readonly bool Flees = code.Holds(
             CreatureGraph,
             (Creature + ":Damage From Player Arrow", "27ed23f553dc"),
-            ("/Game/BloodlinesAlpha/Weapons/Arrow:ExecuteUbergraph_Arrow", "0684cf3f2cd9")
+            ("/Game/BloodlinesAlpha/Weapons/Arrow:ExecuteUbergraph_Arrow", "0684cf3f2cd9"),
+            (Behaviour + ":CheckForDistanceTriggers", "220e6c3e04ec"),
+            (Behaviour + ":OnDelayTrigger", "8b973cf721dd"),
+            (Behaviour + ":ChangeBehavior", "435071dbb340"),
+            (Behaviour + ":SetDefaults", "0a26f4f0989a"),
+            (
+                Blueprints
+                    + "BehaviorTree/Services/BTS_CheckDistance:ExecuteUbergraph_BTS_CheckDistance",
+                "f7ddd59db8b5"
+            )
         );
+
+        // The parkour service climbs toward the target whenever its path is partial. It reads its blackboard key,
+        // which every tree sets to BehaviorType, and continues on both branches, so the component's CanParkour,
+        // which SetDefaults copies to an unread key, permits nothing. HeightLimit bounds the obstacle it climbs.
         public readonly bool Climbs = code.Holds(
             (
                 Blueprints + "BehaviorTree/Services/BTS_Parkour:ExecuteUbergraph_BTS_Parkour",
                 "dcb404ff7d9c"
-            )
+            ),
+            (Behaviour + ":SetDefaults", "0a26f4f0989a")
         );
-        public readonly bool KicksObjects = code.Holds(CreatureGraph);
+
+        // Only the base tick scans for physics objects, so a class whose tick does not call its parent's never kicks.
+        public readonly bool KicksObjects = code.Holds(
+            CreatureGraph,
+            (Creature + ":ReceiveTick", "82a621aae347"),
+            (Creature + ":Check area around self for physics objects", "cae79665fdea")
+        );
         public readonly bool Moves = code.Holds((Behaviour + ":SetDefaults", "0a26f4f0989a"));
         public readonly bool Attacks = code.Holds(
             (Behaviour + ":SetDefaults", "0a26f4f0989a"),
@@ -453,13 +545,9 @@ internal sealed class CreatureFightReader
             ),
             new CreatureBehaviour(
                 verified?.Notice == true ? ReadNotice(type) : null,
-                verified?.Flees == true ? ReadFlees(p) : null,
-                verified?.Climbs == true
-                    ? RecordValues.Boolean(Component(type, "BehaviorComponent", "CanParkour"))
-                    : null,
-                verified?.KicksObjects == true
-                    ? RecordValues.Boolean(p["Can Pick Up Objects?"])
-                    : null,
+                verified?.Flees == true ? ReadFlees(type) : null,
+                verified?.Climbs == true ? ReadClimbs(type) : null,
+                verified?.KicksObjects == true ? ReadKicksObjects(type) : null,
                 movement,
                 attacks
             ),
@@ -727,13 +815,136 @@ internal sealed class CreatureFightReader
         return null;
     }
 
-    private static bool ReadFlees(JsonObject p) =>
-        RecordValues.EnumDisplay(p["Idle on Spawn SPOTTED behavior swap"]) == "Flee"
-        || (
-            RecordValues.Boolean(p["Change Behavior when hit by projectile?"]) == true
-            && RecordValues.EnumDisplay(p["Behavior to change to when hit"]) == "Flee"
+    private bool? ReadFlees(ClassRecord type)
+    {
+        var p = type.Properties;
+        if (
+            RecordValues.EnumDisplay(p["Idle on Spawn SPOTTED behavior swap"]) == "Flee"
+            || (
+                RecordValues.Boolean(p["Change Behavior when hit by projectile?"]) == true
+                && RecordValues.EnumDisplay(p["Behavior to change to when hit"]) == "Flee"
+            )
+            || RecordValues.EnumDisplay(p["Projectile Near Miss Behavior Transition"]) == "Flee"
         )
-        || RecordValues.EnumDisplay(p["Projectile Near Miss Behavior Transition"]) == "Flee";
+            return true;
+        // A rule of another behaviour that leads to Flee, such as the Loot Goblin's idle rule for the player within
+        // 300 units. The player carries both tags. A rule fires within a distance that is at most the one given, so
+        // a distance of 0 never fires.
+        foreach (var config in OtherBehaviours)
+        {
+            var settings = Component(type, "BehaviorComponent", config);
+            foreach (
+                var rule in RecordValues.Elements(
+                    RecordValues.At(settings, "WithinDistanceTriggers")
+                )
+            )
+                if (
+                    RecordValues.String(RecordValues.At(rule, "ActorTag")) is "Player" or "Friendly"
+                    && RecordValues.Number(RecordValues.At(rule, "Distance")) > 0
+                    && RecordValues.EnumDisplay(RecordValues.At(rule, "BehaviorTo")) == "Flee"
+                )
+                    return true;
+            var delay = RecordValues.At(settings, "DelayTrigger");
+            if (
+                RecordValues.Number(RecordValues.At(delay, "Delay")) > 0
+                && RecordValues.EnumDisplay(RecordValues.At(delay, "BehaviorTo")) == "Flee"
+            )
+                return true;
+        }
+        if (FleeClasses.TryGetValue(type.Path, out var flee))
+            return RecordValues.Boolean(
+                    Component(type, "EnemySpecialAttackManager", "Has Close Range Attack?")
+                ) == true
+                && RecordValues.Number(
+                    Component(
+                        type,
+                        "EnemySpecialAttackManager",
+                        "Chance of Triggering Close Range Attack"
+                    )
+                ) > 0
+                && code.Holds(
+                    (Blueprints + flee.Class + ":ExecuteUbergraph_" + flee.Class, flee.Fingerprint),
+                    (SpecialAttacks, "8d47ae7e146a")
+                );
+        if (
+            SpawnerFleeClasses.TryGetValue(type.Path, out var spawner)
+            && code.Holds(
+                (
+                    Blueprints + spawner.Spawner + ":ExecuteUbergraph_" + spawner.Spawner,
+                    spawner.Fingerprint
+                )
+            )
+        )
+            return true;
+        if (UnsettledFleeClasses.TryGetValue(type.Path, out var unsettled))
+        {
+            // Checked so that a game update to the binding raises a stale rule, even though the answer stays unknown.
+            code.Holds(
+                (
+                    Blueprints + unsettled.Class + ":ExecuteUbergraph_" + unsettled.Class,
+                    unsettled.Fingerprint
+                ),
+                (SpecialAttacks, "8d47ae7e146a")
+            );
+            return null;
+        }
+        return false;
+    }
+
+    private const string SpecialAttacks =
+        Blueprints
+        + "BehaviorTree/EnemySpecialAttackManager:ExecuteUbergraph_EnemySpecialAttackManager";
+
+    // Every behaviour but Flee itself, whose own rules only keep it fleeing.
+    private static readonly string[] OtherBehaviours =
+    [
+        "IdleBehaviorConfig",
+        "FollowBehaviorConfig",
+        "PatrolBehaviorConfig",
+        "SeekBehaviorConfig",
+        "AttackMeleeBehaviorConfig",
+        "AttackRangedBehaviorConfig",
+        "DefendBehaviorConfig",
+        "HitBehaviorConfig",
+        "InvestigateBehaviorConfig",
+    ];
+
+    private bool? ReadClimbs(ClassRecord type) =>
+        RecordValues.AnyReference(Component(type, "BehaviorComponent", "BehaviorTree")) is { } tree
+        && RecordValues.Number(Component(type, "BehaviorComponent", "HeightLimit")) is { } limit
+            ? ParkourTrees.Contains(ItemIdentity.ClassName(tree)) && limit > 0
+            : null;
+
+    private bool? ReadKicksObjects(ClassRecord type) =>
+        RecordValues.Boolean(type.Properties["Can Pick Up Objects?"]) is not { } kicks ? null
+        : kicks ? TickReachesBase(type)
+        : false;
+
+    // Whether the class's tick runs the base tick: each override on the way must call an ancestor's.
+    private bool TickReachesBase(ClassRecord type)
+    {
+        string[] chain = [type.Path, .. type.Ancestors];
+        for (var i = 0; i < chain.Length; i++)
+        {
+            if (chain[i].Equals(BaseClass, StringComparison.OrdinalIgnoreCase))
+                return true;
+            if (code.Calls(Package(chain[i]), "ReceiveTick") is not { } calls)
+                continue;
+            if (
+                !chain[(i + 1)..]
+                    .Any(ancestor =>
+                        calls.Contains(
+                            Package(ancestor) + ":ReceiveTick",
+                            StringComparer.OrdinalIgnoreCase
+                        )
+                    )
+            )
+                return false;
+        }
+        return false;
+    }
+
+    private static string Package(string classPath) => classPath.Split('.')[0];
 
     private CreatureMovesOn? ReadMovement(ClassRecord type) =>
         RecordValues.AnyReference(Component(type, "BehaviorComponent", "BehaviorTree")) is { } tree

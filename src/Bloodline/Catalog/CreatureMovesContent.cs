@@ -99,6 +99,17 @@ internal sealed class CreatureCode(CatalogContext context, Coverage coverage)
             : $"{citation} changed.";
     }
 
+    /// <summary>
+    /// The functions a function calls, or null when the index does not hold it. A function it finds counts as read.
+    /// </summary>
+    public IReadOnlyList<string>? Calls(string package, string name)
+    {
+        if (!functions.TryGetValue((package, name), out var function))
+            return null;
+        context.Readings.Add(function.Citation);
+        return function.Calls;
+    }
+
     public bool Holds(params (string Citation, string Fingerprint)[] rules)
     {
         var allHold = true;
