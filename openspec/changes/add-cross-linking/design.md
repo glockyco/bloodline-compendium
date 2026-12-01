@@ -46,10 +46,22 @@ Group a place's content by what a reader can find there rather than by how each 
 
 Show calendar events on the places they can affect. Match calendar areas to places in the catalog so differences in the game's names do not need a page-level exception.
 
+### Creature behaviour lines say what a player would not assume
+
+Behaviour shows "Can run away.", "Does not climb after you." and "Can kick objects at you." only on the creatures they describe, and no line for a shield, armor that breaks, a weak spot or a disarm a creature lacks. Terror from Savagery and Mortal Fear make any creature run away, every creature can get crit spots, and nearly every creature on foot climbs after you, so a line that holds for almost every creature tells a player nothing. "Never attacks you." stays because few creatures never attack. The catalog reads each of these from the code that does it, in `CreatureFightReader`.
+
 ## Risks / Trade-offs
 
 - A common word can also be an entity name. The [coverage spec](specs/catalog/link-coverage/spec.md) defines when to skip ambiguous names. Add a reviewed exception list beside the recorded counts only if a recurring false positive needs one.
 - Page kinds can land independently. The ratchet keeps each completed kind's gains while the remaining kinds are still open.
+
+## Open questions
+
+What the code leaves open and no run has settled, including defects it suggests:
+
+- The Undead Summoner (`Undead_Magician`) has a close range retreat in `Close Range Moves`, but nothing binds or calls that event, and nothing calls the Blightbringer's (`Necromancer_Magician`) `Begin Flee`. The bowmen and the pyromancer bind the same event, so both magicians may be meant to retreat.
+- Whether a creature that never attacks, such as the Deer, ever enters melee attack or Defend, the only states in which the base scan kicks objects. The component's default transitions lead there, but no code seen switches these animals into them, so their pages leave kicking out.
+- The Pig's idle rule to run from a `Friendly` actor has distance 0 and so never fires, while the Deer's and the Camel's use 2500.
 
 ## Where findings live
 

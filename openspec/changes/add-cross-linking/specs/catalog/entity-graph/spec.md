@@ -25,7 +25,7 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 
 #### Scenario: Reading a creature's reactions and behaviour
 - **WHEN** a reader checks Defences and Behaviour
-- **THEN** "Combat Reactions" groups Block, Stagger, Knockdown, Parry disarm, Dismember and Execute. Behaviour uses two columns where they fit, with one sentence per fact, including negatives such as "Never runs away." Every concept has a fitting pictogram beside its label or sentence.
+- **THEN** "Combat Reactions" groups Block, Stagger, Knockdown, Parry disarm, Dismember and Execute. Behaviour uses two columns where they fit, with one sentence per fact a player would not assume, such as "Can run away.", "Never attacks you." and "Does not climb after you.", and no sentence for what nearly every creature does or lacks. Every concept has a fitting pictogram beside its label or sentence.
 
 #### Scenario: Fighting a creature with a shield guard
 - **WHEN** a reader checks Armor and Guard on Crypt Targe

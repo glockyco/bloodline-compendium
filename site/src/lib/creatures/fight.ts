@@ -227,11 +227,11 @@ export function behaviourFacts(variant: CreatureVariant): FightFact[] {
 		});
 	const moves = behaviour.moves && movement[behaviour.moves];
 	if (moves) facts.push({ label: 'Moves', value: moves });
-	if (behaviour.flees !== null)
-		facts.push({ label: 'Runs away', value: behaviour.flees ? 'Yes' : 'Never' });
-	if (behaviour.climbs !== null)
-		facts.push({ label: 'Climbs after you', value: yesNo(behaviour.climbs) });
-	if (behaviour.kicksObjects !== null)
-		facts.push({ label: 'Kicks objects at you', value: yesNo(behaviour.kicksObjects) });
+	// Any creature can be frightened into running away, and most on foot climb, so a line says only what a player
+	// would not assume.
+	if (behaviour.flees) facts.push({ label: 'Runs away', value: 'Yes' });
+	if (behaviour.climbs === false && behaviour.moves !== 'flies')
+		facts.push({ label: 'Climbs after you', value: 'No' });
+	if (behaviour.kicksObjects) facts.push({ label: 'Kicks objects at you', value: 'Yes' });
 	return facts;
 }

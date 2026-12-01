@@ -888,9 +888,12 @@ test('a creature page reads its figures at one level, then its defences, attacks
 	const defences = page.locator('section[aria-labelledby="defences"]');
 	await expect(defences.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
 	await expect(defences).toContainText('Resists Pyromancy');
-	await expect(page.locator('section[aria-labelledby="behaviour"]')).toContainText(
-		'Notices you within 25\u00a0m if it can see you.'
-	);
+	const behaviour = page.locator('section[aria-labelledby="behaviour"]');
+	await expect(behaviour).toContainText('Notices you within 25\u00a0m if it can see you.');
+	// It climbs no ledge and kicks objects, which a player would not assume, and nothing says it never runs away.
+	await expect(behaviour).toContainText('Does not climb after you.');
+	await expect(behaviour).toContainText('Can kick objects at you.');
+	await expect(behaviour).not.toContainText('run away');
 });
 
 test('limits creature places to eight until the reader opens the list, but always shows events', async ({
