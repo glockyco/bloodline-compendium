@@ -162,6 +162,9 @@ public sealed class CreatureFightTests
     {
         var enemy = Enemy("Kicker");
         enemy.Properties["Can Pick Up Objects?"] = true;
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
         var tick = new CodeFunction(
             Directory + "Kicker",
             Directory + "Kicker",
@@ -279,6 +282,19 @@ public sealed class CreatureFightTests
         Assert.Equal(CreatureOrdinaryHit.None, variant.OrdinaryHit);
         Assert.NotNull(variant.Levels);
         Assert.All(variant.Levels.Rows, row => Assert.Null(row.Damage));
+    }
+
+    [Fact]
+    public void ACreatureThatNeverAttacksIsNotSaidToKick()
+    {
+        var enemy = Enemy("Chicken");
+        enemy.Properties["Can Pick Up Objects?"] = true;
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"MovementSpeed":500}"""
+        );
+        var variant = Read(Context([enemy]), enemy);
+        Assert.False(variant.Behaviour.Attacks);
+        Assert.Null(variant.Behaviour.KicksObjects);
     }
 
     [Theory]

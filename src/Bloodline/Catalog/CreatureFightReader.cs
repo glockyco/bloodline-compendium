@@ -547,7 +547,7 @@ internal sealed class CreatureFightReader
                 verified?.Notice == true ? ReadNotice(type) : null,
                 verified?.Flees == true ? ReadFlees(type) : null,
                 verified?.Climbs == true ? ReadClimbs(type) : null,
-                verified?.KicksObjects == true ? ReadKicksObjects(type) : null,
+                verified?.KicksObjects == true ? ReadKicksObjects(type, attacks) : null,
                 movement,
                 attacks
             ),
@@ -915,10 +915,13 @@ internal sealed class CreatureFightReader
             ? ParkourTrees.Contains(ItemIdentity.ClassName(tree)) && limit > 0
             : null;
 
-    private bool? ReadKicksObjects(ClassRecord type) =>
+    // The base scan kicks only in melee attack or Defend. A creature that never attacks has the component's default
+    // transitions into those states, but nothing shows that it ever takes them, so its kicking stays unknown.
+    private bool? ReadKicksObjects(ClassRecord type, bool? attacks) =>
         RecordValues.Boolean(type.Properties["Can Pick Up Objects?"]) is not { } kicks ? null
-        : kicks ? TickReachesBase(type)
-        : false;
+        : !kicks || !TickReachesBase(type) ? false
+        : attacks == false ? null
+        : true;
 
     // Whether the class's tick runs the base tick: each override on the way must call an ancestor's.
     private bool TickReachesBase(ClassRecord type)
