@@ -32,6 +32,7 @@
 - [x] 3.13 Compare new forms for the sections under the creature hero, Attacks first, then Behaviour and Counts For, which the answer to comparison 130 called the weakest parts of the page once the hero stood above them. Counts For lists quests as plain rows until 7.1 gives quests pages and cards
 - [ ] 3.14 Compare whether item pages, weapons first, take the creature hero's form, with the picture in the middle and the item's figures beside it, and settle one backing for pictures across kinds, because the creature hero stands on the portrait backing and an item's picture on the panel colour
 - [ ] 3.15 Find in the lab where the Forest Golem's mushroom weak spot sits, which its records place without naming the bone it hangs from, and say where in its sentence in `src/Bloodline/Content/creature-moves.json`
+- [ ] 3.16 Reword the shield damage bug that `KnownIssues.WeaponDamageNote` writes, "Half-color Kite Shield deals no damage.", so it says an ordinary attack deals none, because the same page shows its Shield Charge Damage of 15 per contact
 
 ## 4. Places
 
