@@ -42,7 +42,9 @@
 		count={rows.length}
 		line={rises
 			? 'Damage before your armor reduces it. Only its ordinary hit grows with its level.'
-			: 'Damage before your armor reduces it. It is the same at every level.'}
+			: variant.ordinaryHit === 'none'
+				? 'Damage before your armor reduces it. It is the same at every level.'
+				: 'Damage before your armor reduces it.'}
 	>
 		<RelationTable
 			items={rows}
