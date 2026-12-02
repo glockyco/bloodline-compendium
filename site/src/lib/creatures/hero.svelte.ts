@@ -136,7 +136,8 @@ export function defenceRows(
 		rows.push({
 			label: 'Guard',
 			value: formatNumber(variant.guard!),
-			note: [guard.detail, shield?.detail, shield && `${shield.value}.`].filter(Boolean).join(' '),
+			// What to do comes first, then why, as in every other defence's hint.
+			note: [shield && `${shield.value}.`, guard.detail, shield?.detail].filter(Boolean).join(' '),
 			...(shield ? { line: shield.line } : {})
 		});
 	else if (variant.armor)
