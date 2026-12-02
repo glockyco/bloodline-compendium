@@ -560,12 +560,16 @@
         "label": {
           "type": "string"
         },
+        "line": {
+          "type": "string"
+        },
         "value": {
           "type": "string"
         }
       },
       "required": [
         "label",
+        "line",
         "value",
         "detail"
       ],

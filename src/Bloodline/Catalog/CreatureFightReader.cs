@@ -538,6 +538,7 @@ internal sealed class CreatureFightReader
                     [
                         .. moves.Defences.Select(defence => new CreatureOwnDefence(
                             defence.Label,
+                            defence.Line,
                             defence.Value,
                             defence.Detail
                         )),

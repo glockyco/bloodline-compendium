@@ -23,6 +23,7 @@ internal sealed record CreatureAttackReading(
 
 internal sealed record CreatureDefenceReading(
     string Label,
+    string Line,
     string Value,
     string? Detail,
     IReadOnlyList<string> Evidence

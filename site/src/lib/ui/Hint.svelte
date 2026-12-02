@@ -7,13 +7,16 @@
 		text,
 		hint,
 		id,
-		soft = false
+		soft = false,
+		start = false
 	}: {
 		text: string;
 		hint: string;
 		id: string;
 		/** Whether the value reads softer than its neighbours, as a value that is not known does. */
 		soft?: boolean;
+		/** Whether the hint starts where the text starts, as under a label at the start of a row. */
+		start?: boolean;
 	} = $props();
 	let trigger: HTMLElement;
 	let panel: HTMLElement;
@@ -41,7 +44,7 @@
 		if ((!hovered && !focused) || dismissed) return;
 		const tooltip = panel;
 		tooltip.showPopover();
-		const stop = placeTooltip(trigger, tooltip);
+		const stop = placeTooltip(trigger, tooltip, false, start);
 		const escape = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape' || event.defaultPrevented) return;
 			event.preventDefault();
@@ -104,5 +107,6 @@
 		font-weight: var(--weight-regular);
 		text-align: start;
 		white-space: normal;
+		text-wrap: balance;
 	}
 </style>

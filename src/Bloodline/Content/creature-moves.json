@@ -278,6 +278,7 @@
 		"defences": [
 			{
 				"label": "Opening while casting",
+				"line": "Can be hit while it casts.",
 				"value": "Strike while it casts Fire Bolt",
 				"detail": null,
 				"evidence": [
@@ -664,6 +665,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Blunt hits break it faster",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
@@ -1029,6 +1031,7 @@
 		"defences": [
 			{
 				"label": "Elemental challenge",
+				"line": "Needs a specific element.",
 				"value": "Use the element the challenge asks for",
 				"detail": null,
 				"evidence": [
@@ -1153,6 +1156,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Aim around the shield",
 				"detail": "Arrows that hit the shield drain guard instead of health.",
 				"evidence": [
@@ -1233,6 +1237,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Aim around the shield",
 				"detail": "Arrows that hit the shield drain guard instead of health.",
 				"evidence": [
@@ -1279,6 +1284,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Blunt hits break it faster",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
@@ -1848,6 +1854,7 @@
 		"defences": [
 			{
 				"label": "Mushroom weak spot",
+				"line": "Has a weak spot on its mushroom.",
 				"value": "Aim for the mushroom",
 				"detail": "The weak spot can take 50% extra damage from a weapon, arrow or projectile. A hit there can stun the golem.",
 				"evidence": [
@@ -2173,6 +2180,7 @@
 		"defences": [
 			{
 				"label": "Breakable armor",
+				"line": "Has armor that breaks.",
 				"value": "Break its armor first",
 				"detail": null,
 				"evidence": [
@@ -2181,6 +2189,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -2243,6 +2252,7 @@
 		"defences": [
 			{
 				"label": "Breakable armor",
+				"line": "Has armor that breaks.",
 				"value": "Break its armor first",
 				"detail": null,
 				"evidence": [
@@ -2251,6 +2261,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -2288,6 +2299,7 @@
 		"defences": [
 			{
 				"label": "Armor",
+				"line": "Its armor can stop arrows.",
 				"value": "Arrows can hit armor instead of health",
 				"detail": null,
 				"evidence": [
@@ -2296,6 +2308,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -2334,6 +2347,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Break its shield separately",
 				"detail": "The shield has 150 health even though the goblin has no armor.",
 				"evidence": [
@@ -2343,6 +2357,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -2621,6 +2636,7 @@
 		"defences": [
 			{
 				"label": "Armor pieces",
+				"line": "Has armor that breaks piece by piece.",
 				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
 				"detail": "All the pieces share one armor pool. Piercing melee hits can also damage its health.",
 				"evidence": [
@@ -2631,6 +2647,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -2667,6 +2684,7 @@
 		"defences": [
 			{
 				"label": "Armor pieces",
+				"line": "Has armor that breaks piece by piece.",
 				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
 				"detail": "All the pieces share one armor pool.",
 				"evidence": [
@@ -2676,6 +2694,7 @@
 			},
 			{
 				"label": "Disarmed swings",
+				"line": "Deals half damage once disarmed.",
 				"value": "Its regular swings deal half damage after you parry its weapon away",
 				"detail": null,
 				"evidence": [
@@ -3496,6 +3515,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Blunt hits break it faster",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
@@ -3522,6 +3542,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Break its shield with melee hits",
 				"detail": null,
 				"evidence": [
@@ -3930,6 +3951,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Aim around the shield",
 				"detail": "Arrows that hit the shield drain guard instead of health.",
 				"evidence": [
@@ -4743,6 +4765,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Blunt hits break it faster",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
@@ -5383,6 +5406,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Aim around the shield",
 				"detail": "Arrows that hit the shield drain guard instead of health. Its healing spell can refill guard.",
 				"evidence": [
@@ -5538,6 +5562,7 @@
 		"defences": [
 			{
 				"label": "Shield",
+				"line": "Carries a shield.",
 				"value": "Aim around the shield",
 				"detail": "Arrows that hit the shield drain guard instead of health.",
 				"evidence": [
@@ -5702,6 +5727,7 @@
 		"defences": [
 			{
 				"label": "Regenerating shield",
+				"line": "Carries a shield that refills.",
 				"value": "Stand in the marked circle to dispel it",
 				"detail": "Its shield keeps refilling until you dispel it.",
 				"evidence": [
@@ -5925,6 +5951,7 @@
 		"defences": [
 			{
 				"label": "Lanterns",
+				"line": "Carries lanterns you can break.",
 				"value": "Break a lantern to stun it",
 				"detail": "Each lantern has 250 health. Breaking one also damages the Bellkeeper.",
 				"evidence": [
@@ -6341,6 +6368,7 @@
 		"defences": [
 			{
 				"label": "Foot weak spots",
+				"line": "Has weak spots on its feet.",
 				"value": "Break both feet first",
 				"detail": "Each foot has 300 health. Hit its feet with melee or arrows before aiming for its body.",
 				"evidence": [

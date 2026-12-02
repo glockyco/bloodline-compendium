@@ -134,7 +134,14 @@
 					"critSockets": "unknown",
 					"resists": ["Pyromancy"],
 					"weaknesses": ["Emberlore"],
-					"own": [{ "label": "Bark Plates", "value": "Break both arms first", "detail": null }]
+					"own": [
+						{
+							"label": "Bark Plates",
+							"line": "Has bark plates on its arms.",
+							"value": "Break both arms first",
+							"detail": null
+						}
+					]
 				},
 				"behaviour": {
 					"attacks": true,

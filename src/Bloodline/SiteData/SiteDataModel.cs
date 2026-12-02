@@ -1120,7 +1120,11 @@ internal sealed record CreatureAttack(
     IReadOnlyList<string> Notes
 );
 
-internal sealed record CreatureOwnDefence(string Label, string Value, string? Detail);
+/// <summary>
+/// A defence of a creature's own: its label, a short line that says what the creature has, such as "Carries a
+/// shield.", and the sentence and paragraph the line shortens.
+/// </summary>
+internal sealed record CreatureOwnDefence(string Label, string Line, string Value, string? Detail);
 
 internal sealed record CreatureQuest(EntityReference Quest, string Objective);
 

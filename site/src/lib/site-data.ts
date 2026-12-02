@@ -461,6 +461,7 @@ export interface CreatureKnockdown {
 export interface CreatureOwnDefence {
   detail: string | null;
   label: string;
+  line: string;
   value: string;
   [k: string]: unknown;
 }

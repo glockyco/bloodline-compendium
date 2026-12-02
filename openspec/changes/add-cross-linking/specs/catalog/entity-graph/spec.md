@@ -13,23 +13,23 @@ Creatures, places, people and merchants, quests, effects, containers, settlement
 
 #### Scenario: The order of a creature page
 - **WHEN** a reader opens a creature page
-- **THEN** the title stays in the usual page-title position and the sections follow in this order: Combat Stats, Defences, Attacks, Behaviour, Counts For, Drops and Where to Find It. A strip under Combat Stats shows the ordinary hit at the selected level when known, highlights a defence fact and links to the places and drops. For example, Crypt Targe links its knockdown move from the strip.
+- **THEN** the title and links to Where to Find It and Drops stand above the creature's picture on its backing, with every defence once as a tile beside the picture and the level controls along its foot. The sections Attacks, Behaviour, Counts For, Drops and Where to Find It follow, and the page has no Defences section.
 
 #### Scenario: Combat stats at one level
 - **WHEN** a reader enters their own level or steps the creature level on a creature page
-- **THEN** the page shows its max health, armor or guard, experience and gold per kill and the chance of meeting that creature level at the reader's level. The level, health and protection appear with the whole-body portrait, such as 1,780 max health on the Armored Hill Troll at level 25.
+- **THEN** the game's badge and bars under the picture show that level, max health and armor or guard, and the foot shows experience and gold per kill and the chance of meeting that creature level at the reader's level, such as 1,780 max health on the Armored Hill Troll at level 25.
 
 #### Scenario: A creature preview
 - **WHEN** a reader hovers a creature link
 - **THEN** the preview shows a round head portrait beside its lowest encounter level and max health, its armor or guard when present and its attack count, never its drops. A creature without combat facts says where it lives.
 
 #### Scenario: Reading a creature's reactions and behaviour
-- **WHEN** a reader checks Defences and Behaviour
-- **THEN** "Combat Reactions" groups Block, Stagger, Knockdown, Parry disarm, Dismember and Execute. Behaviour uses two columns where they fit, with one sentence per fact a player would not assume, such as "Can run away.", "Never attacks you." and "Does not climb after you.", and no sentence for what nearly every creature does or lacks. Every concept has a fitting pictogram beside its label or sentence.
+- **WHEN** a reader checks the defence tiles and Behaviour
+- **THEN** each tile shows a pictogram, its label over its value and what qualifies the value under it, such as the knockdown moves that do and do not work. Behaviour starts with a short line for each defence of the creature's own, such as "Carries a shield.", with its full sentence in a hint on hover, focus and tap. Its other lines use two columns where they fit, with one sentence per fact a player would not assume, such as "Can run away.", "Never attacks you." and "Does not climb after you.", and no sentence for what nearly every creature does or lacks.
 
 #### Scenario: Fighting a creature with a shield guard
-- **WHEN** a reader checks Armor and Guard on Crypt Targe
-- **THEN** one paragraph identifies the shield as its guard, explains how hits and arrows drain it and when it refills, and advises aiming around the shield.
+- **WHEN** a reader checks Crypt Targe
+- **THEN** the guard bar shows its guard, and the line "Carries a shield." in Behaviour explains in its hint that the shield is its guard, how hits and arrows drain it and when it refills, and advises aiming around the shield.
 
 #### Scenario: Finding a drop or place
 - **WHEN** a reader looks up Goblin Looter

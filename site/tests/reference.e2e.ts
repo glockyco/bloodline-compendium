@@ -852,43 +852,43 @@ test('condition prose links its entity without repeating the name or threshold',
 	expect(text.match(/13/g)).toHaveLength(1);
 });
 
-test('a creature page reads its figures at one level, then its defences, attacks and behaviour', async ({
+test('a creature page reads its figures and defences at one level, then its attacks and behaviour', async ({
 	page
 }) => {
 	await page.goto('/creatures/bramble-sentinel/');
 	await expect(page.locator('article h2')).toHaveText([
-		'Combat Stats',
-		'Defences',
 		/^Attacks/,
 		'Behaviour',
 		/^Counts For/,
 		/^Drops/,
 		/^Where to Find It/
 	]);
-	const stats = page.locator('section[aria-labelledby="stats"]');
+	const hero = page.getByRole('region', { name: 'Bramble sentinel at a Glance' });
 	// At character level 1 the likeliest draw lands on the lowest level, 3.
-	await expect(stats.getByRole('spinbutton', { name: 'Creature level' })).toHaveValue('3');
-	const portrait = page.getByRole('complementary', { name: 'Bramble sentinel Portrait' });
-	await expect(portrait.getByText('125', { exact: true })).toBeVisible();
-	await stats.getByRole('button', { name: 'Next Creature Level' }).click();
-	await expect(portrait.getByText('130', { exact: true })).toBeVisible();
+	await expect(hero.getByRole('spinbutton', { name: 'Creature level' })).toHaveValue('3');
+	await expect(hero.getByText('125', { exact: true })).toBeVisible();
+	await hero.getByRole('button', { name: 'Next Creature Level' }).click();
+	await expect(hero.getByText('130', { exact: true })).toBeVisible();
 	const attacks = page.getByRole('table', { name: 'Attacks of Bramble sentinel' });
 	await expect(attacks.locator('tbody tr').first()).toContainText('25.38 at level 4');
 	await expect(attacks).toContainText('Thorn Lash');
 	await expect(attacks.getByRole('link', { name: 'Mosswoven Coat' })).toBeVisible();
-	await expect(
-		page.getByRole('list', { name: 'Fight at a glance' }).getByRole('link', { name: 'Emberlore' })
-	).toHaveAttribute('href', '/disciplines/emberlore/');
+	// Every defence stands once in the hero, with the moves and disciplines it names linked where they have pages.
+	await expect(hero.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
+	await expect(hero).toContainText('Pyromancy');
+	await expect(hero.getByRole('link', { name: 'Emberlore' })).toHaveAttribute(
+		'href',
+		'/disciplines/emberlore/'
+	);
 	const drops = page.getByRole('region', { name: /^Drops/ });
 	await drops.getByText('In 1 of its places', { exact: true }).click();
 	await expect(drops.getByRole('link', { name: 'Glass Reach' })).toHaveAttribute(
 		'href',
 		'/places/glass-reach/'
 	);
-	const defences = page.locator('section[aria-labelledby="defences"]');
-	await expect(defences.getByRole('link', { name: 'Cinder Flick' })).toBeVisible();
-	await expect(defences).toContainText('Resists Pyromancy');
 	const behaviour = page.locator('section[aria-labelledby="behaviour"]');
+	// A defence of its own heads Behaviour as a short line.
+	await expect(behaviour).toContainText('Has bark plates on its arms.');
 	await expect(behaviour).toContainText('Notices you within 25\u00a0m if it can see you.');
 	// It climbs no ledge and kicks objects, which a player would not assume, and nothing says it never runs away.
 	await expect(behaviour).toContainText('Does not climb after you.');
@@ -957,7 +957,9 @@ test('a place revealed under a stationary pointer does not open a preview', asyn
 	await expect(preview).toContainText('Glass Reach');
 });
 
-test('a place with a scene shows it on its page and in the preview of its links', async ({ page }) => {
+test('a place with a scene shows it on its page and in the preview of its links', async ({
+	page
+}) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/places/glass-reach/');
 	const scene = page.locator('.place .scene img');
@@ -978,7 +980,10 @@ test('a place with a scene shows it on its page and in the preview of its links'
 
 	// A place card already shows the scene, so its preview shows only what is there.
 	await page.goto('/');
-	await page.getByRole('region', { name: 'Places' }).getByRole('link', { name: 'Glass Reach' }).hover();
+	await page
+		.getByRole('region', { name: 'Places' })
+		.getByRole('link', { name: 'Glass Reach' })
+		.hover();
 	await expect(preview).toContainText('Glass Reach');
 	await expect(preview.locator('img')).toHaveCount(0);
 });

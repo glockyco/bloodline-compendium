@@ -11,11 +11,15 @@ import {
 const padding = 12;
 const gap = 10;
 
-/** Keeps an open tooltip in the viewport as its trigger, content or viewport changes. */
+/**
+ * Keeps an open tooltip in the viewport as its trigger, content or viewport changes. A tooltip opens below its
+ * trigger and ends with it, or starts with it where the trigger sits at the start of its line, such as a label.
+ */
 export function placeTooltip(
 	anchor: ReferenceElement,
 	panel: HTMLElement,
-	beside = false
+	beside = false,
+	start = false
 ): () => void {
 	let active = true;
 	const stop = autoUpdate(anchor, panel, () => {
@@ -24,7 +28,9 @@ export function placeTooltip(
 		const box = anchor.getBoundingClientRect();
 		const width = panel.offsetWidth + gap + padding;
 		const right = document.documentElement.clientWidth - box.right;
-		let placement: 'right-start' | 'left-start' | 'bottom-end' = 'bottom-end';
+		let placement: 'right-start' | 'left-start' | 'bottom-end' | 'bottom-start' = start
+			? 'bottom-start'
+			: 'bottom-end';
 		if (beside && right >= width) placement = 'right-start';
 		else if (beside && box.left >= width) placement = 'left-start';
 		void computePosition(anchor, panel, {

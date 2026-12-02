@@ -238,7 +238,7 @@ public sealed class CreatureFightTests
         var enemy = Enemy("Wolf");
         var variant = Read(Context([enemy], moves: [Moves(enemy, "111111111111")]), enemy);
         Assert.Equal(
-            new CreatureOwnDefence("Weak point", "A foot", null),
+            new CreatureOwnDefence("Weak point", "Has a weak point.", "A foot", null),
             Assert.Single(variant.Defences.Own)
         );
         Assert.Equal("Pounce", Assert.Single(variant.Attacks).Name);
@@ -501,6 +501,7 @@ public sealed class CreatureFightTests
             [
                 new(
                     "Weak point",
+                    "Has a weak point.",
                     "Look at [Wolf](creature:wolf)",
                     $"Use [Fang]({detailTarget})",
                     ["Run one"]
@@ -644,7 +645,7 @@ public sealed class CreatureFightTests
             enemy.Path,
             CreatureOrdinaryHit.Damage,
             [new("Pounce", null, "Melee", [], ["Run one"])],
-            [new("Weak point", "A foot", null, ["Run one"])],
+            [new("Weak point", "Has a weak point.", "A foot", null, ["Run one"])],
             ["PounceQuest"],
             [
                 [enemy.Path.Split('.')[0] + ":Attack", fingerprint],

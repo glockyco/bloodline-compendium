@@ -13,12 +13,23 @@
 	import FightGlyph from './FightGlyph.svelte';
 	import { behaviourFacts, type LevelOutcome } from './fight.js';
 	import { dropPresentation } from './dropPresentation.js';
+	import { ownLine, type DefenceRow } from './hero.svelte.js';
 
 	let {
 		creature,
 		variant,
-		level
-	}: { creature: CreaturePage; variant?: CreatureVariant; level?: LevelOutcome } = $props();
+		level,
+		own = []
+	}: {
+		creature: CreaturePage;
+		variant?: CreatureVariant;
+		level?: LevelOutcome;
+		/**
+		 * A creature's own defences as short lines at the head of Behaviour, each with its
+		 * details in a hint.
+		 */
+		own?: DefenceRow[];
+	} = $props();
 	const behaviour = $derived(variant ? behaviourFacts(variant) : []);
 	const drops = $derived(dropPresentation(creature));
 	const places = $derived(creature.places.toSorted((a, b) => a.name.localeCompare(b.name, 'en')));
@@ -76,11 +87,11 @@
 			case 'Notices you':
 				return `Notices you ${value.toLowerCase().replace(', if', ' if')}.`;
 			case 'Runs away':
-				return value === 'Never' ? 'Never runs away.' : 'Can run away.';
+				return 'Can run away.';
 			case 'Climbs after you':
-				return value === 'No' ? 'Does not climb after you.' : 'Can climb after you.';
+				return 'Does not climb after you.';
 			case 'Kicks objects at you':
-				return value === 'No' ? 'Does not kick objects at you.' : 'Can kick objects at you.';
+				return 'Can kick objects at you.';
 			default:
 				return `${label}: ${value}.`;
 		}
@@ -89,9 +100,16 @@
 
 {#if variant}
 	<CreatureAttacks {variant} {level} name={creature.name} />
-	{#if behaviour.length}
+	{#if behaviour.length || own.length}
 		<Section id="behaviour" title="Behaviour">
 			<ul class="surface rows behaviour">
+				{#each own as row, index (index)}
+					{@const { line, more } = ownLine(row)}
+					<li>
+						<FightGlyph kind={row.label} />
+						<span><Hint text={line} hint={more} id="own-{index}" start /></span>
+					</li>
+				{/each}
 				{#each behaviour as { label, value } (label)}
 					<li>
 						<FightGlyph kind={label === 'Moves' ? value : label} />
