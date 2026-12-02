@@ -50,6 +50,10 @@ Show calendar events on the places they can affect. Match calendar areas to plac
 
 Behaviour shows "Can run away.", "Does not climb after you." and "Can kick objects at you." only on the creatures they describe, and no line for a shield, armor that breaks, a weak spot or a disarm a creature lacks. Terror from Savagery and Mortal Fear make any creature run away, every creature can get crit spots, and nearly every creature on foot climbs after you, so a line that holds for almost every creature tells a player nothing. "Never attacks you." stays because few creatures never attack. The catalog reads each of these from the code that does it, in `CreatureFightReader`.
 
+### Attacks stay a table
+
+Attacks stays a table of each attack's notes, damage and range, Behaviour a list of sentences and Counts For a list of rows. A distance ruler and move cards with damage bars were compared against it and not chosen.
+
 ## Risks / Trade-offs
 
 - A common word can also be an entity name. The [coverage spec](specs/catalog/link-coverage/spec.md) defines when to skip ambiguous names. Add a reviewed exception list beside the recorded counts only if a recurring false positive needs one.
