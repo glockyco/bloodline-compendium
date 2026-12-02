@@ -277,7 +277,7 @@
 		],
 		"defences": [
 			{
-				"label": "Opening while casting",
+				"label": "Opening While Casting",
 				"line": "Can be hit while it casts.",
 				"value": "Strike while it casts Fire Bolt",
 				"detail": null,
@@ -666,7 +666,7 @@
 			{
 				"label": "Shield",
 				"line": "Carries a shield.",
-				"value": "Blunt hits break it faster",
+				"value": "Break its shield with blunt weapons",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
 					"Code: CopperCrownBandit:Damage From Player Melee 5605-6857"
@@ -1030,10 +1030,10 @@
 		"attacks": [],
 		"defences": [
 			{
-				"label": "Elemental challenge",
+				"label": "Elemental Challenge",
 				"line": "Needs a specific element.",
 				"value": "Use the element the challenge asks for",
-				"detail": null,
+				"detail": "It ignores hits of any other element.",
 				"evidence": [
 					"Code: Dummy:ExecuteUbergraph_Dummy 443-581, 582-728, 729-934, 935-1130."
 				]
@@ -1285,7 +1285,7 @@
 			{
 				"label": "Shield",
 				"line": "Carries a shield.",
-				"value": "Blunt hits break it faster",
+				"value": "Break its shield with blunt weapons",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
 					"Code: DwarvenBlastspearman:Damage From Player Melee 2106-2808",
@@ -1853,7 +1853,7 @@
 		],
 		"defences": [
 			{
-				"label": "Mushroom weak spot",
+				"label": "Mushroom Weak Spot",
 				"line": "Has a weak spot on its mushroom.",
 				"value": "Aim for the mushroom",
 				"detail": "The weak spot can take 50% extra damage from a weapon, arrow or projectile. A hit there can stun the golem.",
@@ -2179,7 +2179,7 @@
 		],
 		"defences": [
 			{
-				"label": "Breakable armor",
+				"label": "Breakable Armor",
 				"line": "Has armor that breaks.",
 				"value": "Break its armor first",
 				"detail": null,
@@ -2188,10 +2188,10 @@
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: Goblin_Infantry_VariableArmor:ExecuteUbergraph_Goblin_Infantry_VariableArmor 8786-8902"
 				]
@@ -2251,7 +2251,7 @@
 		],
 		"defences": [
 			{
-				"label": "Breakable armor",
+				"label": "Breakable Armor",
 				"line": "Has armor that breaks.",
 				"value": "Break its armor first",
 				"detail": null,
@@ -2260,10 +2260,10 @@
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: Goblin_Infantry:ExecuteUbergraph_Goblin_Infantry 10754-10870"
 				]
@@ -2307,10 +2307,10 @@
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: Goblin_InfantryDEFENDING:ExecuteUbergraph_Goblin_InfantryDEFENDING 6900-7016"
 				]
@@ -2348,18 +2348,18 @@
 			{
 				"label": "Shield",
 				"line": "Carries a shield.",
-				"value": "Break its shield separately",
-				"detail": "The shield has 150 health even though the goblin has no armor.",
+				"value": "Break its shield first",
+				"detail": "The shield has 150 health of its own and catches arrows that hit it, though the goblin has no armor.",
 				"evidence": [
 					"Code: Goblin_Soldier:Damage From Player Melee 19-225",
 					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 15-168, 1200, 2855-2901, 3201-3274, 5426-5503"
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 6768-6884"
 				]
@@ -2635,10 +2635,10 @@
 		"attacks": [],
 		"defences": [
 			{
-				"label": "Armor pieces",
+				"label": "Armor Pieces",
 				"line": "Has armor that breaks piece by piece.",
-				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
-				"detail": "All the pieces share one armor pool. Piercing melee hits can also damage its health.",
+				"value": "Wear its armor down to 400 to break its helmet, and to 200 for its shoulder plates",
+				"detail": "All the pieces share one pool of 500 armor. Piercing melee hits can also damage its health.",
 				"evidence": [
 					"Code: GoblinHeavySoldier:ExecuteUbergraph_GoblinHeavySoldier 4324-4535, 5127-5426, 9472-9506",
 					"Code: GoblinHeavySoldier:Damage From Player Melee 4260-4790",
@@ -2646,10 +2646,10 @@
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: GoblinHeavySoldier:ExecuteUbergraph_GoblinHeavySoldier 9328-9444"
 				]
@@ -2683,20 +2683,20 @@
 		"attacks": [],
 		"defences": [
 			{
-				"label": "Armor pieces",
+				"label": "Armor Pieces",
 				"line": "Has armor that breaks piece by piece.",
-				"value": "Helmet breaks at 400 armor, shoulder plates at 200",
-				"detail": "All the pieces share one armor pool.",
+				"value": "Wear its armor down to 400 to break its helmet, and to 200 for its shoulder plates",
+				"detail": "All the pieces share one pool of 500 armor.",
 				"evidence": [
 					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 3443-3654, 8570-8576",
 					"Code: GoblinHeavySoldierDEFENDING:Damage From Player Arrow 220-460, 2322-2612"
 				]
 			},
 			{
-				"label": "Disarmed swings",
+				"label": "Disarmed Swings",
 				"line": "Deals half damage once disarmed.",
-				"value": "Its regular swings deal half damage after you parry its weapon away",
-				"detail": null,
+				"value": "Parry its weapon away",
+				"detail": "Its regular swings then deal half damage.",
 				"evidence": [
 					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 8426-8542"
 				]
@@ -3516,7 +3516,7 @@
 			{
 				"label": "Shield",
 				"line": "Carries a shield.",
-				"value": "Blunt hits break it faster",
+				"value": "Break its shield with blunt weapons",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
 					"Code: Highwayman_Bandit:Damage From Player Melee 5605-6857"
@@ -4766,7 +4766,7 @@
 			{
 				"label": "Shield",
 				"line": "Carries a shield.",
-				"value": "Blunt hits break it faster",
+				"value": "Break its shield with blunt weapons",
 				"detail": "Blunt melee hits do twice the armor damage. Piercing melee hits can also hurt its health.",
 				"evidence": [
 					"Code: RogueSpearman:Damage From Player Melee 2106-2808",
@@ -5726,10 +5726,10 @@
 		],
 		"defences": [
 			{
-				"label": "Regenerating shield",
+				"label": "Regenerating Shield",
 				"line": "Carries a shield that refills.",
-				"value": "Stand in the marked circle to dispel it",
-				"detail": "Its shield keeps refilling until you dispel it.",
+				"value": "Stand in the marked circle to dispel its shield",
+				"detail": "The shield keeps refilling until you dispel it.",
 				"evidence": [
 					"Code: Undead_Paladin:ExecuteUbergraph_Undead_Paladin 1948-2024, 2449-2812, 3462-3538, 13147-13210, 15119-15171, 15259-15681, 15718-15781."
 				]
@@ -5953,7 +5953,7 @@
 				"label": "Lanterns",
 				"line": "Carries lanterns you can break.",
 				"value": "Break a lantern to stun it",
-				"detail": "Each lantern has 250 health. Breaking one also damages the Bellkeeper.",
+				"detail": "Each lantern has 250 health, and breaking one deals 500 damage to the Bellkeeper.",
 				"evidence": [
 					"Code: UndeadTrollBellkeeper:ExecuteUbergraph_UndeadTrollBellkeeper 15121-15154, 15204-16965, 17429-18092, 18093-18463, 18468-18743."
 				]
@@ -6367,10 +6367,10 @@
 		],
 		"defences": [
 			{
-				"label": "Foot weak spots",
+				"label": "Foot Weak Spots",
 				"line": "Has weak spots on its feet.",
 				"value": "Break both feet first",
-				"detail": "Each foot has 300 health. Hit its feet with melee or arrows before aiming for its body.",
+				"detail": "Each foot has 300 health, and arrows that hit its body do no damage while either foot stands.",
 				"evidence": [
 					"Code: RockElemental_Child:Damage From Player Arrow 0-430",
 					"Code: RockElemental_Child:Damage From Player Melee 0-337, 488-927, 1165-1278, 4237-4283",
