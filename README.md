@@ -17,6 +17,8 @@ bun install --frozen-lockfile
 bun run --cwd site playwright install chromium
 ```
 
+`nix develop` also points Git at [.githooks](.githooks), whose pre-commit hook blocks a commit with unformatted staged files. Without Nix, run `git config core.hooksPath .githooks` once.
+
 Run the commands below from the repository root unless noted.
 
 ## Run the site

@@ -70,6 +70,10 @@
             ];
             DOTNET_CLI_TELEMETRY_OPTOUT = "1";
             DOTNET_NOLOGO = "1";
+            # Git runs .githooks/pre-commit, which checks staged formatting before CI does.
+            shellHook = ''
+              git config core.hooksPath .githooks 2>/dev/null || true
+            '';
           }
           # sharp's prebuilt Linux binary loads libstdc++.so.6, which NixOS hosts and CI runners lack on the default path.
           // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
