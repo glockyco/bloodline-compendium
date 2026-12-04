@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
+    "local>glockyco/renovate-config",
     ":pinAllExceptPeerDependencies",
     "helpers:pinGitHubActionDigests"
   ],
@@ -26,13 +26,17 @@
       "groupName": ".NET tooling"
     },
     {
+      "description": "NuGet cannot hold releases for a minimum age, so lock file maintenance for it would bring releases younger than the 3-day policy. Ordinary NuGet updates keep Renovate's release-age check.",
+      "matchManagers": ["nuget"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    },
+    {
+      "description": "A CUE4Parse change can change published facts, so review it against regenerated site data.",
       "matchPackageNames": ["CUE4Parse"],
       "dependencyDashboardApproval": true,
       "automerge": false,
       "groupName": null
     }
-  ],
-  "lockFileMaintenance": {
-    "enabled": true
-  }
+  ]
 }

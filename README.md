@@ -145,7 +145,7 @@ Pass only the package path to list its functions. The Python viewer uses the com
 
 Read [AGENTS.md](AGENTS.md) for contribution rules and [OpenSpec](openspec/) for requirements and change designs. Run `bun run types` after changing the [site data contract](src/Bloodline/SiteData/SiteDataModel.cs).
 
-Update dependencies by hand and leave the Renovate app disabled. Review CUE4Parse changes against regenerated site data because a parser change can change published facts.
+Renovate keeps dependencies current under the shared [glockyco Renovate policy](https://github.com/glockyco/renovate-config): routine updates merge themselves once CI passes, and majors wait for review. CUE4Parse updates wait for approval on the Dependency Dashboard. Review them against regenerated site data, because a parser change can change published facts.
 
 Run the checks from [CI](.github/workflows/ci.yml):
 

@@ -1,0 +1,3 @@
+# Renovate's lock file maintenance cannot age what Bun resolves, so Bun holds releases for the shared 3 days.
+[install]
+minimumReleaseAge = 259200
