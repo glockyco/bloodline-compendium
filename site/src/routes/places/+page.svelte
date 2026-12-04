@@ -15,23 +15,21 @@
 	type Place = (typeof data.places)[number];
 	type Row = Place & ListRow & Record<string, unknown>;
 	const rows = $derived(
-		data.places.map(
-			(place): Row => ({
-				...place,
-				...place.counts,
-				status: 'placed',
-				category: 'place',
-				cells: {},
-				placeSources: [],
-				facets: {
-					has: [
-						...placeSections.filter(({ id }) => place.counts[id]).map(({ title }) => title),
-						...(place.lessons ? ['Skills to Learn'] : []),
-						...(place.events ? ['Events'] : [])
-					]
-				}
-			})
-		)
+		data.places.map((place): Row => ({
+			...place,
+			...place.counts,
+			status: 'placed',
+			category: 'place',
+			cells: {},
+			placeSources: [],
+			facets: {
+				has: [
+					...placeSections.filter(({ id }) => place.counts[id]).map(({ title }) => title),
+					...(place.lessons ? ['Skills to Learn'] : []),
+					...(place.events ? ['Events'] : [])
+				]
+			}
+		}))
 	);
 	// A column for each of the four sections the most places have, in the place page's order. The rest stay in the
 	// filter, since a column for each would not fit beside it.

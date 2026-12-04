@@ -172,7 +172,9 @@
 		popover="manual"
 		bind:this={panel}
 	>
-		{#if preview}<TooltipPresenter {preview} {pictured} />{:else}<p>The details could not be loaded.</p>{/if}
+		{#if preview}<TooltipPresenter {preview} {pictured} />{:else}<p>
+				The details could not be loaded.
+			</p>{/if}
 	</div>{/if}
 
 <style>
