@@ -21,6 +21,11 @@
       "enabled": false
     },
     {
+      "description": "flake.nix downloads the SDK that global.json names, with a hash per platform, so a global.json bump alone leaves the dev shell and CI without that SDK. Update both by hand.",
+      "matchDepNames": ["dotnet-sdk"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["nuget"],
       "matchPackageNames": ["!CUE4Parse"],
       "groupName": ".NET tooling"
