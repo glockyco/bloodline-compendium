@@ -78,9 +78,17 @@ for (const file of staged.filter((file) =>
   csharpierExtensions.has(path.extname(file)),
 )) {
   const source = blob(file);
+  // CSharpier crashes on a --stdin-path without a directory, such as a file at
+  // the repository root.
   const result = spawnSync(
     "dotnet",
-    ["csharpier", "format", "--write-stdout", "--stdin-path", file],
+    [
+      "csharpier",
+      "format",
+      "--write-stdout",
+      "--stdin-path",
+      path.join(root, file),
+    ],
     { cwd: root, input: source, encoding: "utf8", maxBuffer: 1 << 30 },
   );
   if (result.status !== 0) {
