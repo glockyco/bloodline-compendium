@@ -24,9 +24,8 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
             .Records.Enums.SelectMany(type => type.Entries)
             .ToDictionary(entry => entry.Name, entry => entry.Value, StringComparer.Ordinal);
         foreach (
-            var (path, properties, places) in LootRecords.Instances(
-                context,
-                type => type.Path == Root || type.Ancestors.Contains(Root)
+            var (path, properties, places) in LootRecords.Instances(context, type =>
+                type.Path == Root || type.Ancestors.Contains(Root)
             )
         )
         {
@@ -165,9 +164,8 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
                 };
         }
         foreach (
-            var (path, properties, places) in LootRecords.Instances(
-                context,
-                type => type.Path == LooseRoot || type.Ancestors.Contains(LooseRoot)
+            var (path, properties, places) in LootRecords.Instances(context, type =>
+                type.Path == LooseRoot || type.Ancestors.Contains(LooseRoot)
             )
         )
         {
@@ -261,10 +259,9 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
             "4faf00914556",
             "Ethereal Chest loot"
         );
-        var table =
-            context.Records.Tables.SingleOrDefault(table =>
-                ItemIdentity.ClassName(table.Path) == ItemIdentity.ClassName(AllLootRates)
-            )
+        var table = context.Records.Tables.SingleOrDefault(table =>
+            ItemIdentity.ClassName(table.Path) == ItemIdentity.ClassName(AllLootRates)
+        )
             ?? throw new InvalidDataException(
                 "The Ethereal Chest's AllLootSpawnRates table is missing."
             );

@@ -63,9 +63,8 @@ public sealed class ContainerSourceMergeTests
         Assert.Equal(2, sources.Count);
         Assert.Contains(sources, source => source.Spawn == new ChanceRange(0.25, 0.25));
         Assert.Contains(sources, source => source.Spawn == new ChanceRange(0.75, 0.75));
-        Assert.DoesNotContain(
-            sources,
-            source => source.Places.Any(place => place.Key == "/Invented/Test")
+        Assert.DoesNotContain(sources, source =>
+            source.Places.Any(place => place.Key == "/Invented/Test")
         );
     }
 

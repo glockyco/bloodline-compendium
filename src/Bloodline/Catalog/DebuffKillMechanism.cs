@@ -189,8 +189,7 @@ internal sealed class DebuffKillMechanism : ISourceMechanism
                 yield break;
         foreach (var debuff in Debuffs)
         {
-            var item =
-                RecordValues.AnyReference(goblinBase.Properties[debuff.KillItemField])
+            var item = RecordValues.AnyReference(goblinBase.Properties[debuff.KillItemField])
                 ?? throw new InvalidDataException(
                     $"Goblin_Base has no {debuff.KillItemField}. Update {List}."
                 );

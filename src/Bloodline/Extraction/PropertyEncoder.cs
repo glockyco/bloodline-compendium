@@ -539,12 +539,10 @@ internal sealed class PropertyEncoder(
                 return elements;
             case IUStruct:
                 // Read decoded data fields, not computed properties or CUE4Parse's presentation JSON.
-                var fields = NativeFields.GetOrAdd(
-                    value.GetType(),
-                    static type =>
-                        type.GetFields(
-                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                        )
+                var fields = NativeFields.GetOrAdd(value.GetType(), static type =>
+                    type.GetFields(
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                    )
                 );
                 if (fields.Length == 0 || fields.Any(field => !field.IsPublic))
                 {

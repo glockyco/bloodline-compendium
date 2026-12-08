@@ -10,8 +10,7 @@ internal sealed class AtomicRecordsDirectory : IDisposable
     public AtomicRecordsDirectory(string targetDirectory)
     {
         this.targetDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDirectory));
-        var parent =
-            Path.GetDirectoryName(this.targetDirectory)
+        var parent = Path.GetDirectoryName(this.targetDirectory)
             ?? throw new ArgumentException(
                 "Records directory must have a parent.",
                 nameof(targetDirectory)

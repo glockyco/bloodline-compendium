@@ -32,8 +32,7 @@ internal static class CatalogCommand
             try
             {
                 var configuration = LocalConfiguration.Load(parse.GetValue(config)!.FullName);
-                var buildId =
-                    parse.GetValue(build)
+                var buildId = parse.GetValue(build)
                     ?? SteamManifest
                         .Parse(File.ReadAllText(configuration.AppManifest))
                         .Build.BuildId;
@@ -45,11 +44,10 @@ internal static class CatalogCommand
                         $"Records in build {buildId} identify build {records.Build.BuildId}."
                     );
                 }
-                var releases =
-                    JsonSerializer.Deserialize<Dictionary<string, SiteRelease>>(
-                        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases.json")),
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                    ) ?? throw new InvalidDataException("The reviewed release registry is empty.");
+                var releases = JsonSerializer.Deserialize<Dictionary<string, SiteRelease>>(
+                    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases.json")),
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                ) ?? throw new InvalidDataException("The reviewed release registry is empty.");
                 if (
                     !releases.TryGetValue(
                         buildId.ToString(CultureInfo.InvariantCulture),
@@ -207,8 +205,7 @@ internal static class CatalogCommand
         {
             start.ArgumentList.Add(argument);
         }
-        using var process =
-            Process.Start(start)
+        using var process = Process.Start(start)
             ?? throw new InvalidOperationException(
                 "Could not start git for publication provenance."
             );

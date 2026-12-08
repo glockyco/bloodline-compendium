@@ -33,17 +33,15 @@ internal static class IconExtractor
                 if (separator < 0)
                     throw new InvalidDataException("Texture path has no object name.");
                 var name = path[(separator + 1)..];
-                var texture =
-                    provider
-                        .LoadPackage(packagePath)
-                        .GetExports()
-                        .OfType<UTexture2D>()
-                        .SingleOrDefault(x => x.Name == name)
+                var texture = provider
+                    .LoadPackage(packagePath)
+                    .GetExports()
+                    .OfType<UTexture2D>()
+                    .SingleOrDefault(x => x.Name == name)
                     ?? throw new InvalidDataException(
                         "Texture object was not found in the package."
                     );
-                var mip =
-                    texture.GetMip(0)
+                var mip = texture.GetMip(0)
                     ?? throw new InvalidDataException(
                         "Texture first mip is missing or has no bulk data."
                     );

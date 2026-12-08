@@ -205,11 +205,9 @@ public sealed class PickupObjectMechanismTests
             .Single(new PickupObjectMechanism().FindSources(Context(defaults)))
             .Source;
         Assert.Null(source.Amount);
-        Assert.Contains(
-            source.Notes,
-            note =>
-                note.Contains("9", StringComparison.Ordinal)
-                && note.Contains("unknown", StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(source.Notes, note =>
+            note.Contains("9", StringComparison.Ordinal)
+            && note.Contains("unknown", StringComparison.OrdinalIgnoreCase)
         );
     }
 

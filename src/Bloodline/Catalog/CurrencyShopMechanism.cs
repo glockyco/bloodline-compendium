@@ -23,8 +23,8 @@ internal sealed class CurrencyShopMechanism : ISourceMechanism
             // A build without the shop window has no default stock to read.
             if (defaults && stock is null)
                 continue;
-            var currency =
-                stock?.Currency ?? RecordValues.AnyReference(properties["Currency Item Type"]);
+            var currency = stock?.Currency
+                ?? RecordValues.AnyReference(properties["Currency Item Type"]);
             var entries = stock is { } preset
                 ? preset.Items.Select(entry =>
                     (Item: (string?)entry.Item, Price: (long?)entry.Price)

@@ -324,12 +324,10 @@ internal sealed class GatheringMechanism : ISourceMechanism
                 // Spawn draws its amount with RandomIntegerInRange from Min to Max Spawn Count, as 617 boxes in run
                 // census3 held between the two, on average halfway.
                 var defaults = context.Classes.GetValueOrDefault(placement.Actor.Class)?.Properties;
-                var min =
-                    RecordValues.Number(properties["Min Spawn Count"])
+                var min = RecordValues.Number(properties["Min Spawn Count"])
                     ?? RecordValues.Number(defaults?["Min Spawn Count"])
                     ?? 0;
-                var max =
-                    RecordValues.Number(properties["Max Spawn Count"])
+                var max = RecordValues.Number(properties["Max Spawn Count"])
                     ?? RecordValues.Number(defaults?["Max Spawn Count"])
                     ?? 0;
                 count = (min + max) / 2;

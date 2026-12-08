@@ -43,8 +43,8 @@ internal sealed class CodeExtractor(FAssetData[] assets)
                     continue;
                 if (package.ExportsLazy[index].Value is not UFunction function)
                     continue;
-                var statements =
-                    function.ScriptBytecode?.Select(ScriptExpressions.Encode).ToArray() ?? [];
+                var statements = function.ScriptBytecode?.Select(ScriptExpressions.Encode).ToArray()
+                    ?? [];
                 if (function.ScriptBytecode is { Length: 0 })
                     statements =
                     [

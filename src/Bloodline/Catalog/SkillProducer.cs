@@ -229,8 +229,7 @@ internal sealed partial class SkillProducer
                 var passives = new List<PassiveEntry>();
                 foreach (var widget in row.Entries)
                 {
-                    var name =
-                        RecordValues.Text(widget.Properties["Passive Name"])
+                    var name = RecordValues.Text(widget.Properties["Passive Name"])
                         ?? Readable(widget.Path);
                     var anchor = Anchor("passive-" + ItemIdentity.Slug(name), anchors);
                     // The class defaults give every passive these, so a missing one means the records changed, and a
@@ -369,11 +368,10 @@ internal sealed partial class SkillProducer
                     Notes = KnownIssues.RegistryNotes(context.Records.Issues, tree.Path),
                     // The game draws no icon of its own for a tree, so its first skill's, or else its first passive's,
                     // stands for it in lists and search.
-                    Icon =
-                        skillRows
-                            .SelectMany(row => row.Slots)
-                            .Select(slot => slot.Skill.Icon)
-                            .FirstOrDefault(icon => icon is not null)
+                    Icon = skillRows
+                        .SelectMany(row => row.Slots)
+                        .Select(slot => slot.Skill.Icon)
+                        .FirstOrDefault(icon => icon is not null)
                         ?? passiveRows
                             .SelectMany(row => row.Passives)
                             .Select(passive => passive.Icon)
@@ -488,10 +486,9 @@ internal sealed partial class SkillProducer
                         .Spellsongs.Select(song =>
                             song with
                             {
-                                Sources =
-                                    graph.Sources.GetValueOrDefault(
-                                        (EntityKind.Spellsong, song.Key)
-                                    ) ?? song.Sources,
+                                Sources = graph.Sources.GetValueOrDefault(
+                                    (EntityKind.Spellsong, song.Key)
+                                ) ?? song.Sources,
                             }
                         )
                         .ToArray(),
@@ -521,8 +518,7 @@ internal sealed partial class SkillProducer
                 {
                     Relations = Document(EntityKind.Skill, page.Key)?.Relations ?? [],
                     Harvests = graph.Harvests.GetValueOrDefault((EntityKind.Skill, page.Key)) ?? [],
-                    Sources =
-                        graph.Sources.GetValueOrDefault((EntityKind.Skill, page.Key))
+                    Sources = graph.Sources.GetValueOrDefault((EntityKind.Skill, page.Key))
                         ?? page.Sources,
                 }
             )

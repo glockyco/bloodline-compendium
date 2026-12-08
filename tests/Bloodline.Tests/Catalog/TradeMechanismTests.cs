@@ -80,12 +80,10 @@ public sealed class TradeMechanismTests
         Assert.Equal("OddOutput", source.Source.Name);
         Assert.Equal(new Amount(4, 4), source.Source.Amount);
         Assert.Equal(5, Assert.Single(source.Source.Inputs).Quantity);
-        Assert.Contains(
-            source.Source.Conditions,
-            condition =>
-                condition.Kind == ConditionKind.ProficiencyLevel
-                && condition.Value == 9
-                && condition.Label == "Requires Weaponsmithing level 9"
+        Assert.Contains(source.Source.Conditions, condition =>
+            condition.Kind == ConditionKind.ProficiencyLevel
+            && condition.Value == 9
+            && condition.Label == "Requires Weaponsmithing level 9"
         );
         var recipe = source.Source.Recipe!;
         Assert.Equal(
@@ -491,11 +489,9 @@ public sealed class TradeMechanismTests
         var tagged = Assert
             .Single(new ShopMechanism().FindSources(Context([stock, vendor], levels: [level])))
             .Source;
-        Assert.Contains(
-            tagged.Conditions,
-            condition =>
-                condition.Kind == ConditionKind.Unknown
-                && condition.Label.Contains("Halloween Decor", StringComparison.Ordinal)
+        Assert.Contains(tagged.Conditions, condition =>
+            condition.Kind == ConditionKind.Unknown
+            && condition.Label.Contains("Halloween Decor", StringComparison.Ordinal)
         );
     }
 
@@ -635,12 +631,10 @@ public sealed class TradeMechanismTests
         Assert.Empty(found.Source.Inputs);
         Assert.Equal(named, found.Source.Notes.Any(note => note.Contains("Earned tokens")));
         Assert.Equal(!named, found.Source.Notes.Any(note => note.Contains("unknown")));
-        Assert.DoesNotContain(
-            found.Source.Notes,
-            note =>
-                note.Contains("InternalCurrencyCounter")
-                || note.Contains("MissingCounter")
-                || note.Contains("Unrelated title")
+        Assert.DoesNotContain(found.Source.Notes, note =>
+            note.Contains("InternalCurrencyCounter")
+            || note.Contains("MissingCounter")
+            || note.Contains("Unrelated title")
         );
         evt.Properties["Default Lionsmane Content?"] = true;
         Assert.Empty(new CurrencyShopMechanism().FindSources(context));
@@ -780,12 +774,10 @@ public sealed class TradeMechanismTests
             ]
         );
         var source = Assert.Single(new CraftingMechanism().FindSources(context)).Source;
-        Assert.Contains(
-            source.Conditions,
-            condition =>
-                condition.Kind == ConditionKind.ProficiencyLevel
-                && condition.Value == 15
-                && condition.Label == "Requires Focus Crafting level 15"
+        Assert.Contains(source.Conditions, condition =>
+            condition.Kind == ConditionKind.ProficiencyLevel
+            && condition.Value == 15
+            && condition.Label == "Requires Focus Crafting level 15"
         );
         Assert.DoesNotContain(source.Notes, note => note.Contains("NewEnumerator"));
     }
@@ -845,13 +837,10 @@ public sealed class TradeMechanismTests
         var sources = new DialogueGrantMechanism().FindSources(context).ToArray();
         Assert.Equal(2, sources.Length);
         Assert.Single(CatalogContext.MergeSources(sources, context.ExcludedLevels));
-        Assert.All(
-            sources,
-            source =>
-                Assert.Contains(
-                    source.Source.Notes,
-                    note => note.Contains(linked ? "same line gives it 2 times" : "2 lines")
-                )
+        Assert.All(sources, source =>
+            Assert.Contains(source.Source.Notes, note =>
+                note.Contains(linked ? "same line gives it 2 times" : "2 lines")
+            )
         );
         var found = sources[0];
         Assert.Equal(item.Path, found.Key);
@@ -861,9 +850,8 @@ public sealed class TradeMechanismTests
         Assert.Equal("/Game/Invented/Village", Assert.Single(found.Source.Places).Key);
         Assert.Null(found.Source.Price);
         Assert.Empty(found.Source.Inputs);
-        Assert.DoesNotContain(
-            found.Source.Notes,
-            note => note.Contains("/Game/") || note.Contains(":Gift")
+        Assert.DoesNotContain(found.Source.Notes, note =>
+            note.Contains("/Game/") || note.Contains(":Gift")
         );
         Assert.Equal(linked ? [new Quote("Take this gift.", player)] : [], found.Source.Quotes);
         Assert.Equal(

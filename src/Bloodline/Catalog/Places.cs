@@ -144,8 +144,7 @@ internal sealed partial class Places
             {
                 foreach (var field in DestinationFields)
                 {
-                    var target =
-                        RecordValues.AnyReference(Value(field))
+                    var target = RecordValues.AnyReference(Value(field))
                         ?? RecordValues.String(Value(field));
                     if (target is null)
                     {

@@ -183,9 +183,8 @@ public sealed class OnHitFactsTests
             .Resolve(Weapon("Crossbows/HolyNooseCrossbow"), "invented")
             .OnHitEffects!;
         Assert.Equal(2, effects.Count);
-        Assert.All(
-            effects,
-            effect => Assert.Contains("undead", effect.Trigger, StringComparison.OrdinalIgnoreCase)
+        Assert.All(effects, effect =>
+            Assert.Contains("undead", effect.Trigger, StringComparison.OrdinalIgnoreCase)
         );
         Assert.Equal("Burn", effects[0].Effect);
         Assert.Equal(15, effects[0].Amount);
@@ -283,9 +282,8 @@ public sealed class OnHitFactsTests
         Assert.Equal(ClaimType.Formula, claim.Type);
         Assert.Equal(123, claim.Build);
         Assert.Equal(citations.Order(), claim.Citations.Select(citation => citation.Function));
-        Assert.All(
-            claim.Citations,
-            citation => Assert.StartsWith("invented-", citation.Fingerprint)
+        Assert.All(claim.Citations, citation =>
+            Assert.StartsWith("invented-", citation.Fingerprint)
         );
     }
 }

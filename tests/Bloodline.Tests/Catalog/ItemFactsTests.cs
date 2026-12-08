@@ -146,9 +146,8 @@ public sealed class ItemFactsTests
         Assert.Equal("Druidsight for 60 s", Value(facts, Stat.CooledEffect));
         Assert.Equal("Restore Mana 15", Value(facts, Stat.HeatedEffect));
         Assert.DoesNotContain(facts, fact => fact.Stat == Stat.GroundEffect);
-        Assert.DoesNotContain(
-            new ItemFacts([]).Resolve(item, "leaf").Facts,
-            fact => fact.Stat == Stat.ChoppedEffect
+        Assert.DoesNotContain(new ItemFacts([]).Resolve(item, "leaf").Facts, fact =>
+            fact.Stat == Stat.ChoppedEffect
         );
     }
 
@@ -162,9 +161,8 @@ public sealed class ItemFactsTests
             {"Range":{{{value}}},"MagazineSize":{{{value}}},"DamageType":{"$enum":"Damage::Default","display":"None"}}
             """
         );
-        Assert.DoesNotContain(
-            Facts("Weapon", weapon: weapon),
-            fact => fact.Label is "Range" or "Magazine size" or "Damage type"
+        Assert.DoesNotContain(Facts("Weapon", weapon: weapon), fact =>
+            fact.Label is "Range" or "Magazine size" or "Damage type"
         );
     }
 
@@ -249,16 +247,14 @@ public sealed class ItemFactsTests
         var page = new ItemFacts([], [Components(row)]).Resolve(item, "invented");
 
         Assert.Equal(part, page.Type);
-        Assert.DoesNotContain(
-            page.Facts,
-            fact => fact.Label is "Type" or "Slot" or "Component part"
+        Assert.DoesNotContain(page.Facts, fact =>
+            fact.Label is "Type" or "Slot" or "Component part"
         );
         Assert.Equal("7.5", page.Facts.Single(fact => fact.Label == "Damage contribution").Value);
         Assert.Equal("-0.125", page.Facts.Single(fact => fact.Label == "Speed contribution").Value);
         Assert.Equal("9", page.Facts.Single(fact => fact.Label == "Value").Value);
-        Assert.DoesNotContain(
-            page.Facts,
-            fact => fact.Label is "Damage" or "Attack speed" or "Weapon type"
+        Assert.DoesNotContain(page.Facts, fact =>
+            fact.Label is "Damage" or "Attack speed" or "Weapon type"
         );
     }
 

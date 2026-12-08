@@ -71,26 +71,19 @@ public sealed class WeightTotalsTests
     {
         var sources = Sources(PickCount.Fixed(1));
         Assert.Equal(100, sources.Length);
-        Assert.All(
-            sources,
-            source =>
-                Assert.Equal(
-                    new Odds(OddsEvent.Kill, 0.1 / 18.02, 0.1 / 18.02, null),
-                    source.Source.Odds
-                )
+        Assert.All(sources, source =>
+            Assert.Equal(
+                new Odds(OddsEvent.Kill, 0.1 / 18.02, 0.1 / 18.02, null),
+                source.Source.Odds
+            )
         );
     }
 
     [Fact]
     public void UnknownPickCountLeavesTheChanceUnknown()
     {
-        Assert.All(
-            Sources(null),
-            source =>
-                Assert.Equal(
-                    new Odds(OddsEvent.Kill, null, null, "Unknown picks."),
-                    source.Source.Odds
-                )
+        Assert.All(Sources(null), source =>
+            Assert.Equal(new Odds(OddsEvent.Kill, null, null, "Unknown picks."), source.Source.Odds)
         );
     }
 

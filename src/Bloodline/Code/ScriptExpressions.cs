@@ -75,12 +75,10 @@ internal static class ScriptExpressions
         if (value is KismetExpression expression)
             result["Token"] = expression.Token.ToString();
         foreach (
-            var field in Fields.GetOrAdd(
-                type,
-                type =>
-                    type.GetFields(BindingFlags.Instance | BindingFlags.Public)
-                        .OrderBy(field => field.Name, StringComparer.Ordinal)
-                        .ToArray()
+            var field in Fields.GetOrAdd(type, type =>
+                type.GetFields(BindingFlags.Instance | BindingFlags.Public)
+                    .OrderBy(field => field.Name, StringComparer.Ordinal)
+                    .ToArray()
             )
         )
         {

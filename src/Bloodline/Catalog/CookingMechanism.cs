@@ -40,8 +40,7 @@ internal sealed class CookingMechanism : ISourceMechanism
             }
             meals.Add(row.Name);
             var matched = cooking.TryGetValue(row.Name, out var slots);
-            var name =
-                RecordValues.Text(row.Values["LocalizedName"])
+            var name = RecordValues.Text(row.Values["LocalizedName"])
                 ?? RecordValues.String(row.Values["RecipeName"])
                 ?? context.ItemLink(item).Name;
             yield return Recipe(

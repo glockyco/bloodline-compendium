@@ -196,8 +196,7 @@ internal sealed class ShopMechanism : ISourceMechanism
     {
         foreach (var entry in RecordValues.Elements(node))
         {
-            var item =
-                RecordValues.AnyReference(entry)
+            var item = RecordValues.AnyReference(entry)
                 ?? RecordValues.AnyReference(RecordValues.At(entry, "ItemClass"));
             if (item is not null)
             {
@@ -210,8 +209,8 @@ internal sealed class ShopMechanism : ISourceMechanism
     {
         foreach (var field in new[] { "Full Name", "Building Name" })
         {
-            var name =
-                RecordValues.Text(properties[field]) ?? RecordValues.String(properties[field]);
+            var name = RecordValues.Text(properties[field])
+                ?? RecordValues.String(properties[field]);
             if (!string.IsNullOrWhiteSpace(name))
             {
                 return name;

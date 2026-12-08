@@ -210,12 +210,10 @@ internal sealed class ItemProducer
     )
     {
         var canonicalItems = graphItems.ToDictionary(item => item.Key, StringComparer.Ordinal);
-        coverage.RemoveAll(
-            GapKind.ItemWithoutSource,
-            entry =>
-                entry.Entity?.Key is { } key
-                && canonicalItems.TryGetValue(key, out var item)
-                && item.Sources.Any(source => !source.Unconfirmed)
+        coverage.RemoveAll(GapKind.ItemWithoutSource, entry =>
+            entry.Entity?.Key is { } key
+            && canonicalItems.TryGetValue(key, out var item)
+            && item.Sources.Any(source => !source.Unconfirmed)
         );
         var ordered = graphItems
             .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)

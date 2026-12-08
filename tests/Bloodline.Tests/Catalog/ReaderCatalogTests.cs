@@ -20,9 +20,8 @@ public sealed class ReaderCatalogTests
         Assert.Equal(["Blade", "Pommel"], grouped.Entities.Select(item => item.VersionLabel));
         Assert.Equal("blade", grouped.References[blade.Path].Fragment);
         Assert.Equal("pommel", grouped.References[pommel.Path].Fragment);
-        Assert.All(
-            grouped.References.Values,
-            reference => Assert.Equal("Iron Part", reference.Name)
+        Assert.All(grouped.References.Values, reference =>
+            Assert.Equal("Iron Part", reference.Name)
         );
     }
 

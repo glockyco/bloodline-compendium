@@ -417,9 +417,8 @@ public sealed class SkillCatalogTests
         var planner = SkillProducer.Planner(7, Build().Skills);
         Assert.Equal(7, planner.Build);
         var skills = planner.Skills.ToDictionary(skill => skill.Key, StringComparer.Ordinal);
-        Assert.All(
-            planner.Disciplines.SelectMany(discipline => discipline.Slots),
-            slot => Assert.Contains(slot.Skill, skills.Keys)
+        Assert.All(planner.Disciplines.SelectMany(discipline => discipline.Slots), slot =>
+            Assert.Contains(slot.Skill, skills.Keys)
         );
         Assert.True(planner.Skills.Single(skill => skill.Name == "Booked").Learned);
         Assert.False(planner.Skills.Single(skill => skill.Name == "Ember").Learned);

@@ -171,9 +171,8 @@ public sealed class CatalogTests
         var page = Assert.Single(result.Items);
         var unconfirmed = Assert.Single(page.Sources, source => source.Unconfirmed);
         Assert.NotEmpty(unconfirmed.Notes);
-        Assert.Contains(
-            result.Graph.Relations,
-            relation => relation.Id == unconfirmed.RelationId && relation.Attributes!.Unconfirmed
+        Assert.Contains(result.Graph.Relations, relation =>
+            relation.Id == unconfirmed.RelationId && relation.Attributes!.Unconfirmed
         );
         var expected = hasConfirmedPickup ? ItemStatus.Obtainable : ItemStatus.NoKnownSource;
         Assert.Equal(expected, page.Status);
@@ -248,9 +247,8 @@ public sealed class CatalogTests
         Assert.Single(canonical.Sources);
         Assert.Equal("10 Damage", canonical.VersionLabel);
         Assert.Equal("a", canonical.VersionId);
-        Assert.Contains(
-            result.Graph.Relations,
-            relation => relation.Target.Key == a.Path && relation.Target.Fragment == "a"
+        Assert.Contains(result.Graph.Relations, relation =>
+            relation.Target.Key == a.Path && relation.Target.Fragment == "a"
         );
         Assert.DoesNotContain(result.Graph.Entities, entity => entity.Entity.Key == copy.Path);
         Assert.DoesNotContain(result.Report.Gaps, gap => gap.Kind == GapKind.ItemWithoutSource);
@@ -323,11 +321,9 @@ public sealed class CatalogTests
         );
         Assert.DoesNotContain("WeaponInfo.Damage", claim.Inputs);
         if (partial || damage is null)
-            Assert.Contains(
-                page.Facts,
-                fact =>
-                    fact.Stat == Stat.WeaponBehavior
-                    && fact.Text!.Contains("could not be read", StringComparison.Ordinal)
+            Assert.Contains(page.Facts, fact =>
+                fact.Stat == Stat.WeaponBehavior
+                && fact.Text!.Contains("could not be read", StringComparison.Ordinal)
             );
     }
 
@@ -592,9 +588,8 @@ public sealed class CatalogTests
             ["Place:A", "Place:B"],
             result.Items[0].Sources.Select(source => source.Entity.Key).Order()
         );
-        Assert.All(
-            result.Items[0].Sources,
-            source => Assert.Equal(source.Entity, Assert.Single(source.Places))
+        Assert.All(result.Items[0].Sources, source =>
+            Assert.Equal(source.Entity, Assert.Single(source.Places))
         );
     }
 

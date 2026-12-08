@@ -57,17 +57,14 @@ internal static class ItemVersions
         var categoryOrder = categories
             .Select((category, index) => (category.Slug, index))
             .ToDictionary(entry => entry.Slug, entry => entry.index, StringComparer.Ordinal);
-        return EntityVersions.Pages(
-            items,
-            Policy,
-            item =>
-                item.Category.Slug switch
-                {
-                    "weapon" => -2,
-                    "armor" => -1,
-                    "note" => int.MaxValue,
-                    _ => categoryOrder[item.Category.Slug],
-                }
+        return EntityVersions.Pages(items, Policy, item =>
+            item.Category.Slug switch
+            {
+                "weapon" => -2,
+                "armor" => -1,
+                "note" => int.MaxValue,
+                _ => categoryOrder[item.Category.Slug],
+            }
         );
     }
 

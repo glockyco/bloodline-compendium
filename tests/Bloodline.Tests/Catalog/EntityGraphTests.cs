@@ -310,9 +310,8 @@ public sealed class EntityGraphTests
         };
         var result = CatalogGraph.Build([input, output]);
         var published = Assert.Single(result.Items.Single(page => page.Key == output.Key).Sources);
-        var acquisition = Assert.Single(
-            result.Graph.Relations,
-            relation => relation.Kind == "Cooking"
+        var acquisition = Assert.Single(result.Graph.Relations, relation =>
+            relation.Kind == "Cooking"
         );
         Assert.Equal(published.RelationId, acquisition.Id);
         Assert.Equal(unconfirmed, acquisition.Attributes!.Unconfirmed);
