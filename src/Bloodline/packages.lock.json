@@ -4,7 +4,7 @@
     "net10.0": {
       "CUE4Parse": {
         "type": "Direct",
-        "requested": "[1.2.2.202610, )",
+        "requested": "[1.2.2.202610, 1.2.2.202610]",
         "resolved": "1.2.2.202610",
         "contentHash": "aOBFhhGOzmlk6WRccmFqN1oi90BBE8b4kvlJySDHb05J5AcUQ9nxnUQRKD2npBBjod9mDBULVPnsAVCIx3N4ZA==",
         "dependencies": {
@@ -32,13 +32,13 @@
       },
       "System.CommandLine": {
         "type": "Direct",
-        "requested": "[2.0.14, )",
+        "requested": "[2.0.14, 2.0.14]",
         "resolved": "2.0.14",
         "contentHash": "15fyVO4aG6poR6IKmhM74zf7PUzaU6FZAGm2d3SQSO9yIyGAeo44e6t9qeKjjaqyMEqYdqcb2G1B0gpLoDU2cA=="
       },
       "System.IO.Hashing": {
         "type": "Direct",
-        "requested": "[10.0.8, )",
+        "requested": "[10.0.8, 10.0.8]",
         "resolved": "10.0.8",
         "contentHash": "+dJsbPJ3FyUbTZNplFj0RCKePFizmv6ewDV46JE9q/IVH4c3xTCftHfHelLsAKf0jryIPqgMb5GpS0x7TAY3mg=="
       },
@@ -225,7 +225,7 @@
       },
       "Microsoft.Bcl.Memory": {
         "type": "CentralTransitive",
-        "requested": "[10.0.14, )",
+        "requested": "[10.0.14, 10.0.14]",
         "resolved": "10.0.14",
         "contentHash": "jo1HIWeMOhYoyGrFVIGYdLEDsioD+djIXSqtzIpv3bp4bk/d/K58vYdJGlWBh9AqFaTPUUMtTdl2a9mcf/wduA=="
       }
