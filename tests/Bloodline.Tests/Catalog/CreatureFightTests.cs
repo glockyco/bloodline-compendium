@@ -224,9 +224,8 @@ public sealed class CreatureFightTests
             new EntityReference(EntityKind.Quest, QuestTable + ":Field", "Field quest", null, null),
             quest.Quest
         );
-        var entry = Assert.Single(
-            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
-            entry => entry.Label == "Stale creature moves"
+        var entry = Assert.Single(coverage.Report([]).Gaps.SelectMany(gap => gap.Entries), entry =>
+            entry.Label == "Stale creature moves"
         );
         Assert.Contains(enemy.Path, entry.Detail);
         Assert.Contains(":Attack changed.", entry.Detail);
@@ -392,13 +391,9 @@ public sealed class CreatureFightTests
         var variant = Read(Context([enemy], drawFingerprint: "222222222222"), enemy, coverage);
         Assert.Null(variant.Levels);
         Assert.Equal(25, variant.Armor);
-        var gap = Assert.Single(
-            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
-            entry =>
-                entry.Detail?.Contains(
-                    "ExecuteUbergraph_EnemyLevelManager",
-                    StringComparison.Ordinal
-                ) == true
+        var gap = Assert.Single(coverage.Report([]).Gaps.SelectMany(gap => gap.Entries), entry =>
+            entry.Detail?.Contains("ExecuteUbergraph_EnemyLevelManager", StringComparison.Ordinal)
+            == true
         );
         Assert.Equal("Stale creature fight rule", gap.Label);
     }
@@ -447,14 +442,12 @@ public sealed class CreatureFightTests
         Assert.NotNull(knockdown);
         Assert.Equal(["kick-skill", "devastating-smash"], knockdown.By.Select(move => move.Slug));
         Assert.Empty(knockdown.NotBy);
-        Assert.Contains(
-            coverage.Report([]).Gaps.SelectMany(gap => gap.Entries),
-            entry =>
-                entry.Label == "Stale creature fight rule"
-                && entry.Detail!.Contains(
-                    "ExecuteUbergraph_Foot_Armor_Booters changed.",
-                    StringComparison.Ordinal
-                )
+        Assert.Contains(coverage.Report([]).Gaps.SelectMany(gap => gap.Entries), entry =>
+            entry.Label == "Stale creature fight rule"
+            && entry.Detail!.Contains(
+                "ExecuteUbergraph_Foot_Armor_Booters changed.",
+                StringComparison.Ordinal
+            )
         );
     }
 

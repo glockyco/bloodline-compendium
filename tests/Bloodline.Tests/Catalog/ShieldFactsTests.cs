@@ -38,9 +38,8 @@ public sealed class ShieldFactsTests
     {
         var page = new ItemFacts([]).Resolve(Shield(), "invented");
         Assert.Equal("Shield", page.Type);
-        Assert.DoesNotContain(
-            page.Facts,
-            fact => fact.Stat is Stat.Damage or Stat.BodyHitDamage or Stat.HeadHitDamage
+        Assert.DoesNotContain(page.Facts, fact =>
+            fact.Stat is Stat.Damage or Stat.BodyHitDamage or Stat.HeadHitDamage
         );
         var stamina = Assert.Single(page.Facts, fact => fact.Stat == Stat.BlockStaminaCost);
         Assert.Equal(50, stamina.Number);
@@ -105,9 +104,8 @@ public sealed class ShieldFactsTests
         var page = new ItemFacts([]).Resolve(shield, "invented");
         var charge = Assert.Single(page.Facts, fact => fact.Stat == Stat.ShieldChargeDamage);
         Assert.Equal(17, charge.Number);
-        Assert.DoesNotContain(
-            new ItemFacts([]).Resolve(Shield(), "other").Facts,
-            fact => fact.Stat == Stat.ShieldChargeDamage
+        Assert.DoesNotContain(new ItemFacts([]).Resolve(Shield(), "other").Facts, fact =>
+            fact.Stat == Stat.ShieldChargeDamage
         );
     }
 }

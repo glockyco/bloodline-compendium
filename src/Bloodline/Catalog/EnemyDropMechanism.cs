@@ -12,15 +12,13 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             .Placements.Select(placement => placement.Actor.Class)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (
-            var (path, properties, places) in LootRecords.Instances(
-                context,
-                type =>
-                    type.Properties.ContainsKey("Enemy Name")
-                    && (
-                        type.Properties.ContainsKey("Loot Table")
-                        || type.Properties.ContainsKey("Rare Pickup Loot")
-                    )
-                    && !IsDamageHelper(type.Path)
+            var (path, properties, places) in LootRecords.Instances(context, type =>
+                type.Properties.ContainsKey("Enemy Name")
+                && (
+                    type.Properties.ContainsKey("Loot Table")
+                    || type.Properties.ContainsKey("Rare Pickup Loot")
+                )
+                && !IsDamageHelper(type.Path)
             )
         )
         {

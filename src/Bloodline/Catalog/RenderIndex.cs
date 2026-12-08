@@ -24,11 +24,10 @@ internal static class RenderIndex
         {
             return new Dictionary<string, IReadOnlyList<ItemRender>>();
         }
-        var index =
-            JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Entry>>>(
-                File.ReadAllText(file),
-                Options
-            ) ?? throw new InvalidDataException($"{file} is empty.");
+        var index = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Entry>>>(
+            File.ReadAllText(file),
+            Options
+        ) ?? throw new InvalidDataException($"{file} is empty.");
         var renders = new Dictionary<string, IReadOnlyList<ItemRender>>(
             StringComparer.OrdinalIgnoreCase
         );
@@ -64,11 +63,9 @@ internal static class RenderIndex
         var file = Path.Combine(directory, "index.json");
         if (!File.Exists(file))
             return new Dictionary<string, Dictionary<string, CreaturePortraitSet>>();
-        var index =
-            JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, CreaturePortraitSet>>>(
-                File.ReadAllText(file),
-                Options
-            ) ?? throw new InvalidDataException($"{file} is empty.");
+        var index = JsonSerializer.Deserialize<
+            Dictionary<string, Dictionary<string, CreaturePortraitSet>>
+        >(File.ReadAllText(file), Options) ?? throw new InvalidDataException($"{file} is empty.");
         foreach (
             var image in index
                 .Values.SelectMany(classes => classes.Values)

@@ -342,8 +342,7 @@ internal sealed class CreatureFightReader
             .SelectMany(table =>
                 table.Rows.SelectMany(row =>
                 {
-                    var name =
-                        RecordValues.Text(row.Values["DisplayName"])
+                    var name = RecordValues.Text(row.Values["DisplayName"])
                         ?? RecordValues.String(row.Values["DisplayName"]);
                     if (string.IsNullOrWhiteSpace(name))
                         return [];
@@ -741,8 +740,7 @@ internal sealed class CreatureFightReader
 
     private bool HasHumanoidMesh(ClassRecord type)
     {
-        var body =
-            RecordValues.AnyReference(Component(type, "Mesh", "SkeletalMesh"))
+        var body = RecordValues.AnyReference(Component(type, "Mesh", "SkeletalMesh"))
             ?? RecordValues.AnyReference(Component(type, "CharacterMesh0", "SkeletalMesh"))
             ?? RecordValues.AnyReference(type.Properties["SkeletalMesh"]);
         if (body is not null)

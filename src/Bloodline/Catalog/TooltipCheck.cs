@@ -205,21 +205,18 @@ internal static partial class TooltipCheck
                 continue;
             }
             compared++;
-            Compare(
-                item,
-                tooltip,
-                (field, shown, published, reason) =>
-                    differences.Add(
-                        new(
-                            item.Key,
-                            item.Name,
-                            field,
-                            shown,
-                            published,
-                            reason,
-                            citations.GetValueOrDefault((item.Key, field)) ?? []
-                        )
+            Compare(item, tooltip, (field, shown, published, reason) =>
+                differences.Add(
+                    new(
+                        item.Key,
+                        item.Name,
+                        field,
+                        shown,
+                        published,
+                        reason,
+                        citations.GetValueOrDefault((item.Key, field)) ?? []
                     )
+                )
             );
         }
         return new TooltipReport(

@@ -56,8 +56,7 @@ internal static partial class LinkedText
                 throw new InvalidDataException(
                     $"{owner} links to {target}, which names no entity."
                 );
-            used[target] =
-                reference
+            used[target] = reference
                 ?? throw new InvalidDataException(
                     $"{owner} links to {target}, which several entities share."
                 );

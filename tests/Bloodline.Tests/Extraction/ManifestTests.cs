@@ -330,14 +330,13 @@ public sealed class ManifestTests : IDisposable
             "Paks"
         );
 
-    private static string Manifest(string build = "1234", string depotManifest = "9876") =>
-        $$"""
-            "AppState"
-            {
-                "appid" "1159290"
-                "buildid" "{{build}}"
-                "installdir" "Fixture"
-                "InstalledDepots" { "12" { "manifest" "{{depotManifest}}" } }
-            }
-            """;
+    private static string Manifest(string build = "1234", string depotManifest = "9876") => $$"""
+        "AppState"
+        {
+            "appid" "1159290"
+            "buildid" "{{build}}"
+            "installdir" "Fixture"
+            "InstalledDepots" { "12" { "manifest" "{{depotManifest}}" } }
+        }
+        """;
 }

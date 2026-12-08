@@ -116,9 +116,8 @@ public sealed class ClaimTests
         };
         var resolver = new ItemFacts([], code: CodeIndex.Create([function]), build: 42);
         var page = resolver.Resolve(Item(), "invented");
-        Assert.All(
-            page.Facts,
-            fact => Assert.Contains(resolver.Claims, claim => claim.Fact == fact.Label)
+        Assert.All(page.Facts, fact =>
+            Assert.Contains(resolver.Claims, claim => claim.Fact == fact.Label)
         );
         var damage = Assert.Single(resolver.Claims, claim => claim.Fact == "Damage");
         Assert.Equal(ClaimType.Extracted, damage.Type);

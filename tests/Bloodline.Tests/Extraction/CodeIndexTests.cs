@@ -270,22 +270,18 @@ public sealed class CodeIndexTests
         );
         var result = Analyze(entry, graph);
         Assert.Equal(CodeParseStatus.Complete, result.ParseStatus);
-        Assert.Contains(
-            result.Reads,
-            target => target.Path == Table && target.Kind == CodeTargetKind.DataTable
+        Assert.Contains(result.Reads, target =>
+            target.Path == Table && target.Kind == CodeTargetKind.DataTable
         );
         Assert.Contains(result.Reads, target => target.Label == "Protection.Guard");
         Assert.Contains(result.Writes, target => target.Label == "Protection.AfterDelay");
-        Assert.DoesNotContain(
-            result.Reads.Concat(result.Writes),
-            target => target.Label == "Protection.Unrelated"
+        Assert.DoesNotContain(result.Reads.Concat(result.Writes), target =>
+            target.Label == "Protection.Unrelated"
         );
         Assert.Contains("/Script/Engine:Delay", result.Calls);
         var index = CodeIndex.Create([result]);
-        Assert.Contains(
-            index.References,
-            reference =>
-                reference.Target.Path == Table && reference.Readers.Contains(Package + ":Hover")
+        Assert.Contains(index.References, reference =>
+            reference.Target.Path == Table && reference.Readers.Contains(Package + ":Hover")
         );
     }
 
@@ -334,9 +330,8 @@ public sealed class CodeIndexTests
     {
         var result = FingerprintFixture(0, 5, unsupported: true);
         Assert.Equal(CodeParseStatus.Partial, result.ParseStatus);
-        Assert.Contains(
-            result.Errors,
-            error => error.Contains("UNSUPPORTED_EX_VectorConst", StringComparison.Ordinal)
+        Assert.Contains(result.Errors, error =>
+            error.Contains("UNSUPPORTED_EX_VectorConst", StringComparison.Ordinal)
         );
     }
 
@@ -415,9 +410,8 @@ public sealed class CodeIndexTests
             Function("Inspect", variable, Read(10, "Guard"), Node("EX_Return", 20))
         );
         Assert.Equal(plain.Fingerprint, indexed.Fingerprint);
-        Assert.DoesNotContain(
-            indexed.Reads.Concat(indexed.Writes),
-            target => target.Path.Contains(":Inspect:", StringComparison.Ordinal)
+        Assert.DoesNotContain(indexed.Reads.Concat(indexed.Writes), target =>
+            target.Path.Contains(":Inspect:", StringComparison.Ordinal)
         );
         Assert.Contains(indexed.Reads, target => target.Label == "Protection.Guard");
     }

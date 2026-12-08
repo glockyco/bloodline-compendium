@@ -259,8 +259,7 @@ internal static class CatalogGraph
                     {
                         RelationId = id,
                         Conditions = source.Conditions,
-                        Profession =
-                            source.Recipe?.Profession
+                        Profession = source.Recipe?.Profession
                             ?? source
                                 .Conditions.FirstOrDefault(condition =>
                                     condition.Kind == ConditionKind.ProficiencyLevel
@@ -331,11 +330,10 @@ internal static class CatalogGraph
                             .OrderBy(use => use.Item.Name, StringComparer.OrdinalIgnoreCase)
                             .ThenBy(use => use.Name, StringComparer.OrdinalIgnoreCase)
                             .ToArray(),
-                        Harvests =
-                            harvests
-                                .GetValueOrDefault((EntityKind.Item, item.Key))
-                                ?.OrderBy(harvest => harvest.Item.Name, StringComparer.Ordinal)
-                                .ToArray()
+                        Harvests = harvests
+                            .GetValueOrDefault((EntityKind.Item, item.Key))
+                            ?.OrderBy(harvest => harvest.Item.Name, StringComparer.Ordinal)
+                            .ToArray()
                             ?? [],
                     }
                 )

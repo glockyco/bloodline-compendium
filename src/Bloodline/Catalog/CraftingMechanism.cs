@@ -248,13 +248,11 @@ internal sealed class CraftingMechanism : ISourceMechanism
                         inputs.GetValueOrDefault(ingredient) + checked((int)quantity);
                 }
             }
-            var type =
-                RecordValues.EnumDisplay(row.Values["CraftingType"])
+            var type = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? RecordValues.EnumValue(row.Values["CraftingType"]);
             var notes = new List<string>();
             var conditions = new List<RelationCondition>();
-            var typeName =
-                RecordValues.EnumDisplay(row.Values["CraftingType"])
+            var typeName = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? (
                     type switch
                     {

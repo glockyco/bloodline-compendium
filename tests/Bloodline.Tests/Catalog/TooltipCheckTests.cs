@@ -210,16 +210,14 @@ public sealed class TooltipCheckTests
     public void ArmorDifferencesNameTheirCause()
     {
         var withoutRow = Armor("Leather Pants");
-        Assert.All(
-            Differences(withoutRow, Tooltip(withoutRow, "ARMOR: 4", "")),
-            difference => Assert.Equal("armor-without-row", difference.Reason)
+        Assert.All(Differences(withoutRow, Tooltip(withoutRow, "ARMOR: 4", "")), difference =>
+            Assert.Equal("armor-without-row", difference.Reason)
         );
         var amulet = Armor("Iron Cuirass", "Amulet");
         var amuletDifferences = Differences(amulet, Tooltip(amulet, "ARMOR: 13", "Type: Heavy"));
         Assert.Equal(["Armor rating", "Armor type"], amuletDifferences.Select(d => d.Field));
-        Assert.All(
-            amuletDifferences,
-            difference => Assert.Equal("armor-slot-adds-none", difference.Reason)
+        Assert.All(amuletDifferences, difference =>
+            Assert.Equal("armor-slot-adds-none", difference.Reason)
         );
         var matching = Armor("Iron Cuirass");
         Assert.Empty(Differences(matching, Tooltip(matching, "ARMOR: 13", "Type: Heavy")));

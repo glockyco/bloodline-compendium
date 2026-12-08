@@ -296,9 +296,8 @@ public sealed class WorldMechanismTests
         Assert.Equal(questTable.Path + ":InventedRow", quest.Entity!.Key);
         // The unreadable and the missing check reach the maintainer report, not the page.
         Assert.Equal(2, found.Unresolved.Count);
-        Assert.DoesNotContain(
-            found.Source.Notes,
-            note => note.Contains("Requires", StringComparison.Ordinal)
+        Assert.DoesNotContain(found.Source.Notes, note =>
+            note.Contains("Requires", StringComparison.Ordinal)
         );
     }
 
@@ -336,9 +335,8 @@ public sealed class WorldMechanismTests
         );
         // An unread earlier check tells a player nothing to do, so only the maintainer report lists it.
         Assert.Empty(source.Source.Conditions);
-        Assert.Contains(
-            source.Unresolved,
-            label => label.Contains("Earlier lines", StringComparison.Ordinal)
+        Assert.Contains(source.Unresolved, label =>
+            label.Contains("Earlier lines", StringComparison.Ordinal)
         );
     }
 
@@ -720,9 +718,8 @@ public sealed class WorldMechanismTests
         Assert.Equal("/Invented/Fish.Fish_C", result.Key);
         Assert.Equal(new Odds(OddsEvent.Catch, 0.8, 0.8, null), result.Source.Odds);
         Assert.Equal(new[] { 1d, 5d }, NoteNumbers(result.Source));
-        Assert.DoesNotContain(
-            sources,
-            source => source.Key.Contains("Dud", StringComparison.Ordinal)
+        Assert.DoesNotContain(sources, source =>
+            source.Key.Contains("Dud", StringComparison.Ordinal)
         );
     }
 
@@ -782,9 +779,8 @@ public sealed class WorldMechanismTests
         Assert.Empty(result.Source.Conditions);
         // Every gathering node shares this class, so the node is told apart by the name it shows.
         Assert.Equal("Resource:Iron Deposit", result.Source.Entity.Key);
-        Assert.DoesNotContain(
-            sources,
-            source => source.Key.Contains("Dud", StringComparison.Ordinal)
+        Assert.DoesNotContain(sources, source =>
+            source.Key.Contains("Dud", StringComparison.Ordinal)
         );
         var unused = Assert
             .Single(sources, source => source.Key == "/Invented/Other.Other_C")
@@ -1025,9 +1021,9 @@ public sealed class WorldMechanismTests
                 coverage
             );
             return coverage
-                    .Report([])
-                    .Gaps.SingleOrDefault(gap => gap.Kind == GapKind.HarvestDifference)
-                    ?.Entries
+                .Report([])
+                .Gaps.SingleOrDefault(gap => gap.Kind == GapKind.HarvestDifference)
+                ?.Entries
                 ?? [];
         }
 

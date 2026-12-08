@@ -75,9 +75,8 @@ public sealed class ItemVersionsTests
         Assert.Equal("12 Damage", page.VersionLabel);
         Assert.Equal("b", Assert.Single(page.Versions).VersionId);
         Assert.Empty(page.Versions[0].Versions);
-        Assert.All(
-            grouped.References.Values,
-            reference => Assert.Equal("shared-name", reference.Slug)
+        Assert.All(grouped.References.Values, reference =>
+            Assert.Equal("shared-name", reference.Slug)
         );
         Assert.Equal("a", grouped.References[page.Key].Fragment);
     }

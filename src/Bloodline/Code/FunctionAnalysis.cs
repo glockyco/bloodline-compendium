@@ -411,11 +411,10 @@ internal sealed class FunctionAnalysis(
                 )
             )
             {
-                compared =
-                    nodes
-                        .Where(node => Text(node["Token"]) == "EX_ObjectConst")
-                        .Select(node => Text(node["Value"]?["$object"]))
-                        .FirstOrDefault(path => path is not null)
+                compared = nodes
+                    .Where(node => Text(node["Token"]) == "EX_ObjectConst")
+                    .Select(node => Text(node["Value"]?["$object"]))
+                    .FirstOrDefault(path => path is not null)
                     ?? compared;
             }
             else if (

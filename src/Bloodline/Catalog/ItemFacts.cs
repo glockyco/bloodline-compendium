@@ -967,8 +967,7 @@ internal sealed class ItemFacts(
             facts.Add(StatVocabulary.Unknown(Stat.Effects, StatVocabulary.NotInFiles));
             return;
         }
-        var row =
-            foodRows.Named(name)
+        var row = foodRows.Named(name)
             ?? foodRows.Rows.FirstOrDefault(row =>
                 RecordValues.Text(row.Values["LocalizedFoodName"]) == name
             );

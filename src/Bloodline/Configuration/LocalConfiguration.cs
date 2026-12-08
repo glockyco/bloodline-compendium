@@ -29,8 +29,7 @@ internal sealed record LocalConfiguration(string SteamLibrary, string OutputDire
         FileSettings settings;
         try
         {
-            settings =
-                JsonSerializer.Deserialize<FileSettings>(File.ReadAllText(path), JsonOptions)
+            settings = JsonSerializer.Deserialize<FileSettings>(File.ReadAllText(path), JsonOptions)
                 ?? throw new ConfigurationException($"Configuration file {path} is empty.");
         }
         catch (JsonException error)

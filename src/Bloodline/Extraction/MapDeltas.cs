@@ -17,11 +17,10 @@ namespace Bloodline.Extraction;
 /// </summary>
 internal sealed class MapDeltas(IFileProvider provider)
 {
-    private static readonly MethodInfo ReadValue =
-        typeof(FPropertyTagType).GetMethod(
-            "ReadPropertyTagType",
-            BindingFlags.NonPublic | BindingFlags.Static
-        ) ?? throw new MissingMethodException("FPropertyTagType.ReadPropertyTagType is gone.");
+    private static readonly MethodInfo ReadValue = typeof(FPropertyTagType).GetMethod(
+        "ReadPropertyTagType",
+        BindingFlags.NonPublic | BindingFlags.Static
+    ) ?? throw new MissingMethodException("FPropertyTagType.ReadPropertyTagType is gone.");
 
     /// <summary>The removed keys of every map property of each export of <paramref name="package"/>, by property name and array index.</summary>
     public Func<int, IReadOnlyDictionary<(string Name, int Index), FPropertyTagType?[]>> For(

@@ -223,8 +223,7 @@ internal sealed class ExtractionRunner
             throw new InvalidDataException($"Blueprint parent cycle at {path}");
         try
         {
-            var asset =
-                classes.GetValueOrDefault(path)
+            var asset = classes.GetValueOrDefault(path)
                 ?? throw new InvalidDataException($"Blueprint class not in asset registry: {path}");
             var package = provider.LoadPackage(asset.PackageName.Text);
             code.ReadPackage(
@@ -249,11 +248,10 @@ internal sealed class ExtractionRunner
                     ancestors.AddRange(parentRecord.Ancestors);
                 }
             }
-            var declarations =
-                generated
-                    .ChildProperties?.OfType<FProperty>()
-                    .Where(property => !PropertyEncoder.IsEventBinding(property))
-                    .ToArray()
+            var declarations = generated
+                .ChildProperties?.OfType<FProperty>()
+                .Where(property => !PropertyEncoder.IsEventBinding(property))
+                .ToArray()
                 ?? [];
             var fieldNames = FieldNames.Resolve(
                 declarations.Select(property => property.Name.Text)
@@ -261,8 +259,7 @@ internal sealed class ExtractionRunner
             var zero = new JsonObject();
             foreach (var property in declarations)
                 zero[fieldNames[property.Name.Text]] = encoder.Zero(property);
-            var cdo =
-                generated.ClassDefaultObject.ResolvedObject?.Load()
+            var cdo = generated.ClassDefaultObject.ResolvedObject?.Load()
                 ?? throw new InvalidDataException($"Missing class default object for {path}");
             var properties = RecordMerge.OverlayProperties(
                 inherited,
@@ -444,9 +441,8 @@ internal sealed class ExtractionRunner
                         if (panel != null && slot != null)
                         {
                             var slots = panel.GetOrDefault<FPackageIndex[]>("Slots", []);
-                            var index = Array.FindIndex(
-                                slots,
-                                candidate => candidate.ResolvedObject?.Name.Text == slot.Name
+                            var index = Array.FindIndex(slots, candidate =>
+                                candidate.ResolvedObject?.Name.Text == slot.Name
                             );
                             position = index < 0 ? null : index;
                         }
@@ -543,8 +539,8 @@ internal sealed class ExtractionRunner
             )
             {
                 var properties = encoder.Properties(value.Properties);
-                var target =
-                    properties["WorldAsset"]?[RecordFormat.SoftReference]?.GetValue<string>()
+                var target = properties["WorldAsset"]
+                    ?[RecordFormat.SoftReference]?.GetValue<string>()
                     ?? properties["PackageName"]?.GetValue<string>();
                 if (!string.IsNullOrEmpty(target) && target != "None")
                     streaming.Add(target.Split('.')[0]);
@@ -605,8 +601,7 @@ internal sealed class ExtractionRunner
                 outer = outer.Outer;
             if (outer == null)
                 continue;
-            var classPath =
-                info.Class?.GetPathName()
+            var classPath = info.Class?.GetPathName()
                 ?? throw new InvalidDataException($"Missing class for {info.GetPathName()}");
             if (
                 gaps.TryRead(

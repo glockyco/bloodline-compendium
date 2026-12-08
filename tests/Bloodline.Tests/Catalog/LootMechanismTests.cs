@@ -178,17 +178,14 @@ public sealed class LootMechanismTests
         );
 
         Assert.Equal(ritual && calendar ? 2 : 1, sources.Count);
-        Assert.All(
-            sources,
-            source =>
-            {
-                Assert.False(source.Unconfirmed);
-                Assert.Equal(OddsEvent.Container, source.Odds!.Event);
-                Assert.Equal(1.0 / 11, source.Odds.Chance!.Value, 7);
-                Assert.Equal(2.0 / 7, source.Odds.HighestChance!.Value, 7);
-                Assert.Contains("The chance changes with your character level.", source.Notes);
-            }
-        );
+        Assert.All(sources, source =>
+        {
+            Assert.False(source.Unconfirmed);
+            Assert.Equal(OddsEvent.Container, source.Odds!.Event);
+            Assert.Equal(1.0 / 11, source.Odds.Chance!.Value, 7);
+            Assert.Equal(2.0 / 7, source.Odds.HighestChance!.Value, 7);
+            Assert.Contains("The chance changes with your character level.", source.Notes);
+        });
         if (ritual)
         {
             var entry = Assert.Single(sources, source => source.Places.Count > 0);
@@ -656,15 +653,12 @@ public sealed class LootMechanismTests
             )
             .Select(source => source.Source)
             .ToArray();
-        Assert.All(
-            sources,
-            source =>
-            {
-                Assert.Equal("Marsh beast", source.Name);
-                Assert.Equal(Level, Assert.Single(source.Places).Key);
-                Assert.Equal(new Amount(3, 3), source.Amount);
-            }
-        );
+        Assert.All(sources, source =>
+        {
+            Assert.Equal("Marsh beast", source.Name);
+            Assert.Equal(Level, Assert.Single(source.Places).Key);
+            Assert.Equal(new Amount(3, 3), source.Amount);
+        });
         // The normal drop picks once per kill, and the rare drop once in as many kills as its event gates.
         var expected = new List<Odds> { new(OddsEvent.Kill, 0.25, 0.25, null) };
         if (gate is { } chance)
@@ -802,9 +796,8 @@ public sealed class LootMechanismTests
             )
         );
         Assert.Equal(Level, Assert.Single(source.Source.Places).Key);
-        Assert.Contains(
-            source.Unresolved,
-            label => label.Contains("spawner", StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(source.Unresolved, label =>
+            label.Contains("spawner", StringComparison.OrdinalIgnoreCase)
         );
     }
 
