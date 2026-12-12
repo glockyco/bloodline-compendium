@@ -11,13 +11,14 @@
       "groupName": "GitHub Actions"
     },
     {
-      "matchManagers": ["npm"],
+      "matchManagers": ["bun", "npm"],
       "groupName": "site tooling"
     },
     {
-      "description": "Keep Bun aligned with the Nix development shell",
-      "matchManagers": ["npm"],
+      "description": "Use the Bun version from the Nix development shell in package.json so CI and local installs use the same version.",
+      "matchManagers": ["bun", "npm"],
       "matchDepTypes": ["packageManager"],
+      "matchDepNames": ["bun"],
       "enabled": false
     },
     {
