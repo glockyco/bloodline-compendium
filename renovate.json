@@ -21,6 +21,11 @@
       "enabled": false
     },
     {
+      "description": "TypeScript 7.0 has no compiler API. SvelteKit, svelte-check and typescript-eslint cannot use it. Remove this rule once TypeScript 7.1 passes site checks and lint. See https://github.com/typescript-eslint/typescript-eslint/issues/10940",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7.0.0 || >=7.1.0"
+    },
+    {
       "description": "flake.nix downloads the SDK that global.json names, with a hash per platform, so a global.json bump alone leaves the dev shell and CI without that SDK. Update both by hand.",
       "matchDepNames": ["dotnet-sdk"],
       "enabled": false
