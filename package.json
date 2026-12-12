@@ -1,7 +1,7 @@
 {
   "name": "bloodline-compendium",
   "private": true,
-  "packageManager": "bun@1.3.13",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "site"
   ],
@@ -14,6 +14,6 @@
     "rules:check": "bun scripts/rule-check.mjs"
   },
   "devDependencies": {
-    "parse5": "8.0.0"
+    "parse5": "8.1.1"
   }
 }
