@@ -135,7 +135,7 @@ Draft two to four structurally different options yourself, each based on a board
 
 Show the whole page and every changed surface in every option. Screenshots must include everything marked `Yes` in Data, Inventory and Surfaces, with pictures on every surface for kinds that have a look. A section designed alone leaves the rest without a place.
 
-Build each option as a temporary component beside the page, such as `CreatureStats.option-a.svelte`, selected by `?option=a`. Shared catalog data may come first because facts do not depend on the choice. Implement previews and links as far as the screenshots need. Finish integrating the chosen design and add its tests and fixtures after the answer.
+Build the options in a private local preview, such as a separate worktree used only for the comparison. Keep the shipping route and deployable build unchanged until the person chooses. Shared catalog data may come first because facts do not depend on the choice. Implement previews and links in the private preview as far as the screenshots need.
 
 Use the same real data for each option on at least two contrasting pages, such as a short and a long one, at 1440 and 390 pixels and any additional width where the layout changes. Include hover screenshots of a new kind's preview at both widths.
 
@@ -144,8 +144,8 @@ Use the same real data for each option on at least two contrasting pages, such a
 Ask which option to use, not whether one built design should ship. Give each card at most two sentences of context, one line per option, screenshots and a one-sentence recommendation reason. Start each option and its screenshot rows with its letter. In a design comparison, keep references, earlier decisions, option checks and page defects in the evidence file and link it once. List what is `Later` in one line. A card should take about a minute to read.
 
 1. Run `bun scripts/check-comparison.mjs <review file>` and fix every gap. Then give `comparison-check` only the review path, so the author cannot narrow the review. Fix its findings and repeat both checks.
-2. Open the comparison with `plannotator annotate <review file>` and stop for the choice. The `--gate` flag is for finished work.
-3. Finish the chosen option on every surface, delete the other option files and `?option=`, and follow the browser and sibling review in [AGENTS.md](../../../AGENTS.md). Fix the findings. If an Explore finding remains, ask about it in the sign-off and explain why it is open.
+2. Open the choice through `skill://compare-options` and stop for the decision. The `--gate` flag is for finished work.
+3. Integrate only the chosen option into the shipping site, with its tests and fixtures, on every surface. Follow the browser and sibling review in [AGENTS.md](../../../AGENTS.md). Fix the findings. If an Explore finding remains, ask about it in the sign-off and explain why it is open.
 4. For Explore, open screenshots of every finished surface at 1440 and 390 pixels with `plannotator annotate --gate` and stop for sign-off. This approves finished work, so it needs no question card. Choose needs no second approval because it compares forms already in use.
 5. Record the decision as `compare-options` describes and commit. Follow the Explore deployment rule in AGENTS.md even when deployment is already authorized.
 

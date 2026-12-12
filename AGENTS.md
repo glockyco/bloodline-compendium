@@ -16,20 +16,16 @@
 
 ## Approvals
 
-- Ask before deploying the site, pushing to a remote or posting a report to the game's developer. Commit verified work, run the lab and run checks without asking.
+- Run checks, local previews and the lab without asking. Use `skill://commit-policy` for commits. Ask before pushing, deploying a staging or production build, rolling back a deployment, publishing a redirect or posting a report to the game's developer. See [the README](README.md) for deployment commands.
 - Deploy a design that went through Explore in `.agent/skills/page-design/SKILL.md` only after its built pages passed the skill's sign-off, even when deploying as you go is allowed, because that permission covers finished work and not a new design nobody has seen built.
 
 ## Changing the site and the catalog
 
 - Before writing site code for a visible change to a page, section, card or preview, read `.agent/skills/page-design/SKILL.md` and say which of its three cases the change is, because the case decides whether the change needs no comparison, one comparison, or research and options before any code.
 - Inspect changed interfaces in a browser with real data at desktop and phone widths, because invented fixtures exercise edge cases but do not show how the game's data reads. Before showing finished pages, have the `visual-review` agent compare them with their siblings, because an author judges its own pages too kindly. Design options shown during Explore follow the page-design skill's own checks instead.
-- Fix an incorrect fact at its producer rather than compensating in a page, so every consumer receives the same correction.
-- Add regression tests for observable behaviour rather than implementation details, so refactoring does not invalidate the contract.
+- Base claims about game behavior on the running game or a recording of the same build.
 - Decide who owns a disagreement between the catalog, the game's code and the running game before recording it, and record reproduced game defects only in `issues/known-issues.json`. `.agent/skills/game-issues/SKILL.md` gives the ownership table and the procedure.
 
 ## Records
 
-- Requirements live in `openspec/specs/`, planned work in `openspec/changes/`. A change's `design.md` records why it chose its approach.
-- Write each fact once, at its producer or in the file a reader opens when it matters, and link to it from elsewhere.
-- Before a session ends, write each finding, decision and piece of open work to its home, because session history is not a record: open work to the change's `tasks.md`, decisions to its specs or `design.md`, and the homes its `design.md` lists under "Where findings live".
-- In commit messages, code comments and replies, name a decision or open work by what it is, such as "the creature hero" or "the places list", and never by its comparison or task number, because those numbers mean nothing to a reader outside the trial files and `tasks.md`.
+- Use `skill://openspec` for behavior changes. Requirements live in `openspec/specs/` and active changes in `openspec/changes/`. Use the change's "Where findings live" section for project-specific evidence and decision records.
