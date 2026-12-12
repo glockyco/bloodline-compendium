@@ -66,7 +66,7 @@
             packages = [
               (dotnetSdk pkgs system)
               pkgs.bun
-              pkgs.nodejs_22
+              pkgs.nodejs_26
             ];
             DOTNET_CLI_TELEMETRY_OPTOUT = "1";
             DOTNET_NOLOGO = "1";
