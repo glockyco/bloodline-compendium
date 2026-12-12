@@ -306,8 +306,8 @@
         "type": "Project",
         "dependencies": {
           "CUE4Parse": "[1.2.2.202610, 1.2.2.202610]",
-          "System.CommandLine": "[2.0.16, 2.0.16]",
-          "System.IO.Hashing": "[10.0.16, 10.0.16]"
+          "System.CommandLine": "[3.0.1, 3.0.1]",
+          "System.IO.Hashing": "[11.0.1, 11.0.1]"
         }
       },
       "CUE4Parse": {
@@ -340,21 +340,21 @@
       },
       "Microsoft.Bcl.Memory": {
         "type": "CentralTransitive",
-        "requested": "[10.0.16, 10.0.16]",
-        "resolved": "10.0.16",
-        "contentHash": "fKaFb2ln+AS73DBMMQh0nSHrf6IjDNjRaH1h1Ei1qQnKrEgRAornqr969SAf3QL6OwZbZ7CohYyESSQRZWGB1A=="
+        "requested": "[11.0.1, 11.0.1]",
+        "resolved": "11.0.1",
+        "contentHash": "SIaRgk38vJVWEI2rjd1RnMHmMiaVlphqIIYtmUm+yKTyVr6ShCcpksQ9x9mKk8fYE8GaBlMc/U4oJOA3h2rdAQ=="
       },
       "System.CommandLine": {
         "type": "CentralTransitive",
-        "requested": "[2.0.16, 2.0.16]",
-        "resolved": "2.0.16",
-        "contentHash": "BYg4eXfYNRfIMekVcHKrbbjZ3cfxVSNKvDaVSR6ofTVvPGRUrziOYlOq47NkZPgnEUbtlN+OrPtxZZgdvo7QhA=="
+        "requested": "[3.0.1, 3.0.1]",
+        "resolved": "3.0.1",
+        "contentHash": "lkqtQZGPFAeKvizrKh+j8VXebU3eKAPLx/Va1mgWuljZ5960DzoaqSoX6rSLxANFAboA0J2Le0Y0We1gXh1Lyw=="
       },
       "System.IO.Hashing": {
         "type": "CentralTransitive",
-        "requested": "[10.0.16, 10.0.16]",
-        "resolved": "10.0.16",
-        "contentHash": "bu1jJucgnXHL1SYdQhNoIc996eWpeq8VibqDpXvd2k31/jpSpBCJHk+ABh78tI0OuUcPtMv0ZX9apZS0h70P8w=="
+        "requested": "[11.0.1, 11.0.1]",
+        "resolved": "11.0.1",
+        "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
       }
     }
   }
