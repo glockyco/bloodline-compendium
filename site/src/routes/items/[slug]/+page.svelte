@@ -45,9 +45,12 @@
 						item.kind,
 						data.kinds,
 						`?category=${encodeURIComponent(item.category.slug)}`
-					)!}>{titleCase(item.category.name)}</a
-				>{#if showType}<span aria-hidden="true">·</span><span data-game>{titleCase(item.type)}</span
-					>{/if}
+					)!}
+				>
+					{titleCase(item.category.name)}
+				</a>{#if showType}<span aria-hidden="true">·</span><span data-game>
+						{titleCase(item.type)}
+					</span>{/if}
 			</p>
 		{/snippet}
 		{#snippet panel(version, idPrefix)}<ItemVersion item={version} {idPrefix} />{/snippet}

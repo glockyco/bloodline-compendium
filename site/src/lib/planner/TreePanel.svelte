@@ -84,14 +84,14 @@
 
 <div class="tree">
 	<div class="tree-head">
-		<label class="level"
-			><span class="field-label">{discipline.name} Level</span><input
+		<label class="level">
+			<span class="field-label">{discipline.name} Level</span><input
 				type="number"
 				min="1"
 				value={level}
 				onchange={(event) => setLevel(Number(event.currentTarget.value))}
-			/></label
-		>
+			/>
+		</label>
 		{#if points}<p class="points">
 				{#if points.remaining === null}Enter your Blood Magic points below to plan its passives.{:else}{formatNumber(
 						points.remaining
@@ -99,13 +99,15 @@
 			</p>{/if}
 	</div>
 	{#if slots.length && passives.length}<div class="switch" role="group" aria-label="Show">
-			<button type="button" aria-pressed={shown === 'skills'} onclick={() => (shown = 'skills')}
-				>Skills</button
-			><button
+			<button type="button" aria-pressed={shown === 'skills'} onclick={() => (shown = 'skills')}>
+				Skills
+			</button><button
 				type="button"
 				aria-pressed={shown === 'passives'}
-				onclick={() => (shown = 'passives')}>Passives</button
+				onclick={() => (shown = 'passives')}
 			>
+				Passives
+			</button>
 		</div>{/if}
 	<div class="panels" data-shown={shown}>
 		{#if slots.length}<div class="panel skills-panel">
@@ -114,22 +116,24 @@
 					label="{discipline.name} skills"
 					headings={['Skill', 'Unlocked']}
 					collapse={false}
-					>{#snippet row(
+				>
+					{#snippet row(
 						slot,
 						index
 					)}{#if index === 0 || slots[index - 1].requiredLevel !== slot.requiredLevel}<tr
 								class="group-heading"
-								><th colspan="2" scope="colgroup">Level {formatNumber(slot.requiredLevel)}</th></tr
-							>{/if}<tr class:locked={levelOf(plan, slot.levelDiscipline) < slot.requiredLevel}
-							><td
-								><EntityLink
+							>
+								<th colspan="2" scope="colgroup">Level {formatNumber(slot.requiredLevel)}</th>
+							</tr>{/if}<tr class:locked={levelOf(plan, slot.levelDiscipline) < slot.requiredLevel}>
+							<td>
+								<EntityLink
 									entity={reference(slot.skill)}
 									icon
-								/>{#if slot.levelDiscipline !== discipline.key}<small
-										>{needs(slot.requiredLevel, slot.levelDiscipline)}</small
-									>{/if}</td
-							><td class="numeric"
-								><input
+								/>{#if slot.levelDiscipline !== discipline.key}<small>
+										{needs(slot.requiredLevel, slot.levelDiscipline)}
+									</small>{/if}
+							</td><td class="numeric">
+								<input
 									type="checkbox"
 									aria-label="Unlock {reference(slot.skill).name}"
 									checked={unlocked(slot.skill)}
@@ -138,10 +142,10 @@
 										// A refused unlock leaves the state as it was, so the box shows the state again.
 										event.currentTarget.checked = unlocked(slot.skill);
 									}}
-								/></td
-							></tr
-						>{/snippet}</RelationTable
-				>
+								/>
+							</td>
+						</tr>{/snippet}
+				</RelationTable>
 			</div>{/if}
 		{#if passives.length}<div class="panel passives-panel">
 				<RelationTable
@@ -149,47 +153,53 @@
 					label="{discipline.name} passives"
 					headings={['Passive', 'Ranks']}
 					collapse={false}
-					>{#snippet row(
+				>
+					{#snippet row(
 						passive,
 						index
 					)}{#if index === 0 || passives[index - 1].requiredLevel !== passive.requiredLevel}<tr
 								class="group-heading"
-								><th colspan="2" scope="colgroup">Level {formatNumber(passive.requiredLevel)}</th
-								></tr
-							>{/if}<tr
+							>
+								<th colspan="2" scope="colgroup">Level {formatNumber(passive.requiredLevel)}</th>
+							</tr>{/if}<tr
 							class:locked={levelOf(plan, passive.levelDiscipline) < passive.requiredLevel}
-							><td
-								><EntityLink
+						>
+							<td>
+								<EntityLink
 									entity={passiveReference(passive)}
 									icon
-								/>{#if passive.levelDiscipline !== discipline.key}<small
-										>{needs(passive.requiredLevel, passive.levelDiscipline)}</small
-									>{/if}</td
-							><td class="numeric"
-								><span class="ranks"
-									><button
+								/>{#if passive.levelDiscipline !== discipline.key}<small>
+										{needs(passive.requiredLevel, passive.levelDiscipline)}
+									</small>{/if}
+							</td><td class="numeric">
+								<span class="ranks">
+									<button
 										type="button"
 										aria-label="Remove a {passive.name} rank"
 										disabled={ranksOf(passive.key) < 1}
 										onclick={(event) => {
 											removeRank(passive.key);
 											keepFocus(event.currentTarget);
-										}}>−</button
-									><output aria-label="{passive.name} ranks"
-										>{ranksOf(passive.key)} of {passive.ranks ?? 1}</output
-									><button
+										}}
+									>
+										−
+									</button><output aria-label="{passive.name} ranks">
+										{ranksOf(passive.key)} of {passive.ranks ?? 1}
+									</output><button
 										type="button"
 										aria-label="Buy a {passive.name} rank"
 										disabled={ranksOf(passive.key) >= rankCosts(passive).length}
 										onclick={(event) => {
 											buyRank(passive.key);
 											keepFocus(event.currentTarget);
-										}}>+</button
-									></span
-								></td
-							></tr
-						>{/snippet}</RelationTable
-				>
+										}}
+									>
+										+
+									</button>
+								</span>
+							</td>
+						</tr>{/snippet}
+				</RelationTable>
 			</div>{/if}
 	</div>
 </div>

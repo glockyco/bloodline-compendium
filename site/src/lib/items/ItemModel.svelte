@@ -20,8 +20,10 @@
 				{#each renders as render (render.body)}<button
 						type="button"
 						aria-pressed={render.body === current.body}
-						onclick={() => (shown = render.body)}>{bodyNames[render.body]}</button
-					>{/each}
+						onclick={() => (shown = render.body)}
+					>
+						{bodyNames[render.body]}
+					</button>{/each}
 			</div>{/if}
 	</figure>{/if}
 

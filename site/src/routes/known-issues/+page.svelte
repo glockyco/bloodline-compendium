@@ -95,10 +95,10 @@
 										<dd>
 											<ul class="citations">
 												{#each issue.citations as citation (citation)}<li>
-														<code
-															>{#each citation.split(/(?<=[/:.])/) as part, index (index)}{part}<wbr
-																/>{/each}</code
-														>
+														<code>
+															{#each citation.split(/(?<=[/:.])/) as part, index (index)}{part}<wbr
+																/>{/each}
+														</code>
 													</li>{/each}
 											</ul>
 										</dd>

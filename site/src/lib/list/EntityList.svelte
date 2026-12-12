@@ -270,16 +270,16 @@
 	<dialog bind:this={dialog} class="sheet" aria-labelledby="filter-heading">
 		<div class="sheet-head">
 			<h2 id="filter-heading">Filters</h2>
-			<button type="button" class="close" onclick={() => dialog.close()} aria-label="Close filters"
-				>×</button
-			>
+			<button type="button" class="close" onclick={() => dialog.close()} aria-label="Close filters">
+				×
+			</button>
 		</div>
 		<div class="sheet-body">{@render filters('sheet')}</div>
 		<div class="sheet-foot">
 			<span>{count(items.length)}</span>
-			<button class="show" type="button" onclick={() => dialog.close()}
-				>Show {count(items.length)}</button
-			>
+			<button class="show" type="button" onclick={() => dialog.close()}>
+				Show {count(items.length)}
+			</button>
 		</div>
 	</dialog>
 	<div class="results" id="results" tabindex="-1">
@@ -291,9 +291,9 @@
 				oninput={(event) => apply({ ...list, name: event.currentTarget.value })}
 				placeholder={`Filter ${noun.many} by name`}
 			/>
-			<button class="filters-button" type="button" onclick={() => dialog.showModal()}
-				>Filters{activeCount ? ` (${activeCount})` : ''}</button
-			>
+			<button class="filters-button" type="button" onclick={() => dialog.showModal()}>
+				Filters{activeCount ? ` (${activeCount})` : ''}
+			</button>
 		</div>
 		<div class="bar">
 			<p role="status" aria-live="polite">
@@ -305,14 +305,13 @@
 			</p>
 			{#if activeCount}<ul class="chips" aria-label="Active filters">
 					{#if list.name}<li>
-							<button type="button" class="chip" onclick={() => remove({ ...list, name: '' })}
-								>Name: {list.name} <span aria-hidden="true">×</span><span class="sr-only"
-									>Remove name filter</span
-								></button
-							>
+							<button type="button" class="chip" onclick={() => remove({ ...list, name: '' })}>
+								Name: {list.name} <span aria-hidden="true">×</span><span class="sr-only">
+									Remove name filter
+								</span>
+							</button>
 						</li>{/if}
-					{#each model.facets as facet (facet.id)}{#each list.facets[facet.id] ?? [] as value (value)}<li
-							>
+					{#each model.facets as facet (facet.id)}{#each list.facets[facet.id] ?? [] as value (value)}<li>
 								<button
 									type="button"
 									class="chip"
@@ -324,17 +323,18 @@
 												[facet.id]: (list.facets[facet.id] ?? []).filter((entry) => entry !== value)
 											}
 										})}
-									>{valueLabel(facet, value)} <span aria-hidden="true">×</span><span class="sr-only"
-										>Remove {facet.label} filter</span
-									></button
 								>
+									{valueLabel(facet, value)} <span aria-hidden="true">×</span><span class="sr-only">
+										Remove {facet.label} filter
+									</span>
+								</button>
 							</li>{/each}{/each}
 					{#if rangeChip}
 						<li>
 							<button type="button" class="chip" onclick={() => remove(list, emptyRange)}>
-								{rangeChip} <span aria-hidden="true">×</span><span class="sr-only"
-									>Remove creature level filter</span
-								>
+								{rangeChip} <span aria-hidden="true">×</span><span class="sr-only">
+									Remove creature level filter
+								</span>
 							</button>
 						</li>
 					{/if}
@@ -344,12 +344,12 @@
 								class="chip"
 								onclick={() =>
 									remove({ ...list, stats: list.stats.filter((_, other) => other !== position) })}
-								>{model.columns.find((column) => column.id === filter.column)?.label}{filter.min
+							>
+								{model.columns.find((column) => column.id === filter.column)?.label}{filter.min
 									? ` from ${filter.min}`
 									: ''}{filter.max ? ` to ${filter.max}` : ''}
-								<span aria-hidden="true">×</span><span class="sr-only">Remove stat filter</span
-								></button
-							>
+								<span aria-hidden="true">×</span><span class="sr-only">Remove stat filter</span>
+							</button>
 						</li>{/each}
 					<li>
 						<button
@@ -366,8 +366,10 @@
 										sort: list.sort
 									},
 									emptyRange
-								)}>Clear all</button
+								)}
 						>
+							Clear all
+						</button>
 					</li>
 				</ul>{/if}
 			<!-- One button that changes its text keeps keyboard focus when it is used. -->
@@ -375,8 +377,9 @@
 					type="button"
 					class="reveal"
 					onclick={() => apply({ ...list, reveal: !list.reveal })}
-					>{list.reveal ? reveal.hide : reveal.show(formatNumber(hiddenCount))}</button
-				>{/if}
+				>
+					{list.reveal ? reveal.hide : reveal.show(formatNumber(hiddenCount))}
+				</button>{/if}
 		</div>
 		{@render sortPicker()}
 		{#if alternate && shownRows.length}{@render alternate(shownRows)}
@@ -394,12 +397,12 @@
 				{/if}
 			</details>
 		{/if}
-		<noscript
-			><p>
+		<noscript>
+			<p>
 				Name filtering, filters and sorting need JavaScript. Follow a link to read its complete
 				page.
-			</p></noscript
-		>
+			</p>
+		</noscript>
 	</div>
 </div>
 
@@ -440,68 +443,71 @@
 	<div class="list">
 		<div class="table-scroll">
 			<table>
-				<thead
-					><tr
-						>{#each sortColumns as column (column.id)}<th
+				<thead>
+					<tr>
+						{#each sortColumns as column (column.id)}<th
 								scope="col"
 								class:numeric={column.numeric}
 								aria-sort={ariaSort(column.id)}
-								><button type="button" class="sort" onclick={() => sort(column.id)}
-									><span class="sort-label"
-										>{column.label}{#if 'unit' in column && column.unit}<small class="unit"
-												>{column.unit}</small
-											>{/if}</span
-									><span
+							>
+								<button type="button" class="sort" onclick={() => sort(column.id)}>
+									<span class="sort-label">
+										{column.label}{#if 'unit' in column && column.unit}<small class="unit">
+												{column.unit}
+											</small>{/if}
+									</span><span
 										class="sort-mark"
 										class:idle={list.sort.column !== column.id}
 										aria-hidden="true"
-										>{list.sort.column === column.id && list.sort.direction === 'desc'
-											? '▼'
-											: '▲'}</span
-									></button
-								></th
-							>{/each}</tr
-					></thead
-				>
-				<tbody
-					>{#each rows as item (item.key)}<tr>
-							<td class="name"
-								>{@render name(
+									>
+										{list.sort.column === column.id && list.sort.direction === 'desc' ? '▼' : '▲'}
+									</span>
+								</button>
+							</th>{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each rows as item (item.key)}<tr>
+							<td class="name">
+								{@render name(
 									item,
 									leading.map((column) => column.text(item)).join(' · ') || null,
 									statusNotes[item.status] ?? null
-								)}</td
-							>
+								)}
+							</td>
 							{#each leading as column (column.id)}<td
 									class="lead"
 									class:numeric={column.numeric}
 									class:short={column.text(item).length <= 16}
 									data-label={column.label}
-									>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
+								>
+									{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
 											item
-										)}{/if}</td
-								>{/each}
+										)}{/if}
+								</td>{/each}
 							{#each columns as column (column.id)}{@const unit = cellUnit(item, column)}<td
 									class:numeric={column.numeric}
 									class:short={(cellText(item, column.id) + unit).length <= 16}
 									class:absent={!item.cells[column.id]}
 									data-label={cellText(item, column.id) ? column.label : undefined}
-									><span
-										>{cellText(item, column.id) || 'None'}{#if unit}<span class="cell-unit"
-												>{unit}</span
-											>{/if}</span
-									></td
-								>{/each}
+								>
+									<span>
+										{cellText(item, column.id) || 'None'}{#if unit}<span class="cell-unit">
+												{unit}
+											</span>{/if}
+									</span>
+								</td>{/each}
 							{#each trailing as column (column.id)}<td
 									class="trail"
 									class:numeric={column.numeric}
 									data-label={column.label}
-									>{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
+								>
+									{#if column.game}<span data-game>{column.text(item)}</span>{:else}{column.text(
 											item
-										)}{/if}</td
-								>{/each}
-						</tr>{/each}</tbody
-				>
+										)}{/if}
+								</td>{/each}
+						</tr>{/each}
+				</tbody>
 			</table>
 		</div>
 		{#if !items.length}{@render empty()}{/if}
@@ -518,11 +524,11 @@
 			? !categoryStartsClosed
 			: group.facet.id !== 'place' || selected.length > 0}
 	>
-		<summary
-			><span class="title">{group.facet.label}</span>{#if selected.length}<span class="picked"
-					>{selected.length}</span
-				>{/if}<span class="chevron" aria-hidden="true"></span></summary
-		>
+		<summary>
+			<span class="title">{group.facet.label}</span>{#if selected.length}<span class="picked">
+					{selected.length}
+				</span>{/if}<span class="chevron" aria-hidden="true"></span>
+		</summary>
 		<!-- The field stays while it holds text, so a narrowing that hides every value can always be cleared. -->
 		{#if group.options.length > 10 || needle}<input
 				class="narrow"
@@ -537,16 +543,16 @@
 			{#each group.options.filter((option) => option.label
 					.toLocaleLowerCase('en')
 					.includes(needle)) as option (option.value)}<li>
-					<label
-						><input
+					<label>
+						<input
 							type="checkbox"
 							checked={selected.includes(option.value)}
 							onchange={(event) =>
 								toggle(group.facet.id, option.value, event.currentTarget.checked)}
-						/><span class="option-name" data-link-label>{option.label}</span><span class="count"
-							>{formatNumber(option.count)}</span
-						></label
-					>
+						/><span class="option-name" data-link-label>{option.label}</span><span class="count">
+							{formatNumber(option.count)}
+						</span>
+					</label>
 				</li>{/each}
 		</ul>
 	</details>
@@ -560,11 +566,11 @@
 		)}{/each}
 	{#if statColumns.length || list.stats.length}
 		<details class="group" open={list.stats.length > 0}>
-			<summary
-				><span class="title">Stats</span>{#if list.stats.length}<span class="picked"
-						>{list.stats.length}</span
-					>{/if}<span class="chevron" aria-hidden="true"></span></summary
-			>
+			<summary>
+				<span class="title">Stats</span>{#if list.stats.length}<span class="picked">
+						{list.stats.length}
+					</span>{/if}<span class="chevron" aria-hidden="true"></span>
+			</summary>
 			{#each list.stats as filter, position (filter.column)}
 				{@const label = model.columns.find((column) => column.id === filter.column)?.label}
 				<div class="stat">
@@ -583,8 +589,10 @@
 								'select[aria-label="Add a stat filter"]'
 							);
 							(picker?.checkVisibility() ? picker : group?.querySelector('summary'))?.focus();
-						}}>×</button
+						}}
 					>
+						×
+					</button>
 					<div class="bounds">
 						<input
 							type="number"
@@ -617,16 +625,17 @@
 					</div>
 				</div>
 			{/each}
-			{#if list.stats.length > 1}<label class="match"
-					>Show {noun.many} with
+			{#if list.stats.length > 1}<label class="match">
+					Show {noun.many} with
 					<select
 						id={`${instance}-match`}
 						value={list.match}
 						onchange={(event) =>
 							apply({ ...list, match: event.currentTarget.value === 'any' ? 'any' : 'all' })}
-						><option value="all">every stat</option><option value="any">any stat</option></select
-					></label
-				>{/if}
+					>
+						<option value="all">every stat</option><option value="any">any stat</option>
+					</select>
+				</label>{/if}
 			{#if statColumns.length}<select
 					id={`${instance}-add-stat`}
 					aria-label="Add a stat filter"
@@ -637,13 +646,15 @@
 						picker.value = '';
 						if (column) void addStat(column, picker);
 					}}
-					><option value="">Add a stat</option>{#each statColumns as column (column.id)}<option
+				>
+					<option value="">Add a stat</option>{#each statColumns as column (column.id)}<option
 							value={column.id}
-							>{column.label}{column.categories.length === 1 && !selectedCategories.length
+						>
+							{column.label}{column.categories.length === 1 && !selectedCategories.length
 								? ` (${categoryPlurals[column.categories[0]] ?? column.categories[0]})`
-								: ''}</option
-						>{/each}</select
-				>{/if}
+								: ''}
+						</option>{/each}
+				</select>{/if}
 		</details>
 	{/if}
 	{#each groups.filter((group) => group.facet.id !== 'category' && group.facet.id !== rangeFacet && !group.facet.categories.length) as group (group.facet.id)}{@render facet(

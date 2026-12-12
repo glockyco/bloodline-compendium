@@ -54,9 +54,9 @@
 			</dl>
 			<ul class="examples" aria-label="Examples">
 				{#each profession.examples as example (example.key)}<li title={example.name}>
-						<IconSlot icon={example.icon ?? null} size="row" /><span class="sr-only"
-							>{example.name}</span
-						>
+						<IconSlot icon={example.icon ?? null} size="row" /><span class="sr-only">
+							{example.name}
+						</span>
 					</li>{/each}
 			</ul>
 		</Card>{/each}

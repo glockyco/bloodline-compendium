@@ -35,8 +35,10 @@
 				type="button"
 				aria-label="Previous Creature Level"
 				disabled={level.level === picker.lowest}
-				onclick={() => (picker.chosenLevel = level.level - 1)}>-</button
+				onclick={() => (picker.chosenLevel = level.level - 1)}
 			>
+				-
+			</button>
 			<input
 				id="creature-level"
 				type="number"
@@ -64,8 +66,10 @@
 				type="button"
 				aria-label="Next Creature Level"
 				disabled={level.level === picker.highest}
-				onclick={() => (picker.chosenLevel = level.level + 1)}>+</button
+				onclick={() => (picker.chosenLevel = level.level + 1)}
 			>
+				+
+			</button>
 		</div>
 	</div>
 	<p class="muted note" aria-live="polite">
@@ -74,9 +78,9 @@
 		{:else}
 			{picker.spawnLine}
 			{#if picker.possible.length > 1 && !picker.likeliest.includes(level)}
-				<br /><button type="button" class="reset" onclick={() => (picker.chosenLevel = undefined)}
-					>Show Most Likely Level</button
-				>
+				<br /><button type="button" class="reset" onclick={() => (picker.chosenLevel = undefined)}>
+					Show Most Likely Level
+				</button>
 			{/if}
 		{/if}
 	</p>

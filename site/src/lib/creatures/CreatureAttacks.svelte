@@ -52,20 +52,24 @@
 			headings={['Attack', ...columns.map(({ label }) => label)]}
 			numeric={columns.map(({ numeric }) => numeric)}
 			collapse={false}
-			>{#snippet row(attack, index)}<tr
-					><td
-						>{attack.name}{#if attack.notes.length}<p class="source-places">
+		>
+			{#snippet row(attack, index)}<tr>
+					<td>
+						{attack.name}{#if attack.notes.length}<p class="source-places">
 								<LinkedText text={attack.notes.join('. ') + '.'} />
-							</p>{/if}</td
-					>{#each columns as column (column.label)}<td class="value" class:numeric={column.numeric}
-							>{#if attack.ordinary && column.label === 'Damage' && variant.ordinaryHit === 'unknown'}<Hint
+							</p>{/if}
+					</td>{#each columns as column (column.label)}<td
+							class="value"
+							class:numeric={column.numeric}
+						>
+							{#if attack.ordinary && column.label === 'Damage' && variant.ordinaryHit === 'unknown'}<Hint
 									text="Unknown"
 									hint="Its ordinary hits have not been measured yet."
 									id="attack-{index}-damage"
-								/>{:else}{none(column.value(attack))}{/if}</td
-						>{/each}</tr
-				>{/snippet}</RelationTable
-		>
+								/>{:else}{none(column.value(attack))}{/if}
+						</td>{/each}
+				</tr>{/snippet}
+		</RelationTable>
 	</Section>{/if}
 
 <style>

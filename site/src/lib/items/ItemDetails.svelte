@@ -35,27 +35,27 @@
 		<table>
 			<caption>Damage</caption>
 			<thead>
-				<tr
-					><th scope="col">Projectile</th><th scope="col">Body</th><th scope="col">Headshot</th></tr
-				>
+				<tr>
+					<th scope="col">Projectile</th><th scope="col">Body</th><th scope="col">Headshot</th>
+				</tr>
 			</thead>
 			<tbody>
 				{#each projectileGroups as group, index (index)}
 					<tr>
-						<td
-							>{group.condition ? `${group.condition}: ` : ''}{formatNumber(group.count)}
-							{group.condition ? 'extra ' : ''}{group.projectile}</td
-						>
-						<td
-							>{group.bodyHitDamage == null
+						<td>
+							{group.condition ? `${group.condition}: ` : ''}{formatNumber(group.count)}
+							{group.condition ? 'extra ' : ''}{group.projectile}
+						</td>
+						<td>
+							{group.bodyHitDamage == null
 								? 'Unknown'
-								: `${formatNumber(group.bodyHitDamage)}${group.count > 1 ? ' each' : ''}`}</td
-						>
-						<td
-							>{group.headHitDamage == null
+								: `${formatNumber(group.bodyHitDamage)}${group.count > 1 ? ' each' : ''}`}
+						</td>
+						<td>
+							{group.headHitDamage == null
 								? 'Unknown'
-								: `${formatNumber(group.headHitDamage)}${group.count > 1 ? ' each' : ''}`}</td
-						>
+								: `${formatNumber(group.headHitDamage)}${group.count > 1 ? ' each' : ''}`}
+						</td>
 					</tr>
 				{/each}
 			</tbody>

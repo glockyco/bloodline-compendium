@@ -46,12 +46,12 @@
 			start
 		/>{:else}{row.label}{/if}
 {:else if part === 'value'}
-	{#if row.schools}<span class="schools"
-			>{#each row.schools as name (name)}{@const entity =
-					links[disciplineTarget(name)]}{#if entity}<EntityLink {entity} icon />{:else}<span
-						>{name}</span
-					>{/if}{/each}</span
-		>{:else if row.valueHint}<Hint
+	{#if row.schools}<span class="schools">
+			{#each row.schools as name (name)}{@const entity =
+					links[disciplineTarget(name)]}{#if entity}<EntityLink {entity} icon />{:else}<span>
+						{name}
+					</span>{/if}{/each}
+		</span>{:else if row.valueHint}<Hint
 			text={row.value}
 			hint={row.valueHint}
 			id="{id}-value"

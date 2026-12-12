@@ -70,27 +70,25 @@
 		aria-label={label}
 		style={labels}
 	>
-		<thead
-			><tr
-				>{#each parts as heading, index (index)}<th
+		<thead>
+			<tr>
+				{#each parts as heading, index (index)}<th
 						scope="col"
 						class:numeric={index > 0 && (Array.isArray(numeric) ? numeric[index - 1] : numeric)}
-						>{heading.label}{#if heading.unit}<small>{heading.unit}</small>{/if}</th
-					>{/each}</tr
-			></thead
-		>
-		<tbody
-			>{#each items.slice(0, preview) as item, index (index)}{@render row(
-					item,
-					index
-				)}{/each}</tbody
-		>
-		{#if items.length > preview && (embeddedPreview?.shown ?? shown)}<tbody class="more"
-				>{#each items.slice(preview) as item, index (index)}{@render row(
+					>
+						{heading.label}{#if heading.unit}<small>{heading.unit}</small>{/if}
+					</th>{/each}
+			</tr>
+		</thead>
+		<tbody>
+			{#each items.slice(0, preview) as item, index (index)}{@render row(item, index)}{/each}
+		</tbody>
+		{#if items.length > preview && (embeddedPreview?.shown ?? shown)}<tbody class="more">
+				{#each items.slice(preview) as item, index (index)}{@render row(
 						item,
 						index + preview
-					)}{/each}</tbody
-			>{/if}
+					)}{/each}
+			</tbody>{/if}
 	</table>
 	{#if !embeddedPreview && items.length > preview}<MoreToggle
 			more={`Show ${items.length - preview} more`}

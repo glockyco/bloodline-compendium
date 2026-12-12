@@ -65,16 +65,20 @@
 					type="button"
 					aria-label="Remove a {attribute} point"
 					disabled={levels[attribute] <= measuredLevels.min}
-					onclick={() => change(attribute, levels[attribute] - 1)}>−</button
+					onclick={() => change(attribute, levels[attribute] - 1)}
 				>
+					−
+				</button>
 				<output aria-label="{attribute} points">{levels[attribute]}</output>
 				<button
 					type="button"
 					aria-label="Add a {attribute} point"
 					disabled={levels[attribute] >= measuredLevels.max ||
 						evaluation.levelUpPoints.remaining < 1}
-					onclick={() => change(attribute, levels[attribute] + 1)}>+</button
+					onclick={() => change(attribute, levels[attribute] + 1)}
 				>
+					+
+				</button>
 			</li>{/each}
 	</ul>
 	<dl class="effects">

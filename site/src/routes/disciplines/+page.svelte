@@ -41,10 +41,9 @@
 
 {#snippet card(discipline: DisciplineSummary, level: 'h2' | 'h3')}
 	<Card href={path(discipline)}>
-		<svelte:element this={level} class="card-head"
-			><IconSlot icon={discipline.icon ?? null} /><span data-game>{discipline.name}</span
-			></svelte:element
-		>
+		<svelte:element this={level} class="card-head">
+			<IconSlot icon={discipline.icon ?? null} /><span data-game>{discipline.name}</span>
+		</svelte:element>
 		<p class="card-line">
 			{counts(discipline)}
 		</p>
@@ -73,19 +72,16 @@
 	initial={groups[0].category.slug}
 >
 	{#snippet panel(id, tabbed)}{@const group = groups.find((entry) => entry.category.slug === id)!}
-		{#if tabbed}<CardGrid rows={2} columns={4} label={group.category.name}
-				>{#each group.members as discipline (discipline.key)}{@render card(
-						discipline,
-						'h2'
-					)}{/each}</CardGrid
-			>{:else}<Section {id} title={group.category.name} count={group.members.length}
-				><CardGrid rows={2} columns={4} label={group.category.name}
-					>{#each group.members as discipline (discipline.key)}{@render card(
+		{#if tabbed}<CardGrid rows={2} columns={4} label={group.category.name}>
+				{#each group.members as discipline (discipline.key)}{@render card(discipline, 'h2')}{/each}
+			</CardGrid>{:else}<Section {id} title={group.category.name} count={group.members.length}>
+				<CardGrid rows={2} columns={4} label={group.category.name}>
+					{#each group.members as discipline (discipline.key)}{@render card(
 							discipline,
 							'h3'
-						)}{/each}</CardGrid
-				></Section
-			>{/if}{/snippet}
+						)}{/each}
+				</CardGrid>
+			</Section>{/if}{/snippet}
 </Tabs>
 
 <style>

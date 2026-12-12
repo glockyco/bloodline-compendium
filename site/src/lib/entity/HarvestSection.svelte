@@ -17,15 +17,16 @@
 		count={harvests.length}
 		line="A creature that dies while it has the debuff a row names gives you 1 of that row's item."
 	>
-		<RelationTable items={harvests} label="Harvested from kills" headings={['Item']} stackPairs
-			>{#snippet row(harvest, index)}<tr
+		<RelationTable items={harvests} label="Harvested from kills" headings={['Item']} stackPairs>
+			{#snippet row(harvest, index)}<tr
 					id={`${idPrefix}harvest-${index + 1}`}
 					data-relation-id={harvest.relationId}
 					data-relation-direction="outgoing"
-					><td
-						><EntityLink entity={harvest.item} icon />
-						<p class="source-places"><LinkedText text={harvest.text} /></p></td
-					></tr
-				>{/snippet}</RelationTable
-		>
+				>
+					<td>
+						<EntityLink entity={harvest.item} icon />
+						<p class="source-places"><LinkedText text={harvest.text} /></p>
+					</td>
+				</tr>{/snippet}
+		</RelationTable>
 	</Section>{/if}

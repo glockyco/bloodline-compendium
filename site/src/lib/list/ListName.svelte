@@ -24,9 +24,9 @@
 	} = $props();
 </script>
 
-<span class="list-name"
-	><IconSlot icon={row.icon} size="list" /><span class="lines"
-		><EntityLink
+<span class="list-name">
+	<IconSlot icon={row.icon} size="list" /><span class="lines">
+		<EntityLink
 			class="entity-name"
 			entity={{
 				kind: row.kind,
@@ -35,11 +35,14 @@
 				slug: row.slug,
 				icon: row.icon,
 				fragment: row.versionId ?? null
-			}}><span data-game>{row.name}</span></EntityLink
-		>{#if meta}<span class="meta">{meta}</span>{/if}{#if note}<small class="note">{note}</small
-			>{/if}</span
-	></span
->
+			}}
+		>
+			<span data-game>{row.name}</span>
+		</EntityLink>{#if meta}<span class="meta">{meta}</span>{/if}{#if note}<small class="note">
+				{note}
+			</small>{/if}
+	</span>
+</span>
 
 <style>
 	/* The icon stands beside the name and the lines under it, so they all start at the name's edge. */

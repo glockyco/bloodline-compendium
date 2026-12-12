@@ -47,15 +47,17 @@
 		type="button"
 		class="more-toggle"
 		aria-expanded={expanded}
-		onclick={flip}>{expanded ? less : more}<span class="sr-only"> in {label}</span></button
-	>{:else}<details class="more-entries">
-		<summary
-			><span class="show-more">{more}</span><span class="show-less">{less}</span><span
+		onclick={flip}
+	>
+		{expanded ? less : more}<span class="sr-only"> in {label}</span>
+	</button>{:else}<details class="more-entries">
+		<summary>
+			<span class="show-more">{more}</span><span class="show-less">{less}</span><span
 				class="sr-only"
 			>
-				in {label}</span
-			></summary
-		>
+				in {label}
+			</span>
+		</summary>
 	</details>{/if}
 
 <style>

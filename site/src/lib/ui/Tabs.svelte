@@ -84,22 +84,21 @@
 
 <div class="tabbed" bind:this={container}>
 	{#if selected !== null}<div class="measure" aria-hidden="true" bind:this={measure}>
-			{#each tabs as entry (entry.id)}<span class="tab-copy"
-					>{entry.label}{#if entry.count !== undefined}&nbsp;<Count
-							value={entry.count}
-						/>{/if}</span
-				>{/each}
+			{#each tabs as entry (entry.id)}<span class="tab-copy">
+					{entry.label}{#if entry.count !== undefined}&nbsp;<Count value={entry.count} />{/if}
+				</span>{/each}
 		</div>{/if}
-	{#if selected !== null && overflow}<label class="choose" for={select_id}
-			><span class="field-label">{label}</span><select
+	{#if selected !== null && overflow}<label class="choose" for={select_id}>
+			<span class="field-label">{label}</span><select
 				id={select_id}
 				value={selected}
 				onchange={(event) => select(event.currentTarget.value as Id)}
-				>{#each tabs as entry (entry.id)}<option value={entry.id}
-						>{entry.label}{entry.count !== undefined ? ` (${entry.count})` : ''}</option
-					>{/each}</select
-			></label
-		>{:else if selected !== null}<div class="tabs" role="tablist" aria-label={label}>
+			>
+				{#each tabs as entry (entry.id)}<option value={entry.id}>
+						{entry.label}{entry.count !== undefined ? ` (${entry.count})` : ''}
+					</option>{/each}
+			</select>
+		</label>{:else if selected !== null}<div class="tabs" role="tablist" aria-label={label}>
 			{#each tabs as entry, index (entry.id)}<button
 					type="button"
 					role="tab"
@@ -109,10 +108,9 @@
 					tabindex={selected === entry.id ? 0 : -1}
 					onclick={() => select(entry.id)}
 					onkeydown={(event) => navigate(event, index)}
-					>{entry.label}{#if entry.count !== undefined}&nbsp;<Count
-							value={entry.count}
-						/>{/if}</button
-				>{/each}
+				>
+					{entry.label}{#if entry.count !== undefined}&nbsp;<Count value={entry.count} />{/if}
+				</button>{/each}
 		</div>{/if}
 	<!-- A tab panel takes focus, as WAI-ARIA's tabs pattern asks, so Tab reaches it from its tab. -->
 	{#each tabs as entry (entry.id)}<!-- svelte-ignore a11y_no_noninteractive_tabindex -->

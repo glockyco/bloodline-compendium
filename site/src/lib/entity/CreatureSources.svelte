@@ -46,18 +46,18 @@
 				<div class="identity">
 					<EntityLink entity={source.entity} />
 					<div class="metadata">
-						{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span
-								>Level unknown</span
-							>{/if}
+						{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
+								Level unknown
+							</span>{/if}
 						{#if locations}
 							<span aria-hidden="true">&nbsp;·&nbsp;</span>
 							<details>
 								<summary>in {locations}</summary>
 								<div class="place-links">
 									{#each places as place (place.name)}<EntityLink entity={place} />{/each}
-									{#each events as event (event.name)}<EntityLink entity={event.page}
-											>{event.name}</EntityLink
-										>{/each}
+									{#each events as event (event.name)}<EntityLink entity={event.page}>
+											{event.name}
+										</EntityLink>{/each}
 								</div>
 							</details>
 						{/if}
@@ -87,9 +87,9 @@
 							soft
 						/>
 					{:else}Unknown{/if}
-					{#if source.amount && (source.amount.min !== 1 || source.amount.max !== 1)}<small
-							>{formatAmount(source.amount)} items</small
-						>{/if}
+					{#if source.amount && (source.amount.min !== 1 || source.amount.max !== 1)}<small>
+							{formatAmount(source.amount)} items
+						</small>{/if}
 				</div>
 			</div>
 		</li>

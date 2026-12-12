@@ -140,37 +140,42 @@
 					: undefined}
 			>
 				{#if useFilters}<div class="use-filters">
-						<label
-							><span class="field-label">Name</span><input
+						<label>
+							<span class="field-label">Name</span><input
 								type="search"
 								bind:value={useName}
 								placeholder="Find what it makes"
-							/></label
-						>
-						{#if useFilters.professions.length > 1}<label
-								><span class="field-label">Profession</span><select bind:value={useProfession}
-									><option value="">All</option
-									>{#each useFilters.professions as profession (profession)}<option
-											value={profession}>{profession}</option
-										>{/each}</select
-								></label
-							>{/if}
-						{#if useFilters.types.length > 1}<label
-								><span class="field-label">Type</span><select bind:value={useType}
-									><option value="">All</option>{#each useFilters.types as type (type)}<option
-											value={type}>{type}</option
-										>{/each}</select
-								></label
-							>{/if}
-						{#if useFilters.leveled}<label
-								><span class="field-label">Up to level</span><input
+							/>
+						</label>
+						{#if useFilters.professions.length > 1}<label>
+								<span class="field-label">Profession</span><select bind:value={useProfession}>
+									<option value="">
+										All
+									</option>{#each useFilters.professions as profession (profession)}<option
+											value={profession}
+										>
+											{profession}
+										</option>{/each}
+								</select>
+							</label>{/if}
+						{#if useFilters.types.length > 1}<label>
+								<span class="field-label">Type</span><select bind:value={useType}>
+									<option value="">All</option>{#each useFilters.types as type (type)}<option
+											value={type}
+										>
+											{type}
+										</option>{/each}
+								</select>
+							</label>{/if}
+						{#if useFilters.leveled}<label>
+								<span class="field-label">Up to level</span><input
 									type="number"
 									inputmode="numeric"
 									min="0"
 									placeholder="Any level"
 									bind:value={useLevel}
-								/></label
-							>{/if}
+								/>
+							</label>{/if}
 					</div>{/if}
 				{#if !shownUses.length}<p class="surface muted">
 						No use matches these filters. Change or clear a filter to see more.
@@ -179,23 +184,23 @@
 						label="Used for"
 						headings={['Makes', 'Profession', 'Quantity']}
 						numeric={[false, true]}
-						>{#snippet row(use, index)}<tr
+					>
+						{#snippet row(use, index)}<tr
 								id={`${idPrefix}use-${index + 1}`}
 								data-relation-id={use.relationId}
 								data-relation-direction="outgoing"
-								><td
-									><EntityLink entity={use.item} icon /><Conditions
-										conditions={use.conditions}
-									/></td
-								><td
-									><span
-										>{#if use.profession}<EntityLink entity={use.profession} />{:else}{useLabel(
+							>
+								<td>
+									<EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} />
+								</td><td>
+									<span>
+										{#if use.profession}<EntityLink entity={use.profession} />{:else}{useLabel(
 												use.kind
-											)}{/if}{#if use.level != null}{`, level ${formatNumber(use.level)}`}{/if}</span
-									></td
-								><td class="numeric">{formatNumber(use.quantity)}</td></tr
-							>{/snippet}</RelationTable
-					>{/if}
+											)}{/if}{#if use.level != null}{`, level ${formatNumber(use.level)}`}{/if}
+									</span>
+								</td><td class="numeric">{formatNumber(use.quantity)}</td>
+							</tr>{/snippet}
+					</RelationTable>{/if}
 			</Section>{/if}
 		<HarvestSection harvests={item.harvests ?? []} {idPrefix} />
 		{#if payments.length}<Section id={idPrefix + 'buys'} title="Buys" count={payments.length}>
@@ -204,17 +209,19 @@
 					label="Buys"
 					headings={['Item', 'Merchant', 'Price']}
 					numeric={[false, true]}
-					>{#snippet row(use, index)}<tr
+				>
+					{#snippet row(use, index)}<tr
 							id={`${idPrefix}buys-${index + 1}`}
 							data-relation-id={use.relationId}
 							data-relation-direction="outgoing"
-							><td
-								><EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} /></td
-							><td>{use.name}</td><td class="numeric"
-								>{pricePhrase(formatNumber(use.quantity), item)}</td
-							></tr
-						>{/snippet}</RelationTable
-				>
+						>
+							<td>
+								<EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} />
+							</td><td>{use.name}</td><td class="numeric">
+								{pricePhrase(formatNumber(use.quantity), item)}
+							</td>
+						</tr>{/snippet}
+				</RelationTable>
 			</Section>{/if}
 		<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 		<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />
