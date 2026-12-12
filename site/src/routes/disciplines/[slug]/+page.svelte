@@ -41,9 +41,9 @@
 	<header class="item-heading">
 		<h1 data-game>{discipline.name}</h1>
 		<p class="identity">
-			<a href={kindPath(discipline.kind, data.kinds, '#' + discipline.category.slug)!}
-				>{discipline.category.name}</a
-			>
+			<a href={kindPath(discipline.kind, data.kinds, '#' + discipline.category.slug)!}>
+				{discipline.category.name}
+			</a>
 		</p>
 		<p class="intro">
 			<LinkedText text={disciplineIntro(discipline)} />

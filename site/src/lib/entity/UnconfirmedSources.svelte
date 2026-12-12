@@ -97,21 +97,23 @@
 						headings={['Interaction']}
 						numeric={false}
 						embeddedPreview={tablePreview}
-						>{#snippet row({ row: { source, relationIds }, reasons, band, id })}{#if band}<tr
+					>
+						{#snippet row({ row: { source, relationIds }, reasons, band, id })}{#if band}<tr
 									class="group-heading"
-									><th scope="colgroup"
-										>{#each band as reason (reason)}<span class="band-reason">{reason}</span
-											>{/each}</th
-									></tr
-								>{/if}<tr
+								>
+									<th scope="colgroup">
+										{#each band as reason (reason)}<span class="band-reason">{reason}</span>{/each}
+									</th>
+								</tr>{/if}<tr
 								{id}
 								data-relation-id={relationIds.join(' ')}
 								data-relation-direction="incoming"
-								><td>
+							>
+								<td>
 									<p class="method">{sourceHeadings[source.kind]}</p>
-									<span class="relation-name"
-										><EntityLink entity={source.entity}>{source.name}</EntityLink></span
-									>
+									<span class="relation-name">
+										<EntityLink entity={source.entity}>{source.name}</EntityLink>
+									</span>
 									<Conditions conditions={requirements(source)} />
 									<!-- Nobody has tried a recipe that its station does not list, so its ingredients let a reader try. -->
 									{#if source.inputs.length}<Ingredients inputs={source.inputs} inline />{/if}
@@ -122,9 +124,9 @@
 										</p>{/if}{#each reasons as reason (reason)}<p class="source-places">
 											{reason}
 										</p>{/each}
-								</td></tr
-							>{/snippet}</RelationTable
-					>
+								</td>
+							</tr>{/snippet}
+					</RelationTable>
 				{/if}
 			{/snippet}
 		</SourcePreview>

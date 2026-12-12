@@ -17,15 +17,14 @@
 
 <ul class="strip" aria-label={label}>
 	{#each visible as item (item.key)}<li>
-			<EntityLink entity={item} class="strip-link"
-				><IconSlot icon={item.icon ?? null} size="list" /><span class="sr-only">{item.name}</span
-				></EntityLink
-			>
+			<EntityLink entity={item} class="strip-link">
+				<IconSlot icon={item.icon ?? null} size="list" /><span class="sr-only">{item.name}</span>
+			</EntityLink>
 		</li>{/each}
 	{#if items.length > shown}<li>
-			<button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}
-				>{open ? 'Less' : `+${items.length - shown}`}</button
-			>
+			<button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}>
+				{open ? 'Less' : `+${items.length - shown}`}
+			</button>
 		</li>{/if}
 </ul>
 

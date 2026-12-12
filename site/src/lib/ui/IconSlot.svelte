@@ -14,15 +14,15 @@
 	} = $props();
 </script>
 
-<span class="slot {size}" data-ui="slot"
-	>{#if icon}<img
+<span class="slot {size}" data-ui="slot">
+	{#if icon}<img
 			src="/icons/{icon}-{size === 'list' ? 48 : 160}.webp"
 			alt=""
 			width="48"
 			height="48"
 			loading="lazy"
-		/>{/if}</span
->
+		/>{/if}
+</span>
 
 <style>
 	.slot {

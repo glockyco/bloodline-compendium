@@ -26,10 +26,10 @@
 			data-relation-direction={input.relationId ? 'incoming' : undefined}
 		>
 			<!-- The icon, quantity and name are one target, as a thumb aims at the whole ingredient. -->
-			<EntityLink entity={{ kind: 'item', ...input.item }} icon
-				><span class="quantity">{formatNumber(input.quantity)}</span>
-				<span>{input.item.name}</span></EntityLink
-			>
+			<EntityLink entity={{ kind: 'item', ...input.item }} icon>
+				<span class="quantity">{formatNumber(input.quantity)}</span>
+				<span>{input.item.name}</span>
+			</EntityLink>
 		</li>{/each}
 </ul>
 

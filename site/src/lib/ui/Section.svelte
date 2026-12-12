@@ -32,8 +32,10 @@
 		<div class="heading">
 			<h2 {id}>
 				{#if count === undefined}{title}{:else}{title.slice(0, lastSpace + 1)}<span
-						class="heading-end">{title.slice(lastSpace + 1)}&nbsp;<Count value={count} /></span
-					>{/if}
+						class="heading-end"
+					>
+						{title.slice(lastSpace + 1)}&nbsp;<Count value={count} />
+					</span>{/if}
 			</h2>
 			{#if action}<div class="action">{@render action()}</div>{/if}
 		</div>

@@ -120,9 +120,9 @@
 														{:else}
 															<Chance min={chance.value} {id} />
 															{#if table.chanceContext}
-																<span class="matrix-terrain" aria-hidden="true"
-																	>{table.headings[column]}</span
-																>
+																<span class="matrix-terrain" aria-hidden="true">
+																	{table.headings[column]}
+																</span>
 															{/if}
 														{/if}
 													{/each}
@@ -142,9 +142,9 @@
 														<div class="arrival-context">
 															{#if chanceMatrix}<p>{table.chanceContext}</p>{/if}
 															{#if table.arrivalLink}
-																<a href={`#${table.arrivalLink.anchor}`}
-																	>{table.arrivalLink.label}</a
-																>
+																<a href={`#${table.arrivalLink.anchor}`}>
+																	{table.arrivalLink.label}
+																</a>
 															{/if}
 														</div>
 													{/if}

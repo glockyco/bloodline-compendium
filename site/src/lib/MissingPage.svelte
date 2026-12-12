@@ -53,20 +53,21 @@
 	{#if matches.length}<section class="matches" aria-labelledby="matches">
 			<h2 id="matches">Possible Matches</h2>
 			<CardGrid rows={2} columns={3} label="Possible matches">
-				{#each matches as match (match.url)}<Card href={match.url}
-						><span class="card-head"><IconSlot icon={match.icon} />{match.title}</span><span
+				{#each matches as match (match.url)}<Card href={match.url}>
+						<span class="card-head"><IconSlot icon={match.icon} />{match.title}</span><span
 							class="match-line"
-							>{match.detail ? `${match.kind} · ${match.detail}` : match.kind}</span
-						></Card
-					>{/each}
+						>
+							{match.detail ? `${match.kind} · ${match.detail}` : match.kind}
+						</span>
+					</Card>{/each}
 			</CardGrid>
 		</section>{/if}
 	<section class="matches" aria-labelledby="browse">
 		<h2 id="browse">Browse</h2>
 		<CardGrid rows={1} columns={3} label="Browse">
-			{#each browse as entry (entry.path)}<Card href={entry.path}
-					><span class="card-head">{entry.label}</span></Card
-				>{/each}
+			{#each browse as entry (entry.path)}<Card href={entry.path}>
+					<span class="card-head">{entry.label}</span>
+				</Card>{/each}
 		</CardGrid>
 	</section>
 </div>

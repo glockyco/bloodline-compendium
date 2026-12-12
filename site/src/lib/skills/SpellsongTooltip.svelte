@@ -22,6 +22,8 @@
 		slot={false}
 		description={song.description}
 		heading="p"
-		{lines}><Tune tune={song.tune} /></GameCard
+		{lines}
 	>
+		<Tune tune={song.tune} />
+	</GameCard>
 </div>

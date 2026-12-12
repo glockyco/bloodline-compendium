@@ -45,17 +45,17 @@
 			{/each}
 		</div>
 		<p class="links">
-			<a href="https://store.steampowered.com/app/1159290/The_Bloodline/" rel="external"
-				>The Bloodline on Steam</a
-			>
+			<a href="https://store.steampowered.com/app/1159290/The_Bloodline/" rel="external">
+				The Bloodline on Steam
+			</a>
 		</p>
 		<ReleaseInfo release={data.release} />
 	</div>
 </section>
 
 <div class="content">
-	{#each data.sections as section (section.kind)}<Section id={section.id} title={section.title}
-			>{#snippet action()}<a href={section.all.href}>{section.all.text}</a>{/snippet}
+	{#each data.sections as section (section.kind)}<Section id={section.id} title={section.title}>
+			{#snippet action()}<a href={section.all.href}>{section.all.text}</a>{/snippet}
 			<HomeSampleGrid
 				items={section.tiles}
 				key={(tile) => tile.href}

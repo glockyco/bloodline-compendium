@@ -122,10 +122,10 @@
 
 {#snippet bonus()}
 	{#if harvest && harvest.bonus.length}<div class="bonus">
-			<label
-				>Your {harvest.profession} Level
-				<input type="number" min={harvest.bonusFrom} bind:value={level} /></label
-			>
+			<label>
+				Your {harvest.profession} Level
+				<input type="number" min={harvest.bonusFrom} bind:value={level} />
+			</label>
 			<p class="chance">
 				Bonus chance per hit <strong>{formatChance(bonusAt(level) ?? 0)}</strong>
 			</p>
@@ -150,29 +150,30 @@
 		...(quantity ? [`Average from One ${title(spot)}`] : []),
 		...(hasValue ? ['Value'] : [])
 	]}
-	<RelationTable items={entries} {label} {headings} collapse={false}
-		>{#snippet row(entry, index)}<tr
+	<RelationTable items={entries} {label} {headings} collapse={false}>
+		{#snippet row(entry, index)}<tr
 				data-relation-id={entry.relationIds[0]}
 				data-relation-direction="outgoing"
-				><td
-					><EntityLink entity={entry.item} icon />{#each entry.relationIds.slice(1) as id (id)}<span
+			>
+				<td>
+					<EntityLink entity={entry.item} icon />{#each entry.relationIds.slice(1) as id (id)}<span
 							data-relation-id={id}
 							data-relation-direction="outgoing"
-						></span>{/each}</td
-				><td class="numeric" class:absent={entry.chance == null}
-					>{#if entry.chance == null}Unknown{:else}<Chance
+						></span>{/each}
+				</td><td class="numeric" class:absent={entry.chance == null}>
+					{#if entry.chance == null}Unknown{:else}<Chance
 							min={entry.chance}
 							id={`${sectionId}-${index + 1}-chance`}
-						/>{/if}</td
-				>{#if quantity}<td class="numeric"
-						>{entry.chance == null
+						/>{/if}
+				</td>{#if quantity}<td class="numeric">
+						{entry.chance == null
 							? 'Unknown'
-							: formatNumber(Math.round(quantity * entry.chance * 10) / 10)}</td
-					>{/if}{#if hasValue}<td class="numeric" class:absent={entry.value == null}
-						>{entry.value == null ? 'Unknown' : `${formatNumber(entry.value)} gold`}</td
-					>{/if}</tr
-			>{/snippet}</RelationTable
-	>
+							: formatNumber(Math.round(quantity * entry.chance * 10) / 10)}
+					</td>{/if}{#if hasValue}<td class="numeric" class:absent={entry.value == null}>
+						{entry.value == null ? 'Unknown' : `${formatNumber(entry.value)} gold`}
+					</td>{/if}
+			</tr>{/snippet}
+	</RelationTable>
 {/snippet}
 
 {#snippet gives()}
@@ -210,16 +211,15 @@
 				label="Areas with {resource.name}"
 				headings={placeHeadings}
 				stackOnMobile={false}
-				>{#snippet row(place)}<tr
-						><td><EntityLink entity={place.place} /></td><td class="numeric"
-							>{place.more && place.expected === 0
-								? 'In dungeon runs'
-								: averageText(place.expected)}</td
-						>{#if hasMost}<td class="numeric" class:absent={place.most === 0}
-								>{place.most === 0 ? 'Unknown' : formatNumber(place.most)}</td
-							>{/if}</tr
-					>{/snippet}</RelationTable
 			>
+				{#snippet row(place)}<tr>
+						<td><EntityLink entity={place.place} /></td><td class="numeric">
+							{place.more && place.expected === 0 ? 'In dungeon runs' : averageText(place.expected)}
+						</td>{#if hasMost}<td class="numeric" class:absent={place.most === 0}>
+								{place.most === 0 ? 'Unknown' : formatNumber(place.most)}
+							</td>{/if}
+					</tr>{/snippet}
+			</RelationTable>
 		</Section>{/if}
 {/snippet}
 

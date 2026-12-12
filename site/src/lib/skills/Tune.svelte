@@ -9,9 +9,9 @@
 </script>
 
 <span class="tune" role="img" aria-label={'Notes: ' + tune.map((note) => names[note]).join(', ')}>
-	{#each tune as note, index (index)}<svg viewBox="0 0 16 16" aria-hidden="true"
-			><path d="M8 2 14 10H10V14H6V10H2Z" transform={`rotate(${rotation[note]} 8 8)`} /></svg
-		>{/each}
+	{#each tune as note, index (index)}<svg viewBox="0 0 16 16" aria-hidden="true">
+			<path d="M8 2 14 10H10V14H6V10H2Z" transform={`rotate(${rotation[note]} 8 8)`} />
+		</svg>{/each}
 </span>
 
 <style>

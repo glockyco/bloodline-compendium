@@ -19,8 +19,10 @@
 
 <!-- The page's own name is the game's text, so it keeps the game's wording inside the site's sentence. -->
 {#snippet named(text: string)}{#each text.split(name) as part, index (index)}{#if index}<span
-				data-game>{name}</span
-			>{/if}<LinkedText text={part} />{/each}{/snippet}
+				data-game
+			>
+				{name}
+			</span>{/if}<LinkedText text={part} />{/each}{/snippet}
 
 {#if bugs.length}
 	<Section id={idPrefix + 'bugs'} title="Bugs" count={bugs.length}>
@@ -31,16 +33,16 @@
 						{#if row.workaround}
 							<span><strong>Workaround:</strong> {@render named(row.workaround)}</span>
 						{/if}
-						<small
-							><!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the resolved issue page with its section. -->
-							<a href={resolve('known-issues/') + '#' + row.issue}>Read about this issue</a></small
-						>
-					{:else}<span>{row.sentence}</span>{#if row.fact.gameShowsIssue}<small
-								><!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the resolved issue page with its section. -->
-								<a href={resolve('known-issues/') + '#' + row.fact.gameShowsIssue}
-									>Read about this issue</a
-								></small
-							>{/if}
+						<small>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the resolved issue page with its section. -->
+							<a href={resolve('known-issues/') + '#' + row.issue}>Read about this issue</a>
+						</small>
+					{:else}<span>{row.sentence}</span>{#if row.fact.gameShowsIssue}<small>
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the resolved issue page with its section. -->
+								<a href={resolve('known-issues/') + '#' + row.fact.gameShowsIssue}>
+									Read about this issue
+								</a>
+							</small>{/if}
 					{/if}
 				</li>
 			{/each}

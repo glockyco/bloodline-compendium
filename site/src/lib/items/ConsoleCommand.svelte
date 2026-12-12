@@ -31,11 +31,11 @@
 		this command and press Enter:
 	</p>
 	<div class="command">
-		<code>{command}</code><button type="button" onclick={copy}
-			>{copied ? 'Copied' : 'Copy'}<span class="sr-only" aria-live="polite"
-				>{copied ? ' to the clipboard' : ''}</span
-			></button
-		>
+		<code>{command}</code><button type="button" onclick={copy}>
+			{copied ? 'Copied' : 'Copy'}<span class="sr-only" aria-live="polite">
+				{copied ? ' to the clipboard' : ''}
+			</span>
+		</button>
 	</div>
 	<p class="muted">
 		Add a number for more, up to 100, such as <code>{command} 5</code>. The console closes after

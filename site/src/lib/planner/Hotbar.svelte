@@ -102,18 +102,19 @@
 					aria-expanded={open === slot}
 					aria-controls={open === slot ? pickerId : undefined}
 					onclick={() => toggle(slot)}
-					><span class="tile"
-						><span class="number">{(slot % perRow) + 1}</span>{#if skill?.icon}<img
+				>
+					<span class="tile">
+						<span class="number">{(slot % perRow) + 1}</span>{#if skill?.icon}<img
 								src="/icons/{skill.icon}-160.webp"
 								alt=""
 								width="48"
 								height="48"
 								loading="lazy"
-							/>{/if}</span
-					><span class="name" data-game={skill ? true : undefined}
-						>{key ? (skill?.name ?? 'Unknown skill') : ''}</span
-					></button
-				>{/each}
+							/>{/if}
+					</span><span class="name" data-game={skill ? true : undefined}>
+						{key ? (skill?.name ?? 'Unknown skill') : ''}
+					</span>
+				</button>{/each}
 		</div>{/each}
 	{#if open !== null}<div
 			class="picker"
@@ -141,9 +142,9 @@
 						event.preventDefault();
 						choose(first.key);
 					}}
-				/>{#if slots[open]}<button type="button" onclick={() => choose(null)}
-						>Empty This Slot</button
-					>{/if}
+				/>{#if slots[open]}<button type="button" onclick={() => choose(null)}>
+						Empty This Slot
+					</button>{/if}
 			</div>
 			{#each groups as group (group.title)}<h3 class="group-title">{group.title}</h3>
 				<div class="choices">
@@ -151,14 +152,15 @@
 							type="button"
 							aria-pressed={slots[open] === entry.key}
 							onclick={() => choose(entry.key)}
-							>{#if entry.icon}<img
+						>
+							{#if entry.icon}<img
 									src="/icons/{entry.icon}-48.webp"
 									alt=""
 									width="24"
 									height="24"
 									loading="lazy"
-								/>{/if}<span data-game>{entry.name}</span></button
-						>{/each}
+								/>{/if}<span data-game>{entry.name}</span>
+						</button>{/each}
 				</div>{:else}<p class="muted">
 					{query.trim()
 						? 'No skill matches.'

@@ -58,9 +58,9 @@
 						<a href={resolve('/')} aria-current="true">
 							<img src={iconUrl(compendium)} alt="" width="128" height="128" />
 							{compendium.name}
-							<svg class="check" viewBox="0 0 24 24" aria-hidden="true"
-								><path d="m5 12 5 5 9-10" /></svg
-							>
+							<svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="m5 12 5 5 9-10" />
+							</svg>
 						</a>
 					{:else}
 						<a href={compendium.url} rel="external">

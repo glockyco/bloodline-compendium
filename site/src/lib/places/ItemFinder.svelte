@@ -15,27 +15,30 @@
 </script>
 
 <div class="finder surface">
-	<label class="search"
-		><span class="field-label">Find what gives an item</span><input
+	<label class="search">
+		<span class="field-label">Find what gives an item</span><input
 			type="search"
 			bind:value={query}
 			placeholder="Item name"
-		/></label
-	>
+		/>
+	</label>
 	<div class="kinds" role="group" aria-label="Kind of item">
 		<button
 			type="button"
 			class="chip"
 			aria-pressed={selected === null}
-			onclick={() => (selected = null)}>Any kind</button
+			onclick={() => (selected = null)}
 		>
+			Any kind
+		</button>
 		{#each kinds as kind (kind.slug)}<button
 				type="button"
 				class="chip"
 				aria-pressed={selected === kind.slug}
 				onclick={() => (selected = selected === kind.slug ? null : kind.slug)}
-				>{kind.label} <span class="count">{kind.count}</span></button
-			>{/each}
+			>
+				{kind.label} <span class="count">{kind.count}</span>
+			</button>{/each}
 	</div>
 </div>
 

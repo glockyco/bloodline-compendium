@@ -75,9 +75,9 @@
 		dismissed = false;
 	}}
 	onblur={() => (focused = false)}
-	>{text}<span class="hint" role="tooltip" {id} popover="manual" bind:this={panel}>{hint}</span
-	></span
 >
+	{text}<span class="hint" role="tooltip" {id} popover="manual" bind:this={panel}>{hint}</span>
+</span>
 
 <style>
 	.hinted {

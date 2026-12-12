@@ -63,9 +63,9 @@
 				height="96"
 				alt=""
 			/>
-			<span class="brand-name"
-				><span class="game">The Bloodline</span><span class="kind">Compendium</span></span
-			>
+			<span class="brand-name">
+				<span class="game">The Bloodline</span><span class="kind">Compendium</span>
+			</span>
 		</a>
 		<BrowseMenu {browse} {current} />
 		{#if !home}<div class="header-search" class:on-list={list}><Search /></div>{/if}
@@ -101,9 +101,9 @@
 			<h3 id="footer-game">Game &amp; Community</h3>
 			<ul>
 				<li>
-					<a href="https://store.steampowered.com/app/1159290/The_Bloodline/"
-						>The Bloodline on Steam</a
-					>
+					<a href="https://store.steampowered.com/app/1159290/The_Bloodline/">
+						The Bloodline on Steam
+					</a>
 				</li>
 				<li>
 					<a href="https://discord.gg/the-bloodline-615569967588573194">The Bloodline Discord</a>

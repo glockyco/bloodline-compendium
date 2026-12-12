@@ -63,8 +63,12 @@
 						skill.kind,
 						data.kinds,
 						`?category=${encodeURIComponent(data.category.slug)}`
-					)!}>{titleCase(data.category.name)}</a
-				>{#if tree?.entity}<span aria-hidden="true">·</span><EntityLink entity={tree.entity} />{/if}
+					)!}
+				>
+					{titleCase(data.category.name)}
+				</a>{#if tree?.entity}<span aria-hidden="true">·</span><EntityLink
+						entity={tree.entity}
+					/>{/if}
 			</p>
 			<CharacterCue skill={{ key: data.skill.key, trees }} />
 		{/snippet}

@@ -29,8 +29,9 @@
 
 {#if creaturePath && creatures.length}
 	<Section id="creatures" title="Creatures">
-		{#snippet action()}<a href={creaturePath}>All {formatNumber(counts.creature)} Creatures</a
-			>{/snippet}
+		{#snippet action()}<a href={creaturePath}>
+				All {formatNumber(counts.creature)} Creatures
+			</a>{/snippet}
 		<HomeSampleGrid items={creatures} key={(creature) => creature.key} columns={[2, 3, 6]} quiet>
 			{#snippet card(creature)}<CreatureGalleryCard {creature} />{/snippet}
 		</HomeSampleGrid>
@@ -50,8 +51,9 @@
 
 {#if resourcePath && resources.length}
 	<Section id="resources" title="Resources">
-		{#snippet action()}<a href={resourcePath}>All {formatNumber(counts.resource)} Resources</a
-			>{/snippet}
+		{#snippet action()}<a href={resourcePath}>
+				All {formatNumber(counts.resource)} Resources
+			</a>{/snippet}
 		<HomeSampleGrid items={resources} key={(resource) => resource.key} columns={[2, 3, 6]} quiet>
 			{#snippet card({ key, name, slug, icon, category })}
 				{@const href = entityPath(

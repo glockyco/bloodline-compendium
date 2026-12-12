@@ -232,23 +232,24 @@
 <div class="planner" data-ready={ready || undefined}>
 	<aside class="side" aria-label="Character summary">
 		<details class="summary" bind:open={summaryOpen}>
-			<summary
-				><span class="summary-name">{active?.name ?? 'New Character'}</span><span
+			<summary>
+				<span class="summary-name">{active?.name ?? 'New Character'}</span><span
 					class="summary-line"
-					>Level {formatNumber(plan.attributes.level)}, {formatNumber(
+				>
+					Level {formatNumber(plan.attributes.level)}, {formatNumber(
 						evaluation.skillPoints.remaining
 					)} skill points left{#if evaluation.diagnostics.length}, {evaluation.diagnostics.length}
-						{evaluation.diagnostics.length === 1 ? 'problem' : 'problems'}{/if}</span
-				></summary
-			>
+						{evaluation.diagnostics.length === 1 ? 'problem' : 'problems'}{/if}
+				</span>
+			</summary>
 			<div class="summary-body">
 				<Section id="character" title="Character">
 					{#if preview}<p>
 							This is a shared build. Save it as a character to keep your changes.
 						</p>{/if}
 					<div class="characters">
-						<label
-							><span class="field-label">Saved Character</span><select
+						<label>
+							<span class="field-label">Saved Character</span><select
 								id="saved-character"
 								value={active?.id ?? ''}
 								onchange={(event) => {
@@ -258,19 +259,23 @@
 									plan = current ? completeState(current.state, data) : newCharacter(data);
 									preview = false;
 								}}
-								><option value="">Not saved</option
-								>{#each store.characters as character (character.id)}<option value={character.id}
-										>{character.name}</option
-									>{/each}</select
-							></label
-						>
-						<label
-							><span class="field-label">Name</span><input
+							>
+								<option value="">
+									Not saved
+								</option>{#each store.characters as character (character.id)}<option
+										value={character.id}
+									>
+										{character.name}
+									</option>{/each}
+							</select>
+						</label>
+						<label>
+							<span class="field-label">Name</span><input
 								type="search"
 								bind:value={name}
 								placeholder={active?.name ?? 'New character'}
-							/></label
-						>
+							/>
+						</label>
 						<div class="buttons">
 							<button type="button" onclick={saveAsNew}>Save as New</button>
 							{#if active && !preview}<button
@@ -279,8 +284,10 @@
 									onclick={() => {
 										stored(renameCharacter(backend, store, active.id, name.trim()));
 										name = '';
-									}}>Rename</button
-								><button
+									}}
+								>
+									Rename
+								</button><button
 									type="button"
 									onclick={() =>
 										stored(
@@ -290,26 +297,30 @@
 												active.id,
 												name.trim() || `${active.name} copy`
 											)
-										)}>Duplicate</button
-								><button
+										)}
+								>
+									Duplicate
+								</button><button
 									type="button"
 									onclick={() => {
 										stored(deleteCharacter(backend, store, active.id));
 										plan = newCharacter(data);
 										// The deleted character's buttons go, so focus moves to the character picker.
 										void tick().then(() => document.getElementById('saved-character')?.focus());
-									}}>Delete</button
-								>{/if}
+									}}
+								>
+									Delete
+								</button>{/if}
 						</div>
 					</div>
-					<label class="level"
-						><span class="field-label">Character Level</span><input
+					<label class="level">
+						<span class="field-label">Character Level</span><input
 							type="number"
 							min="1"
 							value={plan.attributes.level}
 							onchange={(event) => apply(setLevel(plan, Number(event.currentTarget.value)))}
-						/></label
-					>
+						/>
+					</label>
 					<dl class="totals">
 						<div>
 							<dt>Skill Points Left</dt>
@@ -327,8 +338,7 @@
 								)}
 							</dd>
 						</div>
-						{#if evaluation.effects}{#each [['Health', evaluation.effects.health], ['Mana', evaluation.effects.mana], ['Stamina', evaluation.effects.stamina]] as const as [label, value] (label)}<div
-								>
+						{#if evaluation.effects}{#each [['Health', evaluation.effects.health], ['Mana', evaluation.effects.mana], ['Stamina', evaluation.effects.stamina]] as const as [label, value] (label)}<div>
 									<dt>{label}</dt>
 									<dd>{formatNumber(value)}</dd>
 								</div>{/each}{/if}
@@ -374,17 +384,17 @@
 					</Section>
 				{:else if id === 'skills'}
 					<Section id="disciplines" title="Disciplines">
-						<label
-							><span class="field-label">Discipline</span><select bind:value={chosen}
-								>{#each [...categories] as [category, entries] (category)}<optgroup label={category}
-										>{#each entries as entry (entry.key)}<option value={entry.key}
-												>{entry.name}{(plan.skills.disciplines[entry.key] ?? 1) > 1
+						<label>
+							<span class="field-label">Discipline</span><select bind:value={chosen}>
+								{#each [...categories] as [category, entries] (category)}<optgroup label={category}>
+										{#each entries as entry (entry.key)}<option value={entry.key}>
+												{entry.name}{(plan.skills.disciplines[entry.key] ?? 1) > 1
 													? ` (level ${plan.skills.disciplines[entry.key]})`
-													: ''}</option
-											>{/each}</optgroup
-									>{/each}</select
-							></label
-						>
+													: ''}
+											</option>{/each}
+									</optgroup>{/each}
+							</select>
+						</label>
 						{#if discipline}<TreePanel
 								{discipline}
 								{data}
@@ -395,8 +405,8 @@
 								buyRank={(passive) => apply(buyRank(plan, data, passive))}
 								removeRank={(passive) => apply(removeRank(plan, passive))}
 							/>{/if}
-						{#if bloodMagic && chosen === bloodMagic.key}<label class="level"
-								><span class="field-label">Blood Magic Points</span><input
+						{#if bloodMagic && chosen === bloodMagic.key}<label class="level">
+								<span class="field-label">Blood Magic Points</span><input
 									type="number"
 									min="0"
 									value={plan.skills.bloodMagicPoints ?? ''}
@@ -407,8 +417,8 @@
 												event.currentTarget.value === '' ? null : Number(event.currentTarget.value)
 											)
 										)}
-								/></label
-							>
+								/>
+							</label>
 							<p class="muted">
 								<LinkedText
 									text="[Blood Levels](mechanic:blood-levels) sets these points, not your Blood Magic level, so enter what your skill tree shows."

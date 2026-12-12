@@ -89,8 +89,8 @@
 		</div>
 	</header>
 	<div class="item-relations" data-pagefind-ignore="all">
-		<Section id="recipes" {title} count={total}
-			>{#snippet action()}
+		<Section id="recipes" {title} count={total}>
+			{#snippet action()}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the list's address is built from the kind registry. -->
 				<a href={data.all}>Sort and filter in the item list</a>
 			{/snippet}
@@ -101,8 +101,9 @@
 								<a
 									href={bandPath(band.segment)}
 									aria-current={band.min === data.band?.min ? 'page' : undefined}
-									>Levels {range(band.min, band.max)}</a
 								>
+									Levels {range(band.min, band.max)}
+								</a>
 							</li>{/each}
 					</ul>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -113,32 +114,37 @@
 				{headings}
 				numeric={headings.slice(1).map((heading) => heading === 'Experience')}
 				collapse={false}
-				>{#snippet row(entry, index)}{@const name =
+			>
+				{#snippet row(entry, index)}{@const name =
 						group(entry)}{#if name != null && (index === 0 || group(rows[index - 1]) !== name)}<tr
 							class="group-heading"
 							id={'level-' + (entry.level ?? 'none')}
-							><th colspan={headings.length} scope="colgroup"
-								>{name}
-								<span class="group-count">{formatNumber(counts.get(name))}</span></th
-							></tr
-						>{/if}<tr
-						><td
-							><EntityLink
+						>
+							<th colspan={headings.length} scope="colgroup">
+								{name}
+								<span class="group-count">{formatNumber(counts.get(name))}</span>
+							</th>
+						</tr>{/if}<tr>
+						<td>
+							<EntityLink
 								entity={{ ...entry.product, kind: 'item' }}
 								icon
-							/>{#if entry.output && entry.output > 1}<small
-									>Makes {formatNumber(entry.output)}</small
-								>{/if}</td
-						>{#if hasInputs}<td class:absent={!entry.inputs.length}
-								>{#if entry.inputs.length}<Ingredients
+							/>{#if entry.output && entry.output > 1}<small>
+									Makes {formatNumber(entry.output)}
+								</small>{/if}
+						</td>{#if hasInputs}<td class:absent={!entry.inputs.length}>
+								{#if entry.inputs.length}<Ingredients
 										inputs={entry.inputs}
 										inline
-									/>{:else}None{/if}</td
-							>{/if}{#if hasExperience}<td class="numeric" class:absent={entry.experience == null}
-								>{entry.experience == null ? 'Unknown' : formatNumber(entry.experience)}</td
-							>{/if}</tr
-					>{/snippet}</RelationTable
-			>
+									/>{:else}None{/if}
+							</td>{/if}{#if hasExperience}<td
+								class="numeric"
+								class:absent={entry.experience == null}
+							>
+								{entry.experience == null ? 'Unknown' : formatNumber(entry.experience)}
+							</td>{/if}
+					</tr>{/snippet}
+			</RelationTable>
 		</Section>
 	</div>
 </EntityPage>

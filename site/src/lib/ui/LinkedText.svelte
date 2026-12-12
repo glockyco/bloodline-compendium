@@ -13,7 +13,8 @@
 	const quoted = (plain: string) => plain.split(/("[^"]*")/);
 </script>
 
-{#each parts as part, index (index)}{#if part.entity}<EntityLink entity={part.entity}
-			>{part.text}</EntityLink
-		>{:else}{#each quoted(part.text) as piece, at (at)}{#if at % 2}<span data-game>{piece}</span
-				>{:else}{piece}{/if}{/each}{/if}{/each}
+{#each parts as part, index (index)}{#if part.entity}<EntityLink entity={part.entity}>
+			{part.text}
+		</EntityLink>{:else}{#each quoted(part.text) as piece, at (at)}{#if at % 2}<span data-game>
+					{piece}
+				</span>{:else}{piece}{/if}{/each}{/if}{/each}

@@ -158,15 +158,15 @@
 	<div class="place" data-pagefind-ignore="all">
 		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
 		{#if tiles.length}<CardGrid rows={1} columns={4} small label="What is in {place.name}">
-				{#each tiles as tile (tile.id)}<Card href="#{tile.id}"
-						><span class="tile">
+				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
+						<span class="tile">
 							<span class="tile-icon">
 								{#if tile.id === 'creatures'}<CreatureBust image={tile.portrait} size="100%" />
 								{:else}<IconSlot icon={tile.icon} size="pair" />{/if}
 							</span>
 							<span>{tile.text.replace(' ', '\u00a0')}</span>
-						</span></Card
-					>{/each}
+						</span>
+					</Card>{/each}
 			</CardGrid>{/if}
 		{#if items.length > 1}<ItemFinder kinds={itemKinds} bind:query bind:selected />{/if}
 		{#each sections as section (section.id)}{#if section.shown.length}<Section
@@ -182,14 +182,14 @@
 						>
 							{#each section.shown
 								.flatMap((thing) => thing.items.map((entry) => ({ entry, ids: thing.relationIds })))
-								.toSorted( (a, b) => a.entry.item.name.localeCompare(b.entry.item.name, 'en') ) as ground (ground.entry.item.key)}<Card
-									><span class="ground"
-										>{#each ground.ids as id (id)}<span
+								.toSorted( (a, b) => a.entry.item.name.localeCompare(b.entry.item.name, 'en') ) as ground (ground.entry.item.key)}<Card>
+									<span class="ground">
+										{#each ground.ids as id (id)}<span
 												data-relation-id={id}
 												data-relation-direction="outgoing"
-											></span>{/each}<EntityLink entity={ground.entry.item} icon /></span
-									></Card
-								>{/each}
+											></span>{/each}<EntityLink entity={ground.entry.item} icon />
+									</span>
+								</Card>{/each}
 						</CardGrid>{:else}{#snippet cards(things: PlaceThing[], title: string)}<CardGrid
 								rows={3}
 								columns={4}

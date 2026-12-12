@@ -81,11 +81,11 @@
 				data-relation-id={also}
 				data-relation-direction="incoming"
 			></span>{/each}
-		<span class="relation-name"
-			>{#if placeFirst && (places.length || source.settlement || !events.length)}{@render placeList()}{:else}<EntityLink
+		<span class="relation-name">
+			{#if placeFirst && (places.length || source.settlement || !events.length)}{@render placeList()}{:else}<EntityLink
 					entity={source.entity}
-				/>{/if}</span
-		>
+				/>{/if}
+		</span>
 		<Conditions {conditions} />
 		<!-- Random loot and crops stand nowhere in particular, so only ways that stand somewhere miss a place. -->
 		{#if summarized}{#if places.length}<p class="source-places">
@@ -99,20 +99,21 @@
 				{eventLabels[line.kind][line.events.length === 1 ? 0 : 1] +
 					' '}{#each line.events as event, index (event.name)}{index > 0 ? ' ' : ''}<span
 						class="source-event"
-						><EntityLink entity={event.page}>{event.name}</EntityLink>{index ===
+					>
+						<EntityLink entity={event.page}>{event.name}</EntityLink>{index ===
 						line.events.length - 1
 							? ''
-							: ','}</span
-					>{/each}
+							: ','}
+					</span>{/each}
 			</p>{/each}
 		{#each source.triggers ?? [] as trigger (trigger)}<p class="source-places">
 				<LinkedText text={trigger} />
 			</p>{/each}
 		{#if source.inputs.length || (!summarized && source.notes.length) || source.quotes?.length}
 			<details class="row-details">
-				<summary
-					>Details <span class="sr-only">for <span data-game>{source.name}</span></span></summary
-				>
+				<summary>
+					Details <span class="sr-only">for <span data-game>{source.name}</span></span>
+				</summary>
 				{#if source.inputs.length}
 					<p class="detail-label">Required items</p>
 					<ul>
@@ -134,17 +135,18 @@
 			</details>
 		{/if}
 	</td>
-	{#if levelCondition}<td class="numeric"
-			>{#if level?.value == null}<span class="muted">Unknown</span
-				>{:else if level.entity && level.entity.key !== source.entity?.key}<EntityLink
+	{#if levelCondition}<td class="numeric">
+			{#if level?.value == null}<span class="muted">
+					Unknown
+				</span>{:else if level.entity && level.entity.key !== source.entity?.key}<EntityLink
 					entity={level.entity}
-				/>{` level ${formatNumber(level.value)}`}{:else}{formatNumber(level.value)}{/if}</td
-		>{/if}
-	{#if showAmount}<td class="numeric"
-			>{source.amount ? formatAmount(source.amount) : 'Unknown'}<small
-				>{source.amount?.max === 1 ? 'item' : 'items'}</small
-			></td
-		>{/if}
+				/>{` level ${formatNumber(level.value)}`}{:else}{formatNumber(level.value)}{/if}
+		</td>{/if}
+	{#if showAmount}<td class="numeric">
+			{source.amount ? formatAmount(source.amount) : 'Unknown'}<small>
+				{source.amount?.max === 1 ? 'item' : 'items'}
+			</small>
+		</td>{/if}
 	{#if showSpawn}
 		<td class="numeric spawn-value">
 			{#if !source.spawn || (source.spawn.min === 1 && source.spawn.max === 1)}
@@ -162,14 +164,15 @@
 				{`${formatNumber(payPrice(source.price))} gold`}
 			{:else if source.price}
 				<!-- The amount and its currency read as one phrase, wrapping only inside the currency's name. -->
-				<span class="currency-price"
-					>{formatNumber(payPrice(source.price))} ×
+				<span class="currency-price">
+					{formatNumber(payPrice(source.price))} ×
 					<span
 						data-relation-id={source.price.relationId}
 						data-relation-direction={source.price.relationId ? 'incoming' : undefined}
-						><EntityLink entity={source.price.currency!} icon /></span
-					></span
-				>
+					>
+						<EntityLink entity={source.price.currency!} icon />
+					</span>
+				</span>
 			{:else if source.odds?.chance != null}
 				{#if alwaysThere(source.odds, source.kind)}Always{:else}<Chance
 						min={source.odds.chance}

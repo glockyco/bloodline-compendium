@@ -86,26 +86,29 @@
 			label="Skills"
 			headings={['Skill', ...statColumns]}
 			collapse={false}
-			>{#snippet row({ row, slot }, index)}{#if index === 0 || slots[index - 1].row !== row}<tr
+		>
+			{#snippet row({ row, slot }, index)}{#if index === 0 || slots[index - 1].row !== row}<tr
 						class="group-heading"
-						><th colspan={statColumns.length + 1} scope="colgroup">Level {formatNumber(row)}</th
-						></tr
-					>{/if}<tr
+					>
+						<th colspan={statColumns.length + 1} scope="colgroup">Level {formatNumber(row)}</th>
+					</tr>{/if}<tr
 					id={skillRowAnchor(slot.skill.slug ?? '')}
 					data-relation-id={ids(slot.skill.key)}
 					data-relation-direction="outgoing"
-					><td
-						><EntityLink entity={slot.skill} icon /><Conditions
+				>
+					<td>
+						<EntityLink entity={slot.skill} icon /><Conditions
 							conditions={ownLevel(slot.requiredLevel, slot.levelDiscipline, row)}
-						/></td
-					>{#each statColumns as column (column.stat)}<td
+						/>
+					</td>{#each statColumns as column (column.stat)}<td
 							class="numeric"
 							class:absent={factOf(slot.skill.key, column.stat)?.number == null}
 							class:one={factOf(slot.skill.key, column.stat)?.number === 1}
-							>{cell(slot.skill.key, column.stat)}</td
-						>{/each}</tr
-				>{/snippet}</RelationTable
-		>
+						>
+							{cell(slot.skill.key, column.stat)}
+						</td>{/each}
+				</tr>{/snippet}
+		</RelationTable>
 	</Section>{/if}
 {#if discipline.spellsongs.length}<Section
 		id="spellsongs"
@@ -117,15 +120,15 @@
 					<h3 id={song.anchor} data-game>{song.name}</h3>
 					<Tune tune={song.tune} />
 					<span data-game>{song.description ?? ''}</span>
-					<span class="muted"
-						>{plural(song.charges, 'charge', 'charges')} · {#each where(song) as source, index (source.relationId)}{index
+					<span class="muted">
+						{plural(song.charges, 'charge', 'charges')} · {#each where(song) as source, index (source.relationId)}{index
 								? ', '
-								: ''}<span data-relation-id={source.relationId} data-relation-direction="incoming"
-								>Note sheet in {#if source.places[0]}<EntityLink
+								: ''}<span data-relation-id={source.relationId} data-relation-direction="incoming">
+								Note sheet in {#if source.places[0]}<EntityLink
 										entity={source.places[0]}
-									/>{:else}an unknown place{/if}</span
-							>{:else}No known source{/each}</span
-					>
+									/>{:else}an unknown place{/if}
+							</span>{:else}No known source{/each}
+					</span>
 				</Card>{/each}
 		</CardGrid>
 	</Section>{/if}
@@ -141,27 +144,29 @@
 			stackPairs
 			headings={['Passive', 'Points per Rank']}
 			collapse={false}
-			>{#snippet row(
-				{ row, passive },
-				index
-			)}{#if index === 0 || passives[index - 1].row !== row}<tr class="group-heading"
-						><th colspan="2" scope="colgroup">Level {formatNumber(row)}</th></tr
-					>{/if}<tr id={passive.anchor}
-					><td
-						><span class="relation-name passive-name with-icon"
-							>{#if passive.icon}<img
+		>
+			{#snippet row({ row, passive }, index)}{#if index === 0 || passives[index - 1].row !== row}<tr
+						class="group-heading"
+					>
+						<th colspan="2" scope="colgroup">Level {formatNumber(row)}</th>
+					</tr>{/if}<tr id={passive.anchor}>
+					<td>
+						<span class="relation-name passive-name with-icon">
+							{#if passive.icon}<img
 									src="/icons/{passive.icon}-48.webp"
 									alt=""
 									width="24"
 									height="24"
 									loading="lazy"
-								/>{/if}<span data-game>{passive.name}</span></span
-						>{#if passive.description}<small data-game>{passive.description}</small>{/if}<Conditions
+								/>{/if}<span data-game>{passive.name}</span>
+						</span>{#if passive.description}<small data-game>
+								{passive.description}
+							</small>{/if}<Conditions
 							conditions={ownLevel(passive.requiredLevel, passive.levelDiscipline, row)}
-						/></td
-					><td class="numeric">{rankCosts(passive).map(formatNumber).join(', ')}</td></tr
-				>{/snippet}</RelationTable
-		>
+						/>
+					</td><td class="numeric">{rankCosts(passive).map(formatNumber).join(', ')}</td>
+				</tr>{/snippet}
+		</RelationTable>
 	</Section>{/if}
 
 <style>

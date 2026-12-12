@@ -23,9 +23,9 @@
 	</span>
 	<span class="caption">
 		<span class="name">{name}</span>
-		{#if facts?.length}<span class="facts"
-				>{#each facts as fact (fact)}<span>{fact}</span>{/each}</span
-			>{/if}
+		{#if facts?.length}<span class="facts">
+				{#each facts as fact (fact)}<span>{fact}</span>{/each}
+			</span>{/if}
 	</span>
 </EntityLink>
 

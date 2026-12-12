@@ -192,21 +192,25 @@
 						headings={group.headings}
 						stackPairs={group.kind === 'containerLoot'}
 						embeddedPreview={preview}
-						>{#snippet row(source, index)}{@const lost =
+					>
+						{#snippet row(source, index)}{@const lost =
 								group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
 									class="group-heading"
-									><th colspan={group.headings.length} scope="colgroup"
-										>{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span
-										></th
-									></tr
-								>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
+								>
+									<th colspan={group.headings.length} scope="colgroup">
+										{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span>
+									</th>
+								</tr>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
 									class="group-heading"
-									><th colspan={group.headings.length} scope="colgroup"
-										>{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span
-												data-game>{placeOf(source)}</span
-											>{/if}</th
-									></tr
-								>{/if}<SourceRow
+								>
+									<th colspan={group.headings.length} scope="colgroup">
+										{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span
+												data-game
+											>
+												{placeOf(source)}
+											</span>{/if}
+									</th>
+								</tr>{/if}<SourceRow
 								{source}
 								showAmount={group.showAmount}
 								showSpawn={group.showSpawn}
@@ -217,8 +221,8 @@
 								levelCondition={sourceLevels[group.kind]?.condition}
 								id={`${idPrefix}source-${group.kind}-${index + 1}`}
 								alsoRelationIds={source.alsoRelationIds}
-							/>{/snippet}</RelationTable
-					>
+							/>{/snippet}
+					</RelationTable>
 				{/if}
 			{/snippet}
 		</SourcePreview>

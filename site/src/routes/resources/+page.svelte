@@ -62,9 +62,9 @@
 					data.kinds
 				)!}
 			>
-				<svelte:element this={tabbed ? 'h2' : 'h3'} class="card-head"
-					><IconSlot icon={resource.icon ?? null} />{resource.name}</svelte:element
-				>
+				<svelte:element this={tabbed ? 'h2' : 'h3'} class="card-head">
+					<IconSlot icon={resource.icon ?? null} />{resource.name}
+				</svelte:element>
 				<p class="card-line">{resourceLine(resource)}</p>
 			</Card>{/each}
 	</CardGrid>
@@ -76,8 +76,10 @@
 		)!}{#if tabbed}{@render grid(group, true)}{:else}<Section
 				id="{id}-heading"
 				title={titles[group.category]}
-				count={group.resources.length}>{@render grid(group, false)}</Section
-			>{/if}{/snippet}
+				count={group.resources.length}
+			>
+				{@render grid(group, false)}
+			</Section>{/if}{/snippet}
 </Tabs>
 
 <style>

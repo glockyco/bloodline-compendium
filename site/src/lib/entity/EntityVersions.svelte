@@ -84,14 +84,14 @@
 					onclick={() => select(index)}
 					onkeydown={(event) => navigateTabs(event, index)}
 				>
-					<span class="version-icon"
-						>{#if version.icon}<img
+					<span class="version-icon">
+						{#if version.icon}<img
 								src={`/icons/${version.icon}-160.webp`}
 								alt=""
 								width="48"
 								height="48"
-							/>{/if}</span
-					>
+							/>{/if}
+					</span>
 					{#if version.versionLabel}<span>{version.versionLabel}</span>{/if}
 				</button>
 			{/each}

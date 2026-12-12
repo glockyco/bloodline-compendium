@@ -39,8 +39,10 @@
 		class="name"
 		data-game
 		data-pagefind-ignore
-		style:font-size={nameScale < 1 ? `${nameScale * 1.25}rem` : undefined}>{name}</svelte:element
+		style:font-size={nameScale < 1 ? `${nameScale * 1.25}rem` : undefined}
 	>
+		{name}
+	</svelte:element>
 	{#if slot || lines.length}<div class="body" class:bare={!lines.length} class:text={!slot}>
 			{#if slot}<div class="icon">
 					{#if icon}<img src="/icons/{icon}-160.webp" alt="" width="80" height="80" />{/if}

@@ -89,11 +89,11 @@
 >
 	<label class="field">
 		<span class="sr-only">Search the compendium</span>
-		<svg class="glass" viewBox="0 0 16 16" aria-hidden="true"
-			><path
+		<svg class="glass" viewBox="0 0 16 16" aria-hidden="true">
+			<path
 				d="M7 2a5 5 0 1 0 3.1 8.9l3.5 3.5 1-1-3.5-3.5A5 5 0 0 0 7 2Zm0 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"
-			/></svg
-		>
+			/>
+		</svg>
 		<input
 			bind:this={input}
 			bind:value={query}
@@ -146,9 +146,9 @@
 								<IconSlot icon={result.icon} />
 								<span class="text">
 									<span class="name" data-game>{result.title}</span>
-									<span class="detail"
-										>{[result.kind, result.detail].filter(Boolean).join(' · ')}</span
-									>
+									<span class="detail">
+										{[result.kind, result.detail].filter(Boolean).join(' · ')}
+									</span>
 								</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -158,13 +158,13 @@
 			{/if}
 		</div>
 	{/if}
-	<noscript
-		>Search needs JavaScript. Browse the lists of {#each browse as entry, index (entry.path)}{index
+	<noscript>
+		Search needs JavaScript. Browse the lists of {#each browse as entry, index (entry.path)}{index
 				? index === browse.length - 1
 					? ' and '
 					: ', '
-				: ''}<a href={entry.path}>{entry.label}</a>{/each} instead.</noscript
-	>
+				: ''}<a href={entry.path}>{entry.label}</a>{/each} instead.
+	</noscript>
 </div>
 
 <style>

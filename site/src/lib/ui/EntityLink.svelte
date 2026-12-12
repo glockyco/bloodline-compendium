@@ -44,13 +44,17 @@ count it. A name is its text, so only an entity shown with other text carries it
 			? undefined
 			: entity.host
 				? previewPath(entity.kind, entity.host.slug!, entity.fragment ?? null)
-				: ''}>{@render content()}</a
-	>{:else}<span
+				: ''}
+	>
+		{@render content()}
+	</a>{:else}<span
 		class={[className, shownIcon && 'with-icon']}
 		data-game
 		data-kind={entity.kind}
-		data-name={children ? entity.name : undefined}>{@render content()}</span
-	>{/if}
+		data-name={children ? entity.name : undefined}
+	>
+		{@render content()}
+	</span>{/if}
 
 <style>
 	/* A name in a grid or a column of rows links only across its content. */

@@ -105,8 +105,8 @@
 <p class="intro">Invented content at the extremes each shared primitive must survive.</p>
 
 <div class="fixtures">
-	<Section id="cards" title="Cards" count={cards.length}
-		>{#snippet action()}<a href="#tables">Jump to tables</a>{/snippet}
+	<Section id="cards" title="Cards" count={cards.length}>
+		{#snippet action()}<a href="#tables">Jump to tables</a>{/snippet}
 		<CardGrid rows={3} label="Card fixtures">
 			{#each cards as card (card.title)}
 				<Card href="#cards">
@@ -167,13 +167,13 @@
 	</Section>
 
 	<Section id="tables" title="Tables">
-		<RelationTable items={rows} label="Table fixture" headings={['Merchant', 'Price']}
-			>{#snippet row(entry)}<tr
-					><td><span class="relation-name">{entry.name}</span></td><td class="numeric"
-						>{formatNumber(entry.price)}<small>gold</small></td
-					></tr
-				>{/snippet}</RelationTable
-		>
+		<RelationTable items={rows} label="Table fixture" headings={['Merchant', 'Price']}>
+			{#snippet row(entry)}<tr>
+					<td><span class="relation-name">{entry.name}</span></td><td class="numeric">
+						{formatNumber(entry.price)}<small>gold</small>
+					</td>
+				</tr>{/snippet}
+		</RelationTable>
 	</Section>
 
 	<!-- More tabs than a phone's row holds, so the layout check sees the select that replaces them. -->
@@ -185,8 +185,10 @@
 				{ id: 'foraging', label: 'Bushes and Other Foraging Spots', count: 31 }
 			]}
 			label="Tab fixtures"
-			initial="woodcutting">{#snippet panel(id)}<p>Panel {id}.</p>{/snippet}</Tabs
+			initial="woodcutting"
 		>
+			{#snippet panel(id)}<p>Panel {id}.</p>{/snippet}
+		</Tabs>
 	</Section>
 
 	<Section id="tooltip" title="Item Tooltip" class="tooltip-fixture">
