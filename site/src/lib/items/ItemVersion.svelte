@@ -132,7 +132,6 @@
 				</Section>
 			</div>{/if}
 		<SourceSections {offer} sources={item.sources} {idPrefix} itemPage />
-		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		{#if uses.length}<Section
 				id={idPrefix + 'used-for'}
 				title="Used For"
@@ -239,6 +238,7 @@
 						</tr>{/snippet}
 				</RelationTable>
 			</Section>{/if}
+		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 		<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />
 	</div>

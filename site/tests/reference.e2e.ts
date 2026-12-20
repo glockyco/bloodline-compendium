@@ -204,6 +204,24 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await expect(page.getByText('No known source.')).toBeVisible();
 });
 
+test('keeps gameplay together before console help on item pages', async ({ page }) => {
+	for (const width of [1440, 390]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/items/cinderpear/');
+		const headings = page.locator('.item-relations h2');
+		await expect(headings).toHaveText([/^Gathered/, /^Used For/, /^Buys/, 'Console Command']);
+		const command = page.getByRole('region', { name: 'Console Command' });
+		await expect(command.getByRole('button', { name: 'Copy' })).toBeHidden();
+		await command.locator('summary').click();
+		await expect(command.getByRole('button', { name: 'Copy' })).toBeVisible();
+		await expect(command.locator('code').first()).toHaveText('AddItem Cinderpear');
+		await page.goto('/items/hollow-prism/');
+		await expect(headings.first()).toHaveText('Console Command');
+		await expect(headings.nth(1)).toHaveAttribute('id', 'only-in-game-files');
+		await expect(command).toContainText('cannot give this item');
+	}
+});
+
 test('keeps unconfirmed sources at the end without advertising a way to get the item', async ({
 	page
 }) => {
