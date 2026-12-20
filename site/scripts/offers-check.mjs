@@ -44,7 +44,9 @@ async function verify(width) {
 				if (from === source) {
 					const table = row.locator('xpath=ancestor::table[1]');
 					const header = table.locator('tr.group-heading');
-					await expect(header, context).toContainText(attributes.entity.name);
+					await expect(header.locator('[data-kind="merchant"]'), context).toHaveText(
+						attributes.entity.name
+					);
 					await expect(row.locator('.source-places'), context).toContainText(
 						attributes.entity.name
 					);

@@ -25,7 +25,7 @@
 	<Conditions conditions={tables.shared} />
 	{#each tables.shops as shop (shop.key)}
 		{#snippet seller()}
-			<span data-game>
+			<span data-game data-kind="merchant">
 				{shop.name}
 			</span>{#each shop.places as place, i (i)}{i ? ', ' : ' · '}<EntityLink
 					entity={place}
