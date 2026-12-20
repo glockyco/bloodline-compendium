@@ -16,6 +16,8 @@
 </script>
 
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
+	import type { ComponentProps } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { tick } from 'svelte';
 	import Conditions from '#lib/Conditions.svelte';
@@ -41,10 +43,12 @@
 	 * that give it.
 	 */
 	let {
+		related,
 		place,
 		kinds,
 		categories
 	}: {
+		related: ComponentProps<typeof Related>['links'];
 		place: PlacePage;
 		kinds: EntityKindDefinition[];
 		categories: { slug: string; plural: string }[];
@@ -294,6 +298,7 @@
 						</Card>{/each}
 				</CardGrid>
 			</Section>{/if}
+		{#if !finding}<Related links={related} />{/if}
 	</div>
 </EntityPage>
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
+	import type { ComponentProps } from 'svelte';
 	import { alignSide } from '#lib/ui/align-side.js';
 	import SourceSections from '#lib/entity/SourceSections.svelte';
 	import UnconfirmedSources from '#lib/entity/UnconfirmedSources.svelte';
@@ -27,10 +29,12 @@
 	import type { ItemPage, SourceKind } from '#lib/site-data.js';
 	import { statusSentence } from '#lib/items/describe.js';
 	let {
+		related,
 		item,
 		offer,
 		idPrefix = ''
 	}: {
+		related: ComponentProps<typeof Related>['links'];
 		item: { uses: ItemUseRow[] } & ItemPage;
 		offer?: string | null;
 		idPrefix?: string;
@@ -205,6 +209,7 @@
 			</Section>{/if}
 		<HarvestSection harvests={item.harvests ?? []} {idPrefix} />
 		{#if payments.length}<PaymentTables {payments} currency={item.name} {idPrefix} {offer} />{/if}
+		<Related links={related} {idPrefix} />
 		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 		<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />
