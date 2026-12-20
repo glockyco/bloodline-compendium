@@ -126,7 +126,7 @@
 			{#if status === 'failed'}<p class="status">Search could not load. Try again later.</p>
 			{:else if status === 'loading' && !results.length}<p class="status">Searching</p>
 			{:else if status === 'done' && !results.length}<p class="status">
-					Nothing found for "{query}".
+					Nothing found for "{query}". Try a shorter name or search for a place, person or quest.
 				</p>
 			{:else}
 				<ul role="listbox" aria-label="Search results">

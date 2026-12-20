@@ -1,0 +1,70 @@
+import { it, expect } from 'vitest';
+import fixture from '../../../fixtures/site-data/guides.json';
+import type { GuideIndex } from '../site-data.js';
+import { guideEntries } from './search-entries.js';
+import { titleMatches, titleQueries, mergeResults, titleEntries } from '../exact-search.js';
+const guides = fixture as GuideIndex;
+const slugNames = ['an-honest-mistake', 'five-fingers', 'vouched-for'];
+const quests = slugNames.map((slug) => ({
+	...guides.quests[0],
+	entity: { ...guides.quests[0].entity, slug }
+}));
+const pages = slugNames.map((slug) => ({
+	url: '/quests/' + slug + '/',
+	title: slug,
+	detail: 'Contact',
+	kind: 'Quest',
+	icon: null
+}));
+const base = guideEntries({ people: [], quests }, pages);
+it('routes activity questions in order without replacing title metadata', () => {
+	const matches = titleQueries(' How do I join the thieves’ guild? ').flatMap((q) =>
+		titleMatches(base, q)
+	);
+	expect(matches.map((r) => r.url)).toEqual(pages.map((r) => r.url));
+	expect(matches[0].detail).toContain('Start here');
+	expect(titleMatches(base, 'pickpocket')[0].url).toBe(pages[1].url);
+	expect(titleMatches(base, 'thieves guild mask')).toEqual([]);
+	const literal = { ...pages[0], title: 'Thieves Guild', url: '/items/mask/' };
+	expect(titleMatches([...base, ...titleEntries([], [literal], [])], 'thieves guild')[0]).toEqual(
+		literal
+	);
+	expect(pages[0].detail).toBe('Contact');
+});
+it('never indexes absent guides or advertises a partial chain as an entry point', () => {
+	expect(() => guideEntries({ people: [], quests }, [])).toThrow('Missing');
+	expect(
+		titleMatches(guideEntries({ people: [], quests: quests.slice(1) }, pages), 'thieves guild')
+	).toEqual([]);
+});
+it('preserves both same-name contacts and routes directly to stages without duplicate articles', () => {
+	const contact = { ...guides.people[0].entity, name: 'Tea Green' };
+	const stops = ['first', 'second'].map((slug) => ({
+		slug,
+		contact: { ...contact, key: slug },
+		heading: 'Talk',
+		directions: 'Find Tea.',
+		stageKey: slug,
+		destination: guides.people[0].place,
+		received: null
+	}));
+	const entries = guideEntries({ people: [], quests: [{ ...quests[0], stops }] }, pages);
+	const matches = titleQueries('Where can I find Tea Green?').flatMap((q) =>
+		titleMatches(entries, q)
+	);
+	expect(mergeResults(matches, pages, 3).map((r) => r.url)).toEqual([
+		pages[0].url + '#first',
+		pages[0].url + '#second',
+		pages[1].url
+	]);
+});
+it('keeps articles in full titles and supports typographic quotation marks', () => {
+	expect(titleQueries('Where is the tower?')).toEqual([
+		'where is the tower?',
+		'the tower',
+		'tower'
+	]);
+	const title = { ...pages[0], title: 'An "Honest" Mistake' };
+	for (const q of ['An Honest Mistake', 'An “Honest” Mistake'])
+		expect(titleMatches(titleEntries([], [title], []), q)).toEqual([title]);
+});

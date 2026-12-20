@@ -1,0 +1,102 @@
+import type { GuideIndex } from '../site-data.js';
+import type { SearchResult } from '../search.js';
+import type { TitleEntry } from '../exact-search.js';
+import { searchKey } from '../name-search.js';
+
+// These are reviewed entry points. A mention of an item or a faction in
+// full text doesn't tell a reader which job to take first.
+const membership = [
+	['an-honest-mistake', 'Start here with Eamon Flannery'],
+	['five-fingers', 'Pick pockets for Eamon'],
+	['vouched-for', 'Join the Company with Baird']
+] as const;
+type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
+const activities: Activity[] = [
+	{
+		terms: [
+			'thieves guild',
+			'thief guild',
+			'thieves',
+			'thieves guild quests',
+			'guild of thieves',
+			'company of thieves',
+			'join thieves guild',
+			'join the thieves guild',
+			'join company of thieves',
+			'join the company of thieves'
+		],
+		steps: membership
+	},
+	{
+		terms: [
+			'pickpocket',
+			'pick pocket',
+			'pickpocketing',
+			'pick pocketing',
+			'pick pockets',
+			'pickpocketing quest'
+		],
+		steps: [membership[1]]
+	},
+	{
+		terms: [
+			'lockpicking',
+			'lock picking',
+			'pick locks',
+			'pick a lock',
+			'pick the lock',
+			'use a lockpick'
+		],
+		steps: [['the-first-heist', 'Learn the controls at the estate door']]
+	},
+	{ terms: ['fence'], steps: [['eamon-flannery', 'Find Eamon beside the wheat fields']] },
+	{
+		terms: ['thieves guild jobs', 'company of thieves jobs'],
+		steps: [['vouched-for', 'See the jobs available after joining']]
+	}
+];
+
+// Only emit destinations present in the publication graph for this build.
+// Keep all namesakes and let literal page titles outrank every alias.
+export function guideEntries(guides: GuideIndex, entities: SearchResult[]): TitleEntry[] {
+	const byUrl = new Map(entities.map((e) => [e.url, e]));
+	const routes = new Map<string, SearchResult>();
+	const entries: TitleEntry[] = [];
+	function route(path: string, slug: string | null) {
+		const result = byUrl.get('/' + path + '/' + slug + '/');
+		if (!slug || !result || routes.has(slug))
+			throw new Error('Missing or ambiguous guide destination: ' + slug);
+		routes.set(slug, result);
+		return result;
+	}
+	function add(terms: string[], result: SearchResult) {
+		for (const term of new Set(terms.map(searchKey)))
+			if (term) entries.push([term, result, 'guide']);
+	}
+	for (const p of guides.people) {
+		const result = route('people', p.entity.slug);
+		const short = p.shortName ?? p.entity.name.split(' ')[0];
+		if (short !== p.entity.name) add([short], result);
+		if (p.entity.slug === 'father-cillian') add(['cillian'], result);
+	}
+	for (const q of guides.quests) {
+		const result = route('quests', q.entity.slug);
+		for (const stop of q.stops ?? []) {
+			if (!stop.contact) continue;
+			const name = stop.contact.name;
+			add([name, name.split(' ')[0]], {
+				...result,
+				url: result.url + '#' + stop.slug,
+				detail: name + ' · ' + stop.destination.name
+			});
+		}
+	}
+	for (const { terms, steps } of activities) {
+		// A partial chain must not direct a newcomer to a later job.
+		if (steps.some(([slug]) => !routes.has(slug))) continue;
+		for (const [slug, detail] of steps) {
+			add(terms, { ...routes.get(slug)!, detail });
+		}
+	}
+	return entries;
+}

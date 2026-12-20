@@ -11,11 +11,16 @@ export function titleMatches(entries: TitleEntry[], query: string): SearchResult
 	const forms = new Set(nameForms(key));
 	const exact: SearchResult[] = [];
 	const alternate: SearchResult[] = [];
-	for (const [name, result] of entries) {
+	const guides: SearchResult[] = [];
+	for (const [name, result, source] of entries) {
+		if (source === 'guide') {
+			if (name === key || nameForms(name).some((form) => forms.has(form))) guides.push(result);
+			continue;
+		}
 		if (name === key) exact.push(result);
 		else if (forms.size && nameForms(name).some((form) => forms.has(form))) alternate.push(result);
 	}
-	return [...exact, ...alternate];
+	return [...exact, ...alternate, ...guides];
 }
 
 // All prefixes typed after the first character share a file. Never interpolate user input into a path.
@@ -24,7 +29,22 @@ export function titleBucket(text: string): string {
 	return /^[a-z]$/.test(first) ? first : 'other';
 }
 
-export type TitleEntry = [string, SearchResult];
+export type TitleEntry = [string, SearchResult, 'guide'?];
+
+// Try only complete names or reviewed activities after a question prefix.
+// The original query remains first and still goes to full-text search.
+export function titleQueries(query: string): string[] {
+	const key = searchKey(query);
+	const subject = key
+		.replace(/[?]+$/u, '')
+		.trim()
+		.replace(/^(?:where (?:is|are)|where(?: can| do) i find|how (?:to|do i|can i)|find) /u, '');
+	return [
+		...new Set(
+			[key, subject, subject !== key ? subject.replace(/^the /u, '') : subject].filter(Boolean)
+		)
+	];
+}
 export function titleEntries(
 	kinds: EntityKindDefinition[],
 	entities: SearchResult[],
@@ -51,8 +71,15 @@ export function mergeResults(
 	other: SearchResult[],
 	limit: number
 ): SearchResult[] {
+	const steps = new Set<string>();
 	const unique = new Map<string, SearchResult>();
-	for (const result of [...primary, ...other])
+	for (const result of [...primary, ...other]) {
+		// Pagefind returns the whole article even when a reviewed step already
+		// answers the query. Keep distinct steps and item variants addressable.
+		const key = result.url.split('#')[0];
+		if (!result.url.includes('#') && steps.has(key)) continue;
+		if (result.url.startsWith('/quests/') && result.url.includes('#')) steps.add(key);
 		if (!unique.has(result.url)) unique.set(result.url, result);
+	}
 	return [...unique.values()].slice(0, limit);
 }

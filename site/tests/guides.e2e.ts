@@ -37,3 +37,32 @@ test('follow the handoff from either character without a false return step', asy
 	await expect(article.getByRole('row', { name: 'A Sealed Letter Start' })).toBeVisible();
 	await expect(article.getByRole('row', { name: 'A Lost Bell Start and finish' })).toBeVisible();
 });
+
+test('find a contact by first name when the full-text module fails', async ({ page }) => {
+	await page.route('**/pagefind/pagefind.js', (r) => r.abort());
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	await input.fill('Where can I find Etta?');
+	const first = page.getByRole('option').first().locator('a');
+	await expect(first).toHaveAttribute('href', '/people/etta-vale/');
+	await input.press('Enter');
+	await expect(page).toHaveURL('/people/etta-vale/');
+	await page.goBack();
+	await expect(page).toHaveURL('/');
+});
+
+test('return from an empty search to a useful guide without leaving search', async ({ page }) => {
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	await input.fill('zzxyqzzxxxq');
+	await expect(page.getByText('Try a shorter name', { exact: false })).toBeVisible();
+	await input.fill('Where is Iris?');
+	await expect(page.getByRole('option').first().locator('a')).toHaveAttribute(
+		'href',
+		'/people/iris-reed/'
+	);
+	await input.press('Escape');
+	await expect(input).toHaveAttribute('aria-expanded', 'false');
+});

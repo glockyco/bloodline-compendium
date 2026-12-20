@@ -6,9 +6,9 @@ export function searchKey(text: string): string {
 /** Alternate spellings of a normalized name. Preserve words, version numbers and symbols like +. */
 export function nameForms(key: string): string[] {
 	if (!key) return [];
-	if (!/['():‐‑–—-]/u.test(key)) return [key];
+	if (!/['"“”():‐‑–—-]/u.test(key)) return [key];
 	const plain = key
-		.replaceAll("'", '')
+		.replace(/['"“”]/gu, '')
 		.replace(/[():]/gu, ' ')
 		.replace(/[‐‑–—]/gu, '-');
 	const forms = [plain.replaceAll('-', ' ')];

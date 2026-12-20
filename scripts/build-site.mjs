@@ -87,9 +87,14 @@ async function indexSearch(dataDirectory, entities) {
   const { titleEntries, titleBucket } = await import(
     join(site, "src/lib/exact-search.ts")
   );
-  const buckets = Map.groupBy(titleEntries(kinds, entities, records), ([key]) =>
-    titleBucket(key),
+  const { guideEntries } = await import(
+    join(site, "src/lib/guides/search-entries.ts")
   );
+  const destinations = [
+    ...titleEntries(kinds, entities, records),
+    ...guideEntries(await read("guides.json"), entities),
+  ];
+  const buckets = Map.groupBy(destinations, ([key]) => titleBucket(key));
   for (const bucket of [..."abcdefghijklmnopqrstuvwxyz", "other"]) {
     await writeFile(
       join(site, "build/pagefind", "titles-" + bucket + ".json"),
