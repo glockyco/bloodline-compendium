@@ -25,6 +25,10 @@ local function findLandmark(choices)
   end
 end
 
+-- A previous view may have placed a fill light. Remove only the lab's own light.
+local previous = _G.SceneCameraFill
+if previous and previous:IsValid() then previous:K2_DestroyActor() end
+_G.SceneCameraFill = nil
 local light = {}
 if args.light then
   if live('Ultra_Dynamic_Weather_C') then light.weather = commands['set-weather']({ type = 0 }).weatherType end
@@ -62,6 +66,19 @@ if args.calendar then
   assert(actor, 'No live subject for ' .. args.calendar)
 end
 if args.landmarkRequired then assert(actor, 'No live landmark in the requested level') end
+-- A matching name is insufficient when several quest objects share a level.
+local requiredQuest
+if landmark and landmark.class == 'QuestBasedInteractionObject_C' then
+  requiredQuest = actor['Required Quest']:ToString()
+  assert(not actor.bHidden, 'Quest object is hidden. Check the active quest first.')
+end
+local harvest
+if landmark and landmark.class == 'HarvestableInteractionObject_C' then
+  harvest = { preset = actor['Custom Preset Name']:ToString(), items = {} }
+  actor['Selected Loot Table']:ForEach(function(key)
+    harvest.items[#harvest.items + 1] = (key:get():GetFullName():gsub('^%S+ ', ''))
+  end)
+end
 local origin = xyz((actor or pawn):K2_GetActorLocation())
 local fov = args.fov or 75
 local location, yaw, pitch
@@ -70,6 +87,13 @@ if args.location then
 elseif actor or args.focus then
   local target = args.focus or origin
   local offset = assert(args.offset, 'Missing landmark offset')
+  -- A wandering speaker may have turned since scouting. X is forward, Y is right.
+  if args.actorRelative then
+    assert(actor and not args.focus, 'Use an actor landmark for a relative view')
+    local angle = math.rad(actor:K2_GetActorRotation().Yaw)
+    local c, s = math.cos(angle), math.sin(angle)
+    offset = { X = offset.X*c - offset.Y*s, Y = offset.X*s + offset.Y*c, Z = offset.Z }
+  end
   location = { X = target.X + offset.X, Y = target.Y + offset.Y, Z = target.Z + offset.Z }
   yaw = args.yaw or math.deg(math.atan(-offset.Y, -offset.X))
   pitch = args.pitch or math.deg(math.atan((args.aimHeight or 0)-offset.Z, math.sqrt(offset.X^2+offset.Y^2)))
@@ -93,16 +117,24 @@ local function spawn(class, position)
   statics:FinishSpawningActor(actor, transform)
   return actor
 end
-if args.torch then
+if args.torch or args.fill then
   local rad = math.rad(yaw)
   local fillAt = { X = location.X + 220*math.cos(rad), Y = location.Y + 220*math.sin(rad), Z = location.Z + 65 }
+  local strength = 12000
+  if args.fill then
+    local offset = args.fill.offset
+    fillAt = { X = origin.X + offset.X, Y = origin.Y + offset.Y, Z = origin.Z + offset.Z }
+    strength = assert(args.fill.intensity, 'Set the fill intensity')
+  end
   local fill = spawn(StaticFindObject('/Script/Engine.PointLight'), fillAt)
+  _G.SceneCameraFill = fill
   local component = fill.LightComponent
   component:SetMobility(2)
-  component:SetIntensity(12000)
+  component:SetIntensity(strength)
   component:SetAttenuationRadius(1550)
   component:SetLightColor({ R = 1, G = 0.74, B = 0.44, A = 1 }, true)
   light.torch = fill:GetFullName()
+  light.position, light.intensity = fillAt, strength
 end
 
 local camera = spawn(StaticFindObject('/Script/Engine.CameraActor'), location)
@@ -113,5 +145,5 @@ if actor and (args.focusChild or args.calendar) then
   -- Follow a moving subject through the engine screenshot request rather than the sampled position.
   camera:K2_AttachToActor(actor, FName('None'), 1, 1, 1, false)
 end
-return { world = args.world, origin = origin, landmark = landmark, light = light,
+return { world = args.world, origin = origin, landmark = landmark, requiredQuest = requiredQuest, harvest = harvest, light = light,
   location = location, yaw = yaw, pitch = pitch, fov = fov, event = event, calendar = args.calendar }
