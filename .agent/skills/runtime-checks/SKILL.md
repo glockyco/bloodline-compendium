@@ -18,6 +18,10 @@ Use `launch window` only to test what needs the real cursor. Hovering needs an o
 
 When replacing the UE4SS pin, try a stable release first because experimental releases can drop old archives. See the compatibility note beside the [pin](../../../tools/runtime/lab.mjs).
 
+## Recheck a prepared build
+
+When Steam has moved on, set `BLOODLINE_LAB_BUILD` to the numeric build ID for every command from `status` through `quit`. The archived lab copy must already be prepared and its saved Steam manifest must match the app, build and installed depots in `artifacts/<build>/records/build.json`. Check the selected build and copy with `status`. Use a fresh character. Unset the variable before preparing the installed game. Never use observations from a different build to certify a release.
+
 ## Drive the game
 
 Use the game's bound handlers rather than clicking by screen position, so the check calls the same code as the player's action. Read the [command headers](../../../tools/runtime/commands/) for arguments. The run records a command's `-- lab setup:` annotation when it does something a player could not, such as `give` or `take-damage`.

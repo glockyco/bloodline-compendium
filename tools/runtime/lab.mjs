@@ -16,6 +16,8 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 
+import { verifyArchivedBuild } from "./archived-build.mjs";
+
 const root = resolve(import.meta.dirname, "../..");
 const commandDirectory = join(import.meta.dirname, "commands");
 const appId = 1159290;
@@ -76,7 +78,7 @@ function inside(path, parent) {
   return path === parent || path.startsWith(parent + sep);
 }
 
-async function configuration() {
+async function configuration(archivedBuild) {
   const file = join(root, "bloodline.local.json");
   const text = await readFile(file, "utf8").catch(() => null);
   if (text === null)
@@ -117,8 +119,18 @@ async function configuration() {
     throw new Error(
       `Setting labDirectory (${labDirectory}) must be a folder on ${driveC}, the C: drive of the bottle that holds the Steam library.`,
     );
-  const buildId = value("buildid");
   const output = resolve(root, local.outputDirectory ?? "artifacts");
+  const buildId = archivedBuild ?? value("buildid");
+  if (!/^[1-9]\d*$/.test(buildId)) throw new Error("Invalid lab build ID.");
+  if (archivedBuild !== undefined) {
+    // Only reuse a prepared copy. Never copy today's installation into an older build.
+    const copy = join(labDirectory, buildId);
+    const saved = await readFile(join(copy, "steam-manifest.acf"), "utf8");
+    const records = readJson(
+      await readFile(join(output, buildId, "records/build.json"), "utf8"),
+    );
+    verifyArchivedBuild(saved, records, appId, buildId);
+  }
   return {
     steamLibrary,
     manifestFile,
@@ -155,6 +167,8 @@ async function labCopy(config) {
       `No lab copy for build ${config.buildId} in ${config.labDirectory}. Run: bun tools/runtime/lab.mjs prepare`,
     );
   const lab = JSON.parse(marker);
+  if (lab.buildId !== config.buildId)
+    throw new Error("Lab marker has the wrong build ID.");
   const executable = join(config.copy, lab.executable);
   if (!inside(executable, config.copy))
     throw new Error(
@@ -1070,7 +1084,10 @@ In the game (arguments are one JSON object):
   ${"<command> [json]"}                run tools/runtime/commands/<command>.lua`;
 
 async function main([command, ...rest]) {
-  const config = await configuration();
+  const archivedBuild = process.env.BLOODLINE_LAB_BUILD;
+  if (command === "prepare" && archivedBuild !== undefined)
+    throw new Error("Unset BLOODLINE_LAB_BUILD to prepare the installed game.");
+  const config = await configuration(archivedBuild);
   switch (command) {
     case "prepare":
       return prepare(config);
