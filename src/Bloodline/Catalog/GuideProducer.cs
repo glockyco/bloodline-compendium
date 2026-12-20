@@ -71,6 +71,23 @@ internal sealed class GuideProducer
         Route("AnHonestMistake", "an-honest-mistake", eamon);
         Route("FiveFingers", "five-fingers", eamon);
         Route("VouchedFor", "vouched-for", eamon, baird);
+        var cillian = Include(
+            "NaiveMerchant2",
+            "Brittlebean Hold",
+            "father-cillian",
+            "Priest of Arosa",
+            0
+        );
+        Route("AMatterOfFaith", "a-matter-of-faith", cillian);
+        var lorcan = Include(
+            "LorcanKavanagh",
+            "Brittlebean Hold",
+            "lorcan-kavanagh",
+            "Heist specialist",
+            0
+        );
+        Route("TheFirstHeist", "the-first-heist", lorcan);
+        Route("TheDukesLetter", "the-dukes-letter", lorcan);
         Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
         var marek = Include(
             "HarbingerStrongholdGroundskeeper_2",
@@ -138,12 +155,17 @@ internal sealed class GuideProducer
                     offers
                 )
                 {
+                    ShortName = p.Entity.Slug == "father-cillian" ? p.Entity.Name : null,
                     Story = p.Entity.Slug switch
                     {
                         "baird-fast-fingers" =>
                             "Baird welcomes recruits as Footpads. He has two rules for the Company of Thieves. No killing, and no stealing in Brittlebean.",
                         "eamon-flannery" =>
                             "Eamon works on the fence beside the wheat fields. Ask him why the locals do their stealing elsewhere.",
+                        "father-cillian" =>
+                            "Father Cillian once served in the Sultan's palace. In Brittlebean he hears confessions in a church with a broken floor. Ask him why a priest of Arosa would help thieves.",
+                        "lorcan-kavanagh" =>
+                            "Lorcan plans heists at a desk covered in papers beside the stairs. He starts new recruits on a small robbery before trusting them with work for Baird.",
                         "nessa-flannery" =>
                             "Nessa tends the village bar. She sends you in search of expensive spirits to restock it.",
                         _ => null,
@@ -184,6 +206,78 @@ internal sealed class GuideProducer
                     quests.Single(other => other.Stage.Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "TheFirstHeist" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Millshade"),
+                        "Steal a jeweled family heirloom for Lorcan.",
+                        "Ask Lorcan about the job and agree to bring back the shield.",
+                        "Take the shield from the wall",
+                        "Climb the stairs to the top floor. Follow the red rug to the white shield between two windows. Interact with the shield to take it, gem and all.",
+                        "Hand over the whole shield. Lorcan removes the gem himself. Stay for your share and a promotion.",
+                        [],
+                        gold,
+                        xp,
+                        1000,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("VouchedFor"),
+                        Approach = new(
+                            "Find Lord Thomlin's Estate",
+                            "Look for the tall, narrow timber house with a square tower. Follow the dirt path to the stone steps by the front door."
+                        ),
+                    },
+                    "TheDukesLetter" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Elderglen"),
+                        "Steal the sealed letter that the steward moved from the archives to the Duke's quarters.",
+                        "Speak to Lorcan again for a second heist. He warns that guards patrol the castle.",
+                        "Take the sealed letter",
+                        "In the Duke's quarters, go down the steps beneath the chandelier. Find the desk between the stacks of books. Aim at the red seal on the envelope beside the open book.",
+                        "Tell Lorcan you have the letter. Continue until he hands over the coin bag and announces your promotion.",
+                        [],
+                        gold,
+                        xp,
+                        2000,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("TheFirstHeist"),
+                        Approach = new(
+                            "Find the door beside the banner",
+                            "In the castle, follow the corridor lined with flower stands toward the red and gold banner. The door on the left at the end can be lockpicked. Interact twice to begin."
+                        ),
+                    },
+                    "AMatterOfFaith" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Karraq"),
+                        "Recover a relic of Arosa for the church in Brittlebean.",
+                        "Ask how you can help. Hear the story of the Sultan's collection and agree to retrieve the reliquary.",
+                        "Take the reliquary",
+                        "Look for the small brown box on the round table in the middle of the vault. Interact with the box.",
+                        "Tell him you have the reliquary. Ask why it matters to hear the story of Bishop Mael, then stay for your promotion.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("VouchedFor"),
+                        Approach = new(
+                            "Find the Sultan's vault",
+                            "On the upper gallery in the palace, follow the blue circles on the floor through the narrow arch. Turn left at the dead end to find a dark door. Interact twice to start lockpicking."
+                        ),
+                    },
                     "FiveFingers" => new QuestGuide(
                         q.Entity,
                         q.Giver,

@@ -69,8 +69,10 @@
 					</li>
 					<li>
 						{#if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
-							<p>{q.finish}</p>{:else}<h3>Return to {first}</h3>
-							<p>Meet {first} in <EntityLink entity={p.place} />. {q.finish}</p>{/if}
+							<p>{q.finish}</p>{:else}<h3>
+								Return to <EntityLink entity={p.entity}>{first}</EntityLink>
+							</h3>
+							<p><EntityLink entity={p.place} /> · {q.finish}</p>{/if}
 						{#each data.next as next (next.key)}<p>
 								{data.next.length > 1 ? 'Available job' : 'Next quest'} · <EntityLink
 									entity={next}
