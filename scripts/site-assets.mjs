@@ -120,7 +120,7 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   }
 
   // Scene images can change at the same slug, unlike content-named portraits.
-  for (const kind of ["places", "events"]) {
+  for (const kind of ["places", "events", "people"]) {
     const source = join(dataDirectory, "..", "renders", kind);
     for (const entry of await readdir(source, { withFileTypes: true }).catch(
       (error) => {
