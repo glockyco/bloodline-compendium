@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { guideSymbols } from './guides/navigation.js';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -146,7 +147,7 @@
 									choose(result);
 								}}
 							>
-								<IconSlot icon={result.icon} />
+								<IconSlot icon={result.icon} symbol={guideSymbols.get(result.kind)} />
 								<span class="text">
 									<span class="name" data-game>{result.title}</span>
 									<span class="detail">

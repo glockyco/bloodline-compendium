@@ -1,10 +1,9 @@
 <script lang="ts">
+	import { guideDestinations } from './guides/navigation.js';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
 		ChevronDown,
-		Users,
-		ScrollText,
 		ClipboardList,
 		Cog,
 		Hammer,
@@ -33,8 +32,7 @@
 		{ name: 'Gear and Crafting', kinds: ['item', 'resource', 'profession'] }
 	];
 	const entries = {
-		character: { line: 'Quest givers and merchants', icon: Users },
-		questGuide: { line: 'Walkthroughs and rewards', icon: ScrollText },
+		...guideDestinations,
 		place: { line: 'Areas and what you find there', icon: MapPin },
 		creature: { line: 'Levels, attacks and drops', icon: PawPrint },
 		resource: { line: 'Plants, ore and where to gather them', icon: Pickaxe },

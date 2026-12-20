@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { guideDestinations } from '#lib/guides/navigation.js';
+	const guides = ['character', 'questGuide'] as const;
 	import { kindPath } from '#lib/entities.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Search from '#lib/Search.svelte';
@@ -77,13 +79,17 @@
 				id="guides"
 				title="People and Quests"
 			>
-				<div class="actions">
-					<ButtonLink href={kindPath('character', data.kinds)!} secondary>
-						People
-					</ButtonLink><ButtonLink href={kindPath('questGuide', data.kinds)!} secondary>
-						Quests
-					</ButtonLink>
-				</div>
+				<HomeSampleGrid items={[...guides]} key={(kind) => kind} columns={[1, 2, 2]}>
+					{#snippet card(kind)}
+						<IconTile
+							href={kindPath(kind, data.kinds)!}
+							name={data.kinds.find((k) => k.kind === kind)!.searchFilter}
+							icon={null}
+							symbol={guideDestinations[kind].icon}
+							meta={guideDestinations[kind].line}
+						/>
+					{/snippet}
+				</HomeSampleGrid>
 			</Section>{/if}
 	{/each}
 </div>

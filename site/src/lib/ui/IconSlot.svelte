@@ -1,14 +1,17 @@
 <script lang="ts">
+	import type { Users } from '@lucide/svelte';
 	/**
 	 * An icon in a slot like the game's inventory slots, as tiles and search results show one. It keeps its size when
 	 * the icon is unknown, so rows line up.
 	 */
 	let {
 		icon,
+		symbol: SymbolIcon,
 		size = 'tile'
 	}: {
 		/** The icon's hash, or null to keep the slot empty. */
 		icon: string | null;
+		symbol?: typeof Users;
 		/** A small row slot, a list row's readable one, one as tall as a name and the line under it, or a tile's. */
 		size?: 'row' | 'list' | 'pair' | 'tile';
 	} = $props();
@@ -21,6 +24,10 @@
 			width="48"
 			height="48"
 			loading="lazy"
+		/>{:else if SymbolIcon}<SymbolIcon
+			size="var(--size-icon-inline)"
+			color="var(--gold)"
+			aria-hidden="true"
 		/>{/if}
 </span>
 
