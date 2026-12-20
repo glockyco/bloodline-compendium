@@ -15,7 +15,15 @@
 
 ## 3. Next evidence
 
-- [ ] 3.1 Follow Liquid Assets from normal entry through the hand-in, including membership requirements, and record the route to the chest using normal player input.
+- [x] 3.1 Verify the Liquid Assets dialogue after joining, both tavern objectives using the player interaction handler, and both hand-ins.
+- [ ] 3.5 Verify all five pickpockets without supplied credit and walk the two routes without direct level travel.
 - [ ] 3.2 Measure XP without crossing a level boundary. Check whether the player can return for the extra gold or the optional drone.
 - [ ] 3.3 Test named skill teachers, aliases and duplicate speakers before adding more profiles. Confirm whether shared actor keys ever lead to different conversations in different places.
-- [ ] 3.4 Review the built pages with the user before deployment.
+- [x] 3.4 Review the first built profiles and walkthroughs with the user.
+
+## 4. Stronghold and Brittlebean
+
+- [x] 4.1 Verify the groundskeeper at nine and ten mushrooms, the quartermaster's ingredient grants and a potion made with them, and the satchel hand-in.
+- [x] 4.2 Link successive jobs in both directions. Distinguish supplied reagents from items to collect.
+- [ ] 4.3 Locate a usable bookshelf for Runereading 101 and complete a translation without granting credit.
+- [ ] 4.4 Review Five Fingers and Vouched For together. A recommendation starts with one person and ends with another, so compare how to display both roles before expanding to that pattern.

@@ -29,3 +29,11 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 #### Scenario: A payment uses an item as currency
 - **WHEN** a reader follows an offer from a character to a product or currency
 - **THEN** the page focuses that specific payment and its seller links back to the profile
+
+#### Scenario: An assignment supplies its own ingredients
+- **WHEN** a verified conversation supplies ingredients for a crafting lesson
+- **THEN** the guide shows the dialogue quantities and tested preparations, and the item pages identify a supplied ingredient
+
+#### Scenario: A speaker offers a second job
+- **WHEN** one reviewed quest leads into another
+- **THEN** each quest links to the other by identity and both appear on the same profile
