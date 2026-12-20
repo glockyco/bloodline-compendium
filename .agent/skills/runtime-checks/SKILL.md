@@ -22,6 +22,12 @@ When replacing the UE4SS pin, try a stable release first because experimental re
 
 When Steam has moved on, set `BLOODLINE_LAB_BUILD` to the numeric build ID for every command from `status` through `quit`. The archived lab copy must already be prepared and its saved Steam manifest must match the app, build and installed depots in `artifacts/<build>/records/build.json`. Check the selected build and copy with `status`. Use a fresh character. Unset the variable before preparing the installed game. Never use observations from a different build to certify a release.
 
+## Quest checks and location shots
+
+- Record the active objective, completion count, currency, level and XP before and after the hand-in. An objective can reset on completion. Check the completion count before calling it lost progress. Separate the hand-in from later dialogue and check whether postponing a decision changes the replies on return.
+- Distinguish what the action established. Calling a civilian’s pickpocket handler tests quest credit. It skips approaching the target and pressing the key. A direct level change tests the destination only. Save first with `eval tools/runtime/checks/save-game.lua` when progress must survive travel.
+- For directions, capture a landmark from the player’s approach and verify the target up close. Wait for the level fade to clear. Keep a UI shot when a marker matters, then use `capture-screen <name> noui` for the article. Open the saved file and check that the landmark is identifiable at phone width. Keep the run and its hashes outside Git.
+
 ## Drive the game
 
 Use the game's bound handlers rather than clicking by screen position, so the check calls the same code as the player's action. Read the [command headers](../../../tools/runtime/commands/) for arguments. The run records a command's `-- lab setup:` annotation when it does something a player could not, such as `give` or `take-damage`.
