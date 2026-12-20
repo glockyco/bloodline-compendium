@@ -87,9 +87,7 @@
 				{#if data.shop.offers.length}
 					<Section title="Shop" id="shop" count={data.shop.offers.length}>
 						{#if unlock}<p>
-								Complete <EntityLink entity={unlock.entity} /> and speak to {p.entity.name.split(
-									' '
-								)[0]} again.
+								Complete <EntityLink entity={unlock.entity} /> and speak to {p.shortName} again.
 								{#if unlock.finisher}
 									Finish the welcome conversation, then ask to see the goods.{/if}
 							</p>
@@ -134,7 +132,7 @@
 						<p><EntityLink entity={p.place} /></p>
 					</div>
 				</Section>
-				{#if data.shop.story}<Section title="About {p.entity.name.split(' ')[0]}" id="about">
+				{#if data.shop.story}<Section title="About {p.shortName}" id="about">
 						<p>{data.shop.story}</p>
 					</Section>{/if}
 			</aside>

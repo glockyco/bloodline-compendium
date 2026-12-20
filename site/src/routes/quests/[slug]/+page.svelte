@@ -11,7 +11,7 @@
 	let { data } = $props();
 	const p = $derived(data.person),
 		q = $derived(data.quest);
-	const first = $derived(p.entity.name.split(' ')[0]);
+	const first = $derived(p.shortName);
 </script>
 
 <EntityPage
@@ -47,10 +47,20 @@
 							Start in <EntityLink entity={p.place} />. <Start quest={q} />
 						</p>
 					</li>
+					{#if q.approach}
+						<li>
+							<h3>{q.approach.heading}</h3>
+							<p><EntityLink entity={q.destination} /> · {q.approach.directions}</p>
+							{#if data.approachPhoto}<GuidePhoto
+									slug={data.approachPhoto}
+									alt={q.approach.heading}
+								/>{/if}
+						</li>
+					{/if}
 					<li>
 						<h3>{q.taskHeading}</h3>
 						<p>
-							{#if q.destination.key !== p.place.key}{q.task + ' in '}<EntityLink
+							{#if !q.approach && q.destination.key !== p.place.key}{q.task + ' in '}<EntityLink
 									entity={q.destination}
 								/>.{:else}{q.task}{/if}
 						</p>
@@ -62,7 +72,9 @@
 							<p>{q.finish}</p>{:else}<h3>Return to {first}</h3>
 							<p>Meet {first} in <EntityLink entity={p.place} />. {q.finish}</p>{/if}
 						{#each data.next as next (next.key)}<p>
-								Next quest · <EntityLink entity={next} />
+								{data.next.length > 1 ? 'Available job' : 'Next quest'} · <EntityLink
+									entity={next}
+								/>
 							</p>{/each}
 						{#if q.gift}<p>
 								Choose <strong data-game>“{q.giftReply}”</strong> for the <EntityLink

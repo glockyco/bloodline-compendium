@@ -855,6 +855,7 @@ export interface CharacterGuide {
   offers: GuideOffer[];
   place: EntityReference;
   role: string;
+  shortName?: string | null;
   story?: string | null;
   [k: string]: unknown;
 }
@@ -872,6 +873,7 @@ export interface GuideOffer {
  * via the `definition` "QuestGuide".
  */
 export interface QuestGuide {
+  approach?: GuideApproach | null;
   destination: EntityReference;
   entity: EntityReference;
   extraGold: number;
@@ -889,6 +891,15 @@ export interface QuestGuide {
   task: string;
   taskHeading: string;
   xp: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideApproach".
+ */
+export interface GuideApproach {
+  directions: string;
+  heading: string;
   [k: string]: unknown;
 }
 /**

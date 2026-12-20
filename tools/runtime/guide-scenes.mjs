@@ -8,7 +8,7 @@ import { join, resolve, basename } from "node:path";
 const sharp = createRequire(resolve("site/package.json"))("sharp");
 const [path, ...choices] = process.argv.slice(2);
 if (!path || !choices.length)
-  throw Error("Supply a lab run and slug=shot pairs");
+  throw Error("Supply a lab run and slug=shot or slug:approach=shot pairs");
 const run = resolve(path),
   root = resolve(run, "../..");
 const read = async (file) => JSON.parse(await readFile(file, "utf8"));
@@ -35,13 +35,21 @@ const events = (await readFile(join(run, "run.jsonl"), "utf8"))
 const directory = join(root, "renders/guides");
 const selected = new Map();
 for (const choice of choices) {
-  if (!/^[a-z0-9-]+=[a-z0-9-]+$/.test(choice))
+  if (!/^[a-z0-9-]+(:approach)?=[a-z0-9-]+$/.test(choice))
     throw Error("Invalid selection " + choice);
-  const [slug, shot] = choice.split("=");
+  const [key, shot] = choice.split("=");
+  const [slug, step] = key.split(":");
+  const asset = step ? slug + "-" + step : slug;
   const matches = [...people, ...quests].filter((p) => p.entity.slug === slug);
-  if (matches.length !== 1 || selected.has(slug))
+  if (matches.length !== 1 || selected.has(asset))
     throw Error("Unknown or ambiguous guide " + slug);
   const guide = matches[0];
+  if (
+    step &&
+    (!guide.approach ||
+      [...people, ...quests].some((p) => p.entity.slug === asset))
+  )
+    throw Error("Unexpected approach for " + slug);
   const contact = guide.finisher ?? guide.giver ?? guide.entity;
   const file = join(run, shot + ".png");
   const indices = events.flatMap((e, i) =>
@@ -94,7 +102,7 @@ for (const choice of choices) {
     .webp({ quality: 90 })
     .toBuffer();
   await sharp(image).raw().toBuffer();
-  selected.set(slug, {
+  selected.set(asset, {
     image,
     source: {
       run: basename(run),

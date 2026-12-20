@@ -118,6 +118,12 @@
         "role": {
           "type": "string"
         },
+        "shortName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "story": {
           "type": [
             "string",
@@ -1436,6 +1442,22 @@
         "effect"
       ],
       "title": "Fact",
+      "type": "object"
+    },
+    "GuideApproach": {
+      "properties": {
+        "directions": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "heading",
+        "directions"
+      ],
+      "title": "GuideApproach",
       "type": "object"
     },
     "GuideIndex": {
@@ -3319,6 +3341,16 @@
     },
     "QuestGuide": {
       "properties": {
+        "approach": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideApproach"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "destination": {
           "$ref": "#/$defs/EntityReference"
         },

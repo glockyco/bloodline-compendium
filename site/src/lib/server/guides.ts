@@ -18,7 +18,8 @@ export async function directory() {
 		readSceneSlugs('places'),
 		readSceneSlugs('guides')
 	]);
-	const profiles = people.map(({ entity, place, role }) => ({
+	const profiles = people.map(({ entity, place, role, shortName }) => ({
+		shortName: shortName ?? entity.name.split(' ')[0],
 		entity,
 		place,
 		role,
@@ -33,14 +34,16 @@ export async function directory() {
 	}
 	return {
 		people: profiles,
-		quests: quests.map(({ entity, summary, giver, finisher, destination }) => {
+		quests: quests.map(({ entity, summary, giver, finisher, destination, approach }) => {
 			const person = contact(giver);
+			const approachSlug = entity.slug + '-approach';
 			const finish = finisher ? contact(finisher) : null;
 			return {
 				entity,
 				summary,
 				person,
 				finish,
+				approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
 				detail: finish
 					? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
 					: person.entity.name + ' · ' + person.place.name,

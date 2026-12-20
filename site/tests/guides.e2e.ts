@@ -27,6 +27,11 @@ test('follow the handoff from either character without a false return step', asy
 	await expect(article.getByRole('region', { name: 'Finish', exact: true })).toContainText(
 		'Iris Reed'
 	);
+	const steps = article.getByRole('listitem');
+	await expect(steps).toHaveCount(4);
+	await expect(steps.nth(1)).toContainText('Cross the bridge');
+	await expect(steps.nth(1)).toContainText('Follow the river.');
+	await expect(steps.nth(2)).toContainText('Find the archive');
 	await expect(article.getByRole('list')).not.toContainText('Return to Etta');
 	await article.getByRole('list').getByRole('link', { name: 'Etta Vale' }).click();
 	await expect(article.getByRole('row', { name: 'A Sealed Letter Start' })).toBeVisible();

@@ -1581,6 +1581,7 @@ internal sealed record CharacterGuide(
     IReadOnlyList<GuideOffer> Offers
 )
 {
+    public string? ShortName { get; init; }
     public string? Story { get; init; }
 }
 
@@ -1591,6 +1592,8 @@ internal sealed record GuideMaterial(EntityReference Item, long Count)
     /// <summary>Preparation for an ingredient supplied by the giver, rather than a delivery.</summary>
     public string? Preparation { get; init; }
 }
+
+internal sealed record GuideApproach(string Heading, string Directions);
 
 internal sealed record QuestGuide(
     EntityReference Entity,
@@ -1610,6 +1613,7 @@ internal sealed record QuestGuide(
     bool OpensShop
 )
 {
+    public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }
 }
