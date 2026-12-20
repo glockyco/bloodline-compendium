@@ -222,7 +222,6 @@
 												data-board
 												data-game
 												tabindex="-1"
-												class:arrival={page.url.hash === '#' + thing.entity.fragment}
 												data-relation-id={thing.relationIds.join(' ')}
 												data-relation-direction="outgoing"
 											>
@@ -339,8 +338,7 @@
 		margin: 0;
 		font-weight: var(--weight-strong);
 	}
-	.name.arrival,
-	.name[data-board]:target {
+	.name[data-board]:focus {
 		outline: var(--focus-width) solid var(--focus);
 		outline-offset: var(--focus-offset);
 	}
