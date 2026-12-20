@@ -11,6 +11,7 @@ internal sealed class GuideProducer
     private readonly List<(
         EntityReference Entity,
         EntityReference Giver,
+        EntityReference Finisher,
         QuestStage Stage
     )> quests = [];
     public IEnumerable<EntityReference> References =>
@@ -21,14 +22,8 @@ internal sealed class GuideProducer
         var result = new GuideProducer();
         if (index.BuildId != 24464547)
             return result;
-        void Include(
-            string actor,
-            string town,
-            string slug,
-            string role,
-            int offers,
-            params (string Row, string Slug)[] routes
-        )
+        var dialogues = new Dictionary<EntityReference, string>();
+        EntityReference Include(string actor, string town, string slug, string role, int offers)
         {
             var speaker = index.Speakers.Single(s =>
                 s.Placement.EndsWith(":PersistentLevel." + actor, StringComparison.Ordinal)
@@ -36,69 +31,80 @@ internal sealed class GuideProducer
             );
             var person = speaker.Person with { Kind = EntityKind.Character, Slug = slug };
             result.people.Add((person, town, role, offers));
-            foreach (var (row, questSlug) in routes)
-            {
-                var stage = index.Stages.Single(s => s.Row == row);
-                foreach (var action in new[] { "start", "finish" })
-                    if (
-                        !index.Events.Any(e =>
-                            e.Dialogue == speaker.Dialogue
-                            && e.QuestKey == stage.Key
-                            && e.Role == action
-                        )
-                    )
-                        throw new InvalidDataException($"Missing {action} for {row} at {actor}");
-                result.quests.Add(
-                    (
-                        new(EntityKind.QuestGuide, stage.Key, stage.Title!, questSlug, null),
-                        person,
-                        stage
-                    )
-                );
-            }
+            dialogues.Add(person, speaker.Dialogue);
+            return person;
         }
-        Include(
+        void Route(string row, string slug, EntityReference giver, EntityReference? finish = null)
+        {
+            var stage = index.Stages.Single(s => s.Row == row);
+            var finisher = finish ?? giver;
+            foreach (var (role, person) in new[] { ("start", giver), ("finish", finisher) })
+                if (
+                    !index.Events.Any(e =>
+                        e.Dialogue == dialogues[person] && e.QuestKey == stage.Key && e.Role == role
+                    )
+                )
+                    throw new InvalidDataException($"Missing {role} for {row} at {person.Name}");
+            result.quests.Add(
+                (
+                    new(EntityKind.QuestGuide, stage.Key, stage.Title!, slug, null),
+                    giver,
+                    finisher,
+                    stage
+                )
+            );
+        }
+        var baird = Include(
+            "Braid_FastFingers_2",
+            "Brittlebean Hold",
+            "baird-fast-fingers",
+            "Company of Thieves",
+            0
+        );
+        var eamon = Include(
             "EamonFlannery",
             "Brittlebean Hold",
             "eamon-flannery",
             "Quest giver and merchant",
-            5,
-            ("AnHonestMistake", "an-honest-mistake")
+            5
         );
+        Route("AnHonestMistake", "an-honest-mistake", eamon);
+        Route("FiveFingers", "five-fingers", eamon);
+        Route("VouchedFor", "vouched-for", eamon, baird);
         Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
-        Include(
+        var marek = Include(
             "HarbingerStrongholdGroundskeeper_2",
             "Harbinger Stronghold",
             "marek-osterhout",
             "Groundskeeper",
-            0,
-            ("MoldOntheWalls", "mold-on-the-walls")
+            0
         );
-        Include(
+        Route("MoldOntheWalls", "mold-on-the-walls", marek);
+        var nessa = Include(
             "NessaFlannery",
             "Brittlebean Hold",
             "nessa-flannery",
             "Quest giver and merchant",
-            17,
-            ("LiquidAssets", "liquid-assets"),
-            ("TheDwarvenCache", "the-dwarven-cache")
+            17
         );
-        Include(
+        Route("LiquidAssets", "liquid-assets", nessa);
+        Route("TheDwarvenCache", "the-dwarven-cache", nessa);
+        var pembroke = Include(
             "PembrokeWells_2",
             "Harbinger Stronghold",
             "pembroke-wells",
             "Quartermaster",
-            0,
-            ("PotionBasics", "potion-basics")
+            0
         );
-        Include(
+        Route("PotionBasics", "potion-basics", pembroke);
+        var thomas = Include(
             "ThomasDornscheidt_2",
             "Harbinger Stronghold",
             "thomas-dornscheidt",
             "Artificer",
-            0,
-            ("DornscheidsBot", "dornscheidts-bot")
+            0
         );
+        Route("DornscheidsBot", "dornscheidts-bot", thomas);
         return result;
     }
 
@@ -130,7 +136,19 @@ internal sealed class GuideProducer
                     p.Role,
                     access,
                     offers
-                );
+                )
+                {
+                    Story = p.Entity.Slug switch
+                    {
+                        "baird-fast-fingers" =>
+                            "Baird welcomes recruits as Footpads. He has two rules for the Company of Thieves. No killing, and no stealing in Brittlebean.",
+                        "eamon-flannery" =>
+                            "Eamon works on the fence beside the wheat fields. Ask him about the village rule and he’ll explain why the locals do their stealing elsewhere.",
+                        "nessa-flannery" =>
+                            "Nessa tends the bar in Brittlebean Hold. Her search for spirits takes you from a tavern cellar to a dwarven cache.",
+                        _ => null,
+                    },
+                };
             })
             .ToArray();
         var routes = quests
@@ -162,8 +180,50 @@ internal sealed class GuideProducer
                 var home = profiles.Single(p => p.Entity == q.Giver).Place;
                 long gold = stage.ConfiguredGold!.Value,
                     xp = stage.ConfiguredXp!.Value;
-                return stage.Row switch
+                EntityReference Previous(string row) =>
+                    quests.Single(other => other.Stage.Row == row).Entity;
+                var guide = stage.Row switch
                 {
+                    "FiveFingers" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Elderglen"),
+                        "Earn Eamon’s recommendation for the Company of Thieves.",
+                        "Ask about the satchel, the village rule and the fence. Tell Eamon you’re interested.",
+                        $"Pick {stage.Objectives.Single(o => o.Id == "Pick_Pockets").Required!.Value} pockets unseen",
+                        "Leave Brittlebean Hold and pickpocket civilians without being seen. Check your journal after each attempt. Try the workers",
+                        "When the counter is full, tell Eamon you’re done. Finish the conversation to get his recommendation.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("AnHonestMistake"),
+                    },
+                    "VouchedFor" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Take Eamon’s recommendation to Baird to join the Company of Thieves.",
+                        "Stay in the conversation until Eamon sends you to Baird.",
+                        "Find the tall building near the village entrance",
+                        "Look for Baird on the wooden balcony overlooking the wheat fields. Tell him Eamon sent you.",
+                        "Accept the invitation to become a Footpad. If you ask for time to think, the quest stays open. Speak to Baird again when you’re ready to join.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        true
+                    )
+                    {
+                        Previous = Previous("FiveFingers"),
+                    },
                     "AnHonestMistake" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -220,7 +280,7 @@ internal sealed class GuideProducer
                         q.Giver,
                         Find(EntityKind.Place, "Thronhild"),
                         "Help Nessa restock the tavern with a case of expensive spirits.",
-                        "Join the Company of Thieves through Baird Fast-Fingers. Talk to Nessa about the satchel, then agree to help restock the tavern.",
+                        "Talk to Nessa about the satchel, then agree to help restock the tavern.",
                         "Find the red-lined case",
                         "Interact with the open, red-lined case on a barrel in the tavern cellar",
                         "Tell Nessa you brought the booze. Continue the conversation for another payment and her next job.",
@@ -231,7 +291,10 @@ internal sealed class GuideProducer
                         null,
                         null,
                         false
-                    ),
+                    )
+                    {
+                        Previous = Previous("VouchedFor"),
+                    },
                     "DornscheidsBot" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -270,10 +333,11 @@ internal sealed class GuideProducer
                         true
                     )
                     {
-                        Previous = quests.Single(other => other.Stage.Row == "LiquidAssets").Entity,
+                        Previous = Previous("LiquidAssets"),
                     },
                     _ => throw new InvalidDataException(stage.Row),
                 };
+                return guide with { Finisher = q.Giver == q.Finisher ? null : q.Finisher };
             })
             .OrderBy(q => q.Entity.Name, StringComparer.Ordinal)
             .ToArray();

@@ -1579,7 +1579,10 @@ internal sealed record CharacterGuide(
     string Role,
     IReadOnlyList<RelationCondition> Access,
     IReadOnlyList<GuideOffer> Offers
-);
+)
+{
+    public string? Story { get; init; }
+}
 
 internal sealed record GuideOffer(EntityReference Item, Price Price);
 
@@ -1607,5 +1610,6 @@ internal sealed record QuestGuide(
     bool OpensShop
 )
 {
+    public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }
 }

@@ -117,6 +117,12 @@
         },
         "role": {
           "type": "string"
+        },
+        "story": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -3324,6 +3330,16 @@
         },
         "finish": {
           "type": "string"
+        },
+        "finisher": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "gift": {
           "anyOf": [

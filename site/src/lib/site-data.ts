@@ -855,6 +855,7 @@ export interface CharacterGuide {
   offers: GuideOffer[];
   place: EntityReference;
   role: string;
+  story?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -875,6 +876,7 @@ export interface QuestGuide {
   entity: EntityReference;
   extraGold: number;
   finish: string;
+  finisher?: EntityReference | null;
   gift: EntityReference | null;
   giftReply: string | null;
   giver: EntityReference;
