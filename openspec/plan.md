@@ -2,29 +2,33 @@
 
 This roadmap lists what the compendium will build next, in order, and what each feature needs from other changes. Give each feature its own OpenSpec change when it is next or constrains work in progress. Keep requirements, tasks and design decisions in those changes.
 
-## Current release · follow an item back to its source
+## First release · find the right answer and trust it
 
-Start with the Lionsmane Axe. Follow its price to Iuba, find out how to earn it and return to the same seller. Verify Tithes alongside Iuba. The [coverage tasks](changes/add-game-map/tasks.md#8-acquisition-paths) track the work.
+Prioritize player decisions, especially mistakes that cost currency, materials or skill points. Older audit entries are leads. Recheck them against the matching game build before changing a claim. Use small independent releases when a fix is ready.
 
-1. Reproduce the published build separately from any Steam update. Record the build and depot with the evidence. Report ingredients and payments with no starting point, keeping item versions separate. Compare each affected item across builds.
-2. Verify both guilds in the lab. Compare ordinary and achievement-board contracts, prerequisites, balances before and after, and what the merchant accepts. Distinguish the game's wording, extracted rules and observed behavior.
-3. Derive a common explanation for the page, preview, search and directory. Keep a direct source distinct from a complete path. Preserve alternate sources, conditions, prices, fragments and reverse uses. Remove guesses where evidence is missing.
-4. Test seasonal currencies, insect catching, Heart and the first Candyberry. Use Spark Plug to test alternate sources and Cryolite Bloom to check omitted routes even when the item already has a source.
-5. Review the item design privately against those journeys. Keep comparison 142 as research. Test the two bounty notes, The Embersnap and Iron Ore for identity, conflicting figures and long tables. Compare sibling pages at 390, 768, 1024 and 1440 pixels, with keyboard, touch and enlarged text. Record the selected design and its commit once.
+1. Record the installed, target and published builds separately. Compare the next complete build in isolation before expanding lab work. Check changed keys, renamed pages, lost alternatives, prices, conditions and code behind claims. Retain the old snapshot for rollback.
+2. [Search](changes/improve-discovery/tasks.md) should lead with exact names, directory titles, filtered categories and the Character Planner. Preserve existing prefix searches, version identity and keyboard selection. Test the built index. Extend to useful mentions of people and quests.
+3. Remove speculation from missing sources. Check the active character's points before claiming eligibility. Include the build and relevant public destination in corrections without disclosing character state.
+4. [Acquisition](changes/add-game-map/tasks.md#8-acquisition-paths) starts with Lionsmane Axe, Iuba, enrollment, normal objective credit and the same seller on return. Check Tithes independently. Distinguish same-name sellers by place. Verify ordinary shop eligibility, city respect, proceeds and refusal.
+5. [Crafting](changes/add-crafting-reference/tasks.md) starts with Angled Iron Blade, station access, learning, level, Iron Ingot supply, debit and output. Test one level and one ingot short. Confirm compatibility before building an assembly tool.
+6. Share typed source explanations across detail, previews, list and search. Preserve qualifications, alternatives, conditions, currency and reverse uses. Keep generated facts separate from authored guidance.
 
-Before release, run fixture CI and real-data publication checks, compare the affected routes and reverse links, and verify a filtered return journey. Measure cold load, first preview and repeated filtering separately. Keep the prior build available for rollback.
+Check the built release against actual data, including deleted routes, reciprocal links, media, old links, cold load, first preview, repeated filtering and Back. Test keyboard, touch and enlarged text. Keep a reproducible prior build.
 
-## After acquisition
+## Next · resolve recurring gaps and review the item design
 
-1. Investigate unresolved enemy drops, dialogue and shop requirements in [game coverage](changes/add-game-map/tasks.md). Continue the work on mounts. Add search destinations for people and quests, starting with Thomas Dornscheidt and The Dwarven Cache.
-2. Publish [skill scaling](changes/add-skill-scaling/tasks.md) and share it with the planner. Verify a passive, a status-dependent skill and a weapon-dependent skill before expanding equipment support.
-3. Publish [crafting rules](changes/add-crafting-reference/tasks.md) and the weapon builder, then add [Equipment and the Item Bar](changes/add-equipment-planner/tasks.md) to the planner.
-4. Extend [cross-linking](changes/add-cross-linking/tasks.md), places and creatures. Show sites granting Blood Magic and Necromancy points. Publish Blacksmith stock and restock chances, and let readers remember city respect for prices.
-5. Extend the quest pages to achievements, guild ranks and unlocks, settlement levels and income, town respect, crimes and bounties. Add a Console Commands page for verified syntax and IDs, including commands for kinds without detail pages. Link to it from relevant detail pages and keep quest stage commands behind a disclosure to avoid spoilers.
-6. Build an interactive map from level placements. Link its markers to places, people, creatures and resources, and show skill books, note sheets and sites that grant discipline points.
-7. Give mounts, companions, diseases, calendar events and the arena their own pages. Explain how vampirism grants Feed. Publish level rewards as item sources and show seasonal availability from the reader's date. Use those pages to add mount, companion and effect choices to the planner, including food, potions, stat crystals and vampirism.
-8. Add mechanics guides and calculators for experience, armor, crafting quality, settlement income, farming, and attribute and discipline progression. Reuse the rules the reference and planner use.
-9. Read game saves in the browser to show progress and start a planned character from the save.
+1. Check Hearthsong Ember, Ghostgreen Apple, Soulfly, Heart and Candyberry. Preserve Spark Plug's alternatives and look for the missing chiseling route for Cryolite Bloom. Check only-source cases with uncertain enemy spawns, conversations or place requirements before bulk coverage.
+2. Test the two bounty notes, The Embersnap, Iron Ingot, Iron Ore, Chapter Boots, an unavailable item and both ends of a guild trade in a private pilot. Check identification, next action, effective numbers and limitations at 390, 768, 1024 and 1440 px. Comparison 142 remains research. Record the decision and superseding commit once.
+
+## Expand when the pilot works
+
+1. [Connect Elderglen](changes/add-cross-linking/tasks.md) through people, services, guilds, quests, stations and local travel. Start guides for learning, recovery, storage and travel. Test Thomas Dornscheidt and The Dwarven Cache as search destinations. Prefer a useful section over a thin standalone page.
+2. Extend material planning, gathering, fishing, farming, portable crafting, weapon and wand assembly, armor, rune attunement and enchanting. Verify quantities and alternatives before offering totals.
+3. [Skill scaling](changes/add-skill-scaling/tasks.md) and combat explanations should share verified rules with the planner. Check elemental, weapon-dependent and status-dependent cases. Add creature tactics, variants, encounter conditions and kill credit.
+4. Test stable purchases, taming, companions, diseases, calendar events, arena, ranks, achievements, Blood Magic and Necromancy point sites, and settlement economics. Verify blacksmith stock, crime, bounties, respect and service charges. Add calculators where decisions depend on inputs.
+5. Compare two items before expanding [Equipment and the Item Bar](changes/add-equipment-planner/tasks.md). Preserve build links, character isolation and text export. Extend to verified modifiers and handcrafted gear.
+6. Test an annotated location against written directions before committing to a world map. Check arrivals, interior levels and inaccessible actors. Keep a text alternative. Try voluntary local progress inputs before considering read-only save import.
+7. Reorder work after observing actual player tasks. Track successful searches, wrong turns, decisions and recovery. No traffic assumptions. Keep command documentation focused on verified recovery needs and protect quest spoilers.
 
 ## Later, without a place in the order
 
