@@ -1,4 +1,4 @@
--- lab setup: spawns the creature, settles its movement and samples the game's idle animation for its rig on a studio floor or in flight
+-- lab setup: spawns a creature or moves a placed speaker in a disposable level, settles its movement and samples the game's idle animation for its rig on a studio floor or in flight
 local world = UEHelpers.GetWorld()
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
 local skeletalComponent = StaticFindObject("/Script/Engine.SkeletalMeshComponent")
@@ -56,6 +56,7 @@ local function clear()
   for _, actor in ipairs(_G.creaturePortraitActors or {}) do
     if actor:IsValid() then actor:K2_DestroyActor() end
   end
+  _G.placedPortrait = nil
   _G.creaturePortraitActors = nil
   _G.creaturePortraitMotion = nil
 end
@@ -308,7 +309,7 @@ local function render(subject)
   subject:GetAttachedActors(attached, true)
   for _, entry in ipairs(attached) do
     local actor = entry.get and entry:get() or entry
-    if not args.frame then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = actor end
+    if not args.frame and not args.placement then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = actor end
     actors[#actors + 1] = actor
   end
   local head, headName
@@ -373,6 +374,7 @@ local function render(subject)
   end
   return {
     creature = args.creature,
+    placement = args.placement,
     pose = pose,
     meshes = meshes,
     frame = { center = center, radius = radius, halfWidth = radius, right = right, up = cameraUp },
@@ -382,7 +384,7 @@ local function render(subject)
 end
 
 if args.frame then
-  local subject = _G.creaturePortraitActors and _G.creaturePortraitActors[1]
+  local subject = _G.placedPortrait or (_G.creaturePortraitActors and _G.creaturePortraitActors[1])
   if not (subject and subject:IsValid()) then error("The creature from the previous pass is gone.") end
   return render(subject)
 end
@@ -395,7 +397,23 @@ local at = add(requirePlayer():K2_GetActorLocation(), { X = 12000, Y = 0, Z = 12
 _G.creaturePortraitActors = {}
 statics:SetGamePaused(world, false)
 local ok, subject = pcall(function()
-  local actor = spawn(class, at)
+  -- A level can override an NPC's entire outfit, name and conversation. Capture that exact
+  -- instance on a disposable save. Reload the level afterwards, since the studio freezes its pose.
+  local actor
+  if args.placement then
+    for _, candidate in ipairs(liveAll(class:GetFName():ToString())) do
+      if candidate:GetFullName():match("^%S+%s+(.+)$") == args.placement then
+        actor = candidate
+        break
+      end
+    end
+    assert(actor and actor:GetClass():GetFullName() == class:GetFullName(), "No matching placement")
+    _G.placedPortrait = actor
+    actor:K2_SetActorLocation(at, false, {}, true)
+    actor:K2_SetActorRotation({ Pitch = 0, Yaw = 0, Roll = 0 }, false)
+  else
+    actor = spawn(class, at)
+  end
   -- Some classes spawn with an empty CharacterMesh0 even though their own class default has a mesh.
   -- Keep the constructed actor and its selected materials and gear. Restore only the missing mesh.
   local body, defaults = actor.Mesh, class:GetCDO().Mesh
@@ -408,7 +426,7 @@ local ok, subject = pcall(function()
   if controller and controller:IsValid() then
     controller:StopMovement()
     if controller.BrainComponent and controller.BrainComponent:IsValid() then controller.BrainComponent:StopLogic("Portrait") end
-    _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller
+    if not args.placement then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller end
   end
   settle(actor)
   actor:SetActorTickEnabled(false)

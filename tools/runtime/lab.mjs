@@ -983,7 +983,12 @@ async function keepModel(config, lab, session, args, command) {
     const file = `capture-${Date.now()}`;
     result = await game(config, lab, command, {
       ...(creature
-        ? { creature: args.creature, yaw: args.yaw, size: 2304 }
+        ? {
+            creature: args.creature,
+            placement: args.placement,
+            yaw: args.yaw,
+            size: 2304,
+          }
         : {
             item: args.item,
             part: args.part,
