@@ -92,3 +92,12 @@ test("two College objects with the same required quest cannot trade photos", () 
     );
   }
 });
+
+test("the admission photo requires the chamber marker in the Main Hall", () => {
+  const match = (name) =>
+    objectiveMatches(
+      example("QuestGoalLocation_C", name, "TheChamberOfDissolution"),
+    );
+  assert.equal(match("QuestGoalLocation9_4"), true);
+  assert.equal(match("QuestGoalLocation12_4"), false);
+});

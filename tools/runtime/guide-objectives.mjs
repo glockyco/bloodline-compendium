@@ -1,6 +1,7 @@
 // The quest key is resolved through the reviewed stage. Generic actors have
 // no quest field, so only accept placements checked in the game for that step.
 const reviewed = new Map([
+  ["TheChamberOfDissolution", ["QuestGoalLocation_C", "QuestGoalLocation9_4"]],
   ["AnHonestMistake", ["GregHammond_C", "NaiveMerchant"]],
   ["PotionBasics", ["PotioncraftingTable_C", "PotioncraftingTable_2"]],
   [
