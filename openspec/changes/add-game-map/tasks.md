@@ -65,3 +65,10 @@
 ## 7. Integration
 
 - [ ] 7.1 Run every check, rebuild real data, review changed pages on real data at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+
+## 8. Acquisition paths
+
+- [ ] 8.1 Report obtainable item versions with no starting path through confirmed ingredients and payments. Test cycles, alternatives and unconfirmed routes against the published catalog.
+- [ ] 8.2 Verify contract rewards and spending for Iuba and Tithes on a matching build. Record controls, amounts and differences between boards alongside the evidence for 6.10.
+- [ ] 8.3 Trace the axe from merchant to payment to contract and back. Check the same source and conditions on the detail page, preview, list and search.
+- [ ] 8.4 Check event currencies, Soulfly, Heart and Candyberry against the game. Compare the affected outputs and both directions of each link before and after.
