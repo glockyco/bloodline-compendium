@@ -61,6 +61,13 @@ After each game update, re-run the checks below on the new build and follow the 
 - [Progression](../../../tools/runtime/checks/progression.lua): levels, points, passive costs, skill unlocks, attributes and the hotbar.
 - [Crafting tiers](../../../tools/runtime/checks/crafting-tiers.lua): what each crafting station offers at each level.
 
+### Guilds
+
+On a fresh headless character, use `eval tools/runtime/checks/placed-pickups.lua '{"open":"/Game/AdvancedLocomotionV3/Elderglen_Improved"}'` and wait for `probe` to show the Elderglen world and a live pawn.
+
+- [Guild boards](../../../tools/runtime/checks/guild-contracts.lua). For each of `lionsmane` and `arosa`, run `open` then `complete` as described in the check. Compare the membership control, accepted reward, objective count and token delta. The lab supplies progress events.
+- [Guild shops](../../../tools/runtime/checks/guild-shops.lua). After the board checks, run once per guild. Match the reward class to the payment class. Compare refusal below the price with the exact-price purchase. This opens the shop preset directly and skips merchant dialogue.
+
 ### Levels, resources and events
 
 - [Placed pickups](../../../tools/runtime/checks/placed-pickups.lua) and [completed tags](../../../tools/runtime/checks/completed-tags.lua): which pickups are in play and what the game records when they are taken.
