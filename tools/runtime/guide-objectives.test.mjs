@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { objectiveMatches } from "./guide-objectives.mjs";
+
+function example(kind, name = "TestTarget", row = "Test") {
+  const landmark = { name, class: kind };
+  const guide = {
+    entity: { key: "test:" + row },
+    destination: { slug: "test" },
+    materials: [],
+  };
+  const stage = { key: guide.entity.key, row };
+  return {
+    guide,
+    stage,
+    pose: { landmark },
+    actors: [
+      { name, class: "Test." + kind, properties: { "Required Quest": row } },
+    ],
+  };
+}
+
+test("a live container must agree with the extracted quest, not merely its class", () => {
+  const data = example("QuestBasedInteractionObject_C");
+  assert.equal(objectiveMatches(data), false);
+  data.pose.requiredQuest = "Test";
+  assert.equal(objectiveMatches(data), true);
+  data.actors[0].properties["Required Quest"] = "Other";
+  assert.equal(objectiveMatches(data), false);
+});
+
+test("harvest loot must supply a required material by key", () => {
+  const data = example("HarvestableInteractionObject_C");
+  data.pose.harvest = { preset: "Leaves", items: ["leaf"] };
+  data.guide.materials = [{ item: { key: "stem" } }];
+  assert.equal(objectiveMatches(data), false);
+  data.guide.materials[0].item.key = "leaf";
+  assert.equal(objectiveMatches(data), true);
+  data.guide.materials[0].preparation = "Dried";
+  assert.equal(objectiveMatches(data), false);
+});
+
+test("a generic interaction needs a reviewed actor and an unambiguous placement", () => {
+  const data = example(
+    "PotioncraftingTable_C",
+    "PotioncraftingTable_2",
+    "PotionBasics",
+  );
+  assert.equal(objectiveMatches(data), true);
+  data.actors.push(data.actors[0]);
+  assert.equal(objectiveMatches(data), false);
+  data.actors.pop();
+  data.stage.key = "other";
+  assert.equal(objectiveMatches(data), false);
+  assert.equal(
+    objectiveMatches(example("PotioncraftingTable_C", "other", "PotionBasics")),
+    false,
+  );
+  assert.equal(
+    objectiveMatches(
+      example("PotioncraftingTable_C", "PotioncraftingTable_2", "other"),
+    ),
+    false,
+  );
+});

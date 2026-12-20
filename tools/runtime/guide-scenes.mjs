@@ -1,5 +1,6 @@
 // node tools/runtime/guide-scenes.mjs <run> <guide-slug>=<shot-name> ...
 // Supply the complete selection for this run. Keep the source PNGs and run logs outside Git.
+import { objectiveMatches } from "./guide-objectives.mjs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
@@ -12,14 +13,20 @@ const run = resolve(path),
   root = resolve(run, "../..");
 const read = async (file) => JSON.parse(await readFile(file, "utf8"));
 const { buildId } = await read(join(run, "run.json"));
-const { speakers, buildId: indexBuild } = await read(
-  join(root, "people-quests.json"),
-);
+const {
+  speakers,
+  stages,
+  buildId: indexBuild,
+} = await read(join(root, "people-quests.json"));
 if (
   String(buildId) !== basename(root) ||
   String(indexBuild) !== String(buildId)
 )
   throw Error("Mismatched lab and catalog builds");
+const levels = await read(join(root, "place-levels.json"));
+const siteBuild = await read(join(root, "site/build.json"));
+if (String(siteBuild.buildId) !== String(buildId))
+  throw Error("Stale guide catalog");
 const { people, quests } = await read(join(root, "site/guides.json"));
 const events = (await readFile(join(run, "run.jsonl"), "utf8"))
   .trim()
@@ -54,8 +61,11 @@ for (const choice of choices) {
   )
     throw Error("Expected one HUD-free landmark capture for " + shot);
   const { world, landmark } = pose.result;
-  const placement =
-    world.slice(6).split(".")[0] + ":PersistentLevel." + landmark.name;
+  const level = world.slice(6).split(".")[0];
+  const place = guide.destination ?? guide.place;
+  if (!levels[place.slug]?.includes(level))
+    throw Error("Unexpected level for " + slug);
+  const placement = level + ":PersistentLevel." + landmark.name;
   const actors = speakers.filter(
     (s) =>
       s.person.key === contact.key &&
@@ -63,7 +73,16 @@ for (const choice of choices) {
       s.placement.toLowerCase() === placement.toLowerCase() &&
       s.actorClass.split(".").at(-1) === landmark.class,
   );
-  if (actors.length !== 1) throw Error("Unexpected landmark for " + slug);
+  if (actors.length !== 1) {
+    if (!guide.destination || actors.length)
+      throw Error("Unexpected speaker for " + slug);
+    const stage = stages.find((s) => s.key === guide.entity.key);
+    const map = await read(join(root, "records/levels", level + ".json"));
+    if (
+      !objectiveMatches({ guide, stage, pose: pose.result, actors: map.actors })
+    )
+      throw Error("Unexpected objective for " + slug);
+  }
   const bytes = await readFile(file);
   if (createHash("sha256").update(bytes).digest("hex") !== events[i].sha256)
     throw Error("Changed capture " + shot);
@@ -82,6 +101,7 @@ for (const choice of choices) {
       shot,
       sha256: events[i].sha256,
       pose: pose.args,
+      observation: pose.result,
       buildId,
       placement,
       webp: createHash("sha256").update(image).digest("hex"),
