@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { skillPointBalance } from '../rules/progression.js';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { formatNumber, plural } from '../format.js';
@@ -30,12 +31,19 @@
 	const line = $derived.by(() => {
 		if (!character) return null;
 		const name = character.name;
+		const { remaining } = skillPointBalance(
+			character.state.attributes?.level ?? 1,
+			skills?.unlocked ?? []
+		);
 		if (skill) {
 			if ((skills?.unlocked ?? []).includes(skill.key)) return `${name} has unlocked this skill.`;
 			if ((skills?.learned ?? []).includes(skill.key)) return `${name} knows this skill.`;
-			const tree = skill.trees[0];
+			const tree =
+				skill.trees.find((entry) => levelIn(entry.discipline) >= entry.level) ?? skill.trees[0];
 			if (!tree) return `${name} has not learned this skill.`;
 			const level = levelIn(tree.discipline);
+			if (level >= tree.level && remaining < 1)
+				return `${name} has ${tree.name} at level ${formatNumber(level)}. No skill point is left.`;
 			return level >= tree.level
 				? `${name} can unlock this skill: ${tree.name} is at level ${formatNumber(level)}, and it needs ${formatNumber(tree.level)}.`
 				: `${name} needs ${tree.name} level ${formatNumber(tree.level)} for this skill. It is at level ${formatNumber(level)}.`;
@@ -44,7 +52,7 @@
 			const unlocked = discipline.skills.filter((key) =>
 				(skills?.unlocked ?? []).includes(key)
 			).length;
-			return `${name} has ${discipline.name} at level ${formatNumber(levelIn(discipline.key))}, with ${formatNumber(unlocked)} of its ${plural(discipline.skills.length, 'skill', 'skills')} unlocked.`;
+			return `${name} has ${discipline.name} at level ${formatNumber(levelIn(discipline.key))}, with ${formatNumber(unlocked)} of its ${plural(discipline.skills.length, 'skill', 'skills')} unlocked.${remaining < 1 && unlocked < discipline.skills.length ? ' No skill point is left.' : ''}`;
 		}
 		return null;
 	});
