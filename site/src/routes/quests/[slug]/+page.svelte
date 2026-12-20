@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
@@ -18,7 +19,7 @@
 	kinds={data.kinds}
 	title={q.entity.name}
 	description={q.summary}
-	detail={p.entity.name + ' · ' + p.place.name}
+	detail={data.detail}
 	game
 >
 	<div class="guide">
@@ -53,11 +54,13 @@
 									entity={q.destination}
 								/>.{:else}{q.task}{/if}
 						</p>
+						{#if data.photo}<GuidePhoto slug={data.photo} alt={q.taskHeading} />{/if}
 						{#if q.materials.length}<Materials materials={q.materials} />{/if}
 					</li>
 					<li>
-						<h3>Return to {first}</h3>
-						<p>Meet {first} in <EntityLink entity={p.place} />. {q.finish}</p>
+						{#if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
+							<p>{q.finish}</p>{:else}<h3>Return to {first}</h3>
+							<p>Meet {first} in <EntityLink entity={p.place} />. {q.finish}</p>{/if}
 						{#each data.next as next (next.key)}<p>
 								Next quest · <EntityLink entity={next} />
 							</p>{/each}
@@ -94,16 +97,20 @@
 						</tbody>
 					</table>
 				</Section>
-				<Section title="Quest giver" id="giver">
-					<div class="companion">
-						<Portrait slug={p.portrait} small />
-						<div class="stack">
-							<EntityLink entity={p.entity} pictured={!!p.portrait} /><EntityLink
-								entity={p.place}
-							/>
+				{#snippet contactSection(contact: typeof p, title: string, id: string)}
+					<Section {title} {id}>
+						<div class="companion">
+							<Portrait slug={contact.portrait} small />
+							<div class="stack">
+								<EntityLink entity={contact.entity} pictured={!!contact.portrait} /><EntityLink
+									entity={contact.place}
+								/>
+							</div>
 						</div>
-					</div>
-				</Section>
+					</Section>
+				{/snippet}
+				{@render contactSection(p, data.finish ? 'Start' : 'Quest giver', 'giver')}
+				{#if data.finish}{@render contactSection(data.finish, 'Finish', 'finish')}{/if}
 			</aside>
 		</div>
 	</div>

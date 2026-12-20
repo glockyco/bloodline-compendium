@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { guideLinks } from './guides.js';
+import { guideLinks, placeRole } from './guides.js';
 import type { GuideIndex } from '../site-data.js';
 import fixture from '../../../fixtures/site-data/guides.json';
 
@@ -16,4 +16,12 @@ it('links the reviewed roles by key even when another person has the same name',
 	expect(links['quest:' + quest.key]).toEqual(quest);
 	expect(links['person:' + quest.key]).toBeUndefined();
 	expect(links['quest:' + person.key]).toBeUndefined();
+});
+
+it('distinguishes towns from contacts when a quest changes hands', () => {
+	expect(placeRole(true, true, false)).toBe('Start and finish');
+	expect(placeRole(true, false, false)).toBe('Start');
+	expect(placeRole(false, true, true)).toBe('Finish');
+	expect(placeRole(false, false, true)).toBe('Objective');
+	expect(placeRole(false, false, false)).toBeNull();
 });

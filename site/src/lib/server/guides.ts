@@ -12,27 +12,49 @@ export function guideLinks({ people, quests }: GuideIndex) {
 }
 
 export async function directory() {
-	const [{ people, quests }, portraits, scenes] = await Promise.all([
+	const [{ people, quests }, portraits, scenes, photos] = await Promise.all([
 		readGuides(),
 		readSceneSlugs('people'),
-		readSceneSlugs('places')
+		readSceneSlugs('places'),
+		readSceneSlugs('guides')
 	]);
 	const profiles = people.map(({ entity, place, role }) => ({
 		entity,
 		place,
 		role,
+		photo: photos.includes(entity.slug!) ? entity.slug : null,
 		portrait: portraits.includes(entity.slug!) ? entity.slug : null,
 		scene: scenes.includes(place.slug!) ? place.slug : null
 	}));
+	function contact(ref: EntityReference) {
+		const profile = profiles.find((p) => p.entity.key === ref.key);
+		if (!profile) throw new Error('Missing quest contact ' + ref.key);
+		return profile;
+	}
 	return {
 		people: profiles,
-		quests: quests.map(({ entity, summary, giver, destination }) => ({
-			entity,
-			summary,
-			person: profiles.find((p) => p.entity.key === giver.key)!,
-			scene: scenes.includes(destination.slug!) ? destination.slug : null
-		}))
+		quests: quests.map(({ entity, summary, giver, finisher, destination }) => {
+			const person = contact(giver);
+			const finish = finisher ? contact(finisher) : null;
+			return {
+				entity,
+				summary,
+				person,
+				finish,
+				detail: finish
+					? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
+					: person.entity.name + ' · ' + person.place.name,
+				photo: photos.includes(entity.slug!) ? entity.slug : null,
+				scene: scenes.includes(destination.slug!) ? destination.slug : null
+			};
+		})
 	};
+}
+export function placeRole(start: boolean, finish: boolean, objective: boolean) {
+	if (start && finish) return 'Start and finish';
+	if (start) return 'Start';
+	if (finish) return 'Finish';
+	return objective ? 'Objective' : null;
 }
 export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 	const { people, quests } = await readGuides();
@@ -43,11 +65,11 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 			const material = q.materials.find((m) => m.item.slug === slug);
 			const label =
 				kind === 'place'
-					? residents.some((p) => p.entity.key === q.giver.key)
-						? 'Start and finish'
-						: q.destination.slug === slug
-							? 'Objective'
-							: null
+					? placeRole(
+							residents.some((p) => p.entity.key === q.giver.key),
+							residents.some((p) => p.entity.key === (q.finisher ?? q.giver).key),
+							q.destination.slug === slug
+						)
 					: q.gift?.slug === slug
 						? 'Optional reward · Accept the gift after handing in the quest'
 						: material?.preparation

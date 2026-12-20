@@ -67,7 +67,11 @@ export const previewSources: {
 				lines: [
 					p.role,
 					p.place.name,
-					...d.quests.filter((q) => q.person.entity.key === p.entity.key).map((q) => q.entity.name)
+					...d.quests
+						.filter(
+							(q) => q.person.entity.key === p.entity.key || q.finish?.entity.key === p.entity.key
+						)
+						.map((q) => q.entity.name)
 				]
 			};
 		}
@@ -82,7 +86,7 @@ export const previewSources: {
 				kind: 'questGuide',
 				name: q.entity.name,
 				picture: q.scene,
-				lines: [q.summary, q.person.entity.name + ' · ' + q.person.place.name]
+				lines: [q.summary, q.detail]
 			};
 		}
 	},

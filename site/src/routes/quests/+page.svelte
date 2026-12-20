@@ -25,7 +25,7 @@
 					/>{/if}
 				<h2 data-game>{entry.entity.name}</h2>
 			</div>
-			<p data-game>{entry.person.entity.name} · {entry.person.place.name}</p>
+			<p data-game>{entry.detail}</p>
 		</Card>{/each}
 </CardGrid>
 

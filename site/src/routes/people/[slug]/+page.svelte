@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -11,7 +12,7 @@
 	import '#lib/guides/guide.css';
 	let { data } = $props();
 	const p = $derived(data.person);
-	const unlock = $derived(data.quests.find((q) => q.opensShop));
+	const unlock = $derived(data.quests.find((q) => q.opensShop && q.giver.key === p.entity.key));
 </script>
 
 <EntityPage
@@ -39,17 +40,28 @@
 							<table aria-label="Quest roles">
 								<tbody>
 									<tr>
-										<th scope="row"><EntityLink entity={q.entity} /></th><td>Start and finish</td>
+										<th scope="row"><EntityLink entity={q.entity} /></th><td>
+											{q.finisher
+												? q.giver.key === p.entity.key
+													? 'Start'
+													: 'Finish'
+												: 'Start and finish'}
+										</td>
 									</tr>
 								</tbody>
 							</table>
 							<p>
-								<Start quest={q} />
+								{#if q.finisher && q.finisher.key === p.entity.key}Start with <EntityLink
+										entity={q.giver}
+									/>. {q.task}
+									{q.finish}
+								{:else}<Start quest={q} />
+									{#if q.finisher}Finish with <EntityLink entity={q.finisher} />.{/if}{/if}
 							</p>
 							<p>
 								{#if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
-									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Completing
-									the quest earns {formatNumber(q.gold)} gold and {q.xp} XP.{/if}
+									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
+									· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
 							</p>
 						{/each}
 					</Section>
@@ -77,8 +89,11 @@
 						{#if unlock}<p>
 								Complete <EntityLink entity={unlock.entity} /> and speak to {p.entity.name.split(
 									' '
-								)[0]} again. Gold prices can vary with trading.
+								)[0]} again.
+								{#if unlock.finisher}
+									Finish the welcome conversation, then ask to see the goods.{/if}
 							</p>
+							<p>Gold prices can vary with trading.</p>
 						{:else}<Conditions
 								conditions={data.shop.access}
 							/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
@@ -107,7 +122,10 @@
 			<aside class="sections">
 				<Section title="Location" id="location">
 					<div class="panel location">
-						{#if p.scene}<img
+						{#if p.photo}<GuidePhoto
+								slug={p.photo}
+								alt="{p.entity.name} in {p.place.name}"
+							/>{:else if p.scene}<img
 								src="/renders/places/{p.scene}.webp"
 								width="640"
 								height="360"
@@ -116,6 +134,9 @@
 						<p><EntityLink entity={p.place} /></p>
 					</div>
 				</Section>
+				{#if data.shop.story}<Section title="About {p.entity.name.split(' ')[0]}" id="about">
+						<p>{data.shop.story}</p>
+					</Section>{/if}
 			</aside>
 		</div>
 	</div>

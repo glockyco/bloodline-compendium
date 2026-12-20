@@ -11,7 +11,9 @@ export const { entries, load } = entityRoute({
 		return {
 			person,
 			shop: people.find((p) => p.entity.slug === slug)!,
-			quests: quests.filter((q) => q.giver.key === person.entity.key)
+			quests: quests.filter(
+				(q) => q.giver.key === person.entity.key || q.finisher?.key === person.entity.key
+			)
 		};
 	}
 });

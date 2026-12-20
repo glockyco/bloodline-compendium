@@ -14,7 +14,7 @@
 	<h1>{title}</h1>
 	<p class="intro">{intro}</p>
 </header>
-<CardGrid rows={2} columns={balancedColumns(data.entries.length)} label={title}>
+<CardGrid rows={2} columns={balancedColumns(data.entries.length, 4)} label={title}>
 	{#each data.entries as entry (entry.entity.key)}
 		<Card href={entityPath(entry.entity, data.kinds)!}>
 			<div>
