@@ -76,3 +76,19 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 - **WHEN** a reviewed step names a contact
 - **THEN** the guide uses that person's placed identity at the destination without inferring a profile, shop, start or completion
 - **AND** private coverage separates the step from profiles and unresolved placements
+
+### Requirement: First assignments have a verified contact
+
+The publication graph SHALL distinguish an opening assignment from a complete route. Each first assignment SHALL resolve one reviewed placement, its starting dialogue event, a named stage and its objective count, with a link back to admission.
+
+#### Scenario: A player searches for a lesson
+
+- **WHEN** a player searches for an opening assignment with no complete route
+- **THEN** the result leads to that teacher’s assignment section
+- **AND** the site does not advertise an unverified reward, hand-in or walkthrough
+
+#### Scenario: A conversation invokes a gift repeatedly
+
+- **WHEN** one unpaid line invokes equal grants of the same item multiple times
+- **THEN** the source counts each invocation, including repeated references to one event
+- **AND** separate replies are never summed

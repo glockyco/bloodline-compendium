@@ -42,3 +42,10 @@
 - [x] 5.8 Trace Alina's Lead and Official Business across repeated journal titles before linking them as single jobs or separate stages.
 - [x] 5.9 Verify lockpicking, the Millshade balcony and return, both Elderglen doors, the walk between the double doors and banner corridor, and the Karraq gallery round trip.
 - [ ] 5.10 Check the Monlodir crossing from outside the bars and the ascent from street to gallery in Karraq. Keep these separate from objective credit and avoid promising a safe route.
+
+## 6. Elderglen and the College
+
+- [x] 6.1 Complete both engineering jobs and check starting inventory, craft counts, retained output and dialogue payments.
+- [x] 6.2 Check the admission failure, retry and acceptance. Compare the observed drain with the installed level script.
+- [x] 6.3 Bind opening assignments to the placed teachers, their start events and their exact objectives. Keep the lesson links separate from completed quest routes.
+- [ ] 6.4 Check lesson completions and follow-ups, including the class streak and wand continuations. Compare Cairnbrook’s actual currency and gold offers before and after Bones in the Stone.
