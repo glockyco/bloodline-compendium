@@ -1,29 +1,40 @@
-// Run from the repository root with the directory of a reviewed capture run.
+// Run from the repository root with one or more reviewed capture directories from the same build.
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 const sharp = createRequire(resolve("site/package.json"))("sharp");
-const run = resolve(process.argv[2]);
-const root = resolve(run, "../..");
+const runs = process.argv.slice(2).map((path) => resolve(path));
+if (!runs.length) throw Error("Supply the capture run directories");
+const root = resolve(runs[0], "../..");
+if (runs.some((run) => resolve(run, "../..") !== root))
+  throw Error("All portrait runs must come from the same build");
 const read = async (file) =>
   JSON.parse(await readFile(join(root, file), "utf8"));
 const { speakers } = await read("people-quests.json");
 const { people } = await read("site/guides.json");
-const events = (await readFile(join(run, "run.jsonl"), "utf8"))
-  .trim()
-  .split("\n")
-  .map((line) => JSON.parse(line));
+const captures = new Map();
+for (const run of runs) {
+  const events = (await readFile(join(run, "run.jsonl"), "utf8"))
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  for (const [i, kept] of events.entries()) {
+    if (kept.command !== "keep" || !kept.portrait) continue;
+    const path = resolve(kept.file);
+    if (resolve(path, "..") !== run) throw Error("Portrait is outside its run");
+    const entries = captures.get(path) ?? [];
+    entries.push({ kept, capture: events[i - 1] });
+    captures.set(path, entries);
+  }
+}
 const directory = join(root, "renders/people");
 await mkdir(directory, { recursive: true });
 for (const { entity, place } of people) {
-  const matches = events.flatMap((e, i) =>
-    e.command === "keep" && resolve(e.file) === join(run, entity.slug + ".png")
-      ? [i]
-      : [],
+  const matches = runs.flatMap(
+    (run) => captures.get(join(run, entity.slug + ".png")) ?? [],
   );
-  const kept = events[matches[0]],
-    capture = events[matches[0] - 1];
+  const { kept, capture } = matches[0] ?? {};
   const placement = capture?.result?.placement?.replace(
     /\.[^.:]+:PersistentLevel\./,
     ":PersistentLevel.",
