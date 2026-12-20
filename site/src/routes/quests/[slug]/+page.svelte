@@ -65,7 +65,7 @@
 								/>.{:else}{q.task}{/if}
 						</p>
 						{#if data.photo}<GuidePhoto slug={data.photo} alt={q.taskHeading} />{/if}
-						{#if q.materials.length}<Materials materials={q.materials} />{/if}
+						{#if q.materials.length}<Materials materials={q.materials} product={q.product} />{/if}
 					</li>
 					{#each q.stops ?? [] as stop, i (stop.slug)}
 						{@const photo = data.stopPhotos[i]}

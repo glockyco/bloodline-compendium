@@ -1506,6 +1506,15 @@
     },
     "GuideOffer": {
       "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "item": {
           "$ref": "#/$defs/EntityReference"
         },
@@ -3457,6 +3466,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideMaterial"
             },
             {
               "type": "null"

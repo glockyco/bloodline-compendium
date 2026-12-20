@@ -46,9 +46,11 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     .OrderBy(r => r.Target.Name, StringComparer.Ordinal)
                     .ToArray();
                 var access = rows.FirstOrDefault()?.Conditions ?? [];
-                if (rows.Any(r => !r.Conditions.SequenceEqual(access)))
-                    throw new InvalidDataException($"Review offer conditions for {p.Entity.Name}");
-                var offers = rows.Select(r => new GuideOffer(r.Target, r.Attributes!.Price!))
+                var uniform = rows.All(r => r.Conditions.SequenceEqual(access));
+                var offers = rows.Select(r => new GuideOffer(r.Target, r.Attributes!.Price!)
+                    {
+                        Conditions = uniform || r.Conditions.Count == 0 ? null : r.Conditions,
+                    })
                     .ToArray();
                 if (offers.Length != p.Offers)
                     throw new InvalidDataException($"Review stock for {p.Entity.Name}");
@@ -56,13 +58,15 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     p.Entity,
                     Find(EntityKind.Place, p.Town),
                     p.Role,
-                    access,
+                    uniform ? access : [],
                     offers
                 )
                 {
                     ShortName = p.Entity.Slug == "father-cillian" ? p.Entity.Name : null,
                     Story = p.Entity.Slug switch
                     {
+                        "bomith-gearbeard" =>
+                            "Ask Bomith about his shop, then ask to use his workbench. He supplies enough Blaststone for both lessons, so save what you have left after the first batch.",
                         "alina-crowe" =>
                             "Alina has spent years trying to open a chest the Company carried home from a heist. Baird has his doubts about her expeditions. Find her at a desk beside a gap in the wall overlooking the wheat.",
                         "silas-quill" =>
@@ -115,6 +119,47 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "Engineering101" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Learn to make Blastpowder at Bomith’s workbench.",
+                        "Ask what kind of shop he runs, then ask to use the workbench. Accept his lesson to get five Blaststone.",
+                        "Make one batch",
+                        "Select Blastpowder at the engineering workbench. One craft uses one Blaststone and makes all five units. Keep the other four stones for the next job.",
+                        "Tell him you crafted the powder. Keep talking to get five Stone for his grenade lesson.",
+                        [Ingredient("Blaststone", "Use one")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Product = Material("Craft_Blastpowder", "Blastpowder"),
+                    },
+                    "AnExplosiveStart" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Make five Explosive Grenades for Bomith and keep them after the lesson.",
+                        "Continue the conversation and accept the next lesson. Bomith supplies five Stone.",
+                        "Make two more batches of powder",
+                        "Each grenade costs one Stone and three Blastpowder. Add ten powder to the five from the first lesson, then craft the grenade five times. You should have two Blaststone left.",
+                        "Wait for the counter to reach five, then tell Bomith you made all five grenades.",
+                        [Ingredient("Stone", "One per grenade")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("Engineering101"),
+                        Product = Material("Craft_ExplosiveGrenade", "Explosive Grenade"),
+                    },
                     "AlinasLead" => new QuestGuide(
                         q.Entity,
                         q.Giver,

@@ -1585,7 +1585,10 @@ internal sealed record CharacterGuide(
     public string? Story { get; init; }
 }
 
-internal sealed record GuideOffer(EntityReference Item, Price Price);
+internal sealed record GuideOffer(EntityReference Item, Price Price)
+{
+    public IReadOnlyList<RelationCondition>? Conditions { get; init; }
+}
 
 internal sealed record GuideMaterial(EntityReference Item, long Count)
 {
@@ -1627,6 +1630,7 @@ internal sealed record QuestGuide(
 )
 {
     public IReadOnlyList<GuideStop>? Stops { get; init; }
+    public GuideMaterial? Product { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }

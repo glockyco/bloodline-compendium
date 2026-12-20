@@ -134,6 +134,15 @@ internal sealed partial class GuideProducer
 
         public void Elderglen()
         {
+            var bomith = Include(
+                "Dwarven_Shopkeeper_Working_2",
+                "Elderglen",
+                "bomith-gearbeard",
+                "Engineer and merchant",
+                13
+            );
+            Route("Engineering101", "engineering-101", bomith);
+            Route("AnExplosiveStart", "an-explosive-start", bomith);
             Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
         }
 

@@ -67,7 +67,11 @@
 					</Section>
 				{/if}
 				{#each data.quests as q (q.entity.key)}
-					{#if q.materials.length}<Section
+					{#if q.product}<Section title={q.entity.name} id={'materials-' + q.entity.slug}>
+							<p>{q.task}</p>
+							<Materials materials={q.materials} product={q.product} />
+							<p>{q.finish}</p>
+						</Section>{:else if q.materials.length}<Section
 							title={q.materials.some((m) => m.preparation)
 								? 'Ingredients provided'
 								: 'What to bring'}
@@ -99,10 +103,11 @@
 								</p>{/if}{/if}
 						<table aria-label="Shop prices">
 							<tbody>
-								{#each data.shop.offers as { item, price } (item.key)}
+								{#each data.shop.offers as { item, price, conditions } (price.relationId)}
 									<tr>
 										<th scope="row">
 											<EntityLink entity={item} offer={price.relationId} icon />
+											{#if conditions}<Conditions {conditions} />{/if}
 										</th><td class="price">
 											{formatNumber(payPrice(price))}
 											{#if price.currency}<EntityLink

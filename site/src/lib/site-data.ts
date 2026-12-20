@@ -864,6 +864,7 @@ export interface CharacterGuide {
  * via the `definition` "GuideOffer".
  */
 export interface GuideOffer {
+  conditions?: RelationCondition[] | null;
   item: EntityReference;
   price: Price;
   [k: string]: unknown;
@@ -886,6 +887,7 @@ export interface QuestGuide {
   materials: GuideMaterial[];
   opensShop: boolean;
   previous?: EntityReference | null;
+  product?: GuideMaterial | null;
   start: string;
   stops?: GuideStop[] | null;
   summary: string;

@@ -88,11 +88,13 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 						? 'Received during the quest'
 						: q.gift?.slug === slug
 							? 'Optional reward · Accept the gift after handing in the quest'
-							: material?.preparation
-								? 'Supplied ingredient · ' + material.preparation
-								: material
-									? 'Required material'
-									: null;
+							: q.product?.item.slug === slug
+								? 'Craft ' + q.product.count
+								: material?.preparation
+									? 'Supplied ingredient · ' + material.preparation
+									: material
+										? 'Required material'
+										: null;
 			return label ? [{ entity: q.entity, label }] : [];
 		})
 	];
