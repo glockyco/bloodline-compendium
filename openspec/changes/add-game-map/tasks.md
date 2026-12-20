@@ -70,6 +70,7 @@
 
 - [x] 8.1 Report obtainable item versions with no starting path through confirmed ingredients and payments. Test cycles, alternatives and unconfirmed routes against the published catalog.
 - [x] 8.2 Verify Elderglen achievement-board membership, accepted rewards, completion and guild shop payments for both currencies. Compare the Lionsmane paper contract handler separately. See [runtime evidence](design.md#guild-payment-evidence) for the controls and limits.
-- [ ] 8.2a Trace the ordinary Church branch to a reachable contract before describing it. Verify objective progression and merchant dialogue independently of the direct handler checks.
+- [ ] 8.2a Trace the ordinary Church branch to a reachable contract before describing it. Verify objective progression and the remaining merchants independently of the direct handler checks.
+- [x] 8.2b Verify Marcus Reed before and after joining through Alfons and check the axe price in the resulting shop. See [dialogue evidence](design.md#joining-through-dialogue).
 - [ ] 8.3 Trace the axe from merchant to payment to contract and back. Check the same source and conditions on the detail page, preview, list and search.
 - [ ] 8.4 Check event currencies, Soulfly, Heart and Candyberry against the game. Compare the affected outputs and both directions of each link before and after.
