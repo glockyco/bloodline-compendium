@@ -145,6 +145,32 @@ internal static class WorldSourceData
         return conditions;
     }
 
+    // The member reply opened the shop only after enrollment in the Elderglen dialogue run.
+    // Match the exact condition class and code, never a speaker, shop preset or a similarly named check.
+    private static RelationCondition? GuildMembership(
+        CatalogContext context,
+        InnerObjectRecord instance
+    )
+    {
+        const string package = "/Game/Dialogue/JoinedLionsmane";
+        if (instance.Class != package + ".JoinedLionsmane_C" || instance.Properties.Count != 0)
+            return null;
+        var check = ReadFunction.Find(
+            context,
+            package + ":IsConditionMet",
+            "c81ddf4fcf8d",
+            nameof(WorldSourceData)
+        );
+        return check?.Owner == instance.Class
+            ? new RelationCondition(
+                ConditionKind.GameState,
+                null,
+                null,
+                "Requires Lionsmane membership"
+            )
+            : null;
+    }
+
     public static DialogueRequirements DialogueConditions(
         CatalogContext context,
         AssetRecord dialogue,
@@ -195,7 +221,14 @@ internal static class WorldSourceData
                 predecessors.Add(id, previous = []);
             previous.Add(node);
         }
-        var questGates = new Dictionary<RelationCondition, HashSet<long>>();
+        var requiredChecks = new Dictionary<RelationCondition, HashSet<long>>();
+        void RecordGate(RelationCondition condition, long parent)
+        {
+            if (!requiredChecks.TryGetValue(condition, out var gates))
+                requiredChecks.Add(condition, gates = []);
+            gates.Add(parent);
+        }
+
         while (pending.TryDequeue(out var id))
         {
             if (!predecessors.TryGetValue(id, out var previous))
@@ -222,9 +255,14 @@ internal static class WorldSourceData
                             );
                             continue;
                         }
-                        if (!questGates.TryGetValue(quest, out var gates))
-                            questGates.Add(quest, gates = []);
-                        gates.Add(parent);
+                        RecordGate(quest, parent);
+                    }
+                    else if (
+                        instance is not null
+                        && GuildMembership(context, instance) is { } membership
+                    )
+                    {
+                        RecordGate(membership, parent);
                     }
                     else
                     {
@@ -235,9 +273,9 @@ internal static class WorldSourceData
                 }
             }
         }
-        if (questGates.Count > 0)
+        if (requiredChecks.Count > 0)
         {
-            // Different replies can require the same quest. Only report that quest if removing all lines
+            // Different replies can require the same condition. Only report it if removing all lines
             // that check it cuts every route from the opening to the grant, including paths around loops.
             bool ReachesOpening(IReadOnlySet<long>? blocked)
             {
@@ -262,10 +300,10 @@ internal static class WorldSourceData
 
             if (ReachesOpening(null))
             {
-                foreach (var (quest, gates) in questGates)
+                foreach (var (condition, gates) in requiredChecks)
                 {
                     if (!ReachesOpening(gates))
-                        result.Add(quest);
+                        result.Add(condition);
                 }
             }
             else

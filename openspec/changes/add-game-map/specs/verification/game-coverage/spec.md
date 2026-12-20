@@ -64,3 +64,14 @@ The maintainer report SHALL identify each obtainable item version with no path t
 #### Scenario: Another way in
 - **WHEN** a confirmed source supplies a member of the cycle without inputs
 - **THEN** that source opens the cycle and the report omits every item now reachable
+
+### Requirement: Required dialogue conditions
+The catalog SHALL show Lionsmane membership on a dialogue route only when a verified membership check blocks every path from the opening to that event for nonmembers. It SHALL preserve independent alternatives.
+
+#### Scenario: An optional member reply
+- **WHEN** another path reaches the same trade event without the check
+- **THEN** the offer has no membership requirement from that reply
+
+#### Scenario: A mandatory member reply
+- **WHEN** all paths to a shop require the verified member reply
+- **THEN** the products and their payment relations carry the membership requirement
