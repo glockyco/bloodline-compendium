@@ -193,9 +193,10 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await page.goto('/items/cinderpear/');
 	// A merchant that takes the item as payment is listed apart from the recipes that use it.
 	await expect(page.getByRole('table', { name: 'Used for' })).not.toContainText('Orris');
-	await expect(page.getByRole('table', { name: 'Buys' }).getByRole('row').nth(1)).toContainText(
-		/Lanternedge\s*Orris the Collector\s*3 × Cinderpear/
-	);
+	const shop = page.getByRole('table', { name: 'Orris the Collector' });
+	await expect(shop.getByRole('columnheader').last()).toContainText('Cinderpear');
+	await expect(shop.getByRole('rowheader')).toHaveText('Orris the Collector');
+	await expect(shop.getByRole('row').last()).toContainText(/Lanternedge\s*3/);
 	const unknown = page.locator('.source-group').getByRole('button', { name: 'Unknown' });
 	await expect(page.getByRole('tooltip')).toBeHidden();
 	await unknown.focus();
@@ -1012,8 +1013,11 @@ test('a place with a scene shows it on its page and in the preview of its links'
 
 test('follows the same merchant payment in both directions and on reload', async ({ page }) => {
 	await page.goto('/items/cinderpear/');
-	const merchant = page.getByRole('row').filter({ hasText: 'Orris the Collector' });
-	await merchant.getByRole('link', { name: 'Lanternedge' }).press('Enter');
+	const merchant = page.locator('tr[data-offer]').filter({ hasText: 'Orris the Collector' });
+	await page
+		.getByRole('table', { name: 'Orris the Collector' })
+		.getByRole('link', { name: 'Lanternedge' })
+		.press('Enter');
 	await expect(page).toHaveURL(/\/items\/lanternedge\/\?offer=fixture%3Acinderpear%3Ause%3A1/);
 	await expect(merchant).toBeFocused();
 	await expect(merchant).toBeInViewport();

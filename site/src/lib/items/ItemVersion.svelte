@@ -10,6 +10,7 @@
 	import Section from '#lib/ui/Section.svelte';
 	import ItemTooltip from '#lib/items/ItemTooltip.svelte';
 	import ItemDetails from '#lib/items/ItemDetails.svelte';
+	import PaymentTables from './PaymentTables.svelte';
 	import ConsoleCommand from '#lib/items/ConsoleCommand.svelte';
 	import ItemModel from '#lib/items/ItemModel.svelte';
 	import OnHitEffects from '#lib/items/OnHitEffects.svelte';
@@ -19,7 +20,6 @@
 		recipeKinds,
 		sortSources,
 		useHeadings,
-		pricePhrase,
 		type ItemUseRow
 	} from '#lib/items/acquisition.js';
 	import RecipeLine from '#lib/items/RecipeLine.svelte';
@@ -204,40 +204,7 @@
 					</RelationTable>{/if}
 			</Section>{/if}
 		<HarvestSection harvests={item.harvests ?? []} {idPrefix} />
-		{#if payments.length}<Section id={idPrefix + 'buys'} title="Buys" count={payments.length}>
-				<RelationTable
-					items={payments}
-					revealIndex={offer ? payments.findIndex((use) => use.relationId === offer) : -1}
-					label="Buys"
-					headings={['Item', 'Merchant', 'Price']}
-					numeric={[false, true]}
-				>
-					{#snippet row(use, index)}<tr
-							id={`${idPrefix}buys-${index + 1}`}
-							data-offer={use.relationId}
-							tabindex="-1"
-							data-relation-id={use.relationId}
-							data-relation-direction="outgoing"
-						>
-							<td>
-								<EntityLink entity={use.item} offer={use.relationId} icon /><Conditions
-									conditions={use.conditions}
-								/>
-							</td><td>
-								<div>
-									{use.name}
-									{#if use.merchantPlaces?.length}<p class="source-places">
-											{#each use.merchantPlaces as place, index (index)}{index
-													? ', '
-													: ''}<EntityLink entity={place} />{/each}
-										</p>{/if}
-								</div>
-							</td><td class="numeric">
-								{pricePhrase(formatNumber(use.quantity), item)}
-							</td>
-						</tr>{/snippet}
-				</RelationTable>
-			</Section>{/if}
+		{#if payments.length}<PaymentTables {payments} currency={item.name} {idPrefix} {offer} />{/if}
 		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 		<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />

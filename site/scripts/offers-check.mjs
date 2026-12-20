@@ -42,14 +42,32 @@ async function verify(width) {
 					.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
 				expect(links, context).toContain(address(to, id));
 				if (from === source) {
-					const places = row.locator('.source-places a');
+					const table = row.locator('xpath=ancestor::table[1]');
+					const header = table.locator('tr.group-heading');
+					await expect(header, context).toContainText(attributes.entity.name);
+					await expect(row.locator('.source-places'), context).toContainText(
+						attributes.entity.name
+					);
+					await expect(table.locator('thead th.numeric small'), context).toHaveText(source.name);
+					await expect(row.locator('td.numeric small'), context).toHaveText(source.name);
+					expect(
+						await row
+							.locator('td.numeric')
+							.evaluate((cell) => cell.innerText.split('\n')[0].trim()),
+						context
+					).toEqual(new Intl.NumberFormat('en').format(attributes.price.amount));
+					await expect(row.locator('.relation-conditions li'), context).toHaveText(
+						attributes.conditions.map((c) => c.label)
+					);
 					const expected = attributes.places
 						.filter((place) => place.slug)
 						.map((place) => address(place, id).split('?')[0]);
-					expect(
-						await places.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
-						context
-					).toEqual(expected);
+					for (const places of [row.locator('.source-places a'), header.locator('a')]) {
+						expect(
+							await places.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
+							context
+						).toEqual(expected);
+					}
 				}
 			}
 		}
