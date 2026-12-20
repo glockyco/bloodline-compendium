@@ -40,7 +40,13 @@ it('sends a displayed recipe level without a repeated condition or an unused cat
 	expect(row.level).toBe(4);
 	expect(row.conditions).toEqual([condition]);
 	expect(row).not.toHaveProperty('outputCategory');
-	expect(itemUseRow({ ...use, kind: 'currencyShop' }).conditions).toEqual(use.conditions);
+	const merchantPlaces = [
+		{ kind: 'place' as const, key: 'Place:Valley', slug: 'valley', name: 'Valley', icon: null }
+	];
+	const payment = itemUseRow({ ...use, kind: 'currencyShop', merchantPlaces });
+	expect(payment.conditions).toEqual(use.conditions);
+	expect(payment.merchantPlaces).toEqual(merchantPlaces);
+	expect(row).not.toHaveProperty('merchantPlaces');
 });
 
 it('keeps item quantities separate from the chance per container', () => {

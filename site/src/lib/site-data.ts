@@ -1000,6 +1000,7 @@ export interface ItemUse {
   conditions: RelationCondition[];
   item: EntityReference;
   kind: SourceKind;
+  merchantPlaces?: EntityReference[] | null;
   name: string;
   outputCategory?: string | null;
   outputType?: string | null;

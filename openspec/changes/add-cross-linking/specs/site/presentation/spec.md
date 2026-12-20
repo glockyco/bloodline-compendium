@@ -94,3 +94,7 @@ An item price and its matching Buys entry SHALL link to the same payment in both
 #### Scenario: Two merchants accept the same currency
 - **WHEN** a reader follows the second merchant's price to the currency and follows that entry back
 - **THEN** both landings show the second merchant's offer even when the tables sort differently
+
+#### Scenario: Merchants share a name and a price
+- **WHEN** a reader compares the same product at two Chapter Quartermasters in Buys
+- **THEN** each merchant shows the linked place of that specific offer

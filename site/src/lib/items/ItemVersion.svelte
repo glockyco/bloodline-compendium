@@ -224,7 +224,16 @@
 								<EntityLink entity={use.item} offer={use.relationId} icon /><Conditions
 									conditions={use.conditions}
 								/>
-							</td><td>{use.name}</td><td class="numeric">
+							</td><td>
+								<div>
+									{use.name}
+									{#if use.merchantPlaces?.length}<p class="source-places">
+											{#each use.merchantPlaces as place, index (index)}{index
+													? ', '
+													: ''}<EntityLink entity={place} />{/each}
+										</p>{/if}
+								</div>
+							</td><td class="numeric">
 								{pricePhrase(formatNumber(use.quantity), item)}
 							</td>
 						</tr>{/snippet}

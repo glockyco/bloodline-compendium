@@ -7,12 +7,23 @@ export type ItemUseRow = ItemUse & { level?: number };
 
 /** A recipe's proficiency requirement appears as a level in its profession column, not as a condition. */
 export function itemUseRow(use: ItemUse): ItemUseRow {
-	const { conditions, item, kind, name, outputType, profession, quantity, relationId } = use;
+	const {
+		conditions,
+		item,
+		kind,
+		name,
+		outputType,
+		profession,
+		quantity,
+		relationId,
+		merchantPlaces
+	} = use;
 	const level =
 		kind === 'currencyShop'
 			? null
 			: conditions.find((condition) => condition.kind === 'proficiencyLevel')?.value;
 	return {
+		...(merchantPlaces?.length ? { merchantPlaces } : {}),
 		item,
 		kind,
 		name,

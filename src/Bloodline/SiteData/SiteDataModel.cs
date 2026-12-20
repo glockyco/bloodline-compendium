@@ -405,6 +405,10 @@ internal sealed record ItemUse(SourceKind Kind, string Name, EntityReference Ite
     [JsonRequired]
     public IReadOnlyList<RelationCondition> Conditions { get; init; } = [];
 
+    /// <summary>The same resolved locations as the offer, so a shared merchant name remains identifiable.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<EntityReference>? MerchantPlaces { get; init; }
+
     /// <summary>The profession that consumes the item, such as Weaponsmithing, for filtering long use lists.</summary>
     public EntityReference? Profession { get; init; }
 

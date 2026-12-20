@@ -259,6 +259,7 @@ internal static class CatalogGraph
                     {
                         RelationId = id,
                         Conditions = source.Conditions,
+                        MerchantPlaces = kind == "Payment" ? source.Places : null,
                         Profession = source.Recipe?.Profession
                             ?? source
                                 .Conditions.FirstOrDefault(condition =>

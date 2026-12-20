@@ -1837,6 +1837,15 @@
         "kind": {
           "$ref": "#/$defs/SourceKind"
         },
+        "merchantPlaces": {
+          "items": {
+            "$ref": "#/$defs/EntityReference"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "name": {
           "type": "string"
         },

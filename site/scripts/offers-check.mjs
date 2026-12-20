@@ -26,7 +26,7 @@ const browser = await chromium.launch();
 async function verify(width) {
 	const page = await browser.newPage({ baseURL, viewport: { width, height: 820 } });
 	try {
-		for (const { id, source, target } of payments) {
+		for (const { id, source, target, attributes } of payments) {
 			for (const [from, to] of [
 				[source, target],
 				[target, source]
@@ -41,6 +41,16 @@ async function verify(width) {
 					.getByRole('link')
 					.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
 				expect(links, context).toContain(address(to, id));
+				if (from === source) {
+					const places = row.locator('.source-places a');
+					const expected = attributes.places
+						.filter((place) => place.slug)
+						.map((place) => address(place, id).split('?')[0]);
+					expect(
+						await places.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
+						context
+					).toEqual(expected);
+				}
 			}
 		}
 		console.log(width + 'px: ' + payments.length + ' payments checked in both directions.');
