@@ -1,4 +1,4 @@
-import { entryText, sortSources, summarize, summaryContext } from './acquisition.js';
+import { entryText, routeText, sortSources, summarize, summaryContext } from './acquisition.js';
 import { formatNumber } from '../format.js';
 import { sourceHeadings } from '../labels.js';
 import type { ItemPage, ItemStatus, Source, SourceKind } from '../site-data.js';
@@ -133,9 +133,10 @@ function firstWay(sources: Source[], shared: ReadonlySet<string>): string | null
 			: summary.places.join(' and ');
 		const price = group[0].price ? summaryContext([group[0]]) : null;
 		const route = [summary.verb, where].filter(Boolean).join(' ');
-		return `${route}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}.`.replace(
-			' ,',
-			','
+		return routeText(
+			kind,
+			`${route}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}`.replace(' ,', ','),
+			summary
 		);
 	}
 	return null;

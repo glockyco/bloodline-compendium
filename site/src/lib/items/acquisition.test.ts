@@ -317,3 +317,15 @@ it('names the station for a recipe rather than counting duplicate stations or re
 		'Cooked.'
 	);
 });
+
+it('keeps the contract requirement in the reward preview', () => {
+	const board: Source = {
+		...namedSource('contract', 'Guild Board', 'Glass Reach'),
+		conditions: [
+			{ kind: 'gameState', label: 'Requires guild membership', entity: null, value: null }
+		]
+	};
+	expect(firstRoute([board], ['contract'])).toBe(
+		'Earned from contracts at Guild Board in Glass Reach. Requires guild membership.'
+	);
+});

@@ -86,3 +86,10 @@ The catalog SHALL connect the two verified Elderglen achievement boards to their
 #### Scenario: Similar boards
 - **WHEN** a board uses a different completion path, has no weighted jobs or lies outside the verified area
 - **THEN** the Elderglen finding supplies no reward for that board
+
+### Requirement: Exchange summaries
+Short item previews and page descriptions SHALL preserve shared contract and currency shop restrictions when summarizing those sources.
+
+#### Scenario: An independent seller
+- **WHEN** only one of two sellers checks guild membership
+- **THEN** their collective summary does not require membership

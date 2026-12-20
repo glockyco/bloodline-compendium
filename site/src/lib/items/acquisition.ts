@@ -480,7 +480,13 @@ export function summaryText(summary: SourceSummary): string {
 	return [line, summary.context].filter(Boolean).join(', ');
 }
 
-/** The first way to get an item as one sentence with its full stop, for previews, or null when no way is known. */
+/** Keep access requirements with an exchange, but never extend one seller's restriction to the others. */
+export function routeText(kind: SourceKind, text: string, summary: SourceSummary): string {
+	const requirements = kind === 'currencyShop' || kind === 'contract' ? summary.conditions : [];
+	return [text, ...requirements].map((part) => (part.endsWith('.') ? part : part + '.')).join(' ');
+}
+
+/** The first way to get an item for previews, or null when no way is known. */
 export function firstRoute(
 	sources: Source[],
 	order: SourceKind[],
@@ -490,7 +496,10 @@ export function firstRoute(
 		const group = sortSources(
 			sources.filter((source) => !source.unconfirmed && source.kind === kind)
 		);
-		if (group.length) return summaryText(summarize(kind, group, shared)) + '.';
+		if (group.length) {
+			const summary = summarize(kind, group, shared);
+			return routeText(kind, summaryText(summary), summary);
+		}
 	}
 	return null;
 }
