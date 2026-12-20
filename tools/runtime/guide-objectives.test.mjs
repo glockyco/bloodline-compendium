@@ -63,3 +63,32 @@ test("a generic interaction needs a reviewed actor and an unambiguous placement"
     false,
   );
 });
+
+test("two College objects with the same required quest cannot trade photos", () => {
+  for (const [name, wax] of [
+    ["QuestBasedInteractionObject11_2", false],
+    ["QuestBasedInteractionObject12_5", true],
+  ]) {
+    const sample = example(
+      "QuestBasedInteractionObject_C",
+      name,
+      "OfficialBusiness",
+    );
+    sample.pose.requiredQuest = sample.stage.row;
+    assert.equal(objectiveMatches(sample), !wax);
+    assert.equal(
+      objectiveMatches({
+        ...sample,
+        stop: { stageKey: sample.stage.key, slug: "wax" },
+      }),
+      wax,
+    );
+    assert.equal(
+      objectiveMatches({
+        ...sample,
+        stop: { stageKey: "unrelated", slug: "wax" },
+      }),
+      false,
+    );
+  }
+});

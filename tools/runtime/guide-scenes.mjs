@@ -8,7 +8,7 @@ import { join, resolve, basename } from "node:path";
 const sharp = createRequire(resolve("site/package.json"))("sharp");
 const [path, ...choices] = process.argv.slice(2);
 if (!path || !choices.length)
-  throw Error("Supply a lab run and slug=shot or slug:approach=shot pairs");
+  throw Error("Supply a lab run and slug=shot or slug:step=shot pairs");
 const run = resolve(path),
   root = resolve(run, "../..");
 const read = async (file) => JSON.parse(await readFile(file, "utf8"));
@@ -35,7 +35,7 @@ const events = (await readFile(join(run, "run.jsonl"), "utf8"))
 const directory = join(root, "renders/guides");
 const selected = new Map();
 for (const choice of choices) {
-  if (!/^[a-z0-9-]+(:approach)?=[a-z0-9-]+$/.test(choice))
+  if (!/^[a-z0-9-]+(:[a-z0-9-]+)?=[a-z0-9-]+$/.test(choice))
     throw Error("Invalid selection " + choice);
   const [key, shot] = choice.split("=");
   const [slug, step] = key.split(":");
@@ -44,12 +44,13 @@ for (const choice of choices) {
   if (matches.length !== 1 || selected.has(asset))
     throw Error("Unknown or ambiguous guide " + slug);
   const guide = matches[0];
+  const stop = guide.stops?.find((entry) => entry.slug === step);
   if (
     step &&
-    (!guide.approach ||
+    (!(step === "approach" ? guide.approach : stop) ||
       [...people, ...quests].some((p) => p.entity.slug === asset))
   )
-    throw Error("Unexpected approach for " + slug);
+    throw Error("Unexpected step for " + slug);
   const contact = guide.finisher ?? guide.giver ?? guide.entity;
   const file = join(run, shot + ".png");
   const indices = events.flatMap((e, i) =>
@@ -70,24 +71,38 @@ for (const choice of choices) {
     throw Error("Expected one HUD-free landmark capture for " + shot);
   const { world, landmark } = pose.result;
   const level = world.slice(6).split(".")[0];
-  const place = guide.destination ?? guide.place;
+  const place = stop?.destination ?? guide.destination ?? guide.place;
+  const stage = stages.find(
+    (s) => s.key === (stop?.stageKey ?? guide.entity.key),
+  );
+  if (stop && (!stage || stage.title !== guide.entity.name))
+    throw Error("Invalid stage for " + asset);
   if (!levels[place.slug]?.includes(level))
     throw Error("Unexpected level for " + slug);
   const placement = level + ":PersistentLevel." + landmark.name;
   const actors = speakers.filter(
     (s) =>
-      s.person.key === contact.key &&
-      s.place?.name === (guide.destination ?? guide.place).name &&
+      (stop
+        ? stage.row === "OfficialBusiness2" &&
+          s.dialogue.endsWith("/YasirAlKarim.YasirAlKarim")
+        : s.person.key === contact.key) &&
+      s.place?.name === place.name &&
       s.placement.toLowerCase() === placement.toLowerCase() &&
       s.actorClass.split(".").at(-1) === landmark.class,
   );
   if (actors.length !== 1) {
     if (!guide.destination || actors.length)
       throw Error("Unexpected speaker for " + slug);
-    const stage = stages.find((s) => s.key === guide.entity.key);
+
     const map = await read(join(root, "records/levels", level + ".json"));
     if (
-      !objectiveMatches({ guide, stage, pose: pose.result, actors: map.actors })
+      !objectiveMatches({
+        guide,
+        stage,
+        stop,
+        pose: pose.result,
+        actors: map.actors,
+      })
     )
       throw Error("Unexpected objective for " + slug);
   }
@@ -112,6 +127,7 @@ for (const choice of choices) {
       observation: pose.result,
       buildId,
       placement,
+      stage: stage?.row,
       webp: createHash("sha256").update(image).digest("hex"),
     },
   });

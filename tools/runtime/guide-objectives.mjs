@@ -16,10 +16,24 @@ const reviewed = new Map([
   ],
 ]);
 
-export function objectiveMatches({ guide, stage, pose, actors }) {
-  if (!stage || stage.key !== guide.entity.key || !guide.destination)
+export function objectiveMatches({ guide, stage, stop, pose, actors }) {
+  if (
+    !stage ||
+    stage.key !== (stop?.stageKey ?? guide.entity.key) ||
+    !guide.destination
+  )
     return false;
   const { landmark, requiredQuest, harvest } = pose;
+  // Both College objects have the same class and required quest. The live
+  // counters identify which placement advances each objective.
+  if (
+    stage.row === "OfficialBusiness" &&
+    landmark.name !==
+      (stop?.slug === "wax"
+        ? "QuestBasedInteractionObject12_5"
+        : "QuestBasedInteractionObject11_2")
+  )
+    return false;
   const placed = actors.filter(
     (a) =>
       a.name === landmark.name && a.class.split(".").at(-1) === landmark.class,
