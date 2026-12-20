@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Entity tooltips
-Contextual links to a reference entry SHALL show a preview in the appropriate tooltip style on hover, keyboard focus and first touch. Previews SHALL load on demand without loading the destination. A second touch SHALL follow the link, and links SHALL still work without JavaScript. Desktop previews SHALL open beside the linked content, or above or below it when there is not enough room on either side. Phone previews SHALL dock at the edge away from the link. Scrollable and overflow-hidden containers SHALL NOT clip previews or hints.
+Contextual links SHALL show the entry's preview on hover, keyboard focus and first touch. Previews SHALL load on demand without loading the destination. A second touch SHALL follow the link. Links SHALL work without JavaScript. Desktop previews SHALL open beside the link or, if neither side fits, above or below. Phone previews SHALL dock at the edge away from the link. Scrolling and overflow-hidden containers SHALL NOT clip previews or hints.
 
 #### Scenario: Item linked from a recipe
 - **WHEN** a reader focuses a recipe ingredient
@@ -54,7 +54,7 @@ A list with a Table and Gallery switch SHALL open in the view last chosen on tha
 - **THEN** the gallery shows and the table never appears, while the Creatures list still opens in its table
 
 ### Requirement: Place list views
-The Places index SHALL put its summary below the title and its Table and Gallery switch in the title row, and both views SHALL share name, What Is There and sort state. The table SHALL show a column for People, Creatures, Resources and Containers, each counting the things of that section as the place page does, with an empty cell for none. What Is There SHALL filter by every section of a place page, skills to learn and events. A gallery card SHALL show the place's scene, its name and the counts the table shows, each kept on one line.
+Places SHALL show the Table and Gallery switch in the title row and a summary below. Both views SHALL share name, What Is There and sort state. What Is There SHALL filter by every place section, including skills to learn and events. Table columns SHALL count People, Creatures, Resources and Containers as the place page does, leaving zeros blank. Gallery cards SHALL show the scene, name and the same counts, each on one line.
 
 #### Scenario: Finding a place with a fishing spot
 - **WHEN** a reader ticks Fishing under What Is There and switches to Gallery
