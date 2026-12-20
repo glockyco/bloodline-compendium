@@ -34,7 +34,7 @@
 		"@fontsource-variable/figtree": "5.3.1",
 		"@fontsource/arbutus-slab": "5.3.1",
 		"@fontsource/young-serif": "5.3.1",
-		"@lucide/svelte": "1.93.0",
+		"@lucide/svelte": "1.94.0",
 		"@playwright/test": "1.66.0",
 		"@sveltejs/adapter-static": "4.0.1",
 		"@sveltejs/kit": "3.5.3",
@@ -58,7 +58,7 @@
 		"typescript-eslint": "8.76.0",
 		"vite": "8.4.4",
 		"vitest": "5.1.2",
-		"wrangler": "4.174.0"
+		"wrangler": "4.175.0"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
