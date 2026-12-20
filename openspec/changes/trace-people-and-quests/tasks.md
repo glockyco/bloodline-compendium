@@ -17,7 +17,8 @@
 
 - [x] 3.1 Verify the Liquid Assets dialogue after joining, both tavern objectives using the player interaction handler, and both hand-ins.
 - [x] 3.5 Verify all five pickpockets without supplied credit.
-- [ ] 3.6 Repeat through player input, walk the travel legs and check a spotted attempt after partial progress.
+- [x] 3.6 Repeat all five through Sneak and Interact on visible civilians. Check an immediate repeat.
+- [ ] 3.7 Walk the travel legs and check a spotted attempt after partial progress.
 - [ ] 3.2 Measure XP without crossing a level boundary. Check whether the player can return for the extra gold or the optional drone.
 - [ ] 3.3 Test named skill teachers, aliases and duplicate speakers before adding more profiles. Confirm whether shared actor keys ever lead to different conversations in different places.
 - [x] 3.4 Review the first built profiles and walkthroughs with the user.
@@ -33,5 +34,6 @@
 
 - [x] 5.1 Check the deferred invitation, later acceptance and shop access. Photograph the building and the three people in their surroundings.
 - [ ] 5.2 Check the other Company leads from a fresh invitation. Distinguish optional work from the next required conversation and show what each path unlocks.
-- [ ] 5.3 Capture the cellar entrance and chest from the player approach. Verify the landmarks against the interaction prompt and the journal. Keep the wide and close views only if each answers a different question.
+- [x] 5.3 Verify the case and chest with the interaction prompt and quest manager. Check visibility and collision before activation.
+- [ ] 5.5 Walk the tavern entrance and cellar stairs. Check which turn needs directions from the door.
 - [ ] 5.4 Check renamed people and search by player terms, starting with thieves guild, pickpocket and fence. Verify the first result and the path back to a quest on phones.

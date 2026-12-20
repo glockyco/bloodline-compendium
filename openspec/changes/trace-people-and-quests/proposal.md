@@ -36,3 +36,18 @@ Use the December 20 fingers and landmarks runs on 24464547. The first run used a
 The selected comparison was 146 A. Keep the names and places together beneath Rewards. Profile roles are per person, so a single town can still host both ends. The selected photos show the entrance landmark in the walkthrough and the people at their workplaces on profile pages. Keep the Company rules attributed to Baird.
 
 Pass the fingers directory alongside the first two runs to the portrait tool. For the four local photographs run `node tools/runtime/guide-scenes.mjs <landmarks-run> vouched-for=gate baird-fast-fingers=baird-close eamon-flannery=eamon-fence nessa-flannery=tavern` from the repository root in the development shell. Review each camera pose before publishing again. The local sidecars preserve camera arguments, placement and hashes. The site receives only WebP files.
+
+## Quest landmarks and profile photographs
+
+The waypoints run on December 20 used build 24464547. It loaded levels directly, positioned the pawn and used the quest manager for setup. The interaction checks used the bound input handlers. The satchel used the merchant conversation. These checks cover what to look for at the target. They do not establish walking directions from the level entrance.
+
+- Five Fingers reached five on visible civilians using Sneak and Interact. The immediate second attempt on the first civilian gave no additional credit. The earlier handler-only check cannot establish reachability because some workers can be hidden or unloaded. The verified locations are examples.
+- Liquid Assets hid the case and disabled collision before activation. Activating the quest revealed the case on the same barrel. The Dwarven Cache left the chest visible but disabled collision before activation. Interact at each prompt advanced its objective from zero to one. The two containers need different advice.
+- The photographed mushroom gave one Goblin Mold Mushroom through Interact. Count the inventory before delivery. The earlier potion run verified the pictured station. The named merchant beside the well credited the satchel. Marek walks, so his photo is a sighting.
+- The reader prefers enough context for orientation when it helps. Retain the banner and pillars, well, rack or walkway when legible. Favor a closer frame when foliage hides the subject. Dornscheidt's Bot has two linked materials and no single verified gathering site. Keep the item sources until a photo answers a specific question.
+
+After regenerating the catalog for this build, run the previous four selections and then the following from the root with the waypoints run directory. Keep PNGs, derived files and sidecars in artifacts.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T20-29-04-405Z-waypoints marek-osterhout=marek5 thomas-dornscheidt=thomas6 pembroke-wells=pembroke6 marcus-reed=marcus11 an-honest-mistake=merchant5 five-fingers=worker126b mold-on-the-walls=mold25c potion-basics=table8 liquid-assets=liquidwide the-dwarven-cache=cache7
+```

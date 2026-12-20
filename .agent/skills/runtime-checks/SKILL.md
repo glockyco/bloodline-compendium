@@ -111,3 +111,9 @@ Captures need `launch render`.
 
 - If launch times out waiting for the bridge, check `ue4ss/UE4SS.log` in the lab copy for startup errors.
 - `No live <class>` means no instance matched. Use `probe` to check the loaded world, pawn and requested classes before trying the command again.
+
+## Lessons from quest photographs
+
+- A detached camera does not bring distant actors into the player's interaction range. Look for an actual visible subject and a prompt, then compare the objective or inventory before and after Interact. A direct handler may run even on a hidden actor.
+- For a wandering actor use `actorRelative: true` with X forward, Y right and Z up. Inspect the saved frame for floating world markers even with the HUD hidden. Favor context when it identifies a place, and move closer when foreground objects conceal the target.
+- For dark interiors try a modest `fill` with `offset` from the subject and `intensity`. Compare with the unlit view. The camera clears the last lab light between shots. Keep UI evidence separate. Check both the built thumbnail and full-size image against the selected sidecar.

@@ -51,3 +51,7 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 - **WHEN** a profile or quest uses a landmark photograph
 - **THEN** the source is a same-build HUD-free capture at the reviewed placement and the reader can open the full image
 - **AND** a missing photograph leaves the text directions usable
+
+#### Scenario: An objective photograph shows a quest interaction
+- **WHEN** a quest uses a container, harvestable or other objective instead of a speaker for its photograph
+- **THEN** the reviewed level and actor must match the destination and the selected subject must match the live and recorded quest, a required material from its loot, or a separately reviewed interaction placement
