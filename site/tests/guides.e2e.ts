@@ -66,3 +66,17 @@ test('return from an empty search to a useful guide without leaving search', asy
 	await input.press('Escape');
 	await expect(input).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('gold offers without payment IDs keep the condition on the right row', async ({ page }) => {
+	await page.goto('/people/');
+	await page.getByRole('link', { name: /Iris Reed/ }).press('Enter');
+	const shop = page.getByRole('table', { name: 'Shop prices' });
+	await expect(shop.getByRole('row')).toHaveCount(2);
+	const fruit = shop.getByRole('row').filter({ hasText: 'Cinderpear' });
+	await expect(fruit).toContainText('5 gold');
+	await expect(fruit).not.toContainText('A Lost Bell');
+	const prism = shop.getByRole('row').filter({ hasText: 'Hollow Prism' });
+	await expect(prism).toContainText('12 gold');
+	await prism.getByRole('link', { name: 'A Lost Bell' }).press('Enter');
+	await expect(page).toHaveURL('/quests/a-lost-bell/');
+});

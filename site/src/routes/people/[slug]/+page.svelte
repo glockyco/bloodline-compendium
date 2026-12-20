@@ -103,12 +103,12 @@
 								</p>{/if}{/if}
 						<table aria-label="Shop prices">
 							<tbody>
-								{#each data.shop.offers as { item, price, conditions } (price.relationId)}
+								{#each data.shop.offers as { item, price, conditions } (price.relationId ?? item.key)}
 									<tr>
 										<th scope="row">
 											<EntityLink entity={item} offer={price.relationId} icon />
 											{#if conditions}<Conditions {conditions} />{/if}
-										</th><td class="price">
+										</th><td class:price={!price.currency}>
 											{formatNumber(payPrice(price))}
 											{#if price.currency}<EntityLink
 													entity={price.currency}

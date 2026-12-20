@@ -36,7 +36,55 @@
 			},
 			"role": "Scribe",
 			"access": [],
-			"offers": [],
+			"offers": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"price": {
+						"amount": 5,
+						"rule": "fixed",
+						"currency": null,
+						"city": null,
+						"relationId": null
+					},
+					"conditions": null
+				},
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/HollowPrism",
+						"name": "Hollow Prism",
+						"slug": "hollow-prism",
+						"icon": null
+					},
+					"price": {
+						"amount": 12,
+						"rule": "fixed",
+						"currency": null,
+						"city": null,
+						"relationId": null
+					},
+					"conditions": [
+						{
+							"kind": "quest",
+							"entity": {
+								"kind": "questGuide",
+								"key": "/Invented/questGuide",
+								"name": "A Lost Bell",
+								"slug": "a-lost-bell",
+								"icon": null
+							},
+							"label": "Complete A Lost Bell",
+							"value": null
+						}
+					]
+				}
+			],
 			"story": "Iris works in the town archive."
 		}
 	],
