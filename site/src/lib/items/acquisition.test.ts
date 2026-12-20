@@ -43,9 +43,16 @@ it('sends a displayed recipe level without a repeated condition or an unused cat
 	const merchantPlaces = [
 		{ kind: 'place' as const, key: 'Place:Valley', slug: 'valley', name: 'Valley', icon: null }
 	];
-	const payment = itemUseRow({ ...use, kind: 'currencyShop', merchantPlaces });
+	const payment = itemUseRow({
+		...use,
+		kind: 'currencyShop',
+		merchantKey: 'merchant:1',
+		merchantPlaces
+	});
+	expect(payment.merchantKey).toBe('merchant:1');
 	expect(payment.conditions).toEqual(use.conditions);
 	expect(payment.merchantPlaces).toEqual(merchantPlaces);
+	expect(row).not.toHaveProperty('merchantKey');
 	expect(row).not.toHaveProperty('merchantPlaces');
 });
 

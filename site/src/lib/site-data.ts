@@ -1001,6 +1001,7 @@ export interface ItemUse {
   conditions: RelationCondition[];
   item: EntityReference;
   kind: SourceKind;
+  merchantKey?: string | null;
   merchantPlaces?: EntityReference[] | null;
   name: string;
   outputCategory?: string | null;

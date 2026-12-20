@@ -16,6 +16,7 @@ export function itemUseRow(use: ItemUse): ItemUseRow {
 		profession,
 		quantity,
 		relationId,
+		merchantKey,
 		merchantPlaces
 	} = use;
 	const level =
@@ -23,6 +24,7 @@ export function itemUseRow(use: ItemUse): ItemUseRow {
 			? null
 			: conditions.find((condition) => condition.kind === 'proficiencyLevel')?.value;
 	return {
+		...(merchantKey ? { merchantKey } : {}),
 		...(merchantPlaces?.length ? { merchantPlaces } : {}),
 		item,
 		kind,

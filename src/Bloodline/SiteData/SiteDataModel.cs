@@ -406,6 +406,10 @@ internal sealed record ItemUse(SourceKind Kind, string Name, EntityReference Ite
     [JsonRequired]
     public IReadOnlyList<RelationCondition> Conditions { get; init; } = [];
 
+    /// <summary>The seller of a payment offer. Display names can belong to several merchants.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MerchantKey { get; init; }
+
     /// <summary>The same resolved locations as the offer, so a shared merchant name remains identifiable.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<EntityReference>? MerchantPlaces { get; init; }
