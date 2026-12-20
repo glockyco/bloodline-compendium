@@ -14,3 +14,18 @@ The catalog SHALL retain placement identity, effective dialogue and named place 
 #### Scenario: Duplicate titles
 - **WHEN** two stages have the same title
 - **THEN** their objectives and configured rewards remain attached to their own row keys
+
+### Requirement: Reviewed guide destinations
+The site SHALL publish reviewed people and quests as discoverable destinations with previews. Existing references SHALL resolve by role and key. Unreviewed sources SHALL remain readable without a destination. Shop prices SHALL follow the same rules as on item pages.
+
+#### Scenario: An approved merchant and a namesake
+- **WHEN** only one merchant with a given display name has a profile
+- **THEN** only references to that merchant's key link to the profile
+
+#### Scenario: A quest pays in stages
+- **WHEN** completion, later dialogue and an optional choice have different outcomes
+- **THEN** the walkthrough distinguishes the outcomes and labels configured experience separately
+
+#### Scenario: A payment uses an item as currency
+- **WHEN** a reader follows an offer from a character to a product or currency
+- **THEN** the page focuses that specific payment and its seller links back to the profile
