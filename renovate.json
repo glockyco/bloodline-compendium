@@ -15,7 +15,8 @@
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["determinatesystems/determinate-nix-action"],
       "allowedVersions": "!/^v?3\\.25\\.0$/",
-      "automerge": false
+      "automerge": false,
+      "groupName": null
     },
     {
       "matchManagers": ["bun", "npm"],
