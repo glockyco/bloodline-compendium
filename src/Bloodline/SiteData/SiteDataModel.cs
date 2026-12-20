@@ -1583,7 +1583,11 @@ internal sealed record CharacterGuide(
 
 internal sealed record GuideOffer(EntityReference Item, Price Price);
 
-internal sealed record GuideMaterial(EntityReference Item, long Count);
+internal sealed record GuideMaterial(EntityReference Item, long Count)
+{
+    /// <summary>Preparation for an ingredient supplied by the giver, rather than a delivery.</summary>
+    public string? Preparation { get; init; }
+}
 
 internal sealed record QuestGuide(
     EntityReference Entity,
@@ -1601,4 +1605,7 @@ internal sealed record QuestGuide(
     EntityReference? Gift,
     string? GiftReply,
     bool OpensShop
-);
+)
+{
+    public EntityReference? Previous { get; init; }
+}

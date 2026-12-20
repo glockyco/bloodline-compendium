@@ -27,8 +27,7 @@ internal sealed class GuideProducer
             string slug,
             string role,
             int offers,
-            string? row = null,
-            string? questSlug = null
+            params (string Row, string Slug)[] routes
         )
         {
             var speaker = index.Speakers.Single(s =>
@@ -37,35 +36,60 @@ internal sealed class GuideProducer
             );
             var person = speaker.Person with { Kind = EntityKind.Character, Slug = slug };
             result.people.Add((person, town, role, offers));
-            if (row is null)
-                return;
-            var stage = index.Stages.Single(s => s.Row == row);
-            foreach (var action in new[] { "start", "finish" })
-                if (
-                    !index.Events.Any(e =>
-                        e.Dialogue == speaker.Dialogue
-                        && e.QuestKey == stage.Key
-                        && e.Role == action
+            foreach (var (row, questSlug) in routes)
+            {
+                var stage = index.Stages.Single(s => s.Row == row);
+                foreach (var action in new[] { "start", "finish" })
+                    if (
+                        !index.Events.Any(e =>
+                            e.Dialogue == speaker.Dialogue
+                            && e.QuestKey == stage.Key
+                            && e.Role == action
+                        )
                     )
-                )
-                    throw new InvalidDataException($"Missing {action} for {row} at {actor}");
-            result.quests.Add(
-                (
-                    new(EntityKind.QuestGuide, stage.Key, stage.Title!, questSlug, null),
-                    person,
-                    stage
-                )
-            );
+                        throw new InvalidDataException($"Missing {action} for {row} at {actor}");
+                result.quests.Add(
+                    (
+                        new(EntityKind.QuestGuide, stage.Key, stage.Title!, questSlug, null),
+                        person,
+                        stage
+                    )
+                );
+            }
         }
+        Include(
+            "EamonFlannery",
+            "Brittlebean Hold",
+            "eamon-flannery",
+            "Quest giver and merchant",
+            5,
+            ("AnHonestMistake", "an-honest-mistake")
+        );
         Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
+        Include(
+            "HarbingerStrongholdGroundskeeper_2",
+            "Harbinger Stronghold",
+            "marek-osterhout",
+            "Groundskeeper",
+            0,
+            ("MoldOntheWalls", "mold-on-the-walls")
+        );
         Include(
             "NessaFlannery",
             "Brittlebean Hold",
             "nessa-flannery",
             "Quest giver and merchant",
             17,
-            "TheDwarvenCache",
-            "the-dwarven-cache"
+            ("LiquidAssets", "liquid-assets"),
+            ("TheDwarvenCache", "the-dwarven-cache")
+        );
+        Include(
+            "PembrokeWells_2",
+            "Harbinger Stronghold",
+            "pembroke-wells",
+            "Quartermaster",
+            0,
+            ("PotionBasics", "potion-basics")
         );
         Include(
             "ThomasDornscheidt_2",
@@ -73,8 +97,7 @@ internal sealed class GuideProducer
             "thomas-dornscheidt",
             "Artificer",
             0,
-            "DornscheidsBot",
-            "dornscheidts-bot"
+            ("DornscheidsBot", "dornscheidts-bot")
         );
         return result;
     }
@@ -119,14 +142,100 @@ internal sealed class GuideProducer
                         Find(EntityKind.Item, name),
                         stage.Objectives.Single(o => o.Id == id).Required!.Value
                     );
+                GuideMaterial Ingredient(string name, string preparation)
+                {
+                    var item = Find(EntityKind.Item, name);
+                    var amount = graph
+                        .Relations.Single(r =>
+                            r.Kind == "Dialogue"
+                            && r.Source.Kind == EntityKind.Person
+                            && r.Source.Key == q.Giver.Key
+                            && r.Target.Key == item.Key
+                        )
+                        .Attributes?.Amount;
+                    if (amount is null || amount.Min != amount.Max || amount.Min < 1)
+                        throw new InvalidDataException(
+                            $"Review starting ingredients for {stage.Row}"
+                        );
+                    return new(item, amount.Min) { Preparation = preparation };
+                }
+                var home = profiles.Single(p => p.Entity == q.Giver).Place;
                 long gold = stage.ConfiguredGold!.Value,
                     xp = stage.ConfiguredXp!.Value;
                 return stage.Row switch
                 {
+                    "AnHonestMistake" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Return the missing satchel without giving away who took it.",
+                        "Ask the man repairing the fence what he needs. Agree to return the satchel.",
+                        "Talk to the Naive Merchant",
+                        "Tell the merchant you found the satchel nearby. Finish the conversation to get credit.",
+                        "Speak to Eamon again. Ask what’s really going on to hear about his next job.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
+                    "MoldOntheWalls" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Help the groundskeeper clear the fungus outside the castle walls.",
+                        "Ask the groundskeeper if he needs help and offer to remove the mold.",
+                        "Gather mushrooms",
+                        "Look along the outside of the castle walls, just beyond the gate. Bring all ten mushrooms together.",
+                        "Choose the hand-in reply when you have ten. The mushrooms stay in your inventory.",
+                        [Material("Deliver_Groundskeeper_GobMold", "Goblin Mold Mushroom")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
+                    "PotionBasics" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Brew a healing potion with the two ingredients Pembroke gives you.",
+                        "Ask about potioncrafting, say you’ve never tried it and accept his lesson.",
+                        "Brew the potion",
+                        "At the potion crafting table, prepare the ingredients as shown below, then craft the potion.",
+                        "Ask about the potion and tell Pembroke you made it.",
+                        [Ingredient("Gildleaf", "Chopped"), Ingredient("Bone Dust", "Heated")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
+                    "LiquidAssets" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Thronhild"),
+                        "Steal a case of expensive spirits for Nessa’s tavern.",
+                        "Join the Company of Thieves through Baird Fast-Fingers. Talk to Nessa about the satchel, then agree to help restock the tavern.",
+                        "Find the red-lined case",
+                        "Look for an open case on a barrel in the tavern cellar. Interact with the case",
+                        "Tell Nessa you brought the booze. Continue the conversation for another payment and her next job.",
+                        [],
+                        gold,
+                        xp,
+                        750,
+                        null,
+                        null,
+                        false
+                    ),
                     "DornscheidsBot" => new QuestGuide(
                         q.Entity,
                         q.Giver,
-                        profiles.Single(p => p.Entity == q.Giver).Place,
+                        home,
                         "Help Thomas build a bot that retrieves items for you.",
                         "Ask about his research and offer to help him build the bot.",
                         "Gather materials",
@@ -148,9 +257,9 @@ internal sealed class GuideProducer
                         q.Giver,
                         Find(EntityKind.Place, "The Mines of Monlodir"),
                         "Nessa wants the dwarven spirits hidden beneath Monlodir Fortress.",
-                        "Turn in Liquid Assets and agree to her next job in the same conversation.",
+                        "Agree to her next job in the same conversation.",
                         "Find the cache",
-                        "Retrieve the dwarven spirits from the quest chest",
+                        "Interact with the brown chest beside the blue weapons",
                         "Hand over the spirits. Continue the conversation to collect the extra gold, then speak to her again to browse her shop.",
                         [],
                         gold,
@@ -159,7 +268,10 @@ internal sealed class GuideProducer
                         null,
                         null,
                         true
-                    ),
+                    )
+                    {
+                        Previous = quests.Single(other => other.Stage.Row == "LiquidAssets").Entity,
+                    },
                     _ => throw new InvalidDataException(stage.Row),
                 };
             })

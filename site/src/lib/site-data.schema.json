@@ -1461,6 +1461,12 @@
         },
         "item": {
           "$ref": "#/$defs/EntityReference"
+        },
+        "preparation": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -3349,6 +3355,16 @@
         },
         "opensShop": {
           "type": "boolean"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "start": {
           "type": "string"

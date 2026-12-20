@@ -881,6 +881,7 @@ export interface QuestGuide {
   gold: number;
   materials: GuideMaterial[];
   opensShop: boolean;
+  previous?: EntityReference | null;
   start: string;
   summary: string;
   task: string;
@@ -895,6 +896,7 @@ export interface QuestGuide {
 export interface GuideMaterial {
   count: number;
   item: EntityReference;
+  preparation?: string | null;
   [k: string]: unknown;
 }
 /**
