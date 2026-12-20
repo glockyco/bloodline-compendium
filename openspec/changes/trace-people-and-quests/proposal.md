@@ -51,3 +51,20 @@ After regenerating the catalog for this build, run the previous four selections 
 ```sh
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T20-29-04-405Z-waypoints marek-osterhout=marek5 thomas-dornscheidt=thomas6 pembroke-wells=pembroke6 marcus-reed=marcus11 an-honest-mistake=merchant5 five-fingers=worker126b mold-on-the-walls=mold25c potion-basics=table8 liquid-assets=liquidwide the-dwarven-cache=cache7
 ```
+
+## Company jobs on build 24464547
+
+In the isolated company run, start from a disposable character. Use dialogue for the satchel and invitation and supply the five pocket credits for setup. Open levels directly and position the player for interaction. Read the prompt and quest state before and after each pickup, then save, return and check the money and completion count through the final reply. Do not infer received XP from the configured line when a level changes.
+
+- Lorcan offered The First Heist after joining. The Millshade banner reads Lord Thomlin's Estate. The shield disappeared and credit changed from zero to one. Gold went from 315 to 415 to 1,415. Talking to Lorcan again opened The Duke's Letter.
+- In Elderglen, BlockedDoor2 did not allow lockpicking. BlockedDoor_2 beside the banner did. The letter vanished on interaction with the red seal. Gold went from 1,415 to 1,615 to 3,615.
+- In 2026-12-20T21-02-27-480Z-first-priest, go to Father Cillian directly after accepting Baird's invitation. The journal showed A Matter of Faith with no Lorcan job taken. On returning to the level he repeated the vault directions. Advancing through the final line already selected the only reply. A subsequent attempt to click the same reply found no button.
+- In Karraq, BlockedDoor5_2 offered lockpicking. Use the blue tiled gallery as a landmark. Interacting with the box on the round table removed it and set the objective to one. Father Cillian paid 200, bringing the balance to 3,815. All three completion counts went from zero to one.
+- The lab used the placed speakers, direct travel, detached views, interior lighting and repositioning. These checks cover door prompts and objective interactions separately. They do not establish a safe path past guards or a successful lockpicking attempt.
+
+Regenerate portraits with all four runs together. Add these scenes after the earlier selections. Both images for each quest use the same live objective as their camera reference. Review the route in the actual frame as the actor match alone cannot establish what is visible.
+
+```sh
+node tools/runtime/people-portraits.mjs artifacts/24464547/runtime/2026-12-20T19-00-17-517Z-placed-people artifacts/24464547/runtime/2026-12-20T19-37-32-527Z-stronghold-guides artifacts/24464547/runtime/2026-12-20T20-00-07-041Z-fingers artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company lorcan-kavanagh=lorcan2 father-cillian=cillian1 the-first-heist:approach=shield16 the-first-heist=shield6 the-dukes-letter:approach=letter32 the-dukes-letter=letter6 a-matter-of-faith:approach=relic14 a-matter-of-faith=relic5
+```

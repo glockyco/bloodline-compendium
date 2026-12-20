@@ -55,3 +55,13 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 #### Scenario: An objective photograph shows a quest interaction
 - **WHEN** a quest uses a container, harvestable or other objective instead of a speaker for its photograph
 - **THEN** the reviewed level and actor must match the destination and the selected subject must match the live and recorded quest, a required material from its loot, or a separately reviewed interaction placement
+
+#### Scenario: An entrance is hard to distinguish from nearby doors
+- **WHEN** a reviewed approach precedes the target
+- **THEN** the walkthrough gives directions in a separate numbered step before the interaction
+- **AND** each optional photograph must independently match the intended quest and destination
+- **AND** a missing photograph leaves the text and step order intact
+
+#### Scenario: Several jobs follow the same invitation
+- **WHEN** more than one reviewed job follows a quest
+- **THEN** the hand-in lists them as choices and preserves the individual links
