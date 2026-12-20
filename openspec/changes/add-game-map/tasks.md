@@ -69,6 +69,7 @@
 ## 8. Acquisition paths
 
 - [x] 8.1 Report obtainable item versions with no starting path through confirmed ingredients and payments. Test cycles, alternatives and unconfirmed routes against the published catalog.
-- [ ] 8.2 Verify contract rewards and spending for Iuba and Tithes on a matching build. Record controls, amounts and differences between boards alongside the evidence for 6.10.
+- [x] 8.2 Verify Elderglen achievement-board membership, accepted rewards, completion and guild shop payments for both currencies. Compare the Lionsmane paper contract handler separately. See [runtime evidence](design.md#guild-payment-evidence) for the controls and limits.
+- [ ] 8.2a Trace the ordinary Church branch to a reachable contract before describing it. Verify objective progression and merchant dialogue independently of the direct handler checks.
 - [ ] 8.3 Trace the axe from merchant to payment to contract and back. Check the same source and conditions on the detail page, preview, list and search.
 - [ ] 8.4 Check event currencies, Soulfly, Heart and Candyberry against the game. Compare the affected outputs and both directions of each link before and after.

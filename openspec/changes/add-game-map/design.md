@@ -45,3 +45,11 @@ Open packages are known work. Unclassified packages fail the check because no ru
 
 - A folder-wide rule can hide a class that matters to players. Listing set-aside classes placed in levels gives reviewers a way to find them.
 - A mention can look like evidence of a reading. The cited-function count distinguishes a reference to a package from a fact that rests on its code.
+
+## Guild payment evidence
+
+Use the [guild checks](../../../.agent/skills/runtime-checks/SKILL.md#guilds) when rechecking 6.10 and 8.2. The recorded inputs and outputs for Steam build 24464547 are in `artifacts/24464547/runtime/2026-12-20T10-59-29-993Z-guild-final/run.jsonl`. Match successful entries by their recorded Lua against the check files. Earlier exploratory calls in the run are separate observations.
+
+Keep achievement-board and paper contracts separate. Compare each accepted board job with its inventory delta. The paper check measures gold and tokens independently. The older economy audit's statement that gold serves only as a calculation input conflicts with the Lionsmane observations. Do not extend the paper result to the Church without evidence of a playable route.
+
+Membership is a temporary input. The board test supplies objective events, the paper test invokes completion directly, and the shop test opens each preset and supplies the shortfall after checking refusal. These checks cover payment logic. They leave ordinary quest progression, dialogue access and visible reward text for separate review.
