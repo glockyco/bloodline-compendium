@@ -813,7 +813,7 @@ public sealed class TradeMechanismTests
         node["isPlayer"] = player;
         node["Events"] = linked
             ? JsonNode.Parse(
-                """[{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:SecondGift"}]"""
+                """[{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:SecondGift"}]"""
             )
             : new JsonArray();
         var dialogue = new AssetRecord(
@@ -838,14 +838,14 @@ public sealed class TradeMechanismTests
         Assert.Equal(2, sources.Length);
         Assert.Single(CatalogContext.MergeSources(sources, context.ExcludedLevels));
         Assert.All(sources, source =>
-            Assert.Contains(source.Source.Notes, note =>
-                note.Contains(linked ? "same line gives it 2 times" : "2 lines")
+            Assert.DoesNotContain(source.Source.Notes, note =>
+                note.Contains("times") || note.Contains("lines")
             )
         );
         var found = sources[0];
         Assert.Equal(item.Path, found.Key);
         Assert.Equal(SourceKind.Dialogue, found.Source.Kind);
-        Assert.Equal(new Amount(3, 3), found.Source.Amount);
+        Assert.Equal(linked ? new Amount(9, 9) : new Amount(3, 3), found.Source.Amount);
         Assert.Equal("Speaker", found.Source.Name);
         Assert.Equal("/Game/Invented/Village", Assert.Single(found.Source.Places).Key);
         Assert.Null(found.Source.Price);
