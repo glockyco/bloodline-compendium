@@ -1522,6 +1522,16 @@
     },
     "GuideStop": {
       "properties": {
+        "contact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "destination": {
           "$ref": "#/$defs/EntityReference"
         },

@@ -51,7 +51,9 @@ for (const choice of choices) {
       [...people, ...quests].some((p) => p.entity.slug === asset))
   )
     throw Error("Unexpected step for " + slug);
-  const contact = guide.finisher ?? guide.giver ?? guide.entity;
+  const contact = stop
+    ? stop.contact
+    : (guide.finisher ?? guide.giver ?? guide.entity);
   const file = join(run, shot + ".png");
   const indices = events.flatMap((e, i) =>
     e.command === "keep" && resolve(e.file) === file ? [i] : [],
@@ -82,10 +84,8 @@ for (const choice of choices) {
   const placement = level + ":PersistentLevel." + landmark.name;
   const actors = speakers.filter(
     (s) =>
-      (stop
-        ? stage.row === "OfficialBusiness2" &&
-          s.dialogue.endsWith("/YasirAlKarim.YasirAlKarim")
-        : s.person.key === contact.key) &&
+      contact?.key &&
+      s.person.key === contact.key &&
       s.place?.name === place.name &&
       s.placement.toLowerCase() === placement.toLowerCase() &&
       s.actorClass.split(".").at(-1) === landmark.class,

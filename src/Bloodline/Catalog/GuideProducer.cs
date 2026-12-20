@@ -4,7 +4,7 @@ namespace Bloodline.Catalog;
 
 /// <summary>Reviewed routes only. Keep the original dialogue and commerce identities in the
 /// graph. A destination may represent several of those roles but never a shared display name.</summary>
-internal sealed class GuideProducer
+internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
 {
     private readonly List<(EntityReference Entity, string Town, string Role, int Offers)> people =
     [];
@@ -19,140 +19,13 @@ internal sealed class GuideProducer
 
     public static GuideProducer Review(PeopleQuestIndex index)
     {
-        var result = new GuideProducer();
+        var result = new GuideProducer(index);
         if (index.BuildId != 24464547)
             return result;
-        var dialogues = new Dictionary<EntityReference, string>();
-        EntityReference Include(string actor, string town, string slug, string role, int offers)
-        {
-            var speaker = index.Speakers.Single(s =>
-                s.Placement.EndsWith(":PersistentLevel." + actor, StringComparison.Ordinal)
-                && s.Place?.Name == town
-            );
-            var person = speaker.Person with { Kind = EntityKind.Character, Slug = slug };
-            result.people.Add((person, town, role, offers));
-            dialogues.Add(person, speaker.Dialogue);
-            return person;
-        }
-        void Route(
-            string row,
-            string slug,
-            EntityReference giver,
-            EntityReference? finish = null,
-            params string[] continuation
-        )
-        {
-            var stages = index.ReviewedSequence([row, .. continuation]);
-            var stage = stages[0];
-            var finisher = finish ?? giver;
-            void Check(string role, EntityReference person, QuestStage part)
-            {
-                if (
-                    !index.Events.Any(e =>
-                        e.Dialogue == dialogues[person] && e.QuestKey == part.Key && e.Role == role
-                    )
-                )
-                    throw new InvalidDataException(
-                        $"Missing {role} for {part.Row} at {person.Name}"
-                    );
-            }
-            Check("start", giver, stage);
-            foreach (var part in stages)
-                Check("finish", finisher, part);
-            result.quests.Add(
-                (
-                    new(EntityKind.QuestGuide, stage.Key, stage.Title!, slug, null),
-                    giver,
-                    finisher,
-                    stages
-                )
-            );
-        }
-        var alina = Include("AlinaCrowe", "Brittlebean Hold", "alina-crowe", "Treasure hunter", 0);
-        var baird = Include(
-            "Braid_FastFingers_2",
-            "Brittlebean Hold",
-            "baird-fast-fingers",
-            "Company of Thieves",
-            0
-        );
-        Route("AlinasLead", "alinas-lead", baird, alina, "AlinasLead2", "AlinasLead3");
-        var eamon = Include(
-            "EamonFlannery",
-            "Brittlebean Hold",
-            "eamon-flannery",
-            "Quest giver and merchant",
-            5
-        );
-        Route("AnHonestMistake", "an-honest-mistake", eamon);
-        Route("FiveFingers", "five-fingers", eamon);
-        Route("VouchedFor", "vouched-for", eamon, baird);
-        var cillian = Include(
-            "NaiveMerchant2",
-            "Brittlebean Hold",
-            "father-cillian",
-            "Priest of Arosa",
-            0
-        );
-        Route("AMatterOfFaith", "a-matter-of-faith", cillian);
-        var lorcan = Include(
-            "LorcanKavanagh",
-            "Brittlebean Hold",
-            "lorcan-kavanagh",
-            "Heist specialist",
-            0
-        );
-        Route("TheFirstHeist", "the-first-heist", lorcan);
-        Route("TheDukesLetter", "the-dukes-letter", lorcan);
-        Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
-        var marek = Include(
-            "HarbingerStrongholdGroundskeeper_2",
-            "Harbinger Stronghold",
-            "marek-osterhout",
-            "Groundskeeper",
-            0
-        );
-        Route("MoldOntheWalls", "mold-on-the-walls", marek);
-        var nessa = Include(
-            "NessaFlannery",
-            "Brittlebean Hold",
-            "nessa-flannery",
-            "Quest giver and merchant",
-            17
-        );
-        Route("LiquidAssets", "liquid-assets", nessa);
-        Route("TheDwarvenCache", "the-dwarven-cache", nessa);
-        var pembroke = Include(
-            "PembrokeWells_2",
-            "Harbinger Stronghold",
-            "pembroke-wells",
-            "Quartermaster",
-            0
-        );
-        Route("PotionBasics", "potion-basics", pembroke);
-        var silas = Include(
-            "LorcanKavanagh2",
-            "Brittlebean Hold",
-            "silas-quill",
-            "Company forger",
-            0
-        );
-        Route(
-            "OfficialBusiness",
-            "official-business",
-            silas,
-            null,
-            "OfficialBusiness1",
-            "OfficialBusiness2"
-        );
-        var thomas = Include(
-            "ThomasDornscheidt_2",
-            "Harbinger Stronghold",
-            "thomas-dornscheidt",
-            "Artificer",
-            0
-        );
-        Route("DornscheidsBot", "dornscheidts-bot", thomas);
+        var registry = new GuideRegistry(index, result);
+        registry.Brittlebean();
+        registry.Elderglen();
+        registry.Stronghold();
         return result;
     }
 
@@ -161,6 +34,7 @@ internal sealed class GuideProducer
         EntityReference Find(EntityKind kind, string name) =>
             graph.Entities.Single(d => d.Entity.Kind == kind && d.Entity.Name == name).Entity;
         var profiles = people
+            .OrderBy(p => p.Entity.Name, StringComparer.Ordinal)
             .Select(p =>
             {
                 var rows = graph
@@ -316,7 +190,12 @@ internal sealed class GuideProducer
                                 "Take the Star Sapphire",
                                 "In the Arcanum Spire, tell Aldwyn Marr you have an important letter. Take the blue star floating above the stone pedestal by the windows. Show it to Silas for 200 gold and the delivery instructions.",
                                 null
-                            ),
+                            )
+                            {
+                                Contact = evidence
+                                    .ReviewedSpeaker("VitalNPC_Base_Child4", "Elderglen")
+                                    .Person,
+                            },
                             new(
                                 "delivery",
                                 q.Stages[2].Key,
@@ -324,7 +203,12 @@ internal sealed class GuideProducer
                                 "Deliver the sapphire",
                                 "Find Yasir Al-Karim in the inn by the pots and floor cushions. Confirm he is the contact and give him the sapphire. The final 200 gold comes when you report back.",
                                 null
-                            ),
+                            )
+                            {
+                                Contact = evidence
+                                    .ReviewedSpeaker("Parisa3", "Al'Thumralah")
+                                    .Person,
+                            },
                         ],
                     },
                     "TheFirstHeist" => new QuestGuide(

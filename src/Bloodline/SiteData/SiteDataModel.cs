@@ -1602,7 +1602,11 @@ internal sealed record GuideStop(
     string Heading,
     string Directions,
     EntityReference? Received
-);
+)
+{
+    // A verified conversation at this step does not imply a full profile or a quest hand-in.
+    public EntityReference? Contact { get; init; }
+}
 
 internal sealed record QuestGuide(
     EntityReference Entity,

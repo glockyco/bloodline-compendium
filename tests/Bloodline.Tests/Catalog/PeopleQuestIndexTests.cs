@@ -20,6 +20,33 @@ public sealed class PeopleQuestIndexTests
         Assert.Throws<InvalidDataException>(() => index.ReviewedSequence("One", "Two", "One"));
     }
 
+    [Fact]
+    public void SpeakerReviewRequiresUniquePlacementInTheNamedTown()
+    {
+        var index = Read();
+        var speaker = index.Speakers[0] with
+        {
+            Placement = "/Game/First:PersistentLevel.Merchant",
+            Place = new(EntityKind.Place, "place", "Town", "town", null),
+        };
+        index = index with { Speakers = [speaker] };
+        Assert.Equal(speaker, index.ReviewedSpeaker("Merchant", "Town"));
+        Assert.Throws<InvalidDataException>(() => index.ReviewedSpeaker("Merchant", "Other"));
+        Assert.Throws<InvalidDataException>(() => index.ReviewedSpeaker("chant", "Town"));
+        var duplicate = index with
+        {
+            Speakers =
+            [
+                speaker,
+                speaker with
+                {
+                    Placement = "/Game/Second:PersistentLevel.Merchant",
+                },
+            ],
+        };
+        Assert.Throws<InvalidDataException>(() => duplicate.ReviewedSpeaker("Merchant", "Town"));
+    }
+
     private static JsonObject Data(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static PeopleQuestIndex Read()

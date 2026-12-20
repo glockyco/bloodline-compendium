@@ -918,6 +918,7 @@ export interface GuideMaterial {
  * via the `definition` "GuideStop".
  */
 export interface GuideStop {
+  contact?: EntityReference | null;
   destination: EntityReference;
   directions: string;
   heading: string;

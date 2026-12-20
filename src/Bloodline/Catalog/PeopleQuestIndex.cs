@@ -76,6 +76,21 @@ internal sealed record PeopleQuestIndex(
         return new(context.Records.Build.BuildId, speakers, stages, events);
     }
 
+    public PlacedSpeaker ReviewedSpeaker(string actor, string town)
+    {
+        var matches = Speakers
+            .Where(s =>
+                s.Placement.EndsWith(":PersistentLevel." + actor, StringComparison.Ordinal)
+                && s.Place?.Name == town
+            )
+            .ToArray();
+        if (matches.Length != 1 || string.IsNullOrEmpty(matches[0].Person.Key))
+            throw new InvalidDataException(
+                $"Expected one identified {actor} in {town}, found {matches.Length}."
+            );
+        return matches[0];
+    }
+
     // A continuation may have no start event of its own. Never infer one from a shared title or numeric suffix.
     public QuestStage[] ReviewedSequence(params string[] rows)
     {
