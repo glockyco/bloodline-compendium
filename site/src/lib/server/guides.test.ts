@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { guideLinks, placeRole } from './guides.js';
+import { guideLinks, placeRole, profileQuests } from './guides.js';
 import type { GuideIndex } from '../site-data.js';
 import fixture from '../../../fixtures/site-data/guides.json';
 
@@ -24,4 +24,15 @@ it('distinguishes towns from contacts when a quest changes hands', () => {
 	expect(placeRole(false, true, true)).toBe('Finish');
 	expect(placeRole(false, false, true)).toBe('Objective');
 	expect(placeRole(false, false, false)).toBeNull();
+});
+
+it('orders a profile by prerequisites without changing the index or losing handoffs', () => {
+	const [first, second] = (fixture as GuideIndex).quests;
+	const index = [second, first];
+	expect(profileQuests(index, first.giver.key)).toEqual([first, second]);
+	expect(profileQuests(index, second.finisher!.key)).toEqual([second]);
+	expect(index[0]).toBe(second);
+	expect(() =>
+		profileQuests([{ ...first, previous: second.entity }, second], first.giver.key)
+	).toThrow('Invalid quest chain');
 });

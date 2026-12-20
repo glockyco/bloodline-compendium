@@ -84,3 +84,25 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 		})
 	];
 }
+
+// Keep the directory alphabetical. On a profile, show prerequisites before later jobs,
+// even when a different person handles an intervening step.
+export function profileQuests(quests: GuideIndex['quests'], personKey: EntityReference['key']) {
+	if (!personKey) throw new Error('Missing profile key');
+	const byKey = new Map(quests.map((q) => [q.entity.key, q]));
+	function depth(quest: GuideIndex['quests'][number]) {
+		let steps = 0;
+		while (quest.previous) {
+			const prior = byKey.get(quest.previous.key);
+			if (!prior || ++steps >= quests.length)
+				throw new Error('Invalid quest chain at ' + quest.entity.key);
+			quest = prior;
+		}
+		return steps;
+	}
+	return quests
+		.filter((q) => q.giver.key === personKey || q.finisher?.key === personKey)
+		.map((q) => ({ quest: q, depth: depth(q) }))
+		.sort((a, b) => a.depth - b.depth)
+		.map(({ quest }) => quest);
+}

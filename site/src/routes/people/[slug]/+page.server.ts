@@ -1,5 +1,5 @@
 import { entityRoute } from '#lib/server/entity-route.js';
-import { directory } from '#lib/server/guides.js';
+import { directory, profileQuests } from '#lib/server/guides.js';
 import { readGuides } from '#lib/server/data.js';
 export const { entries, load } = entityRoute({
 	name: 'Person',
@@ -11,9 +11,7 @@ export const { entries, load } = entityRoute({
 		return {
 			person,
 			shop: people.find((p) => p.entity.slug === slug)!,
-			quests: quests.filter(
-				(q) => q.giver.key === person.entity.key || q.finisher?.key === person.entity.key
-			)
+			quests: profileQuests(quests, person.entity.key)
 		};
 	}
 });
