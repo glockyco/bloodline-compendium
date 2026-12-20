@@ -20,6 +20,7 @@ internal static class CatalogWriter
             CanonicalJson.Write(Path.Combine(staging, "items.json"), catalog.Index);
             CanonicalJson.Write(Path.Combine(staging, "kinds.json"), EntityKinds.All);
             CanonicalJson.Write(Path.Combine(staging, "graph.json"), catalog.Graph);
+            CanonicalJson.Write(Path.Combine(staging, "guides.json"), catalog.Guides);
             CanonicalJson.Write(Path.Combine(staging, "issues.json"), catalog.Issues);
             CanonicalJson.Write(Path.Combine(staging, "links.json"), catalog.Links);
             Directory.CreateDirectory(Path.Combine(staging, "items"));

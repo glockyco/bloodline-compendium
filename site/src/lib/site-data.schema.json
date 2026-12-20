@@ -95,6 +95,33 @@
       "title": "ChanceRange",
       "type": "object"
     },
+    "CharacterGuide": {
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/GuideOffer"
+          },
+          "type": "array"
+        },
+        "place": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "place",
+        "role",
+        "offers"
+      ],
+      "title": "CharacterGuide",
+      "type": "object"
+    },
     "ConditionKind": {
       "enum": [
         "calendarEvent",
@@ -1175,6 +1202,8 @@
         "spellsong",
         "profession",
         "mechanic",
+        "character",
+        "questGuide",
         "pickup"
       ],
       "title": "EntityKind"
@@ -1205,6 +1234,8 @@
             "spellsong",
             "profession",
             "mechanic",
+            "character",
+            "questGuide",
             "pickup",
             null
           ]
@@ -1392,6 +1423,78 @@
         "effect"
       ],
       "title": "Fact",
+      "type": "object"
+    },
+    "GuideIndex": {
+      "properties": {
+        "people": {
+          "items": {
+            "$ref": "#/$defs/CharacterGuide"
+          },
+          "type": "array"
+        },
+        "quests": {
+          "items": {
+            "$ref": "#/$defs/QuestGuide"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "people",
+        "quests"
+      ],
+      "title": "GuideIndex",
+      "type": "object"
+    },
+    "GuideMaterial": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "item": {
+          "$ref": "#/$defs/EntityReference"
+        }
+      },
+      "required": [
+        "item",
+        "count"
+      ],
+      "title": "GuideMaterial",
+      "type": "object"
+    },
+    "GuideOffer": {
+      "properties": {
+        "amount": {
+          "type": "integer"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "item": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "payment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "amount",
+        "currency",
+        "payment"
+      ],
+      "title": "GuideOffer",
       "type": "object"
     },
     "Harvest": {
@@ -3213,6 +3316,83 @@
       "title": "QualityGrade",
       "type": "object"
     },
+    "QuestGuide": {
+      "properties": {
+        "destination": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "entity": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "extraGold": {
+          "type": "integer"
+        },
+        "finish": {
+          "type": "string"
+        },
+        "gift": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "giftReply": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "giver": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "gold": {
+          "type": "integer"
+        },
+        "materials": {
+          "items": {
+            "$ref": "#/$defs/GuideMaterial"
+          },
+          "type": "array"
+        },
+        "opensShop": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "xp": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entity",
+        "giver",
+        "destination",
+        "summary",
+        "start",
+        "task",
+        "finish",
+        "materials",
+        "gold",
+        "xp",
+        "extraGold",
+        "gift",
+        "giftReply",
+        "opensShop"
+      ],
+      "title": "QuestGuide",
+      "type": "object"
+    },
     "Quote": {
       "properties": {
         "player": {
@@ -4360,6 +4540,9 @@
     "graph": {
       "$ref": "#/$defs/EntityGraph"
     },
+    "guides": {
+      "$ref": "#/$defs/GuideIndex"
+    },
     "issues": {
       "items": {
         "$ref": "#/$defs/PublishedIssue"
@@ -4424,6 +4607,7 @@
     "item",
     "kinds",
     "graph",
+    "guides",
     "issues",
     "links",
     "crafting",

@@ -7,6 +7,10 @@ namespace Bloodline.Tests.Catalog;
 
 public sealed class PeopleQuestIndexTests
 {
+    [Fact]
+    public void UnreviewedBuildKeepsCandidatesPrivate() =>
+        Assert.Empty(GuideProducer.Review(Read()).References);
+
     private static JsonObject Data(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static PeopleQuestIndex Read()

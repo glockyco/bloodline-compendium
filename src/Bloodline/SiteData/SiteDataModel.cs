@@ -26,6 +26,8 @@ internal enum EntityKind
     Spellsong,
     Profession,
     Mechanic,
+    Character,
+    QuestGuide,
     Pickup,
 }
 
@@ -1479,6 +1481,7 @@ internal sealed record SiteDataFiles(
     ItemPage Item,
     IReadOnlyList<EntityKindDefinition> Kinds,
     EntityGraph Graph,
+    GuideIndex Guides,
     IReadOnlyList<PublishedIssue> Issues,
     IReadOnlyDictionary<string, EntityReference> Links,
     CraftingData Crafting,
@@ -1563,4 +1566,42 @@ internal sealed record PlannerSkill(
     string Name,
     string? Icon,
     bool Learned
+);
+
+internal sealed record GuideIndex(
+    IReadOnlyList<CharacterGuide> People,
+    IReadOnlyList<QuestGuide> Quests
+);
+
+internal sealed record CharacterGuide(
+    EntityReference Entity,
+    EntityReference Place,
+    string Role,
+    IReadOnlyList<GuideOffer> Offers
+);
+
+internal sealed record GuideOffer(
+    EntityReference Item,
+    long Amount,
+    EntityReference? Currency,
+    string? Payment
+);
+
+internal sealed record GuideMaterial(EntityReference Item, long Count);
+
+internal sealed record QuestGuide(
+    EntityReference Entity,
+    EntityReference Giver,
+    EntityReference Destination,
+    string Summary,
+    string Start,
+    string Task,
+    string Finish,
+    IReadOnlyList<GuideMaterial> Materials,
+    long Gold,
+    long Xp,
+    long ExtraGold,
+    EntityReference? Gift,
+    string? GiftReply,
+    bool OpensShop
 );

@@ -12,6 +12,7 @@ internal sealed record CatalogResult(
 )
 {
     public PeopleQuestIndex? PeopleQuests { get; init; }
+    public GuideIndex Guides { get; init; } = new([], []);
     public IReadOnlyList<FactClaim> Claims { get; init; } = [];
 
     /// <summary>The functions whose reading the catalog holds by fingerprint, by citation.</summary>
@@ -136,11 +137,13 @@ internal static class CatalogBuilder
             foreach (var issue in records.Issues.Issues)
                 ClaimCitations.Resolve("Known issue " + issue.Id, issue.Citations, code);
         }
+        var peopleQuests = PeopleQuestIndex.Build(context);
+        var guides = GuideProducer.Review(peopleQuests);
         var graphResult = CatalogGraph.Build(
             prepared.Grouped.Entities,
             // Mechanic pages are written by hand, so the graph learns them from their content. Places enter the graph
             // through what names them, so test and menu levels that nothing names get no page.
-            records.Mechanics.Select(MechanicProducer.Reference),
+            records.Mechanics.Select(MechanicProducer.Reference).Concat(guides.References),
             prepared.Grouped.References,
             skillsPrepared.GraphEntities
         );
@@ -238,7 +241,8 @@ internal static class CatalogBuilder
             graphResult.Graph
         )
         {
-            PeopleQuests = PeopleQuestIndex.Build(context),
+            PeopleQuests = peopleQuests,
+            Guides = guides.Publish(graphResult.Graph),
             Claims = [.. items.Claims, .. skillClaims.Claims],
             Readings = context.Readings,
             Tooltips = items.Tooltips,

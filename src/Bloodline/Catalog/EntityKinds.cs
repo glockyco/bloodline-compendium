@@ -32,5 +32,7 @@ internal static class EntityKinds
         },
         new(EntityKind.Profession, true, "professions", "Professions", "Thing"),
         new(EntityKind.Mechanic, true, "mechanics", "Mechanics", "Thing"),
+        new(EntityKind.Character, true, "people", "People", "Person"),
+        new(EntityKind.QuestGuide, true, "quests", "Quests", "Thing"),
     ];
 }

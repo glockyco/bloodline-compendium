@@ -29,6 +29,8 @@ export type EntityKind =
   | "spellsong"
   | "profession"
   | "mechanic"
+  | "character"
+  | "questGuide"
   | "pickup";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
@@ -169,6 +171,7 @@ export interface SiteDataFiles {
   discipline: DisciplinePage;
   disciplines: DisciplineIndex;
   graph: EntityGraph;
+  guides: GuideIndex;
   issues: PublishedIssue[];
   item: ItemPage;
   items: ItemIndex;
@@ -835,6 +838,67 @@ export interface RelationRow {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideIndex".
+ */
+export interface GuideIndex {
+  people: CharacterGuide[];
+  quests: QuestGuide[];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CharacterGuide".
+ */
+export interface CharacterGuide {
+  entity: EntityReference;
+  offers: GuideOffer[];
+  place: EntityReference;
+  role: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideOffer".
+ */
+export interface GuideOffer {
+  amount: number;
+  currency: EntityReference | null;
+  item: EntityReference;
+  payment: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "QuestGuide".
+ */
+export interface QuestGuide {
+  destination: EntityReference;
+  entity: EntityReference;
+  extraGold: number;
+  finish: string;
+  gift: EntityReference | null;
+  giftReply: string | null;
+  giver: EntityReference;
+  gold: number;
+  materials: GuideMaterial[];
+  opensShop: boolean;
+  start: string;
+  summary: string;
+  task: string;
+  xp: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideMaterial".
+ */
+export interface GuideMaterial {
+  count: number;
+  item: EntityReference;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "PublishedIssue".
  */
 export interface PublishedIssue {
@@ -1120,6 +1184,8 @@ export interface EntityKindDefinition {
     | "spellsong"
     | "profession"
     | "mechanic"
+    | "character"
+    | "questGuide"
     | "pickup"
     | null;
   kind: EntityKind;
