@@ -1,0 +1,101 @@
+// node tools/runtime/guide-scenes.mjs <run> <guide-slug>=<shot-name> ...
+// Supply the complete selection for this run. Keep the source PNGs and run logs outside Git.
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
+import { join, resolve, basename } from "node:path";
+const sharp = createRequire(resolve("site/package.json"))("sharp");
+const [path, ...choices] = process.argv.slice(2);
+if (!path || !choices.length)
+  throw Error("Supply a lab run and slug=shot pairs");
+const run = resolve(path),
+  root = resolve(run, "../..");
+const read = async (file) => JSON.parse(await readFile(file, "utf8"));
+const { buildId } = await read(join(run, "run.json"));
+const { speakers, buildId: indexBuild } = await read(
+  join(root, "people-quests.json"),
+);
+if (
+  String(buildId) !== basename(root) ||
+  String(indexBuild) !== String(buildId)
+)
+  throw Error("Mismatched lab and catalog builds");
+const { people, quests } = await read(join(root, "site/guides.json"));
+const events = (await readFile(join(run, "run.jsonl"), "utf8"))
+  .trim()
+  .split("\n")
+  .map((line) => JSON.parse(line));
+const directory = join(root, "renders/guides");
+const selected = new Map();
+for (const choice of choices) {
+  if (!/^[a-z0-9-]+=[a-z0-9-]+$/.test(choice))
+    throw Error("Invalid selection " + choice);
+  const [slug, shot] = choice.split("=");
+  const matches = [...people, ...quests].filter((p) => p.entity.slug === slug);
+  if (matches.length !== 1 || selected.has(slug))
+    throw Error("Unknown or ambiguous guide " + slug);
+  const guide = matches[0];
+  const contact = guide.finisher ?? guide.giver ?? guide.entity;
+  const file = join(run, shot + ".png");
+  const indices = events.flatMap((e, i) =>
+    e.command === "keep" && resolve(e.file) === file ? [i] : [],
+  );
+  const [i] = indices;
+  const capture = events[i - 1],
+    pose = events[i - 2];
+  if (
+    indices.length !== 1 ||
+    capture?.command !== "capture-screen" ||
+    capture.args.ui !== false ||
+    !capture.ok ||
+    pose?.command !== "eval" ||
+    !pose.ok ||
+    !pose.result?.landmark
+  )
+    throw Error("Expected one HUD-free landmark capture for " + shot);
+  const { world, landmark } = pose.result;
+  const placement =
+    world.slice(6).split(".")[0] + ":PersistentLevel." + landmark.name;
+  const actors = speakers.filter(
+    (s) =>
+      s.person.key === contact.key &&
+      s.place?.name === (guide.destination ?? guide.place).name &&
+      s.placement.toLowerCase() === placement.toLowerCase() &&
+      s.actorClass.split(".").at(-1) === landmark.class,
+  );
+  if (actors.length !== 1) throw Error("Unexpected landmark for " + slug);
+  const bytes = await readFile(file);
+  if (createHash("sha256").update(bytes).digest("hex") !== events[i].sha256)
+    throw Error("Changed capture " + shot);
+  const { width, height } = await sharp(bytes).metadata();
+  if (width < 960 || width * 9 !== height * 16)
+    throw Error("Expected a wide scene for " + slug);
+  const image = await sharp(bytes)
+    .resize({ width: 1600, withoutEnlargement: true })
+    .webp({ quality: 90 })
+    .toBuffer();
+  await sharp(image).raw().toBuffer();
+  selected.set(slug, {
+    image,
+    source: {
+      run: basename(run),
+      shot,
+      sha256: events[i].sha256,
+      pose: pose.args,
+      buildId,
+      placement,
+      webp: createHash("sha256").update(image).digest("hex"),
+    },
+  });
+}
+await mkdir(directory, { recursive: true });
+for (const [slug, { image, source }] of selected) {
+  const target = join(directory, slug + ".webp");
+  await writeFile(target + ".partial", image);
+  await writeFile(
+    join(directory, slug + ".json"),
+    JSON.stringify(source, null, 2),
+  );
+  await rename(target + ".partial", target);
+  console.log(slug, image.length);
+}

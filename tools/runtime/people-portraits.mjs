@@ -47,7 +47,7 @@ for (const { entity, place } of people) {
       (s) =>
         s.person.key === entity.key &&
         s.place?.name === place.name &&
-        s.placement === placement &&
+        s.placement.toLowerCase() === placement?.toLowerCase() &&
         s.actorClass === kept.creature,
     )
   )
