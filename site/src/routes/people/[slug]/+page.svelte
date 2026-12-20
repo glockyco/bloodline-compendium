@@ -4,6 +4,7 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Portrait from '#lib/guides/Portrait.svelte';
+	import Start from '#lib/guides/Start.svelte';
 	import Materials from '#lib/guides/Materials.svelte';
 	import { payPrice } from '#lib/items/acquisition.js';
 	import { formatNumber } from '#lib/format.js';
@@ -42,7 +43,9 @@
 									</tr>
 								</tbody>
 							</table>
-							<p>{q.start}</p>
+							<p>
+								<Start quest={q} />
+							</p>
 							<p>
 								{#if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
 									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Completing
@@ -52,7 +55,13 @@
 					</Section>
 				{/if}
 				{#each data.quests as q (q.entity.key)}
-					{#if q.materials.length}<Section title="What to bring" id={'materials-' + q.entity.slug}>
+					{#if q.materials.length}<Section
+							title={q.materials.some((m) => m.preparation)
+								? 'Ingredients provided'
+								: 'What to bring'}
+							id={'materials-' + q.entity.slug}
+						>
+							{#if q.materials.some((m) => m.preparation)}<p>{q.task}</p>{/if}
 							<Materials materials={q.materials} />
 							<p>{q.finish}</p>
 						</Section>{/if}
@@ -70,7 +79,11 @@
 									' '
 								)[0]} again. Gold prices can vary with trading.
 							</p>
-						{:else}<Conditions conditions={data.shop.access} />{/if}
+						{:else}<Conditions
+								conditions={data.shop.access}
+							/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
+									Gold prices can vary with trading.
+								</p>{/if}{/if}
 						<table aria-label="Shop prices">
 							<tbody>
 								{#each data.shop.offers as { item, price } (item.key)}

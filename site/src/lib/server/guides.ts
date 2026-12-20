@@ -40,6 +40,7 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 	return [
 		...residents.map((p) => ({ entity: p.entity, label: p.role })),
 		...quests.flatMap((q) => {
+			const material = q.materials.find((m) => m.item.slug === slug);
 			const label =
 				kind === 'place'
 					? residents.some((p) => p.entity.key === q.giver.key)
@@ -49,9 +50,11 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 							: null
 					: q.gift?.slug === slug
 						? 'Optional reward · Accept the gift after handing in the quest'
-						: q.materials.some((m) => m.item.slug === slug)
-							? 'Required material'
-							: null;
+						: material?.preparation
+							? 'Supplied ingredient · ' + material.preparation
+							: material
+								? 'Required material'
+								: null;
 			return label ? [{ entity: q.entity, label }] : [];
 		})
 	];

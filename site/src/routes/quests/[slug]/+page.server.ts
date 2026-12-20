@@ -7,7 +7,13 @@ export const { entries, load } = entityRoute({
 	slugs: (d) => d.quests.map((q) => q.entity.slug!),
 	load: async (slug, d) => {
 		const { person, scene } = d.quests.find((q) => q.entity.slug === slug)!;
-		const quest = (await readGuides()).quests.find((q) => q.entity.slug === slug)!;
-		return { person, scene, quest };
+		const { quests } = await readGuides();
+		const quest = quests.find((q) => q.entity.slug === slug)!;
+		return {
+			person,
+			scene,
+			quest,
+			next: quests.filter((q) => q.previous?.key === quest.entity.key).map((q) => q.entity)
+		};
 	}
 });

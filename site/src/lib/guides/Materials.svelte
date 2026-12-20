@@ -7,7 +7,9 @@
 <table aria-label="Materials">
 	<tbody>
 		{#each materials as m (m.item.key)}<tr>
-				<th scope="row"><EntityLink entity={m.item} icon /></th><td>{m.count}</td>
+				<th scope="row"><EntityLink entity={m.item} icon /></th><td>
+					{#if m.preparation}{m.preparation + ' · '}{/if}{m.count}
+				</td>
 			</tr>{/each}
 	</tbody>
 </table>

@@ -3,6 +3,7 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Portrait from '#lib/guides/Portrait.svelte';
+	import Start from '#lib/guides/Start.svelte';
 	import Materials from '#lib/guides/Materials.svelte';
 	import { formatNumber } from '#lib/format.js';
 	import '#lib/guides/guide.css';
@@ -41,7 +42,9 @@
 				<ol class="panel">
 					<li>
 						<h3>Talk to <EntityLink entity={p.entity} /></h3>
-						<p>Start in <EntityLink entity={p.place} />. {q.start}</p>
+						<p>
+							Start in <EntityLink entity={p.place} />. <Start quest={q} />
+						</p>
 					</li>
 					<li>
 						<h3>{q.taskHeading}</h3>
@@ -55,6 +58,9 @@
 					<li>
 						<h3>Return to {first}</h3>
 						<p>Meet {first} in <EntityLink entity={p.place} />. {q.finish}</p>
+						{#each data.next as next (next.key)}<p>
+								Next quest · <EntityLink entity={next} />
+							</p>{/each}
 						{#if q.gift}<p>
 								Choose <strong data-game>“{q.giftReply}”</strong> for the <EntityLink
 									entity={q.gift}
