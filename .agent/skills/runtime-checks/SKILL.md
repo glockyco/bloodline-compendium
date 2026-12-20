@@ -28,6 +28,14 @@ When Steam has moved on, set `BLOODLINE_LAB_BUILD` to the numeric build ID for e
 - Distinguish what the action established. Calling a civilian’s pickpocket handler tests quest credit. It skips approaching the target and pressing the key. A direct level change tests the destination only. Save first with `eval tools/runtime/checks/save-game.lua` when progress must survive travel.
 - For directions, capture a landmark from the player’s approach and verify the target up close. Wait for the level fade to clear. Keep a UI shot when a marker matters, then use `capture-screen <name> noui` for the article. Open the saved file and check that the landmark is identifiable at phone width. Keep the run and its hashes outside Git.
 
+### Framing a location or character
+
+Decide what the player should recognize at the final display size. A building needs its silhouette, approach and one nearby reference. A character benefits from a visible face, gesture and workplace. For a container, keep enough of the room to distinguish it from similar containers.
+
+Use [scene-camera.lua](../../../tools/runtime/checks/scene-camera.lua) with the full world, a placed actor in `landmarks`, `landmarkRequired: true`, an XYZ offset, aim height and field of view. The camera hides the pawn. The separate `noui` option hides the HUD. Use a candidate from either side and one from farther back when the first shot hides the roof, cuts a face or puts the camera inside scenery. Check the target after the level settles because an actor can move away from its starting position.
+
+Compare candidates at the size of the actual card or step. Reject frames where the viewer needs a map marker to see the subject. For a reviewed speaker or hand-in use `node tools/runtime/guide-scenes.mjs <run> <guide-slug>=<shot-name>` from the repository root. Capture immediately after the camera command so the publisher can validate their relationship. Keep the local pose sidecar for retakes. Open the built page and its enlarged image to check both rendered files.
+
 ## Drive the game
 
 Use the game's bound handlers rather than clicking by screen position, so the check calls the same code as the player's action. Read the [command headers](../../../tools/runtime/commands/) for arguments. The run records a command's `-- lab setup:` annotation when it does something a player could not, such as `give` or `take-damage`.

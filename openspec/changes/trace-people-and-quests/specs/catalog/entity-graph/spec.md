@@ -37,3 +37,17 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 #### Scenario: A speaker offers a second job
 - **WHEN** one reviewed quest leads into another
 - **THEN** each quest links to the other by identity and both appear on the same profile
+
+#### Scenario: Another character accepts the hand-in
+- **WHEN** a reviewed quest has different start and finish contacts
+- **THEN** the catalog checks their dialogue events independently and both profiles name their role
+- **AND** the guide shows Start and Finish below Rewards, links each contact and does not send the player back to the giver
+
+#### Scenario: The player postpones an invitation
+- **WHEN** the player can defer and return to accept
+- **THEN** the guide distinguishes the open quest from the choice that completes it
+
+#### Scenario: A reviewed landmark helps identify a contact
+- **WHEN** a profile or quest uses a landmark photograph
+- **THEN** the source is a same-build HUD-free capture at the reviewed placement and the reader can open the full image
+- **AND** a missing photograph leaves the text directions usable
