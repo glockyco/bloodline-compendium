@@ -62,3 +62,8 @@ it('rejects registry routes that are not local route segments', () => {
 	);
 	expect(() => kindPath('item', invalid)).toThrow('Invalid entity route');
 });
+
+it('preserves the version fragment separately from the payment identity', () => {
+	const item = { ...merchant, kind: 'item' as const, slug: 'blade', fragment: 'second' };
+	expect(entityPath(item, kinds, 'a#b&c')).toBe('/items/blade/?offer=a%23b%26c#second');
+});

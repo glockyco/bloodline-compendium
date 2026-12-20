@@ -1,10 +1,24 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
+	import { tick } from 'svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityVersions from '#lib/entity/EntityVersions.svelte';
 	import ItemVersion from '#lib/items/ItemVersion.svelte';
 	import { kindPath } from '#lib/entities.js';
 	import { titleCase } from '#lib/labels.js';
 	import { describeItem } from '#lib/items/describe.js';
+	const offer = $derived(typeof window !== 'undefined' ? page.url.searchParams.get('offer') : null);
+
+	// Version panels follow the fragment. Wait for the selected panel before positioning the row.
+	afterNavigate(async ({ type }) => {
+		if (!offer || type === 'popstate') return;
+		await tick();
+		const row = document.querySelector<HTMLElement>(`tr[data-offer="${CSS.escape(offer)}"]`);
+		if (!row || row.closest('[hidden]')) return;
+		row.focus({ preventScroll: true });
+		row.scrollIntoView({ block: 'center' });
+	});
 
 	let { data } = $props();
 	const versions = $derived([data.item, ...(data.item.versions ?? [])]);
@@ -53,6 +67,6 @@
 					</span>{/if}
 			</p>
 		{/snippet}
-		{#snippet panel(version, idPrefix)}<ItemVersion item={version} {idPrefix} />{/snippet}
+		{#snippet panel(version, idPrefix)}<ItemVersion {offer} item={version} {idPrefix} />{/snippet}
 	</EntityVersions>
 </EntityPage>

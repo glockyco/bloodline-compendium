@@ -67,6 +67,8 @@
 
 <tr
 	class="source-row"
+	data-offer={source.price?.relationId}
+	tabindex={source.price?.relationId ? -1 : undefined}
 	class:with-spawn={showSpawn}
 	{id}
 	data-relation-id={source.relationId}
@@ -170,7 +172,7 @@
 						data-relation-id={source.price.relationId}
 						data-relation-direction={source.price.relationId ? 'incoming' : undefined}
 					>
-						<EntityLink entity={source.price.currency!} icon />
+						<EntityLink entity={source.price.currency!} offer={source.price.relationId} icon />
 					</span>
 				</span>
 			{:else if source.odds?.chance != null}

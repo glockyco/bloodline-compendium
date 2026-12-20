@@ -10,6 +10,7 @@
 		stackOnMobile = true,
 		stackPairs = false,
 		collapse = true,
+		revealIndex = -1,
 		embeddedPreview,
 		row
 	}: {
@@ -24,6 +25,8 @@
 		stackPairs?: boolean;
 		/** Whether a long table shows its first rows behind a button, which a table read as a whole turns off. */
 		collapse?: boolean;
+		/** Reveal the requested row when it lies beyond the preview. */
+		revealIndex?: number;
 		/** A section can share its preview across more than one list or table. */
 		embeddedPreview?: { limit: number; shown: boolean };
 		row: Snippet<[T, number]>;
@@ -37,7 +40,8 @@
 	);
 	// Rows past the preview stay in the same table, so their columns line up with the rows above.
 	// The static page carries every entry, so a reader without JavaScript can open them.
-	let shown = $state(!isHydrated());
+	const reveal = $derived(revealIndex >= preview);
+	let shown = $derived(!isHydrated() || reveal);
 	const parts = $derived(
 		headings.map((heading) =>
 			typeof heading === 'string' ? { label: heading, unit: null } : heading
@@ -93,6 +97,7 @@
 	{#if !embeddedPreview && items.length > preview}<MoreToggle
 			more={`Show ${items.length - preview} more`}
 			less="Show fewer"
+			{reveal}
 			{label}
 			onshow={(value) => (shown = value)}
 		/>{/if}

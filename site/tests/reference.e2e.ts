@@ -993,3 +993,21 @@ test('a place with a scene shows it on its page and in the preview of its links'
 	await expect(preview).toContainText('Glass Reach');
 	await expect(preview.locator('img')).toHaveCount(0);
 });
+
+test('follows the same merchant payment in both directions and on reload', async ({ page }) => {
+	await page.goto('/items/cinderpear/');
+	const merchant = page.getByRole('row').filter({ hasText: 'Orris the Collector' });
+	await merchant.getByRole('link', { name: 'Lanternedge' }).press('Enter');
+	await expect(page).toHaveURL(/\/items\/lanternedge\/\?offer=fixture%3Acinderpear%3Ause%3A1/);
+	await expect(merchant).toBeFocused();
+	await expect(merchant).toBeInViewport();
+	await page.reload();
+	await expect(merchant).toBeFocused();
+	await merchant.getByRole('link', { name: 'Cinderpear' }).click();
+	await expect(page).toHaveURL(/\/items\/cinderpear\/\?offer=/);
+	await expect(merchant).toBeFocused();
+	await expect(merchant).toBeInViewport();
+	await page.goto('/items/lanternedge/?offer=missing');
+	await expect(page.getByRole('heading', { name: 'Lanternedge', level: 1 })).toBeInViewport();
+	await expect(merchant).not.toBeFocused();
+});

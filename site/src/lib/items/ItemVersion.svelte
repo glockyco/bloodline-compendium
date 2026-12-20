@@ -28,9 +28,11 @@
 	import { statusSentence } from '#lib/items/describe.js';
 	let {
 		item,
+		offer,
 		idPrefix = ''
 	}: {
 		item: { uses: ItemUseRow[] } & ItemPage;
+		offer?: string | null;
 		idPrefix?: string;
 	} = $props();
 	// Details keep mixed projectile hits together beside the game card.
@@ -129,7 +131,7 @@
 						/>{/each}
 				</Section>
 			</div>{/if}
-		<SourceSections sources={item.sources} {idPrefix} itemPage />
+		<SourceSections {offer} sources={item.sources} {idPrefix} itemPage />
 		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		{#if uses.length}<Section
 				id={idPrefix + 'used-for'}
@@ -206,17 +208,22 @@
 		{#if payments.length}<Section id={idPrefix + 'buys'} title="Buys" count={payments.length}>
 				<RelationTable
 					items={payments}
+					revealIndex={offer ? payments.findIndex((use) => use.relationId === offer) : -1}
 					label="Buys"
 					headings={['Item', 'Merchant', 'Price']}
 					numeric={[false, true]}
 				>
 					{#snippet row(use, index)}<tr
 							id={`${idPrefix}buys-${index + 1}`}
+							data-offer={use.relationId}
+							tabindex="-1"
 							data-relation-id={use.relationId}
 							data-relation-direction="outgoing"
 						>
 							<td>
-								<EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} />
+								<EntityLink entity={use.item} offer={use.relationId} icon /><Conditions
+									conditions={use.conditions}
+								/>
 							</td><td>{use.name}</td><td class="numeric">
 								{pricePhrase(formatNumber(use.quantity), item)}
 							</td>

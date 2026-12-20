@@ -33,6 +33,11 @@ a:hover {
 	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-offset);
 }
+/* Tables clip outside the first and last cells. Keep the whole arrival marker inside the row. */
+tr[data-offer]:focus {
+	outline: var(--focus-width) solid var(--focus);
+	outline-offset: calc(-1 * var(--focus-width));
+}
 /* Parents own the space between their children, so text elements carry no outer margins. */
 p,
 h1,

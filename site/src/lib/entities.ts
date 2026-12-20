@@ -55,7 +55,8 @@ export function kindCount(
  */
 export function entityPath(
 	entity: EntityReference,
-	kinds: EntityKindDefinition[]
+	kinds: EntityKindDefinition[],
+	offer?: string | null
 ): ResolvedPathname | null {
 	if (entity.key && entity.host && entity.fragment) {
 		const host = entityPath({ ...entity.host, fragment: null }, kinds);
@@ -67,6 +68,7 @@ export function entityPath(
 		kinds,
 		encodeURIComponent(entity.slug) +
 			'/' +
+			(offer ? '?offer=' + encodeURIComponent(offer) : '') +
 			(entity.fragment ? '#' + encodeURIComponent(entity.fragment) : '')
 	);
 }

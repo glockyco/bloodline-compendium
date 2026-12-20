@@ -87,3 +87,10 @@ Use Lucide for creature concepts it can represent clearly and vendored game-icon
 #### Scenario: Recognising a kick
 - **WHEN** a reader checks whether a creature kicks objects
 - **THEN** the behaviour sentence is paired with Boot Kick, and About credits Lorc for it.
+
+### Requirement: Return to a merchant offer
+An item price and its matching Buys entry SHALL link to the same payment in both directions. After navigation or reload the enhanced page SHALL focus and reveal that row, preserving version selection. Browser history SHALL retain its own scroll position. An unknown payment SHALL leave the normal page usable.
+
+#### Scenario: Two merchants accept the same currency
+- **WHEN** a reader follows the second merchant's price to the currency and follows that entry back
+- **THEN** both landings show the second merchant's offer even when the tables sort differently

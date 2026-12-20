@@ -26,10 +26,12 @@
 	 */
 	let {
 		sources,
+		offer,
 		itemPage = false,
 		idPrefix = ''
 	}: {
 		sources: Source[];
+		offer?: string | null;
 		itemPage?: boolean;
 		idPrefix?: string;
 	} = $props();
@@ -188,6 +190,9 @@
 				{:else}
 					<RelationTable
 						items={group.sources}
+						revealIndex={offer
+							? group.sources.findIndex((source) => source.price?.relationId === offer)
+							: -1}
 						label={sourceHeadings[group.kind]}
 						headings={group.headings}
 						stackPairs={group.kind === 'containerLoot'}
