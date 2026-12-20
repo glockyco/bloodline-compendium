@@ -96,12 +96,7 @@ internal sealed class GuideProducer
                     .Select(r =>
                     {
                         var price = r.Attributes!.Price!;
-                        return new GuideOffer(
-                            r.Target,
-                            price.Amount,
-                            price.Currency,
-                            price.RelationId
-                        );
+                        return new GuideOffer(r.Target, price);
                     })
                     .ToArray();
                 if (offers.Length != p.Offers)

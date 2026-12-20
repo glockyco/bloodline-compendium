@@ -1580,12 +1580,7 @@ internal sealed record CharacterGuide(
     IReadOnlyList<GuideOffer> Offers
 );
 
-internal sealed record GuideOffer(
-    EntityReference Item,
-    long Amount,
-    EntityReference? Currency,
-    string? Payment
-);
+internal sealed record GuideOffer(EntityReference Item, Price Price);
 
 internal sealed record GuideMaterial(EntityReference Item, long Count);
 

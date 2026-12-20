@@ -861,10 +861,8 @@ export interface CharacterGuide {
  * via the `definition` "GuideOffer".
  */
 export interface GuideOffer {
-  amount: number;
-  currency: EntityReference | null;
   item: EntityReference;
-  payment: string | null;
+  price: Price;
   [k: string]: unknown;
 }
 /**

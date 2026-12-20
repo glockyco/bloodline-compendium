@@ -1465,34 +1465,16 @@
     },
     "GuideOffer": {
       "properties": {
-        "amount": {
-          "type": "integer"
-        },
-        "currency": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/EntityReference"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "item": {
           "$ref": "#/$defs/EntityReference"
         },
-        "payment": {
-          "type": [
-            "string",
-            "null"
-          ]
+        "price": {
+          "$ref": "#/$defs/Price"
         }
       },
       "required": [
         "item",
-        "amount",
-        "currency",
-        "payment"
+        "price"
       ],
       "title": "GuideOffer",
       "type": "object"
