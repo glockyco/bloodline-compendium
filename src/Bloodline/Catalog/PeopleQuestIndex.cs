@@ -60,7 +60,12 @@ internal sealed record PeopleQuestIndex(
                     RecordValues.Text(values["FinishQuestInfo"]),
                     objectives,
                     RecordValues.Integer(RecordValues.At(values, "Reward.Gold")),
-                    RecordValues.Integer(RecordValues.At(values, "Reward.XP"))
+                    RecordValues.Integer(RecordValues.At(values, "Reward.XP")),
+                    RecordValues
+                        .Elements(values["AcceptNewQuestsOnFinished"])
+                        .Select(RecordValues.String)
+                        .OfType<string>()
+                        .ToArray()
                 )
             );
         }
@@ -69,6 +74,30 @@ internal sealed record PeopleQuestIndex(
             .Records.Dialogues.SelectMany(dialogue => ReadEvents(context, dialogue, byId))
             .ToArray();
         return new(context.Records.Build.BuildId, speakers, stages, events);
+    }
+
+    // A continuation may have no start event of its own. Never infer one from a shared title or numeric suffix.
+    public QuestStage[] ReviewedSequence(params string[] rows)
+    {
+        if (
+            rows.Length == 0
+            || rows.Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length
+        )
+            throw new InvalidDataException("A quest sequence needs distinct stages.");
+        var stages = rows.Select(row => Stages.Single(s => s.Row == row)).ToArray();
+        for (var i = 1; i < stages.Length; i++)
+        {
+            var prior = stages[i - 1];
+            var current = stages[i];
+            if (
+                prior.Title != current.Title
+                || !prior.AcceptedOnFinish.Contains(current.Row, StringComparer.OrdinalIgnoreCase)
+            )
+                throw new InvalidDataException(
+                    $"Review continuation from {prior.Row} to {current.Row}."
+                );
+        }
+        return stages;
     }
 
     private static IEnumerable<QuestConversation> ReadEvents(
@@ -149,7 +178,8 @@ internal sealed record QuestStage(
     string? Finish,
     IReadOnlyList<QuestTarget> Objectives,
     long? ConfiguredGold,
-    long? ConfiguredXp
+    long? ConfiguredXp,
+    IReadOnlyList<string> AcceptedOnFinish
 );
 
 internal sealed record QuestTarget(string? Id, string? Text, long? Required);

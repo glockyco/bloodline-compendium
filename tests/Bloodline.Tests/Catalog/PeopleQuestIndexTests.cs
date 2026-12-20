@@ -11,6 +11,15 @@ public sealed class PeopleQuestIndexTests
     public void UnreviewedBuildKeepsCandidatesPrivate() =>
         Assert.Empty(GuideProducer.Review(Read()).References);
 
+    [Fact]
+    public void FollowsExplicitAutomaticStartsOnly()
+    {
+        var index = Read();
+        Assert.Equal(["One", "Two"], index.ReviewedSequence("One", "Two").Select(s => s.Row));
+        Assert.Throws<InvalidDataException>(() => index.ReviewedSequence("Two", "One"));
+        Assert.Throws<InvalidDataException>(() => index.ReviewedSequence("One", "Two", "One"));
+    }
+
     private static JsonObject Data(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static PeopleQuestIndex Read()
@@ -38,7 +47,7 @@ public sealed class PeopleQuestIndexTests
                         new TableRow(
                             "One",
                             Data(
-                                """{"DisplayName":{"$text":"Repair"},"Objectives":{"$map":[["Nails",{"DisplayName":{"$text":"Bring nails"},"RequiredProgress":6}]]},"Reward":{"Gold":10}}"""
+                                """{"DisplayName":{"$text":"Repair"},"Objectives":{"$map":[["Nails",{"DisplayName":{"$text":"Bring nails"},"RequiredProgress":6}]]},"AcceptNewQuestsOnFinished":["TWO"],"Reward":{"Gold":10}}"""
                             )
                         ),
                         new TableRow(
