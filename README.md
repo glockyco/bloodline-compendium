@@ -153,7 +153,7 @@ Run the checks from [CI](.github/workflows/ci.yml):
 
 ```sh
 dotnet csharpier check . && dotnet build --no-restore && dotnet test --no-build
-bun run types:check && bun run guard
+bun run types:check && bun run guard && node --test tools/runtime/*.test.mjs
 bun run --cwd site lint && bun run --cwd site format:check && bun run --cwd site check
 bun run --cwd site test:unit && bun run --cwd site build:fixtures && bun run --cwd site test:e2e
 ```
