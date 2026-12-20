@@ -14,6 +14,26 @@ type Activity = { terms: string[]; steps: readonly (readonly [string, string])[]
 const activities: Activity[] = [
 	{
 		terms: [
+			'join the mages college',
+			'join mages college',
+			'mages college',
+			'mage college',
+			'college admission',
+			'chamber of dissolution'
+		],
+		steps: [['the-chamber-of-dissolution', 'Pass the mana test with Esophi']]
+	},
+	{
+		terms: [
+			'engineering teacher',
+			'learn engineering',
+			'engineering workbench',
+			'engineers workbench'
+		],
+		steps: [['engineering-101', 'Make Blastpowder with Bomith in Elderglen']]
+	},
+	{
+		terms: [
 			'thieves guild',
 			'thief guild',
 			'thieves',
@@ -76,6 +96,13 @@ export function guideEntries(guides: GuideIndex, entities: SearchResult[]): Titl
 	for (const p of guides.people) {
 		const result = route('people', p.entity.slug);
 		const short = p.shortName ?? p.entity.name.split(' ')[0];
+		if (p.lesson) {
+			add([p.lesson.title, p.role, p.role + ' location'], {
+				...result,
+				detail: p.lesson.title + ' · ' + p.place.name,
+				url: result.url + '#lesson'
+			});
+		}
 		if (short !== p.entity.name) add([short], result);
 		if (p.entity.slug === 'father-cillian') add(['cillian'], result);
 	}

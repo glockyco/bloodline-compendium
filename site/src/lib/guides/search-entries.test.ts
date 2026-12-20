@@ -68,3 +68,23 @@ it('keeps articles in full titles and supports typographic quotation marks', () 
 	for (const q of ['An Honest Mistake', 'An “Honest” Mistake'])
 		expect(titleMatches(titleEntries([], [title], []), q)).toEqual([title]);
 });
+
+it('links a first assignment to the right teacher without inventing a quest page', () => {
+	const teacher = {
+		...guides.people[0],
+		entity: { ...guides.people[0].entity, slug: 'master-dorn', name: 'Master Dorn' },
+		shortName: 'Dorn',
+		role: 'Pyromancy teacher',
+		lesson: {
+			title: 'Foundations of Flame',
+			task: 'Translate five runes.',
+			admission: quests[0].entity
+		}
+	};
+	const page = { ...pages[0], title: teacher.entity.name, url: '/people/master-dorn/' };
+	const entries = guideEntries({ people: [teacher], quests: [] }, [page]);
+	for (const term of ['pyromancy teacher', 'foundations of flame'])
+		expect(titleMatches(entries, term)[0].url).toBe(page.url + '#lesson');
+	expect(titleMatches(entries, 'dorn')[0].url).toBe(page.url);
+	expect(titleMatches(entries, 'master')).toEqual([]);
+});
