@@ -1055,3 +1055,11 @@ test('typing a new query invalidates the previously selected destination immedia
 	await expect(page.getByText(/Nothing found for/)).toBeVisible();
 	await expect(page).toHaveURL('/');
 });
+
+test('keeps the first result visible on a short desktop homepage', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 720 });
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('combobox', { name: 'Search the compendium' }).fill('Planner');
+	await expect(page.getByRole('option').first()).toBeInViewport({ ratio: 1 });
+});

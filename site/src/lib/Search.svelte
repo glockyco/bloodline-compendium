@@ -37,6 +37,7 @@
 			results = shown;
 			active = results.length ? 0 : -1;
 			status = 'done';
+			if (active >= 0 && open) await tick().then(reveal);
 		} catch {
 			if (value === query) status = 'failed';
 		}
