@@ -67,6 +67,7 @@ On a fresh headless character, use `eval tools/runtime/checks/placed-pickups.lua
 
 - [Guild boards](../../../tools/runtime/checks/guild-contracts.lua). For each of `lionsmane` and `arosa`, run `open` then `complete` as described in the check. Compare the membership control, accepted reward, objective count and token delta. The lab supplies progress events.
 - [Guild shops](../../../tools/runtime/checks/guild-shops.lua). After the board checks, run once per guild. Match the reward class to the payment class. Compare refusal below the price with the exact-price purchase. This opens the shop preset directly and skips merchant dialogue.
+- [Paper contracts](../../../tools/runtime/checks/paper-contract.lua). Run with `{"action":"open"}` then `{"action":"finish"}`. Compare gold and Iuba separately. This isolates the completion handler using the game-generated contract. It does not test the objective.
 
 ### Levels, resources and events
 
