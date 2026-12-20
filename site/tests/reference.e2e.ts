@@ -72,7 +72,13 @@ test('combines filters, restores them from a shared URL and adds stat columns', 
 }) => {
 	await page.goto('/items/?category=weapon&category=food&weaponType=Sword');
 	const facets = page.getByRole('complementary', { name: 'Item filters' });
-	await facets.locator('summary', { hasText: 'Category' }).click();
+	const category = facets
+		.locator('details')
+		.filter({ has: page.locator('summary', { hasText: 'Category' }) });
+	// The static page starts unfiltered. Wait for the shared URL to select a category and close its group.
+	await expect(page.getByRole('button', { name: 'Weapons Remove Category filter' })).toBeVisible();
+	await expect(category).toHaveJSProperty('open', false);
+	await category.locator('summary').click();
 	await expect(facets.getByRole('checkbox', { name: /^Weapons\s/ })).toBeChecked();
 	await expect(facets.getByRole('checkbox', { name: /^Food\s/ })).toBeChecked();
 	await expect(facets.getByRole('checkbox', { name: /^Sword\s/ })).toBeChecked();
