@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
       - name: Validate OpenSpec artifacts
         run: nix build --no-link .#checks.x86_64-linux.openspec
   check:
@@ -25,17 +25,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
         with:
           # Preserve the patched SDK and shell closure for the store cache.
           extra-conf: |
             keep-env-derivations = true
             keep-outputs = true
+      # Store database schemas can change across Nix releases. Both exact and
+      # prefix restores must use the installed Nix version, not just the flake.
+      - name: Identify the Nix store cache namespace
+        id: nix-cache
+        shell: bash
+        run: |
+          version="$(nix --version)"
+          echo "Nix version: $version"
+          version_hash="$(printf '%s' "$version" | sha256sum | cut -d ' ' -f 1)"
+          echo "prefix=nix-v2-${{ runner.os }}-${{ runner.arch }}-$version_hash-" >> "$GITHUB_OUTPUT"
       # The patched SDK is built locally rather than served by the nixpkgs cache.
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock', 'flake.nix') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: ${{ steps.nix-cache.outputs.prefix }}${{ hashFiles('flake.lock', 'flake.nix') }}
+          restore-prefixes-first-match: ${{ steps.nix-cache.outputs.prefix }}
           gc-max-store-size-linux: 4G
       - name: Install locked dependencies
         run: nix develop -c bash -euc 'dotnet tool restore && dotnet restore --locked-mode && bun install --frozen-lockfile'
