@@ -1,0 +1,55 @@
+// A fixture can prove the interaction. Only the complete graph covers every repeated merchant and long table.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium, expect } from '@playwright/test';
+
+const [directory, baseURL = 'http://127.0.0.1:5190'] = process.argv.slice(2);
+if (!directory) throw new Error('Usage: bun run offers:check <site data directory> [base URL]');
+const read = async (name) => JSON.parse(await readFile(join(directory, name + '.json'), 'utf8'));
+const kinds = await read('kinds');
+const payments = (await read('graph')).relations.filter((row) => row.kind === 'Payment');
+if (!payments.length) throw new Error('No payments in graph');
+function address(entity, id) {
+	const kind = kinds.find((kind) => kind.kind === entity.kind);
+	if (!kind?.route || !entity.slug) throw new Error('Unroutable payment endpoint ' + id);
+	const path =
+		'/' + kind.route.replace(/^\/+|\/+$/g, '') + '/' + encodeURIComponent(entity.slug) + '/';
+	return (
+		path +
+		'?offer=' +
+		encodeURIComponent(id) +
+		(entity.fragment ? '#' + encodeURIComponent(entity.fragment) : '')
+	);
+}
+
+const browser = await chromium.launch();
+async function verify(width) {
+	const page = await browser.newPage({ baseURL, viewport: { width, height: 820 } });
+	try {
+		for (const { id, source, target } of payments) {
+			for (const [from, to] of [
+				[source, target],
+				[target, source]
+			]) {
+				const url = address(from, id);
+				await page.goto(url, { waitUntil: 'domcontentloaded' });
+				const row = page.locator('tr[data-offer]:focus');
+				const context = width + 'px ' + url;
+				await expect(row, context).toHaveAttribute('data-offer', id);
+				await expect(row, context).toBeInViewport();
+				const links = await row
+					.getByRole('link')
+					.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
+				expect(links, context).toContain(address(to, id));
+			}
+		}
+		console.log(width + 'px: ' + payments.length + ' payments checked in both directions.');
+	} finally {
+		await page.close();
+	}
+}
+try {
+	await Promise.all([390, 768, 1440].map(verify));
+} finally {
+	await browser.close();
+}
