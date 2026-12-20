@@ -29,3 +29,21 @@ Search SHALL rank exact spellings ahead of alternate spellings and both ahead of
 #### Scenario: A qualifier in a hyphenated name
 - **WHEN** a player types Jack O Lantern Helm Angry
 - **THEN** the angry helm appears before incidental mentions and stays distinct from the happy helm
+
+### Requirement: Search for a task or contact
+The built search SHALL offer reviewed activities in playing order and keep literal titles ahead of aliases. Only a published destination may own a search suggestion.
+
+#### Scenario: Joining the Company
+- **WHEN** a player asks how to join the thieves guild
+- **THEN** the first three results are An "Honest" Mistake, Five Fingers and Vouched For, each with a short action cue
+- **AND** an exact search for a quest title retains the usual contacts and place
+
+#### Scenario: An intermediate contact
+- **WHEN** a reader searches for a reviewed contact at a particular step
+- **THEN** the result leads to that step and includes its location
+- **AND** the same article without the step does not appear again from full text
+
+#### Scenario: A search resource fails
+- **WHEN** the full-text module fails
+- **THEN** a known title or activity can still open its destination
+- **AND** if only the title bucket fails the reader can still use full text

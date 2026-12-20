@@ -36,7 +36,7 @@
 - [ ] 5.2 Check the other Company leads from a fresh invitation. Distinguish optional work from the next required conversation and show what each path unlocks.
 - [x] 5.3 Verify the case and chest with the interaction prompt and quest manager. Check visibility and collision before activation.
 - [ ] 5.5 Walk the tavern entrance and cellar stairs. Check which turn needs directions from the door.
-- [ ] 5.4 Check renamed people and search by player terms, starting with thieves guild, pickpocket and fence. Verify the first result and the path back to a quest on phones.
+- [x] 5.4 Check renamed people and search by player terms, starting with thieves guild, pickpocket and fence. Verify the first result and the path back to a quest on phones.
 - [x] 5.6 Verify both Lorcan jobs and Father Cillian's reliquary, including separate payments, door prompts and approach photographs.
 - [ ] 5.7 Trace the castle and palace entrances through a successful lockpick and pickup without repositioning. Check guard reactions and whether the other door changes after entry.
 - [x] 5.8 Trace Alina's Lead and Official Business across repeated journal titles before linking them as single jobs or separate stages.

@@ -71,3 +71,8 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 - **THEN** each stage key resolves to the same guide and contributes its configured rewards once
 - **AND** objectives in the same stage retain their own directions, destinations and optional photos
 - **AND** an unrelated row with an identical title is not merged by title
+
+#### Scenario: A person helps in the middle of a job
+- **WHEN** a reviewed step names a contact
+- **THEN** the guide uses that person's placed identity at the destination without inferring a profile, shop, start or completion
+- **AND** private coverage separates the step from profiles and unresolved placements
