@@ -1,3 +1,4 @@
+import type { GuideIndex } from '#lib/site-data.js';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { lowestLevel } from '#lib/creatures/levels.js';
@@ -39,6 +40,7 @@ async function json<T>(name: string): Promise<T> {
 	cache.set(path, { modified, value });
 	return value;
 }
+export const readGuides = () => json<GuideIndex>('guides.json');
 export const readBuild = () => json<SiteBuild>('build.json');
 export const readIndex = () => json<ItemIndex>('items.json');
 export const readItem = (slug: string) => json<ItemPage>('items/' + slug + '.json');
@@ -104,7 +106,7 @@ export function readCreatureSourceReferences(
 }
 
 /** The places or events that have a scene, which the assets step copies from beside the site data, fixtures too. */
-export async function readSceneSlugs(kind: 'places' | 'events') {
+export async function readSceneSlugs(kind: 'places' | 'events' | 'people') {
 	try {
 		return (await readdir(resolve(directory, `../renders/${kind}`), { withFileTypes: true }))
 			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))

@@ -6,6 +6,7 @@ import type { ItemIndex, ItemPage } from '#lib/site-data.js';
 
 vi.mock('#lib/server/data.js', () => ({
 	readIndex: vi.fn(),
+	readGuides: vi.fn().mockResolvedValue({ people: [], quests: [] }),
 	readItem: vi.fn(),
 	readSharedMerchantNames: vi.fn(),
 	readCreatureSourceReferences: vi.fn().mockResolvedValue({})

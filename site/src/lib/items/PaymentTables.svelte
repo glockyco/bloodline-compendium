@@ -25,11 +25,15 @@
 	<Conditions conditions={tables.shared} />
 	{#each tables.shops as shop (shop.key)}
 		{#snippet seller()}
-			<span data-game data-kind="merchant">
-				{shop.name}
-			</span>{#each shop.places as place, i (i)}{i ? ', ' : ' · '}<EntityLink
-					entity={place}
-				/>{/each}
+			<EntityLink
+				entity={{
+					kind: 'merchant',
+					name: shop.name,
+					slug: null,
+					key: shop.offers[0].use.merchantKey ?? null,
+					icon: null
+				}}
+			/>{#each shop.places as place, i (i)}{i ? ', ' : ' · '}<EntityLink entity={place} />{/each}
 		{/snippet}
 		<RelationTable
 			items={shop.offers}

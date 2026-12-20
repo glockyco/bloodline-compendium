@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kindPath } from '#lib/entities.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Search from '#lib/Search.svelte';
 	import ReleaseInfo from '#lib/ReleaseInfo.svelte';
@@ -72,7 +73,18 @@
 				{/snippet}
 			</HomeSampleGrid>
 		</Section>
-		{#if section.kind === 'item'}<HomeWorld {...data.world} />{/if}
+		{#if section.kind === 'item'}<HomeWorld {...data.world} /><Section
+				id="guides"
+				title="People and Quests"
+			>
+				<div class="actions">
+					<ButtonLink href={kindPath('character', data.kinds)!} secondary>
+						People
+					</ButtonLink><ButtonLink href={kindPath('questGuide', data.kinds)!} secondary>
+						Quests
+					</ButtonLink>
+				</div>
+			</Section>{/if}
 	{/each}
 </div>
 

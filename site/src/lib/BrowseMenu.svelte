@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import {
 		ChevronDown,
+		Users,
+		ScrollText,
 		ClipboardList,
 		Cog,
 		Hammer,
@@ -26,11 +28,13 @@
 	} = $props();
 
 	const groups: { name: string; kinds: (EntityKind | 'planner')[] }[] = [
-		{ name: 'World', kinds: ['place', 'creature', 'mechanic'] },
+		{ name: 'World', kinds: ['place', 'character', 'questGuide', 'creature', 'mechanic'] },
 		{ name: 'Character', kinds: ['discipline', 'skill', 'planner'] },
 		{ name: 'Gear and Crafting', kinds: ['item', 'resource', 'profession'] }
 	];
 	const entries = {
+		character: { line: 'Quest givers and merchants', icon: Users },
+		questGuide: { line: 'Walkthroughs and rewards', icon: ScrollText },
 		place: { line: 'Areas and what you find there', icon: MapPin },
 		creature: { line: 'Levels, attacks and drops', icon: PawPrint },
 		resource: { line: 'Plants, ore and where to gather them', icon: Pickaxe },

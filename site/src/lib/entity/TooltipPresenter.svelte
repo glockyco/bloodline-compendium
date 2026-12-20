@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GuideTooltip from '#lib/guides/GuideTooltip.svelte';
 	import ItemTooltip from '../items/ItemTooltip.svelte';
 	import SkillTooltip from '../skills/SkillTooltip.svelte';
 	import PassiveTooltip from '../skills/PassiveTooltip.svelte';
@@ -25,6 +26,10 @@
 {:else if preview.kind === 'discipline'}<DisciplineTooltip discipline={preview} />
 {:else if preview.kind === 'creature'}<CreaturePreview {preview} />
 {:else if preview.kind === 'place'}<PlacePreview {preview} {pictured} />
+{:else if preview.kind === 'character' || preview.kind === 'questGuide'}<GuideTooltip
+		{preview}
+		{pictured}
+	/>
 {:else}<SummaryTooltip {preview} />{/if}
 
 <style>

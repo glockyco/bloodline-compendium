@@ -1,3 +1,4 @@
+import { relatedGuides } from '#lib/server/guides.js';
 import {
 	readCreatureReferences,
 	readIndex,
@@ -23,6 +24,7 @@ export const { entries, load } = entityRoute({
 			for (const { entity } of group.things)
 				if (entity.kind === 'creature' && entity.slug) creatures.add(entity.slug);
 		return {
+			related: await relatedGuides('place', slug),
 			place,
 			categories: index.categories.map(({ slug, plural }) => ({ slug, plural })),
 			creatureReferences: await readCreatureReferences(creatures),

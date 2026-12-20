@@ -107,6 +107,8 @@ export interface HostedPreviews<
  * with pages that `previewKinds` lacks.
  */
 export type Preview =
+	| GuidePreview<'character'>
+	| GuidePreview<'questGuide'>
 	| ItemPreview
 	| SkillPreview
 	| PassivePreview
@@ -128,6 +130,8 @@ export type PreviewResource =
 
 /** The kinds whose links show a preview. Links to other kinds lead straight to their page. */
 export const previewKinds: ReadonlySet<EntityKind> = new Set<Preview['kind']>([
+	'character',
+	'questGuide',
 	'item',
 	'skill',
 	'passive',
@@ -190,3 +194,9 @@ export async function loadPreview(path: string): Promise<Preview | null> {
 		? root
 		: (root.versions.find((version) => version.versionId === key) ?? root);
 }
+export type GuidePreview<K extends 'character' | 'questGuide'> = {
+	kind: K;
+	name: string;
+	lines: string[];
+	picture: string | null;
+};

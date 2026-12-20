@@ -1,0 +1,143 @@
+<script lang="ts">
+	import Conditions from '#lib/Conditions.svelte';
+	import EntityPage from '#lib/entity/EntityPage.svelte';
+	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import Section from '#lib/ui/Section.svelte';
+	import Portrait from '#lib/guides/Portrait.svelte';
+	import Materials from '#lib/guides/Materials.svelte';
+	import { payPrice } from '#lib/items/acquisition.js';
+	import { formatNumber } from '#lib/format.js';
+	import '#lib/guides/guide.css';
+	let { data } = $props();
+	const p = $derived(data.person);
+	const unlock = $derived(data.quests.find((q) => q.opensShop));
+</script>
+
+<EntityPage
+	entity={p.entity}
+	kinds={data.kinds}
+	title={p.entity.name}
+	description={p.entity.name + ' · ' + p.role + ' in ' + p.place.name + '.'}
+	detail={p.role + ' · ' + p.place.name}
+	game
+>
+	<div class="guide">
+		<header class="panel" class:portrait={p.portrait}>
+			<Portrait slug={p.portrait} />
+			<div class="stack">
+				<p class="role">{p.role}</p>
+				<h1 data-game>{p.entity.name}</h1>
+				<EntityLink entity={p.place} />
+			</div>
+		</header>
+		<div class="text-layout">
+			<div class="text-main sections">
+				{#if data.quests.length}
+					<Section title="Quests" id="quests">
+						{#each data.quests as q (q.entity.key)}
+							<table aria-label="Quest roles">
+								<tbody>
+									<tr>
+										<th scope="row"><EntityLink entity={q.entity} /></th><td>Start and finish</td>
+									</tr>
+								</tbody>
+							</table>
+							<p>{q.start}</p>
+							<p>
+								{#if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
+									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Completing
+									the quest earns {formatNumber(q.gold)} gold and {q.xp} XP.{/if}
+							</p>
+						{/each}
+					</Section>
+				{/if}
+				{#each data.quests as q (q.entity.key)}
+					{#if q.materials.length}<Section title="What to bring" id={'materials-' + q.entity.slug}>
+							<Materials materials={q.materials} />
+							<p>{q.finish}</p>
+						</Section>{/if}
+					{#if q.gift}<Section title="Optional reward" id={'gift-' + q.entity.slug}>
+							<p>
+								To get the <EntityLink entity={q.gift} icon />, choose
+								<strong data-game>“{q.giftReply}”</strong> when the quest ends.
+							</p>
+						</Section>{/if}
+				{/each}
+				{#if data.shop.offers.length}
+					<Section title="Shop" id="shop" count={data.shop.offers.length}>
+						{#if unlock}<p>
+								Complete <EntityLink entity={unlock.entity} /> and speak to {p.entity.name.split(
+									' '
+								)[0]} again. Gold prices can vary with trading.
+							</p>
+						{:else}<Conditions conditions={data.shop.access} />{/if}
+						<table aria-label="Shop prices">
+							<tbody>
+								{#each data.shop.offers as { item, price } (item.key)}
+									<tr>
+										<th scope="row">
+											<EntityLink entity={item} offer={price.relationId} icon />
+										</th><td class="price">
+											{formatNumber(payPrice(price))}
+											{#if price.currency}<EntityLink
+													entity={price.currency}
+													offer={price.relationId}
+													icon
+												/>{:else}gold{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</Section>{/if}
+			</div>
+			<aside class="sections">
+				<Section title="Location" id="location">
+					<div class="panel location">
+						{#if p.scene}<img
+								src="/renders/places/{p.scene}.webp"
+								width="640"
+								height="360"
+								alt=""
+							/>{/if}
+						<p><EntityLink entity={p.place} /></p>
+					</div>
+				</Section>
+			</aside>
+		</div>
+	</div>
+</EntityPage>
+
+<style>
+	.price {
+		white-space: nowrap;
+	}
+	header {
+		position: relative;
+		overflow: hidden;
+		display: grid;
+		align-content: center;
+	}
+	header.portrait {
+		min-height: var(--size-profile-height);
+		padding-left: var(--inset-profile);
+	}
+	.location {
+		overflow: hidden;
+		padding: 0;
+	}
+	.location img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.location p {
+		padding: var(--inset);
+	}
+	@media (width < 40rem) {
+		header h1 {
+			font-size: var(--type-section);
+			overflow-wrap: anywhere;
+		}
+	}
+</style>

@@ -1,3 +1,4 @@
+import { directory } from './guides.js';
 import {
 	readDiscipline,
 	readDisciplines,
@@ -52,6 +53,39 @@ export const previewSources: {
 		build(slug: string): Promise<Extract<PreviewResource, { kind: Kind }>>;
 	};
 } = {
+	character: {
+		async slugs() {
+			return (await directory()).people.map((p) => p.entity.slug!);
+		},
+		async build(slug) {
+			const d = await directory();
+			const p = d.people.find((p) => p.entity.slug === slug)!;
+			return {
+				kind: 'character',
+				name: p.entity.name,
+				picture: p.portrait,
+				lines: [
+					p.role,
+					p.place.name,
+					...d.quests.filter((q) => q.person.entity.key === p.entity.key).map((q) => q.entity.name)
+				]
+			};
+		}
+	},
+	questGuide: {
+		async slugs() {
+			return (await directory()).quests.map((q) => q.entity.slug!);
+		},
+		async build(slug) {
+			const q = (await directory()).quests.find((q) => q.entity.slug === slug)!;
+			return {
+				kind: 'questGuide',
+				name: q.entity.name,
+				picture: q.scene,
+				lines: [q.summary, q.person.entity.name + ' · ' + q.person.place.name]
+			};
+		}
+	},
 	item: {
 		async slugs() {
 			return (await itemEntries()).map((entry) => entry.slug);

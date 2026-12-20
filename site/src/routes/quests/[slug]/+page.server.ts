@@ -1,0 +1,13 @@
+import { entityRoute } from '#lib/server/entity-route.js';
+import { directory } from '#lib/server/guides.js';
+import { readGuides } from '#lib/server/data.js';
+export const { entries, load } = entityRoute({
+	name: 'Quest',
+	index: directory,
+	slugs: (d) => d.quests.map((q) => q.entity.slug!),
+	load: async (slug, d) => {
+		const { person, scene } = d.quests.find((q) => q.entity.slug === slug)!;
+		const quest = (await readGuides()).quests.find((q) => q.entity.slug === slug)!;
+		return { person, scene, quest };
+	}
+});

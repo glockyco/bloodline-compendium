@@ -31,6 +31,8 @@ export function browseKinds(
 
 /** A kind's name for one entity, such as "Item" or "Calendar Event", from its ID. */
 export function kindLabel(kind: EntityKind): string {
+	if (kind === 'character') return 'Person';
+	if (kind === 'questGuide') return 'Quest';
 	return kind.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
 }
 

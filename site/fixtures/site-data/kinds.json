@@ -148,5 +148,21 @@
 		"searchFilter": "Pickups",
 		"structuredDataType": "Thing",
 		"host": null
+	},
+	{
+		"kind": "character",
+		"hasPages": true,
+		"route": "people",
+		"searchFilter": "People",
+		"structuredDataType": "Person",
+		"host": null
+	},
+	{
+		"kind": "questGuide",
+		"hasPages": true,
+		"route": "quests",
+		"searchFilter": "Quests",
+		"structuredDataType": "Thing",
+		"host": null
 	}
 ]

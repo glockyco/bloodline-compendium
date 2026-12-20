@@ -1,0 +1,52 @@
+.guide {
+	display: grid;
+	gap: var(--gap-section);
+}
+.guide :is(p, h1, h3) {
+	margin: 0;
+}
+.guide .role,
+.guide strong {
+	color: var(--gold);
+	font-weight: var(--weight-strong);
+}
+.guide .role {
+	font-size: var(--type-meta);
+}
+.guide table {
+	width: 100%;
+	text-align: left;
+	background: var(--surface-panel);
+	border: var(--border-width) solid var(--border);
+	border-radius: var(--radius-2);
+	border-spacing: 0;
+	border-collapse: separate;
+	overflow: hidden;
+}
+.guide :is(td, th) {
+	padding: var(--inset-cell) var(--inset);
+	font-weight: var(--weight-regular);
+}
+.guide td {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.guide tr + tr > * {
+	border-top: var(--border-width) solid var(--border);
+}
+.guide tr:nth-child(even) {
+	background: var(--surface-stripe);
+}
+.guide .total > * {
+	font-weight: var(--weight-strong);
+	background: var(--surface-raised);
+}
+.guide .companion {
+	display: flex;
+	align-items: center;
+	gap: var(--gap-block);
+}
+.guide .stack {
+	display: grid;
+	gap: var(--gap-line);
+}

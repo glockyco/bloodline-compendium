@@ -7,6 +7,7 @@ const [directory, baseURL = 'http://127.0.0.1:5190'] = process.argv.slice(2);
 if (!directory) throw new Error('Usage: bun run offers:check <site data directory> [base URL]');
 const read = async (name) => JSON.parse(await readFile(join(directory, name + '.json'), 'utf8'));
 const kinds = await read('kinds');
+const { people } = await read('guides');
 const payments = (await read('graph')).relations.filter((row) => row.kind === 'Payment');
 if (!payments.length) throw new Error('No payments in graph');
 function address(entity, id) {
@@ -44,9 +45,10 @@ async function verify(width) {
 				if (from === source) {
 					const table = row.locator('xpath=ancestor::table[1]');
 					const header = table.locator('tr.group-heading');
-					await expect(header.locator('[data-kind="merchant"]'), context).toHaveText(
-						attributes.entity.name
-					);
+					await expect(
+						header.locator('[data-kind="merchant"], a[href^="/people/"]'),
+						context
+					).toHaveText(attributes.entity.name);
 					await expect(row.locator('.source-places'), context).toContainText(
 						attributes.entity.name
 					);
@@ -64,7 +66,16 @@ async function verify(width) {
 					const expected = attributes.places
 						.filter((place) => place.slug)
 						.map((place) => address(place, id).split('?')[0]);
-					for (const places of [row.locator('.source-places a'), header.locator('a')]) {
+					const profile = people.find((p) => p.entity.key === attributes.entity.key);
+					for (const seller of [row.locator('.source-places'), header]) {
+						const links = seller.locator('a[href^="/people/"]');
+						if (profile)
+							await expect(links, context).toHaveAttribute(
+								'href',
+								address(profile.entity, id).split('?')[0]
+							);
+						else await expect(links, context).toHaveCount(0);
+						const places = seller.locator('a[href^="/places/"]');
 						expect(
 							await places.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
 							context

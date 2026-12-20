@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -69,4 +70,5 @@
 		{/snippet}
 		{#snippet panel(version, idPrefix)}<ItemVersion {offer} item={version} {idPrefix} />{/snippet}
 	</EntityVersions>
+	<Related links={data.related} />
 </EntityPage>

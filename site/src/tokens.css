@@ -150,6 +150,15 @@
 	--size-measure: 72ch;
 	--size-name-search: 32rem;
 	--size-header-search: 22rem;
+	--size-profile: clamp(5rem, 24vw, 10rem);
+	--size-profile-height: clamp(8rem, 32vw, 12rem);
+	--size-profile-small: 5rem;
+	--size-profile-small-height: 6.25rem;
+	--size-guide-banner: clamp(10rem, 21vw, 16rem);
+	--inset-profile: calc(var(--size-profile) + var(--inset));
+	--inset-step: calc(var(--size-control) + var(--inset));
+	--layer-backdrop: -2;
+	--layer-shade: -1;
 	--size-hero-search: 40rem;
 	--size-card: 20rem;
 	--size-card-narrow: 13rem;

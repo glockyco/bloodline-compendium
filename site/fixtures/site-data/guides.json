@@ -1,0 +1,60 @@
+{
+	"people": [
+		{
+			"entity": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"place": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"role": "Bell keeper",
+			"access": [],
+			"offers": []
+		}
+	],
+	"quests": [
+		{
+			"entity": {
+				"kind": "questGuide",
+				"key": "/Invented/questGuide",
+				"name": "A Lost Bell",
+				"slug": "a-lost-bell",
+				"icon": null
+			},
+			"giver": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"destination": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"summary": "Recover the missing bell.",
+			"start": "Ask about the bell.",
+			"taskHeading": "Find the bell",
+			"task": "Collect the bell near the bridge.",
+			"finish": "Return the bell.",
+			"materials": [],
+			"gold": 12,
+			"xp": 20,
+			"extraGold": 0,
+			"gift": null,
+			"giftReply": null,
+			"opensShop": false
+		}
+	]
+}
