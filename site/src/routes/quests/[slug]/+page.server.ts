@@ -6,7 +6,7 @@ export const { entries, load } = entityRoute({
 	index: directory,
 	slugs: (d) => d.quests.map((q) => q.entity.slug!),
 	load: async (slug, d) => {
-		const { person, scene, finish, detail, photo, approachPhoto } = d.quests.find(
+		const { person, scene, finish, detail, photo, approachPhoto, stopPhotos } = d.quests.find(
 			(q) => q.entity.slug === slug
 		)!;
 		const { quests } = await readGuides();
@@ -17,6 +17,7 @@ export const { entries, load } = entityRoute({
 			detail,
 			photo,
 			approachPhoto,
+			stopPhotos,
 			scene,
 			quest,
 			next: quests.filter((q) => q.previous?.key === quest.entity.key).map((q) => q.entity)

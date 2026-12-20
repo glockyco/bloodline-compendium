@@ -18,6 +18,26 @@ it('links the reviewed roles by key even when another person has the same name',
 	expect(links['quest:' + person.key]).toBeUndefined();
 });
 
+it('links every stage of a chain to one guide and rejects conflicting owners', () => {
+	const guides = fixture as GuideIndex;
+	const [first, second] = guides.quests;
+	const stops = [
+		{
+			slug: 'later',
+			stageKey: second.entity.key!,
+			heading: 'Later',
+			directions: 'Return.',
+			destination: first.destination,
+			received: null
+		}
+	];
+	const chain = { ...first, stops };
+	expect(guideLinks({ ...guides, quests: [chain] })['quest:' + second.entity.key]).toEqual(
+		first.entity
+	);
+	expect(() => guideLinks({ ...guides, quests: [chain, second] })).toThrow('Ambiguous quest stage');
+});
+
 it('distinguishes towns from contacts when a quest changes hands', () => {
 	expect(placeRole(true, true, false)).toBe('Start and finish');
 	expect(placeRole(true, false, false)).toBe('Start');

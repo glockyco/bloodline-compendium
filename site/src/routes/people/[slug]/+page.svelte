@@ -53,13 +53,13 @@
 							<p>
 								{#if q.finisher && q.finisher.key === p.entity.key}Start with <EntityLink
 										entity={q.giver}
-									/>. {q.task}
-									{q.finish}
+									/>. {#if q.stops}{q.summary}{:else}{q.task} {q.finish}{/if}
 								{:else}<Start quest={q} />
 									{#if q.finisher}Finish with <EntityLink entity={q.finisher} />.{/if}{/if}
 							</p>
 							<p>
-								{#if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
+								{#if q.stops}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp} XP listed.{:else if q.extraGold}Completing
+									the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
 									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
 									· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
 							</p>

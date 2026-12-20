@@ -887,6 +887,7 @@ export interface QuestGuide {
   opensShop: boolean;
   previous?: EntityReference | null;
   start: string;
+  stops?: GuideStop[] | null;
   summary: string;
   task: string;
   taskHeading: string;
@@ -910,6 +911,19 @@ export interface GuideMaterial {
   count: number;
   item: EntityReference;
   preparation?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideStop".
+ */
+export interface GuideStop {
+  destination: EntityReference;
+  directions: string;
+  heading: string;
+  received: EntityReference | null;
+  slug: string;
+  stageKey: string;
   [k: string]: unknown;
 }
 /**

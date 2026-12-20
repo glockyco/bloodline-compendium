@@ -7,7 +7,13 @@ export function guideLinks({ people, quests }: GuideIndex) {
 		links['person:' + entity.key] = entity;
 		links['merchant:' + entity.key] = entity;
 	}
-	for (const { entity } of quests) links['quest:' + entity.key] = entity;
+	for (const { entity, stops } of quests) {
+		for (const key of [entity.key, ...(stops ?? []).map((stop) => stop.stageKey)]) {
+			const prior = links['quest:' + key];
+			if (prior && prior.key !== entity.key) throw new Error('Ambiguous quest stage ' + key);
+			links['quest:' + key] = entity;
+		}
+	}
 	return links;
 }
 
@@ -34,7 +40,7 @@ export async function directory() {
 	}
 	return {
 		people: profiles,
-		quests: quests.map(({ entity, summary, giver, finisher, destination, approach }) => {
+		quests: quests.map(({ entity, summary, giver, finisher, destination, approach, stops }) => {
 			const person = contact(giver);
 			const approachSlug = entity.slug + '-approach';
 			const finish = finisher ? contact(finisher) : null;
@@ -43,6 +49,10 @@ export async function directory() {
 				summary,
 				person,
 				finish,
+				stopPhotos: (stops ?? []).map((stop) => {
+					const key = entity.slug + '-' + stop.slug;
+					return photos.includes(key) ? key : null;
+				}),
 				approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
 				detail: finish
 					? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
@@ -71,15 +81,18 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 					? placeRole(
 							residents.some((p) => p.entity.key === q.giver.key),
 							residents.some((p) => p.entity.key === (q.finisher ?? q.giver).key),
-							q.destination.slug === slug
+							q.destination.slug === slug ||
+								!!q.stops?.some((stop) => stop.destination.slug === slug)
 						)
-					: q.gift?.slug === slug
-						? 'Optional reward · Accept the gift after handing in the quest'
-						: material?.preparation
-							? 'Supplied ingredient · ' + material.preparation
-							: material
-								? 'Required material'
-								: null;
+					: q.stops?.some((stop) => stop.received?.slug === slug)
+						? 'Received during the quest'
+						: q.gift?.slug === slug
+							? 'Optional reward · Accept the gift after handing in the quest'
+							: material?.preparation
+								? 'Supplied ingredient · ' + material.preparation
+								: material
+									? 'Required material'
+									: null;
 			return label ? [{ entity: q.entity, label }] : [];
 		})
 	];

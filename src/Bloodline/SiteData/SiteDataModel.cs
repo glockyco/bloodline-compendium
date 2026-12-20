@@ -1595,6 +1595,15 @@ internal sealed record GuideMaterial(EntityReference Item, long Count)
 
 internal sealed record GuideApproach(string Heading, string Directions);
 
+internal sealed record GuideStop(
+    string Slug,
+    string StageKey,
+    EntityReference Destination,
+    string Heading,
+    string Directions,
+    EntityReference? Received
+);
+
 internal sealed record QuestGuide(
     EntityReference Entity,
     EntityReference Giver,
@@ -1613,6 +1622,7 @@ internal sealed record QuestGuide(
     bool OpensShop
 )
 {
+    public IReadOnlyList<GuideStop>? Stops { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }

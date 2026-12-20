@@ -67,6 +67,15 @@
 						{#if data.photo}<GuidePhoto slug={data.photo} alt={q.taskHeading} />{/if}
 						{#if q.materials.length}<Materials materials={q.materials} />{/if}
 					</li>
+					{#each q.stops ?? [] as stop, i (stop.slug)}
+						{@const photo = data.stopPhotos[i]}
+						<li id={stop.slug}>
+							<h3>{stop.heading}</h3>
+							<p><EntityLink entity={stop.destination} /> · {stop.directions}</p>
+							{#if stop.received}<p>Received · <EntityLink entity={stop.received} icon /></p>{/if}
+							{#if photo}<GuidePhoto slug={photo} alt={stop.heading} />{/if}
+						</li>
+					{/each}
 					<li>
 						{#if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
 							<p>{q.finish}</p>{:else}<h3>
@@ -91,9 +100,15 @@
 				<Section title="Rewards" id="rewards">
 					<table aria-label="Quest rewards">
 						<tbody>
-							<tr><th scope="row">Quest completion</th><td>{formatNumber(q.gold)} gold</td></tr>
+							<tr>
+								<th scope="row">{q.stops ? 'All stages' : 'Quest completion'}</th><td>
+									{formatNumber(q.gold)} gold
+								</td>
+							</tr>
 							{#if q.extraGold}<tr>
-									<th scope="row">Later in the conversation</th><td>
+									<th scope="row">
+										{q.stops ? 'Final conversation' : 'Later in the conversation'}
+									</th><td>
 										{formatNumber(q.extraGold)} gold
 									</td>
 								</tr><tr class="total">

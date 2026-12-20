@@ -12,7 +12,7 @@ internal sealed class GuideProducer
         EntityReference Entity,
         EntityReference Giver,
         EntityReference Finisher,
-        QuestStage Stage
+        QuestStage[] Stages
     )> quests = [];
     public IEnumerable<EntityReference> References =>
         people.Select(p => p.Entity).Concat(quests.Select(q => q.Entity));
@@ -34,26 +34,41 @@ internal sealed class GuideProducer
             dialogues.Add(person, speaker.Dialogue);
             return person;
         }
-        void Route(string row, string slug, EntityReference giver, EntityReference? finish = null)
+        void Route(
+            string row,
+            string slug,
+            EntityReference giver,
+            EntityReference? finish = null,
+            params string[] continuation
+        )
         {
-            var stage = index.Stages.Single(s => s.Row == row);
+            var stages = index.ReviewedSequence([row, .. continuation]);
+            var stage = stages[0];
             var finisher = finish ?? giver;
-            foreach (var (role, person) in new[] { ("start", giver), ("finish", finisher) })
+            void Check(string role, EntityReference person, QuestStage part)
+            {
                 if (
                     !index.Events.Any(e =>
-                        e.Dialogue == dialogues[person] && e.QuestKey == stage.Key && e.Role == role
+                        e.Dialogue == dialogues[person] && e.QuestKey == part.Key && e.Role == role
                     )
                 )
-                    throw new InvalidDataException($"Missing {role} for {row} at {person.Name}");
+                    throw new InvalidDataException(
+                        $"Missing {role} for {part.Row} at {person.Name}"
+                    );
+            }
+            Check("start", giver, stage);
+            foreach (var part in stages)
+                Check("finish", finisher, part);
             result.quests.Add(
                 (
                     new(EntityKind.QuestGuide, stage.Key, stage.Title!, slug, null),
                     giver,
                     finisher,
-                    stage
+                    stages
                 )
             );
         }
+        var alina = Include("AlinaCrowe", "Brittlebean Hold", "alina-crowe", "Treasure hunter", 0);
         var baird = Include(
             "Braid_FastFingers_2",
             "Brittlebean Hold",
@@ -61,6 +76,7 @@ internal sealed class GuideProducer
             "Company of Thieves",
             0
         );
+        Route("AlinasLead", "alinas-lead", baird, alina, "AlinasLead2", "AlinasLead3");
         var eamon = Include(
             "EamonFlannery",
             "Brittlebean Hold",
@@ -114,6 +130,21 @@ internal sealed class GuideProducer
             0
         );
         Route("PotionBasics", "potion-basics", pembroke);
+        var silas = Include(
+            "LorcanKavanagh2",
+            "Brittlebean Hold",
+            "silas-quill",
+            "Company forger",
+            0
+        );
+        Route(
+            "OfficialBusiness",
+            "official-business",
+            silas,
+            null,
+            "OfficialBusiness1",
+            "OfficialBusiness2"
+        );
         var thomas = Include(
             "ThomasDornscheidt_2",
             "Harbinger Stronghold",
@@ -158,6 +189,10 @@ internal sealed class GuideProducer
                     ShortName = p.Entity.Slug == "father-cillian" ? p.Entity.Name : null,
                     Story = p.Entity.Slug switch
                     {
+                        "alina-crowe" =>
+                            "Alina has spent years trying to open a chest the Company carried home from a heist. Baird has his doubts about her expeditions. Find her at a desk beside a gap in the wall overlooking the wheat.",
+                        "silas-quill" =>
+                            "Bundles of scrolls cover the table beside Silas. He calls himself a counterfeiter, a document specialist and a fraudster. He is particular about which papers you touch.",
                         "baird-fast-fingers" =>
                             "Baird welcomes recruits as Footpads. He has two rules for the Company of Thieves. No killing, and no stealing in Brittlebean.",
                         "eamon-flannery" =>
@@ -176,7 +211,7 @@ internal sealed class GuideProducer
         var routes = quests
             .Select(q =>
             {
-                var stage = q.Stage;
+                var stage = q.Stages[0];
                 GuideMaterial Material(string id, string name) =>
                     new(
                         Find(EntityKind.Item, name),
@@ -200,12 +235,98 @@ internal sealed class GuideProducer
                     return new(item, amount.Min) { Preparation = preparation };
                 }
                 var home = profiles.Single(p => p.Entity == q.Giver).Place;
-                long gold = stage.ConfiguredGold!.Value,
-                    xp = stage.ConfiguredXp!.Value;
+                long gold = q.Stages.Sum(s => s.ConfiguredGold!.Value),
+                    xp = q.Stages.Sum(s => s.ConfiguredXp!.Value);
                 EntityReference Previous(string row) =>
-                    quests.Single(other => other.Stage.Row == row).Entity;
+                    quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "AlinasLead" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Help Alina open a chest that has kept the Company guessing for years.",
+                        "Baird sends you to Alina when you join the Company. Check the journal for a request to speak with her.",
+                        "Speak with Alina",
+                        "Look for the open wall facing the wheat. Ask why Baird doubts her expeditions and agree to help. The first 15 gold arrives when she sends you to the cave.",
+                        "Tell her you found the vault. Stay for the bag of 5,000 gold and the final 100 gold when she announces your promotion.",
+                        [],
+                        gold,
+                        xp,
+                        5000,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("VouchedFor"),
+                        Stops =
+                        [
+                            new(
+                                "key",
+                                q.Stages[1].Key,
+                                Find(EntityKind.Place, "Khenmoore Flatlands"),
+                                "Find the strange key",
+                                "Watch for traps in the cave. Look at the feet of the armored statue. Take the upright key from the small stand. Return to Alina for 50 gold and the next lead.",
+                                Find(EntityKind.Item, "Key Daggers")
+                            ),
+                            new(
+                                "vault",
+                                q.Stages[2].Key,
+                                Find(EntityKind.Place, "The Mines of Monlodir"),
+                                "Search the vault",
+                                "Stand on the stone plate to the right as you face the bars. Stepping off it lowers the gate. Beyond the bars, look for three tables lit by wall lamps. Take the little chest with the brass clasp on the middle table.",
+                                null
+                            ),
+                        ],
+                    },
+                    "OfficialBusiness" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "The Mage's College: Main Hall"),
+                        "Help Silas forge a letter and move the Star Sapphire out of the kingdom.",
+                        "Ask about his work as the Company forger. Agree to find two supplies for the letter.",
+                        "Steal the seal",
+                        "Look for a long wooden counter by a stone pillar. Take the small upright stamp beside the open book",
+                        "Tell Silas the delivery is done. Stay for his reaction and the extra 4,000 gold.",
+                        [],
+                        gold,
+                        xp,
+                        4000,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("VouchedFor"),
+                        Stops =
+                        [
+                            new(
+                                "wax",
+                                stage.Key,
+                                Find(EntityKind.Place, "The Mage's College: Main Hall"),
+                                "Steal the enchanted wax",
+                                "Find the writing desk between stacks of books. Take the thick purple sticks to the right of the candle, past the spoon. Bring both pieces to Silas for 100 gold and the forged letter.",
+                                null
+                            ),
+                            new(
+                                "sapphire",
+                                q.Stages[1].Key,
+                                Find(EntityKind.Place, "Elderglen"),
+                                "Take the Star Sapphire",
+                                "In the Arcanum Spire, tell Aldwyn Marr you have an important letter. Take the blue star floating above the stone pedestal by the windows. Show it to Silas for 200 gold and the delivery instructions.",
+                                null
+                            ),
+                            new(
+                                "delivery",
+                                q.Stages[2].Key,
+                                Find(EntityKind.Place, "Al'Thumralah"),
+                                "Deliver the sapphire",
+                                "Find Yasir Al-Karim in the inn by the pots and floor cushions. Confirm he is the contact and give him the sapphire. The final 200 gold comes when you report back.",
+                                null
+                            ),
+                        ],
+                    },
                     "TheFirstHeist" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -213,7 +334,7 @@ internal sealed class GuideProducer
                         "Steal a jeweled family heirloom for Lorcan.",
                         "Ask Lorcan about the job and agree to bring back the shield.",
                         "Take the shield from the wall",
-                        "Climb the stairs to the top floor. Follow the red rug to the white shield between two windows. Interact with the shield to take it, gem and all.",
+                        "Crouch and take the stairs to the right of the dining table. Skip the locked balcony door on the landing. If you opened it, close it to clear the next flight. Climb to the loft. Follow the red rug to the white shield between two windows. Interact with the shield to take it, gem and all. Go back down both flights and out through the porch.",
                         "Hand over the whole shield. Lorcan removes the gem himself. Stay for your share and a promotion.",
                         [],
                         gold,
@@ -227,7 +348,7 @@ internal sealed class GuideProducer
                         Previous = Previous("VouchedFor"),
                         Approach = new(
                             "Find Lord Thomlin's Estate",
-                            "Look for the tall, narrow timber house with a square tower. Follow the dirt path to the stone steps by the front door."
+                            "Look for the tall, narrow timber house with a square tower. Follow the dirt path up the stone steps. Turn left under the porch and interact twice with the door to start lockpicking. Use A or D to adjust the angle and hold the left mouse button to test it. Release on a flash. Red means far away and yellow means closer. Hold when the lock turns."
                         ),
                     },
                     "TheDukesLetter" => new QuestGuide(
@@ -237,7 +358,7 @@ internal sealed class GuideProducer
                         "Steal the sealed letter that the steward moved from the archives to the Duke's quarters.",
                         "Speak to Lorcan again for a second heist. He warns that guards patrol the castle.",
                         "Take the sealed letter",
-                        "In the Duke's quarters, go down the steps beneath the chandelier. Find the desk between the stacks of books. Aim at the red seal on the envelope beside the open book.",
+                        "Inside, turn left and go down the steps beneath the chandelier. Find the desk between the stacks of books. Aim at the red seal on the envelope beside the open book. Return up the same steps and turn right to reach the corridor.",
                         "Tell Lorcan you have the letter. Continue until he hands over the coin bag and announces your promotion.",
                         [],
                         gold,
@@ -251,7 +372,7 @@ internal sealed class GuideProducer
                         Previous = Previous("TheFirstHeist"),
                         Approach = new(
                             "Find the door beside the banner",
-                            "In the castle, follow the corridor lined with flower stands toward the red and gold banner. The door on the left at the end can be lockpicked. Interact twice to begin."
+                            "From the double doors, follow the red carpet toward the throne. Turn left before the steps. At the wall, climb the stairs on your right and turn left on the landing. At the top, turn left along the rug and right under the arch. Climb straight ahead to the flower-lined corridor. Head toward the red and gold banner. The door on the left at the end can be lockpicked. Interact twice to begin."
                         ),
                     },
                     "AMatterOfFaith" => new QuestGuide(
@@ -261,7 +382,7 @@ internal sealed class GuideProducer
                         "Recover a relic of Arosa for the church in Brittlebean.",
                         "Ask how you can help. Hear the story of the Sultan's collection and agree to retrieve the reliquary.",
                         "Take the reliquary",
-                        "Look for the small brown box on the round table in the middle of the vault. Interact with the box.",
+                        "Look for the small brown box on the round table in the middle of the vault. Take the box and slip back through the same door to the gallery.",
                         "Tell him you have the reliquary. Ask why it matters to hear the story of Bishop Mael, then stay for your promotion.",
                         [],
                         gold,
@@ -306,7 +427,7 @@ internal sealed class GuideProducer
                         "Stay in the conversation until Eamon sends you to Baird.",
                         "Find the tall building near the village entrance",
                         "Look for Baird on the wooden balcony overlooking the wheat fields. Tell him Eamon sent you.",
-                        "Choose \"I'll join.\" to become a Footpad. Choosing \"I'll think about it.\" leaves the quest open. Return to Baird to accept later.",
+                        "Choose \"I'll join.\" to become a Footpad. Choosing \"I'll think about it.\" leaves the quest open. Return to Baird to accept later. Once you join, check your journal. Baird has already asked you to speak with Alina.",
                         [],
                         gold,
                         xp,

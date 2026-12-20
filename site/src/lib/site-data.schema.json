@@ -1520,6 +1520,45 @@
       "title": "GuideOffer",
       "type": "object"
     },
+    "GuideStop": {
+      "properties": {
+        "destination": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "directions": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "received": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slug": {
+          "type": "string"
+        },
+        "stageKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "stageKey",
+        "destination",
+        "heading",
+        "directions",
+        "received"
+      ],
+      "title": "GuideStop",
+      "type": "object"
+    },
     "Harvest": {
       "properties": {
         "item": {
@@ -3416,6 +3455,15 @@
         },
         "start": {
           "type": "string"
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/GuideStop"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "summary": {
           "type": "string"
