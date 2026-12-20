@@ -201,7 +201,7 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await unknown.focus();
 	await expect(page.getByRole('tooltip')).toHaveText('How often the orchard yields it is unknown.');
 	await page.goto('/items/hollow-prism/');
-	await expect(page.getByText('No known source. It may come from a quest or event.')).toBeVisible();
+	await expect(page.getByText('No known source.')).toBeVisible();
 });
 
 test('keeps unconfirmed sources at the end without advertising a way to get the item', async ({
@@ -210,9 +210,7 @@ test('keeps unconfirmed sources at the end without advertising a way to get the 
 	for (const width of [1280, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('/items/hollow-prism/');
-		await expect(page.locator('.answer')).toContainText(
-			'No known source. It may come from a quest or event.'
-		);
+		await expect(page.locator('.answer')).toContainText('No known source.');
 		await expect(page.locator('.answer')).not.toContainText('The Silent Curator');
 		await expect(page.locator('.answer')).not.toContainText('Unplaced prism');
 		await expect(page.locator('#source-dialogue, #source-pickup')).toHaveCount(0);

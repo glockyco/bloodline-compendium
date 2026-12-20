@@ -6,7 +6,7 @@ import type { ItemPage, ItemStatus, Source, SourceKind } from '../site-data.js';
 /** What a page says about an item without a known way to get it, on the page and in its description. */
 export const statusSentence: Record<ItemStatus, string> = {
 	obtainable: '',
-	noKnownSource: 'No known source. It may come from a quest or event.',
+	noKnownSource: 'No known source.',
 	notInNormalPlay: 'This item cannot be obtained in normal play.'
 };
 

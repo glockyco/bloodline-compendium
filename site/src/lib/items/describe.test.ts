@@ -141,9 +141,7 @@ it('leaves out a zero number and names jewelry, support items and weapon parts',
 it('falls back to the status sentence of an item without a known way to get it', () => {
 	expect(
 		describeItem({ ...item('Leather Pants', 'Armor', 'Legs'), status: 'noKnownSource' }, [])
-	).toBe(
-		'Leather Pants are leg armor in The Bloodline. No known source. It may come from a quest or event.'
-	);
+	).toBe('Leather Pants are leg armor in The Bloodline. No known source.');
 	expect(
 		describeItem({ ...item('Test Mesh Torso 2', 'Armor', 'Torso'), status: 'notInNormalPlay' }, [])
 	).toBe(
