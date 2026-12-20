@@ -75,3 +75,14 @@ The catalog SHALL show Lionsmane membership on a dialogue route only when a veri
 #### Scenario: A mandatory member reply
 - **WHEN** all paths to a shop require the verified member reply
 - **THEN** the products and their payment relations carry the membership requirement
+
+### Requirement: Guild board rewards
+The catalog SHALL connect the two verified Elderglen achievement boards to their currencies through the assignment manager, with the membership each requires. The item page SHALL link to the specific board on the place page, where the reward links back to the item.
+
+#### Scenario: Variable payment
+- **WHEN** a verified board offers jobs with varying payouts
+- **THEN** its currency names the board and location without promising a fixed amount
+
+#### Scenario: Similar boards
+- **WHEN** a board uses a different completion path, has no weighted jobs or lies outside the verified area
+- **THEN** the Elderglen finding supplies no reward for that board

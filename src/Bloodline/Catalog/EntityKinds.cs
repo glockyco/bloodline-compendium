@@ -19,6 +19,10 @@ internal static class EntityKinds
         new(EntityKind.Resource, true, "resources", "Resources", "Thing"),
         new(EntityKind.Pickup, false, null, "Pickups", "Thing"),
         new(EntityKind.Activity, false, null, "Activities", "Thing"),
+        new(EntityKind.ContractBoard, false, null, "Contract boards", "Thing")
+        {
+            Host = EntityKind.Place,
+        },
         new(EntityKind.Discipline, true, "disciplines", "Disciplines", "Thing"),
         new(EntityKind.Skill, true, "skills", "Skills", "Thing"),
         new(EntityKind.Passive, false, null, "Passives", "Thing") { Host = EntityKind.Discipline },

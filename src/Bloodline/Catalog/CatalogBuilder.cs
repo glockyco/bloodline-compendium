@@ -70,6 +70,7 @@ internal static class CatalogBuilder
             new SpecialKeyChestMechanism(),
             new EventObjectMechanism(),
             new StableMechanism(),
+            new GuildContractMechanism(),
             new ChristmasPresentMechanism(),
             new DebuffKillMechanism(),
             new CookingMechanism(),

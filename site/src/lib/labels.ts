@@ -116,6 +116,12 @@ export const placeSections: {
 	{ id: 'buildings', title: 'Buildings', kinds: ['building'], noun: ['building', 'buildings'] },
 	{ id: 'creatures', title: 'Creatures', kinds: ['creature'], noun: ['creature', 'creatures'] },
 	{ id: 'resources', title: 'Resources', kinds: ['resource'], noun: ['resource', 'resources'] },
+	{
+		id: 'contracts',
+		title: 'From Contracts',
+		kinds: ['contractBoard'],
+		noun: ['contract board', 'contract boards']
+	},
 	{ id: 'fishing', title: 'Fishing', kinds: ['activity'], noun: ['fishing spot', 'fishing spots'] },
 	{
 		id: 'containers',

@@ -19,6 +19,7 @@ internal enum EntityKind
     Quest,
     Resource,
     Activity,
+    ContractBoard,
     Discipline,
     Skill,
     Passive,
@@ -1242,8 +1243,13 @@ internal sealed record PlaceGroup(SourceKind Kind, IReadOnlyList<PlaceThing> Thi
 internal sealed record PlaceThing(EntityReference Entity, IReadOnlyList<PlaceItem> Items)
 {
     /// <summary>
-    /// The relations of a thing that is the place itself, such as an item picked up there, which the item's page
-    /// shows as coming from the place.
+    /// The requirements common to every reward on a board.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<RelationCondition>? Conditions { get; init; }
+
+    /// <summary>
+    /// Relations shown on this page, including its hosted boards and items picked up here.
     /// </summary>
     [JsonRequired]
     public IReadOnlyList<string> RelationIds { get; init; } = [];

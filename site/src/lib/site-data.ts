@@ -22,6 +22,7 @@ export type EntityKind =
   | "quest"
   | "resource"
   | "activity"
+  | "contractBoard"
   | "discipline"
   | "skill"
   | "passive"
@@ -1111,6 +1112,7 @@ export interface EntityKindDefinition {
     | "quest"
     | "resource"
     | "activity"
+    | "contractBoard"
     | "discipline"
     | "skill"
     | "passive"
@@ -1248,6 +1250,7 @@ export interface PlaceGroup {
  * via the `definition` "PlaceThing".
  */
 export interface PlaceThing {
+  conditions?: RelationCondition[] | null;
   entity: EntityReference;
   items: PlaceItem[];
   relationIds: string[];

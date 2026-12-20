@@ -1,15 +1,24 @@
 <script lang="ts" module>
-	import type { EntityReference, PlaceItem, SourceKind } from '#lib/site-data.js';
+	import type {
+		EntityReference,
+		PlaceItem,
+		RelationCondition,
+		SourceKind
+	} from '#lib/site-data.js';
 
 	export interface PlaceThing {
 		entity: EntityReference;
 		roles: { kind: SourceKind; items: PlaceItem[] }[];
 		items: PlaceItem[];
 		relationIds: string[];
+		conditions: RelationCondition[];
 	}
 </script>
 
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
+	import { tick } from 'svelte';
+	import Conditions from '#lib/Conditions.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import IconSlot from '#lib/ui/IconSlot.svelte';
@@ -57,6 +66,7 @@
 			).values()
 		].map((ways): PlaceThing => ({
 			entity: ways[0].entry.entity,
+			conditions: ways[0].entry.conditions ?? [],
 			roles: ways.map(({ kind, entry }) => ({ kind, items: entry.items })),
 			items: [
 				...Map.groupBy(
@@ -67,6 +77,14 @@
 			relationIds: ways.flatMap(({ entry }) => entry.relationIds)
 		}))
 	);
+	afterNavigate(async ({ type }) => {
+		if (type === 'popstate' || !page.url.hash) return;
+		await tick();
+		const board = document.getElementById(page.url.hash.slice(1));
+		if (!board?.hasAttribute('data-board')) return;
+		board.focus({ preventScroll: true });
+		board.scrollIntoView({ block: 'center' });
+	});
 	let selected = $state<string | null>(null);
 	let query = $state('');
 	const matches = (entry: PlaceItem) =>
@@ -197,17 +215,39 @@
 								label={title}
 							>
 								{#each things as thing (thing.entity.key ?? thing.entity.name)}<Card>
-										<p class="name"><EntityLink entity={thing.entity} /></p>
-										<p class="roles">
-											{thing.roles
-												.map((role) => placeRoles[role.kind]?.(role.items.length))
-												.filter(Boolean)
-												.join(' · ')}
-										</p>
-										<ItemStrip
-											items={thing.items.map((entry) => entry.item)}
-											label="Items from {thing.entity.name}"
-										/>
+										{#if thing.entity.kind === 'contractBoard'}
+											<p
+												class="name"
+												id={thing.entity.fragment ?? undefined}
+												data-board
+												data-game
+												tabindex="-1"
+												class:arrival={page.url.hash === '#' + thing.entity.fragment}
+												data-relation-id={thing.relationIds.join(' ')}
+												data-relation-direction="outgoing"
+											>
+												{thing.entity.name}
+											</p>
+											<Conditions conditions={thing.conditions} />
+											<div>
+												{#each thing.items as entry (entry.item.key)}<EntityLink
+														entity={entry.item}
+														icon
+													/>{/each}
+											</div>
+										{:else}
+											<p class="name"><EntityLink entity={thing.entity} /></p>
+											<p class="roles">
+												{thing.roles
+													.map((role) => placeRoles[role.kind]?.(role.items.length))
+													.filter(Boolean)
+													.join(' · ')}
+											</p>
+											<ItemStrip
+												items={thing.items.map((entry) => entry.item)}
+												label="Items from {thing.entity.name}"
+											/>
+										{/if}
 									</Card>{/each}
 							</CardGrid>{/snippet}
 						{#if section.id === 'creatures'}<PlaceCreatureCards
@@ -298,6 +338,11 @@
 	.name {
 		margin: 0;
 		font-weight: var(--weight-strong);
+	}
+	.name.arrival,
+	.name[data-board]:target {
+		outline: var(--focus-width) solid var(--focus);
+		outline-offset: var(--focus-offset);
 	}
 	.roles {
 		margin: 0;

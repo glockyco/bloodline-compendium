@@ -163,7 +163,7 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	farming: 'Harvested after planting',
 	bountyNote: 'Obtained when you accept the quest',
 	settlementDelivery: 'Delivered by',
-	contract: 'Given by',
+	contract: 'Earned from contracts at',
 	seasonalGift: 'Found in',
 	archaeology: 'Dug up from',
 	chiseling: 'Chiseled at',

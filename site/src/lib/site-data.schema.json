@@ -1168,6 +1168,7 @@
         "quest",
         "resource",
         "activity",
+        "contractBoard",
         "discipline",
         "skill",
         "passive",
@@ -1197,6 +1198,7 @@
             "quest",
             "resource",
             "activity",
+            "contractBoard",
             "discipline",
             "skill",
             "passive",
@@ -2688,6 +2690,15 @@
     },
     "PlaceThing": {
       "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "entity": {
           "$ref": "#/$defs/EntityReference"
         },

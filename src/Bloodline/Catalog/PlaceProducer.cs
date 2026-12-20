@@ -74,11 +74,23 @@ internal static class PlaceProducer
                                     .ToArray();
                                 return new PlaceThing(thing.First().Source.Entity, given)
                                 {
+                                    Conditions =
+                                        thing.First().Source.Entity.Kind == EntityKind.ContractBoard
+                                            ? thing
+                                                .First()
+                                                .Source.Conditions.Where(condition =>
+                                                    thing.All(row =>
+                                                        row.Source.Conditions.Contains(condition)
+                                                    )
+                                                )
+                                                .ToArray()
+                                            : null,
                                     RelationIds =
                                     [
                                         .. thing
                                             .Where(entry =>
                                                 entry.Source.Entity.Key == reference.Key
+                                                || entry.Source.Entity.Host?.Key == reference.Key
                                             )
                                             .Select(entry => entry.Source.RelationId)
                                             .Distinct(),

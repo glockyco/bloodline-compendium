@@ -215,6 +215,41 @@ export const previewSources: {
 			};
 		}
 	},
+	contractBoard: {
+		async slugs() {
+			const places = await Promise.all(
+				(await readPlaces()).places.map(({ slug }) => readPlace(slug))
+			);
+			return places
+				.filter((place) => place.groups.some((group) => group.kind === 'contract'))
+				.map((place) => place.slug);
+		},
+		async build(slug): Promise<HostedPreviews<SummaryPreview<'contractBoard'>>> {
+			const place = await readPlace(slug);
+			return {
+				kind: 'contractBoard',
+				entries: Object.fromEntries(
+					place.groups
+						.filter((group) => group.kind === 'contract')
+						.flatMap((group) =>
+							group.things.map(({ entity, items, conditions }) => [
+								entity.fragment!,
+								{
+									kind: 'contractBoard',
+									name: entity.name,
+									icon: null,
+									lines: [
+										place.name,
+										...(conditions ?? []).map((condition) => condition.label),
+										...items.map(({ item }) => item.name)
+									]
+								}
+							])
+						)
+				)
+			};
+		}
+	},
 	place: {
 		async slugs() {
 			return (await readPlaces()).places.map((place) => place.slug);

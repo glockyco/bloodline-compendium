@@ -77,3 +77,5 @@
 - [x] 8.3b Distinguish same-name sellers on the currency page before the reader follows a link. On 24464547 eight pairs of Divine Favor offers match on product, seller name and price. Check Chapter Boots against both Chapter Quartermaster locations, Hammerstead and Runehill. Preserve the payment's place references through the reverse projection and compare the results with the product page.
 - [ ] 8.4 Check event currencies, Soulfly, Heart and Candyberry against the game. Compare the affected outputs and both directions of each link before and after.
 - [x] 8.3c Decode the verified Lionsmane predicate on mandatory paths. On 24464547 this resolves 24 offers and one of Greg Hammond's two pickaxe routes. Only Marcus Reed's trade route was exercised in the game.
+- [x] 8.3d Connect verified Elderglen achievement boards to Iuba and Tithes. Check both anchors and return links at 390, 768 and 1440 px. Build 24464547 now has 20 missing item paths, down from 28.
+- [ ] 8.3e Check other board locations and compare ordinary paper assignments independently before extending coverage.
