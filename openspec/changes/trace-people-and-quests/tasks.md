@@ -39,4 +39,6 @@
 - [ ] 5.4 Check renamed people and search by player terms, starting with thieves guild, pickpocket and fence. Verify the first result and the path back to a quest on phones.
 - [x] 5.6 Verify both Lorcan jobs and Father Cillian's reliquary, including separate payments, door prompts and approach photographs.
 - [ ] 5.7 Trace the castle and palace entrances through a successful lockpick and pickup without repositioning. Check guard reactions and whether the other door changes after entry.
-- [ ] 5.8 Trace Alina's Lead and Official Business across repeated journal titles before linking them as single jobs or separate stages.
+- [x] 5.8 Trace Alina's Lead and Official Business across repeated journal titles before linking them as single jobs or separate stages.
+- [x] 5.9 Verify lockpicking, the Millshade balcony and return, both Elderglen doors, the walk between the double doors and banner corridor, and the Karraq gallery round trip.
+- [ ] 5.10 Check the Monlodir crossing from outside the bars and the ascent from street to gallery in Karraq. Keep these separate from objective credit and avoid promising a safe route.

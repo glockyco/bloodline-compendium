@@ -65,3 +65,9 @@ The site SHALL publish reviewed people and quests as discoverable destinations w
 #### Scenario: Several jobs follow the same invitation
 - **WHEN** more than one reviewed job follows a quest
 - **THEN** the hand-in lists them as choices and preserves the individual links
+
+#### Scenario: Successive rows share a quest title
+- **WHEN** a reviewed sequence of stages belongs to one job
+- **THEN** each stage key resolves to the same guide and contributes its configured rewards once
+- **AND** objectives in the same stage retain their own directions, destinations and optional photos
+- **AND** an unrelated row with an identical title is not merged by title

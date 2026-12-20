@@ -68,3 +68,20 @@ Regenerate portraits with all four runs together. Add these scenes after the ear
 node tools/runtime/people-portraits.mjs artifacts/24464547/runtime/2026-12-20T19-00-17-517Z-placed-people artifacts/24464547/runtime/2026-12-20T19-37-32-527Z-stronghold-guides artifacts/24464547/runtime/2026-12-20T20-00-07-041Z-fingers artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company lorcan-kavanagh=lorcan2 father-cillian=cillian1 the-first-heist:approach=shield16 the-first-heist=shield6 the-dukes-letter:approach=letter32 the-dukes-letter=letter6 a-matter-of-faith:approach=relic14 a-matter-of-faith=relic5
 ```
+
+### Company follow-ups on build 24464547
+
+Use the private guild-leads run below. Direct level travel, lab positioning, initial Five Fingers credit, supplied lockpicks and dialogue activation shorten setup. The game handled objective interaction, answers, inventory and currency. Read balances between lines to separate level rewards. The counts below are quest payments. XP is configured only.
+
+- Joining via Baird starts Alina's request. Speaking to her paid 15. The key below the statue advanced the next stage. Returning paid 50 and put Key Daggers in inventory. At Monlodir the right-hand plate raised the bars only while occupied. Crouch, walk and sprint attempts failed. The middle chest was verified from a separate starting position. The closing dialogue paid 5,000 before the last 100. Total 5,165.
+- Silas needs two independent counters. Check the upright stamp at the counter and purple sticks at the desk by observed counter changes, ignoring the scratch photo names. Returning paid 100. After showing Aldwyn the letter, taking the sapphire and reporting back paid 200. Yasir in the inn advanced delivery. Silas paid 200 then 4,000. Total 4,500. The internal level names for Karraq and Al'Thumralah point to the opposite display names. Resolve by place identity.
+- Crouched movement used movement input between waypoints, with separate control for aiming. Lock tests used the game's movement and test handlers and observed shake and turning animations. No target angles or lock states were set. Interact twice, adjust with A or D and test with the left mouse button. The tutorial distinguishes red and yellow. No fixed angles belong in a walkthrough.
+- Millshade went from the path through the front lock to the shield and back. The second lock led to the balcony. Closing that door cleared the stairs. Elderglen went from the flower corridor through the banner lock to the letter, back down to the double doors, then up again to the corridor. The other door stayed blocked. Karraq went from the upper gallery through the vault lock to the box and back to the gallery. No inference about guard immunity, exterior access or every patrol. Keep the palace ascent open.
+- Brittlebean map experiment uses two HUD-free overhead frames, alinamap and alinanear. Project placed contacts with scene-projection.mjs at the original 16:9 aspect. Compare both views with the same seven positions. The village opens first. The tighter crop excludes Father Cillian, whose selection returns to the village. Keep an accessible list. These are building locations, not floor-specific directions. Keep overview, map and walkthrough photos independent.
+
+Regenerate portraits from all runs together and select the new stills as follows.
+
+```sh
+node tools/runtime/people-portraits.mjs artifacts/24464547/runtime/2026-12-20T19-00-17-517Z-placed-people artifacts/24464547/runtime/2026-12-20T19-37-32-527Z-stronghold-guides artifacts/24464547/runtime/2026-12-20T20-00-07-041Z-fingers artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company artifacts/24464547/runtime/2026-12-20T21-13-52-134Z-guild-leads
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T21-13-52-134Z-guild-leads alina-crowe=alina2 silas-quill=silas2 alinas-lead=alina1 alinas-lead:key=key5 alinas-lead:vault=vault6 official-business=wax5 official-business:wax=seal5 official-business:sapphire=star6 official-business:delivery=yasir4
+```

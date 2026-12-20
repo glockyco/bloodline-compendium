@@ -2,7 +2,17 @@
 
 This roadmap lists what the compendium will build next, in order, and what each feature needs from other changes. Give each feature its own OpenSpec change when it is next or constrains work in progress. Keep requirements, tasks and design decisions in those changes.
 
-## First release · find the right answer and trust it
+## Current priorities · local build 24464547
+
+Use the order below for the next batches. Earlier feature lists are a backlog. Verify the target build before publishing anything. The local site has 13 quest guides covering 17 stage keys, 11 profiles across three places and 84 place pages. The 534 extracted rows include continuations. They are not a count of playable quests.
+
+1. Make existing answers findable. On phone and desktop the home search gave no suggestions for “thieves guild” and “how to join the thieves guild”. “Company of Thieves” led with an item and “pickpocket” with a mask. Lead players to Eamon, Five Fingers, the invitation and Baird. Preserve exact item and quest searches. Check keyboard, touch and Back. Test new, stuck and returning players' tasks before adding another feature.
+2. Connect one more hub. Start in Elderglen with the College and Aldwyn, then revisit the Stronghold. Use placed speakers with linked events to choose checks. Give players the location, prerequisites, failure recovery, reward and next contact. Link from places and required items. Prefer a short verified section when a full profile adds little.
+3. Check decisions that cost materials. Follow Iron Ore through Iron Ingot to an Angled Iron Blade. Verify station, access, quantity, debit, output and the one-short case. Triage the 147 item records with no known source separately from the 46 outside normal play.
+4. Test the Brittlebean village map against written directions on a phone. Keep the whole village first, closer view optional. Only expand after a reader can reach the right building and floor more reliably. Use a new landmark photo where it resolves a wrong turn. Avoid bulk retakes.
+5. Keep the Monlodir crossing and Karraq ascent as targeted investigations. Time-box repeat attempts until there is new evidence. Before release, compare actual search paths and links, inspect responsive images, check build provenance and test rollback.
+
+## Release checklist and feature backlog
 
 Prioritize player decisions, especially mistakes that cost currency, materials or skill points. Older audit entries are leads. Recheck them against the matching game build before changing a claim. Use small independent releases when a fix is ready.
 
