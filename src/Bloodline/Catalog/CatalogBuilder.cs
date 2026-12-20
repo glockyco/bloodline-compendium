@@ -11,6 +11,7 @@ internal sealed record CatalogResult(
     EntityGraph Graph
 )
 {
+    public PeopleQuestIndex? PeopleQuests { get; init; }
     public IReadOnlyList<FactClaim> Claims { get; init; } = [];
 
     /// <summary>The functions whose reading the catalog holds by fingerprint, by citation.</summary>
@@ -237,6 +238,7 @@ internal static class CatalogBuilder
             graphResult.Graph
         )
         {
+            PeopleQuests = PeopleQuestIndex.Build(context),
             Claims = [.. items.Claims, .. skillClaims.Claims],
             Readings = context.Readings,
             Tooltips = items.Tooltips,

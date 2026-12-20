@@ -158,6 +158,11 @@ internal static class CatalogWriter
                 Path.Combine(layout.BuildDirectory, "place-levels.json"),
                 catalog.PlaceLevels
             );
+            if (catalog.PeopleQuests is { } peopleQuests)
+                CanonicalJson.Write(
+                    Path.Combine(layout.BuildDirectory, "people-quests.json"),
+                    peopleQuests
+                );
             CanonicalJson.Write(layout.ClaimsFile, new ClaimReport(build.BuildId, catalog.Claims));
             CanonicalJson.Write(layout.ReportFile, catalog.Report);
             if (catalog.Tooltips is null)
