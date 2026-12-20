@@ -1,5 +1,5 @@
 import { entityRoute } from '#lib/server/entity-route.js';
-import { directory } from '#lib/server/guides.js';
+import { guideReferences, directory } from '#lib/server/guides.js';
 import { readGuides } from '#lib/server/data.js';
 export const { entries, load } = entityRoute({
 	name: 'Quest',
@@ -9,9 +9,10 @@ export const { entries, load } = entityRoute({
 		const { person, scene, finish, detail, photo, approachPhoto, stopPhotos } = d.quests.find(
 			(q) => q.entity.slug === slug
 		)!;
-		const { quests } = await readGuides();
+		const { quests, people } = await readGuides();
 		const quest = quests.find((q) => q.entity.slug === slug)!;
 		return {
+			refs: await guideReferences(slug),
 			person,
 			finish,
 			detail,
@@ -20,6 +21,11 @@ export const { entries, load } = entityRoute({
 			stopPhotos,
 			scene,
 			quest,
+			teachers: people
+				.flatMap(({ entity, role, lesson }) =>
+					lesson?.admission.key === quest.entity.key ? [{ entity, role, title: lesson.title }] : []
+				)
+				.sort((a, b) => a.role.localeCompare(b.role)),
 			next: quests.filter((q) => q.previous?.key === quest.entity.key).map((q) => q.entity)
 		};
 	}

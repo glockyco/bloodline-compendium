@@ -1,4 +1,6 @@
 <script lang="ts">
+	import GuideText from '#lib/guides/GuideText.svelte';
+	import GuideRole from '#lib/guides/GuideRole.svelte';
 	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
@@ -27,13 +29,24 @@
 		<header class="panel" class:portrait={p.portrait}>
 			<Portrait slug={p.portrait} />
 			<div class="stack">
-				<p class="role">{p.role}</p>
+				<p class="role"><GuideRole role={p.role} /></p>
 				<h1 data-game>{p.entity.name}</h1>
 				<EntityLink entity={p.place} />
 			</div>
 		</header>
 		<div class="text-layout">
 			<div class="text-main sections">
+				{#if data.shop.lesson}
+					<Section title="First assignment" id="lesson">
+						<h3 data-game>{data.shop.lesson.title}</h3>
+						<p><GuideText text={data.shop.lesson.task} refs={data.refs} /></p>
+						<p>
+							To enroll, complete <EntityLink entity={data.shop.lesson.admission} /> with <EntityLink
+								entity={data.examiner!}
+							/>.
+						</p>
+					</Section>
+				{/if}
 				{#if data.quests.length}
 					<Section title="Quests" id="quests">
 						{#each data.quests as q (q.entity.key)}
@@ -54,9 +67,12 @@
 								{#if q.finisher && q.finisher.key === p.entity.key}Start with <EntityLink
 										entity={q.giver}
 									/>. {#if q.stops}{q.summary}{:else}{q.task} {q.finish}{/if}
-								{:else}<Start quest={q} />
+								{:else}<Start quest={q} refs={data.refs} />
 									{#if q.finisher}Finish with <EntityLink entity={q.finisher} />.{/if}{/if}
 							</p>
+							{#if q.product}<p><GuideText text={q.task} refs={data.refs} /></p>
+								<Materials materials={q.materials} product={q.product} />
+								<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
 							<p>
 								{#if q.stops}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp} XP listed.{:else if q.extraGold}Completing
 									the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
@@ -67,11 +83,7 @@
 					</Section>
 				{/if}
 				{#each data.quests as q (q.entity.key)}
-					{#if q.product}<Section title={q.entity.name} id={'materials-' + q.entity.slug}>
-							<p>{q.task}</p>
-							<Materials materials={q.materials} product={q.product} />
-							<p>{q.finish}</p>
-						</Section>{:else if q.materials.length}<Section
+					{#if !q.product && q.materials.length}<Section
 							title={q.materials.some((m) => m.preparation)
 								? 'Ingredients provided'
 								: 'What to bring'}
@@ -138,7 +150,7 @@
 					</div>
 				</Section>
 				{#if data.shop.story}<Section title="About {p.shortName}" id="about">
-						<p>{data.shop.story}</p>
+						<p><GuideText text={data.shop.story} refs={data.refs} /></p>
 					</Section>{/if}
 			</aside>
 		</div>

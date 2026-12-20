@@ -1,4 +1,6 @@
 <script lang="ts">
+	import GuideText from '#lib/guides/GuideText.svelte';
+	import GuideRole from '#lib/guides/GuideRole.svelte';
 	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -36,7 +38,7 @@
 					<h1 data-game>{q.entity.name}</h1>
 				</div>
 			</div>
-			<p class="intro">{q.summary}</p>
+			<p class="intro"><GuideText text={q.summary} refs={data.refs} /></p>
 		</header>
 		<div class="text-layout">
 			<Section id="walkthrough" title="Walkthrough" class="text-main">
@@ -44,7 +46,7 @@
 					<li>
 						<h3>Talk to <EntityLink entity={p.entity} /></h3>
 						<p>
-							Start in <EntityLink entity={p.place} />. <Start quest={q} />
+							Start in <EntityLink entity={p.place} />. <Start quest={q} refs={data.refs} />
 						</p>
 					</li>
 					{#if q.approach}
@@ -62,7 +64,7 @@
 						<p>
 							{#if !q.approach && q.destination.key !== p.place.key}{q.task + ' in '}<EntityLink
 									entity={q.destination}
-								/>.{:else}{q.task}{/if}
+								/>.{:else}<GuideText text={q.task} refs={data.refs} />{/if}
 						</p>
 						{#if data.photo}<GuidePhoto slug={data.photo} alt={q.taskHeading} />{/if}
 						{#if q.materials.length}<Materials materials={q.materials} product={q.product} />{/if}
@@ -78,10 +80,12 @@
 					{/each}
 					<li>
 						{#if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
-							<p>{q.finish}</p>{:else}<h3>
+							<p><GuideText text={q.finish} refs={data.refs} /></p>{:else}<h3>
 								Return to <EntityLink entity={p.entity}>{first}</EntityLink>
 							</h3>
-							<p><EntityLink entity={p.place} /> · {q.finish}</p>{/if}
+							<p>
+								<EntityLink entity={p.place} /> · <GuideText text={q.finish} refs={data.refs} />
+							</p>{/if}
 						{#each data.next as next (next.key)}<p>
 								{data.next.length > 1 ? 'Available job' : 'Next quest'} · <EntityLink
 									entity={next}
@@ -95,6 +99,22 @@
 							</p>{/if}
 					</li>
 				</ol>
+				{#if data.teachers.length}
+					<h3>Choose a teacher</h3>
+					<table aria-label="College teachers">
+						<tbody>
+							{#each data.teachers as teacher (teacher.entity.key)}
+								<tr>
+									<th scope="row">
+										<EntityLink entity={teacher.entity} /><br /><GuideRole role={teacher.role} />
+									</th><td data-game>
+										{teacher.title}
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
 			</Section>
 			<aside class="sections">
 				<Section title="Rewards" id="rewards">

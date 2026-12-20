@@ -852,11 +852,22 @@ export interface GuideIndex {
 export interface CharacterGuide {
   access: RelationCondition[];
   entity: EntityReference;
+  lesson?: GuideLesson | null;
   offers: GuideOffer[];
   place: EntityReference;
   role: string;
   shortName?: string | null;
   story?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideLesson".
+ */
+export interface GuideLesson {
+  admission: EntityReference;
+  task: string;
+  title: string;
   [k: string]: unknown;
 }
 /**

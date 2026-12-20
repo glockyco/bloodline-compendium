@@ -6,6 +6,7 @@ namespace Bloodline.Catalog;
 /// graph. A destination may represent several of those roles but never a shared display name.</summary>
 internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
 {
+    private readonly Dictionary<EntityReference, GuideLesson> lessons = [];
     private readonly List<(EntityReference Entity, string Town, string Role, int Offers)> people =
     [];
     private readonly List<(
@@ -25,6 +26,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
         var registry = new GuideRegistry(index, result);
         registry.Brittlebean();
         registry.Elderglen();
+        registry.College();
         registry.Stronghold();
         return result;
     }
@@ -62,9 +64,15 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     offers
                 )
                 {
-                    ShortName = p.Entity.Slug == "father-cillian" ? p.Entity.Name : null,
+                    Lesson = lessons.GetValueOrDefault(p.Entity),
+                    ShortName =
+                        lessons.ContainsKey(p.Entity) ? p.Entity.Name.Split(' ')[^1]
+                        : p.Entity.Slug == "father-cillian" ? p.Entity.Name
+                        : null,
                     Story = p.Entity.Slug switch
                     {
+                        "esophi" =>
+                            "Esophi keeps the College ledger. After admission, she points you to the dorms across the courtyard and says your scholar robes are on your bed.",
                         "bomith-gearbeard" =>
                             "Ask Bomith about his shop, then ask to use his workbench. He supplies enough Blaststone for both lessons, so save what you have left after the first batch.",
                         "alina-crowe" =>
@@ -119,11 +127,28 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "TheChamberOfDissolution" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Pass Esophi's mana test to study with the College teachers.",
+                        "Tell Esophi you want to join. Find the chamber on the left of the lower floor in the Main Hall.",
+                        "Stay inside for 30 seconds",
+                        "Enter with at least 351 current mana. The chamber drains 350 over 30 seconds. A full bar of 350 or less still fails. Stay by the crystal without using spells, wards or potions. If you run dry, step out and recover before trying again.",
+                        "Wait for the crystal to turn green, then return to Esophi and ask if you are accepted. You can now choose a teacher.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
                     "Engineering101" => new QuestGuide(
                         q.Entity,
                         q.Giver,
                         home,
-                        "Learn to make Blastpowder at Bomith’s workbench.",
+                        "Learn to make Blastpowder at Bomith's workbench.",
                         "Ask what kind of shop he runs, then ask to use the workbench. Accept his lesson to get five Blaststone.",
                         "Make one batch",
                         "Select Blastpowder at the engineering workbench. One craft uses one Blaststone and makes all five units. Keep the other four stones for the next job.",

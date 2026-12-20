@@ -1,5 +1,5 @@
 import { entityRoute } from '#lib/server/entity-route.js';
-import { directory, profileQuests } from '#lib/server/guides.js';
+import { guideReferences, directory, profileQuests } from '#lib/server/guides.js';
 import { readGuides } from '#lib/server/data.js';
 export const { entries, load } = entityRoute({
 	name: 'Person',
@@ -8,9 +8,15 @@ export const { entries, load } = entityRoute({
 	load: async (slug, d) => {
 		const person = d.people.find((p) => p.entity.slug === slug)!;
 		const { people, quests } = await readGuides();
+		const shop = people.find((p) => p.entity.slug === slug)!;
+		const examiner = shop.lesson
+			? quests.find((q) => q.entity.key === shop.lesson?.admission.key)!.giver
+			: null;
 		return {
+			refs: await guideReferences(slug),
 			person,
-			shop: people.find((p) => p.entity.slug === slug)!,
+			shop,
+			examiner,
 			quests: profileQuests(quests, person.entity.key)
 		};
 	}

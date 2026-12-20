@@ -146,6 +146,123 @@ internal sealed partial class GuideProducer
             Include("MarcusReed_2", "Elderglen", "marcus-reed", "Lionsmane merchant", 6);
         }
 
+        public void College()
+        {
+            const string hall = "The Mage's College: Main Hall";
+            var esophi = Include("Esophi_2", hall, "esophi", "High Examiner", 0);
+            Route("TheChamberOfDissolution", "the-chamber-of-dissolution", esophi);
+            var admission = result.quests.Single(q => q.Giver == esophi).Entity;
+
+            // An opening assignment is searchable on its teacher's page. It
+            // does not imply a verified walkthrough, finish or reward.
+            void Lesson(
+                string actor,
+                string slug,
+                string role,
+                int offers,
+                string row,
+                string objective,
+                long count,
+                string task
+            )
+            {
+                var person = Include(actor, hall, slug, role, offers);
+                var stage = index.ReviewedSequence(row).Single();
+                if (
+                    string.IsNullOrWhiteSpace(stage.Title)
+                    || stage.Objectives.Single().Id != objective
+                    || stage.Objectives.Single().Required != count
+                    || !index.Events.Any(e =>
+                        e.Dialogue == dialogues[person]
+                        && e.QuestKey == stage.Key
+                        && e.Role == "start"
+                    )
+                )
+                    throw new InvalidDataException($"Review {row} with {person.Name}");
+                result.lessons.Add(person, new GuideLesson(stage.Title, task, admission));
+            }
+            Lesson(
+                "ProfessorCairnbrook_2",
+                "professor-cairnbrook",
+                "Fossils and relics",
+                19,
+                "ExcavationPracticum",
+                "ClearChiselstoneDebris",
+                50,
+                "Tell Cairnbrook you are interested in the past and ask him to explain Chiselstones. He gives you one to take to a chiseling station. Clear 50 pieces of debris."
+            );
+            Lesson(
+                "AlchemyTeacher",
+                "master-solenne",
+                "Alchemy teacher",
+                0,
+                "AnAlchemistsLesson",
+                "CollectAlchemistsInsight",
+                3,
+                "Collect three Alchemist's Insight at the cauldron beside the potioncrafting table at the back of the Elixarium. Solenne says to catch five glowing gems with the ladle for each Insight."
+            );
+            Lesson(
+                "CryomancyTeacher",
+                "master-crikhael",
+                "Cryomancy teacher",
+                0,
+                "BasicTheory",
+                "Get10StreakInClassroom",
+                1,
+                "Take the open chair in the back row and answer ten questions correctly in a row. The quest counts one complete streak."
+            );
+            Lesson(
+                "ElectromancyTeacher",
+                "master-orick",
+                "Electromancy teacher",
+                0,
+                "RunicResonance",
+                "MemorizeRunes",
+                3,
+                "Sit at the stone table at the back of the classroom. Memorize the pattern in the rune book three times."
+            );
+            Lesson(
+                "GeomancyTeacher",
+                "master-daskir",
+                "Geomancy teacher",
+                0,
+                "StoneworkStudy",
+                "FixStoneFloors",
+                5,
+                "Repair five damaged stone floors around the College. Daskir teaches next door to Professor Cairnbrook."
+            );
+            Lesson(
+                "NecromancyTeacher",
+                "master-mooren",
+                "Necromancy teacher",
+                0,
+                "EchoesInTheHalls",
+                "MagesCollegeSpirits",
+                5,
+                "Look for five lost spirits on campus at night. Mooren accepts either Final Rites to bless them or Absorb to consume them."
+            );
+            Lesson(
+                "PyromancyTeacher_2",
+                "master-dorn",
+                "Pyromancy teacher",
+                0,
+                "FoundationsOfFlame",
+                "TranslatePyromancyRunes",
+                5,
+                "Find Pyromancy books in the library and translate five runes. Dorn starts with reading before he asks you to light anything."
+            );
+            Lesson(
+                "Shalah_2",
+                "professor-falcrest",
+                "Wand and staff crafting",
+                0,
+                "FocusFundamentals",
+                "CraftPineWandFocus",
+                1,
+                "Use a Focus Assembly Table in the Focus Foundry to make a Pine Wand Focus. Falcrest explains that the focus determines the wand's heavy attack."
+            );
+        }
+
         public void Stronghold()
         {
             var marek = Include(

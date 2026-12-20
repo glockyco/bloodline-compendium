@@ -1583,7 +1583,10 @@ internal sealed record CharacterGuide(
 {
     public string? ShortName { get; init; }
     public string? Story { get; init; }
+    public GuideLesson? Lesson { get; init; }
 }
+
+internal sealed record GuideLesson(string Title, string Task, EntityReference Admission);
 
 internal sealed record GuideOffer(EntityReference Item, Price Price)
 {

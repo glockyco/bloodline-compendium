@@ -1,8 +1,11 @@
 <script lang="ts">
 	import EntityLink from '#lib/ui/EntityLink.svelte';
-	import type { QuestGuide } from '#lib/site-data.js';
-	let { quest }: { quest: QuestGuide } = $props();
+	import GuideText from './GuideText.svelte';
+	import type { EntityReference, QuestGuide } from '#lib/site-data.js';
+	let { quest, refs }: { quest: QuestGuide; refs: EntityReference[] } = $props();
 </script>
 
-{#if quest.previous}Turn in <EntityLink entity={quest.previous} />{'. ' +
-		quest.start}{:else}{quest.start}{/if}
+{#if quest.previous}Turn in <EntityLink entity={quest.previous} />{/if}<GuideText
+	text={quest.previous ? '. ' + quest.start : quest.start}
+	{refs}
+/>

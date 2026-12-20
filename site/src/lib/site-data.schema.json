@@ -106,6 +106,16 @@
         "entity": {
           "$ref": "#/$defs/EntityReference"
         },
+        "lesson": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideLesson"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "offers": {
           "items": {
             "$ref": "#/$defs/GuideOffer"
@@ -1480,6 +1490,26 @@
         "quests"
       ],
       "title": "GuideIndex",
+      "type": "object"
+    },
+    "GuideLesson": {
+      "properties": {
+        "admission": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "task": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "task",
+        "admission"
+      ],
+      "title": "GuideLesson",
       "type": "object"
     },
     "GuideMaterial": {

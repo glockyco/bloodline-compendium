@@ -1,4 +1,4 @@
-import { readGuides, readSceneSlugs } from './data.js';
+import { readGraph, readGuides, readSceneSlugs } from './data.js';
 import type { EntityReference, GuideIndex } from '../site-data.js';
 
 export function guideLinks({ people, quests }: GuideIndex) {
@@ -120,4 +120,27 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 		.map((q) => ({ quest: q, depth: depth(q) }))
 		.sort((a, b) => a.depth - b.depth)
 		.map(({ quest }) => quest);
+}
+
+const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
+const topics: Record<string, string[]> = {
+	'engineering-101': workshop,
+	'an-explosive-start': workshop,
+	'bomith-gearbeard': workshop,
+	'the-chamber-of-dissolution': ['character:esophi'],
+	'professor-cairnbrook': ['item:chiselstone'],
+	'master-daskir': ['character:professor-cairnbrook'],
+	'master-mooren': ['skill:final-rites', 'skill:absorb'],
+	'master-dorn': ['discipline:pyromancy'],
+	'professor-falcrest': ['item:pine-wand-focus', 'profession:focus-crafting']
+};
+export async function guideReferences(slug: string) {
+	const keys = topics[slug];
+	if (!keys) return [];
+	const { entities } = await readGraph();
+	return keys.map((key) => {
+		const targets = entities.filter(({ entity }) => entity.kind + ':' + entity.slug === key);
+		if (targets.length !== 1) throw new Error('Review guide reference ' + key + ' for ' + slug);
+		return targets[0].entity;
+	});
 }
