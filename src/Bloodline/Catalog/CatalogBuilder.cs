@@ -143,6 +143,7 @@ internal static class CatalogBuilder
             skillsPrepared.GraphEntities
         );
         coverage.Canonicalize(reference => ItemProducer.Canonical(prepared, reference));
+        AcquisitionPaths.Check(graphResult.Items, coverage);
         var items = itemProducer.Finish(prepared, graphResult.Items, coverage);
         SharedNames(graphResult.Graph, coverage);
         foreach (var item in graphResult.Items)

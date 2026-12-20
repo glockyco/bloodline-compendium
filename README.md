@@ -79,6 +79,8 @@ dotnet run --project src/Bloodline -- catalog
 
 ## Review real data locally
 
+In `report.json`, `unreachableItemInputs` lists obtainable versions whose confirmed sources all depend on items with no starting path. Check the named ingredients and currencies, including crops that require themselves. One independent source opens a cycle. This diagnostic leaves availability unchanged and does not check quantities, access or skill levels.
+
 Review `report.json`, `renders/check.json` and `renders/creatures/check.json` in the build's output directory before deploying. Build and serve the preview without uploading:
 
 ```sh
