@@ -28,7 +28,7 @@ export function publicationPage(
 export function publicationItemPage(title, body = '', description, head) {
 	return publicationPage(
 		title,
-		`<article data-pagefind-body data-pagefind-filter="kind:Items">${body}</article>`,
+		`<article data-pagefind-body data-pagefind-filter="kind:Items"><span hidden data-pagefind-meta="title:${title}"></span><span hidden data-pagefind-meta="kind:Item"></span>${body}</article>`,
 		description,
 		head
 	);

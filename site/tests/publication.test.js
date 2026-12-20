@@ -433,3 +433,18 @@ it('rejects a kind with pages but no preview', async () => {
 		);
 	});
 });
+
+it('rejects a filtered page missing the metadata needed to find its title', async () => {
+	await publication(async (directory) => {
+		await writeFile(
+			join(directory, 'items/other/index.html'),
+			publicationPage(
+				'Invented pebble',
+				'<article data-pagefind-body data-pagefind-filter="kind:Items">Pebble</article>'
+			)
+		);
+		await expect(publicationGate(directory)).rejects.toThrow(
+			'Missing search metadata on /items/other/'
+		);
+	});
+});

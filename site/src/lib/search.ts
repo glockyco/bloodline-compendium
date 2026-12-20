@@ -1,3 +1,4 @@
+import { mergeResults, searchKey, titleBucket, type TitleEntry } from './exact-search.js';
 /** A page the site's search finds: its address, name, kind and context, such as "Item · Weapon", and icon. */
 export interface SearchResult {
 	url: string;
@@ -31,19 +32,47 @@ function load(): Promise<Pagefind> {
 	return pagefind;
 }
 
+const titles = new Map<string, Promise<TitleEntry[]>>();
+async function exactMatches(query: string): Promise<SearchResult[]> {
+	const bucket = titleBucket(query);
+	let entries = titles.get(bucket);
+	if (!entries) {
+		entries = fetch('/pagefind/titles-' + bucket + '.json').then(async (response) => {
+			if (!response.ok) throw new Error('Title index unavailable');
+			return (await response.json()) as TitleEntry[];
+		});
+		titles.set(bucket, entries);
+	}
+	try {
+		const key = searchKey(query);
+		return (await entries).filter(([title]) => title === key).map(([, result]) => result);
+	} catch {
+		// A stale deployment or failed request must not disable full-text search.
+		if (titles.get(bucket) === entries) titles.delete(bucket);
+		return [];
+	}
+}
+
 /**
  * The best matches for a query from the Pagefind index the build writes, or null when a newer query replaced it
  * while it ran.
  */
 export async function searchPages(query: string, limit = 8): Promise<SearchResult[] | null> {
-	const found = await (await load()).debouncedSearch(query, {}, 150);
+	const [primary, found] = await Promise.all([
+		exactMatches(query),
+		load().then((index) => index.debouncedSearch(query, {}, 150))
+	]);
 	if (found === null) return null;
 	const shown = await Promise.all(found.results.slice(0, limit).map((result) => result.data()));
-	return shown.map((entry) => ({
-		url: entry.url.replace(/index\.html$/, ''),
-		title: entry.meta.title ?? entry.url,
-		kind: entry.meta.kind ?? 'Page',
-		detail: entry.meta.detail ?? null,
-		icon: entry.meta.icon ?? null
-	}));
+	return mergeResults(
+		primary,
+		shown.map((entry) => ({
+			url: entry.url.replace(/index\.html$/, ''),
+			title: entry.meta.title ?? entry.url,
+			kind: entry.meta.kind ?? 'Page',
+			detail: entry.meta.detail ?? null,
+			icon: entry.meta.icon ?? null
+		})),
+		limit
+	);
 }

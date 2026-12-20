@@ -45,6 +45,7 @@ export async function publicationGate(directory) {
       ids: new Set(),
       references: [],
       relations: new Set(),
+      searchMeta: {},
       noindex: false,
       searchFilters: null,
     };
@@ -55,6 +56,11 @@ export async function publicationGate(directory) {
         (node.attrs ?? []).map(({ name, value }) => [name, value]),
       );
       if (attrs.id) page.ids.add(attrs.id);
+      // EntityArticle supplies these same fields to Pagefind. Keep the rendered title and context together.
+      const meta = attrs["data-pagefind-meta"]?.match(
+        /^(title|kind|detail|icon):(.+)$/,
+      );
+      if (meta) page.searchMeta[meta[1]] = meta[2];
       if ("data-pagefind-body" in attrs)
         page.searchFilters = [
           ...(page.searchFilters ?? []),
@@ -213,6 +219,12 @@ export async function publicationGate(directory) {
         path + " lacks a search body with the filter kind:" + kind.searchFilter,
       );
   return {
+    searchEntries: entityPages.map(({ path, page }) => {
+      const { title, kind, detail = null, icon = null } = page.searchMeta;
+      if (!title || !kind)
+        throw new Error("Missing search metadata on " + path);
+      return { url: path, title, kind, detail, icon };
+    }),
     pages: pages.size,
     references,
     relations,

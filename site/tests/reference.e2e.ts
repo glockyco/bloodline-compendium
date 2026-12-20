@@ -1011,3 +1011,47 @@ test('follows the same merchant payment in both directions and on reload', async
 	await expect(page.getByRole('heading', { name: 'Lanternedge', level: 1 })).toBeInViewport();
 	await expect(merchant).not.toBeFocused();
 });
+
+test('exact destinations lead search and Enter follows only the current result', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	const results = page.getByRole('option').locator('a');
+	for (const [query, url] of [
+		['Lanternedge', '/items/lanternedge/'],
+		['Weapons', '/items/?category=weapon'],
+		['Planner', '/planner/'],
+		['Character Planner', '/planner/'],
+		['Places', '/places/']
+	]) {
+		await input.fill(query);
+		await expect(results.first()).toHaveAttribute('href', url);
+		await expect(page.getByRole('option').locator('a[href="' + url + '"]')).toHaveCount(1);
+	}
+	await input.press('Enter');
+	await expect(page).toHaveURL('/places/');
+});
+
+test('full text still finds entries when the title file is missing', async ({ page }) => {
+	await page.route('**/pagefind/titles-l.json', (route) => route.abort());
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('combobox', { name: 'Search the compendium' }).fill('Lanternedge');
+	await expect(page.getByRole('option').locator('a[href="/items/lanternedge/"]')).toBeVisible();
+});
+
+test('typing a new query invalidates the previously selected destination immediately', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	await input.fill('Planner');
+	await expect(page.getByRole('option').first().locator('a')).toHaveAttribute('href', '/planner/');
+	await input.fill('zzzznonexistent');
+	await input.press('Enter');
+	await expect(page.getByText(/Nothing found for/)).toBeVisible();
+	await expect(page).toHaveURL('/');
+});

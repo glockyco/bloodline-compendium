@@ -23,8 +23,10 @@
 	let active = $state(-1);
 	let input: HTMLInputElement | undefined = $state();
 	async function search(value: string) {
+		// Enter must never follow the previous query while the new search is pending.
+		results = [];
+		active = -1;
 		if (!value.trim()) {
-			results = [];
 			status = 'idle';
 			return;
 		}
@@ -36,7 +38,7 @@
 			active = results.length ? 0 : -1;
 			status = 'done';
 		} catch {
-			status = 'failed';
+			if (value === query) status = 'failed';
 		}
 	}
 
