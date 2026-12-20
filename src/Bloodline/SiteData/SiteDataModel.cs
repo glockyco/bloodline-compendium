@@ -1577,6 +1577,7 @@ internal sealed record CharacterGuide(
     EntityReference Entity,
     EntityReference Place,
     string Role,
+    IReadOnlyList<RelationCondition> Access,
     IReadOnlyList<GuideOffer> Offers
 );
 
@@ -1590,6 +1591,7 @@ internal sealed record QuestGuide(
     EntityReference Destination,
     string Summary,
     string Start,
+    string TaskHeading,
     string Task,
     string Finish,
     IReadOnlyList<GuideMaterial> Materials,

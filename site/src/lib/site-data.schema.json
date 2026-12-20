@@ -97,6 +97,12 @@
     },
     "CharacterGuide": {
       "properties": {
+        "access": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": "array"
+        },
         "entity": {
           "$ref": "#/$defs/EntityReference"
         },
@@ -117,6 +123,7 @@
         "entity",
         "place",
         "role",
+        "access",
         "offers"
       ],
       "title": "CharacterGuide",
@@ -3352,6 +3359,9 @@
         "task": {
           "type": "string"
         },
+        "taskHeading": {
+          "type": "string"
+        },
         "xp": {
           "type": "integer"
         }
@@ -3362,6 +3372,7 @@
         "destination",
         "summary",
         "start",
+        "taskHeading",
         "task",
         "finish",
         "materials",

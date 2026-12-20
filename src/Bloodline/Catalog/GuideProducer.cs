@@ -86,22 +86,28 @@ internal sealed class GuideProducer
         var profiles = people
             .Select(p =>
             {
-                var offers = graph
+                var rows = graph
                     .Relations.Where(r =>
                         r.Source.Kind == EntityKind.Merchant
                         && r.Source.Key == p.Entity.Key
                         && r.Kind is "Shop" or "CurrencyShop"
                     )
                     .OrderBy(r => r.Target.Name, StringComparer.Ordinal)
-                    .Select(r =>
-                    {
-                        var price = r.Attributes!.Price!;
-                        return new GuideOffer(r.Target, price);
-                    })
+                    .ToArray();
+                var access = rows.FirstOrDefault()?.Conditions ?? [];
+                if (rows.Any(r => !r.Conditions.SequenceEqual(access)))
+                    throw new InvalidDataException($"Review offer conditions for {p.Entity.Name}");
+                var offers = rows.Select(r => new GuideOffer(r.Target, r.Attributes!.Price!))
                     .ToArray();
                 if (offers.Length != p.Offers)
                     throw new InvalidDataException($"Review stock for {p.Entity.Name}");
-                return new CharacterGuide(p.Entity, Find(EntityKind.Place, p.Town), p.Role, offers);
+                return new CharacterGuide(
+                    p.Entity,
+                    Find(EntityKind.Place, p.Town),
+                    p.Role,
+                    access,
+                    offers
+                );
             })
             .ToArray();
         var routes = quests
@@ -123,6 +129,7 @@ internal sealed class GuideProducer
                         profiles.Single(p => p.Entity == q.Giver).Place,
                         "Help Thomas build a bot that retrieves items for you.",
                         "Ask about his research and offer to help him build the bot.",
+                        "Gather materials",
                         "Bring both materials together.",
                         "Tell him you have everything. You keep the lens and ore after the hand-in.",
                         [
@@ -142,7 +149,8 @@ internal sealed class GuideProducer
                         Find(EntityKind.Place, "The Mines of Monlodir"),
                         "Nessa wants the dwarven spirits hidden beneath Monlodir Fortress.",
                         "Turn in Liquid Assets and agree to her next job in the same conversation.",
-                        "Retrieve the dwarven spirits from the quest chest in",
+                        "Find the cache",
+                        "Retrieve the dwarven spirits from the quest chest",
                         "Hand over the spirits. Continue the conversation to collect the extra gold, then speak to her again to browse her shop.",
                         [],
                         gold,

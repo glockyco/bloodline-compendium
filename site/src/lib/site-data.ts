@@ -850,6 +850,7 @@ export interface GuideIndex {
  * via the `definition` "CharacterGuide".
  */
 export interface CharacterGuide {
+  access: RelationCondition[];
   entity: EntityReference;
   offers: GuideOffer[];
   place: EntityReference;
@@ -883,6 +884,7 @@ export interface QuestGuide {
   start: string;
   summary: string;
   task: string;
+  taskHeading: string;
   xp: number;
   [k: string]: unknown;
 }
