@@ -1083,3 +1083,32 @@ test('keeps the first result visible on a short desktop homepage', async ({ page
 	await page.getByRole('combobox', { name: 'Search the compendium' }).fill('Planner');
 	await expect(page.getByRole('option').first()).toBeInViewport({ ratio: 1 });
 });
+
+test('search preserves both spellings and Enter opens the literal match', async ({ page }) => {
+	const result = (title: string, url: string) => ({
+		title,
+		url,
+		kind: 'Item',
+		detail: null,
+		icon: null
+	});
+	await page.route('**/pagefind/titles-s.json', (route) =>
+		route.fulfill({
+			json: [
+				["smith's hammer", result("Smith's Hammer", '/items/lanternedge/')],
+				['smiths hammer', result('Smiths Hammer', '/items/cinderpear/')]
+			]
+		})
+	);
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	const options = page.getByRole('option');
+	await input.fill('Smiths Hammer');
+	await expect(options.first()).toContainText('Smiths Hammer');
+	await expect(options.nth(1)).toContainText("Smith's Hammer");
+	await input.fill('Smith’s Hammer');
+	await expect(options.first()).toContainText("Smith's Hammer");
+	await input.press('Enter');
+	await expect(page).toHaveURL('/items/lanternedge/');
+});

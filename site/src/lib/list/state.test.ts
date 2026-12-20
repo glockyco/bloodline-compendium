@@ -251,3 +251,13 @@ it('sorts a requirement such as a level lowest first, and other numbers highest 
 	expect(read('sort=professionLevel').sort.direction).toBe('asc');
 	expect(read('sort=damage').sort.direction).toBe('desc');
 });
+
+it('accepts title punctuation variants without discarding the qualifier or matching empty forms', () => {
+	for (const query of ['moon o wisp helm blue', 'moonowisp helm blue', 'moon-o-wisp helm blue']) {
+		expect(nameMatches('Moon-O-Wisp Helm (Blue)', query)).toBe(true);
+		expect(nameMatches('Moon-O-Wisp Helm (Red)', query)).toBe(false);
+	}
+	expect(nameMatches('Seer’s Orb', 'seers orb')).toBe(true);
+	expect(nameMatches('Seers Orb', "seer's orb")).toBe(true);
+	expect(nameMatches('Seers Orb', '()')).toBe(false);
+});

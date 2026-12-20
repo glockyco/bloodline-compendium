@@ -1,3 +1,4 @@
+import { nameForms, searchKey } from '../name-search.js';
 import type { ListCell, ListColumn, ListFacet } from '../site-data.js';
 
 /**
@@ -155,7 +156,13 @@ function statMatches(item: ListRow, filter: StatFilter): boolean {
  * away from one, because the game misspells some names, such as Steel Rapier Gaurd.
  */
 export function nameMatches(name: string, needle: string): boolean {
-	const text = name.toLocaleLowerCase('en');
+	const text = searchKey(name);
+	if (text.includes(needle)) return true;
+	const queries = nameForms(needle);
+	return nameForms(text).some((form) => queries.some((query) => matchesWords(form, query)));
+}
+
+function matchesWords(text: string, needle: string): boolean {
 	if (text.includes(needle)) return true;
 	const words = text.split(/[^\p{L}\p{N}']+/u).filter(Boolean);
 	return needle
@@ -216,7 +223,7 @@ export function matches<R extends ListRow>(
 	index: ListModel<R>,
 	skip?: string
 ): boolean {
-	const needle = state.name.trim().toLocaleLowerCase('en');
+	const needle = searchKey(state.name);
 	if (needle && !nameMatches(`${item.name} ${item.versionLabel ?? ''}`, needle)) return false;
 	// A skipped facet's selection neither filters nor scopes the facets that depend on it.
 	const scoping = skip ? { ...state, facets: { ...state.facets, [skip]: [] } } : state;

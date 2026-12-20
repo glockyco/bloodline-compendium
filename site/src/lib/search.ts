@@ -1,4 +1,4 @@
-import { mergeResults, searchKey, titleBucket, type TitleEntry } from './exact-search.js';
+import { mergeResults, titleMatches, titleBucket, type TitleEntry } from './exact-search.js';
 /** A page the site's search finds: its address, name, kind and context, such as "Item · Weapon", and icon. */
 export interface SearchResult {
 	url: string;
@@ -44,8 +44,7 @@ async function exactMatches(query: string): Promise<SearchResult[]> {
 		titles.set(bucket, entries);
 	}
 	try {
-		const key = searchKey(query);
-		return (await entries).filter(([title]) => title === key).map(([, result]) => result);
+		return titleMatches(await entries, query);
 	} catch {
 		// A stale deployment or failed request must not disable full-text search.
 		if (titles.get(bucket) === entries) titles.delete(bucket);

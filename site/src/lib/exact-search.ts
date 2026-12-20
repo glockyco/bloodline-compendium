@@ -3,9 +3,19 @@ import type { ListRecord } from './items/search-lists.js';
 import type { EntityKindDefinition } from './site-data.js';
 import { browseKinds } from './entities.js';
 
-// Keep punctuation that can distinguish game names, but accept typographic apostrophes and spacing.
-export function searchKey(text: string): string {
-	return text.normalize('NFKC').toLowerCase().replaceAll('’', "'").trim().replace(/\s+/gu, ' ');
+import { nameForms, searchKey } from './name-search.js';
+
+/** Resolve within the already loaded title bucket. Keep the index compact and exact matches first. */
+export function titleMatches(entries: TitleEntry[], query: string): SearchResult[] {
+	const key = searchKey(query);
+	const forms = new Set(nameForms(key));
+	const exact: SearchResult[] = [];
+	const alternate: SearchResult[] = [];
+	for (const [name, result] of entries) {
+		if (name === key) exact.push(result);
+		else if (forms.size && nameForms(name).some((form) => forms.has(form))) alternate.push(result);
+	}
+	return [...exact, ...alternate];
 }
 
 // All prefixes typed after the first character share a file. Never interpolate user input into a path.

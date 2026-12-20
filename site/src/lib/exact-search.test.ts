@@ -1,5 +1,6 @@
+import { searchKey } from './name-search.js';
 import { expect, it } from 'vitest';
-import { mergeResults, searchKey, titleBucket, titleEntries } from './exact-search.js';
+import { mergeResults, titleMatches, titleBucket, titleEntries } from './exact-search.js';
 import type { SearchResult } from './search.js';
 
 const item: SearchResult = {
@@ -23,4 +24,34 @@ it('matches normalized punctuation and spacing without conflating different name
 	expect(searchKey('Leaf II')).not.toBe(searchKey('Leaf'));
 	expect(titleBucket('  Ａxe')).toBe('a');
 	expect(titleBucket('../')).toBe('other');
+});
+
+it('ranks exact punctuation first and preserves distinct pages before full text', () => {
+	const smith = { ...item, title: "Smith's Hammer", url: '/smith/' };
+	const smiths = { ...item, title: 'Smiths Hammer', url: '/smiths/' };
+	const entries = titleEntries([], [smith, smiths], []);
+	expect(titleMatches(entries, 'smiths hammer')).toEqual([smiths, smith]);
+	expect(titleMatches(entries, 'Smith’s Hammer')).toEqual([smith, smiths]);
+	expect(mergeResults(titleMatches(entries, 'smiths hammer'), [item, smith], 3)).toEqual([
+		smiths,
+		smith,
+		item
+	]);
+});
+
+it('keeps variant words and meaningful symbols while tolerating omitted punctuation', () => {
+	const helm = { ...item, title: 'Moon-O-Wisp Helm (Blue)' };
+	const entries = titleEntries(
+		[],
+		[
+			helm,
+			{ ...item, title: 'Moon-O-Wisp Helm (Red)' },
+			{ ...item, title: 'Moon-O-Wisp Helm (Blue) +1' }
+		],
+		[]
+	);
+	for (const q of ['moon o wisp helm blue', 'moonowisp helm blue', 'Moon‑O‑Wisp Helm (Blue)'])
+		expect(titleMatches(entries, q)).toEqual([helm]);
+	for (const q of ['moon o wisp helm', '()', '-', 'moon o wisp helm blue 1'])
+		expect(titleMatches(entries, q)).toEqual([]);
 });
