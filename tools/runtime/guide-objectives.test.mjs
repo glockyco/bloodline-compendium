@@ -263,3 +263,20 @@ test("both Stronghold meals use Charles's cooking fire", () => {
     );
   }
 });
+
+test("a grave must advance the right objective even when the actor name is reused", () => {
+  const x = example("UnholyCorruptionSite_C", "Site", "TheForestGrave");
+  x.stage.objectives = [{ id: "Purify" }];
+  const props = (x.actors[0].properties = {
+    "Requires Quest?": true,
+    "Quest Required": "TheForestGrave",
+    "Cleared Corruption Objective Progress?": true,
+    "Objective to Progress": "Purify",
+  });
+  assert.equal(objectiveMatches(x), true);
+  props["Objective to Progress"] = "Clear";
+  assert.equal(objectiveMatches(x), false);
+  props["Objective to Progress"] = "Purify";
+  props["Quest Required"] = "CorruptedGrounds";
+  assert.equal(objectiveMatches(x), false);
+});

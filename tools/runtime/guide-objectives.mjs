@@ -1,6 +1,11 @@
 // The quest key is resolved through the reviewed stage. Generic actors have
 // no quest field, so only accept placements checked in the game for that step.
 const reviewed = new Map([
+  ["FalseHope", ["GeneralInteractionObject_C", "Door_16"]],
+  [
+    "FalseHope_2",
+    ["ReadableInteractable_Book_C", "ReadableInteractable_Book_2"],
+  ],
   ["CrackingStone_Improved_2", ["Smelting_Oven_C", "Smelting_Oven_8"]],
   ["CrackingStone_Improved_4", ["Anvil_Workbench_C", "Anvil_Workbench_2"]],
   ["TheBasicsOfCooking", ["CookingFire_C", "CookingFire_5"]],
@@ -144,6 +149,28 @@ export function objectiveMatches({
       a.name === landmark.name && a.class.split(".").at(-1) === landmark.class,
   );
   if (placed.length !== 1) return false;
+  if (
+    ["BlessingsForTheDead", "CorruptedGrounds", "TheForestGrave"].includes(
+      stage.row,
+    )
+  ) {
+    const props = placed[0].properties;
+    const blessing = stage.row === "BlessingsForTheDead";
+    return (
+      landmark.class ===
+        (blessing ? "Prayer_Detector_C" : "UnholyCorruptionSite_C") &&
+      props?.["Requires Quest?"] === true &&
+      props["Quest Required"] === stage.row &&
+      stage.objectives?.length === 1 &&
+      !!stage.objectives[0].id &&
+      props["Objective to Progress"] === stage.objectives[0].id &&
+      props[
+        blessing
+          ? "Progress Objective?"
+          : "Cleared Corruption Objective Progress?"
+      ] === true
+    );
+  }
   if (stage.row === "FoundationsOfFlame") {
     if (stop) return false;
     return step === "approach"
