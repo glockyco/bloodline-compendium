@@ -67,11 +67,15 @@ export async function guideInterfaces(quest: GuideIndex['quests'][number]) {
 	for (const { slug, step, stage, ...image } of index.images) {
 		if (slug !== quest.entity.slug) continue;
 		const expected =
-			step === 'board'
-				? quest.board?.subject
-				: step === 'task' || (step === 'approach' && quest.approach)
-					? quest.entity.key
-					: quest.stops?.find((s) => s.slug === step)?.stageKey;
+			step === 'finish'
+				? quest.autoCompletes
+					? null
+					: (quest.stops?.at(-1)?.stageKey ?? quest.entity.key)
+				: step === 'board'
+					? quest.board?.subject
+					: step === 'task' || (step === 'approach' && quest.approach)
+						? quest.entity.key
+						: quest.stops?.find((s) => s.slug === step)?.stageKey;
 		if (!expected || stage !== expected || shots[step])
 			throw Error('Review interface for ' + slug + ':' + step);
 		const { name, width, height, alt, caption, mobile } = image;

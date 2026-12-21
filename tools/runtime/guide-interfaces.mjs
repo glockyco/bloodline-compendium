@@ -8,6 +8,10 @@ const hash = (data) => createHash("sha256").update(data).digest("hex");
 const read = async (file) => JSON.parse(await readFile(file, "utf8"));
 
 export function stageFor(quest, step) {
+  if (step === "finish")
+    return quest.autoCompletes
+      ? null
+      : (quest.stops?.at(-1)?.stageKey ?? quest.entity.key);
   if (step === "task" || (step === "approach" && quest.approach))
     return quest.entity.key;
   if (step === "board") return quest.board ? quest.board.subject : null;

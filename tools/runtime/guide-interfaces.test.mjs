@@ -40,6 +40,9 @@ test("a later station belongs to its own stage and optional sections must exist"
   };
   assert.equal(stageFor(quest, "task"), "start");
   assert.equal(stageFor(quest, "later"), "next");
+  assert.equal(stageFor(quest, "finish"), "next");
+  assert.equal(stageFor({ ...quest, autoCompletes: true }, "finish"), null);
+  assert.equal(stageFor({ ...quest, stops: [] }, "finish"), "start");
   for (const step of ["board", "approach", "missing"])
     assert.equal(stageFor(quest, step), null);
   assert.equal(stageFor({ ...quest, approach: {} }, "approach"), "start");

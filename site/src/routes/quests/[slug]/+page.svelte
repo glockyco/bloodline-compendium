@@ -163,7 +163,7 @@
 							{@render controls(stop.slug)}
 						</li>
 					{/each}
-					<li>
+					<li id="hand-in">
 						{#if q.autoCompletes}
 							<h3>Automatic completion</h3>
 							<p><GuideText text={q.finish} refs={data.refs} /></p>
@@ -177,6 +177,7 @@
 							<p>
 								<EntityLink entity={p.place} /> · <GuideText text={q.finish} refs={data.refs} />
 							</p>{/if}
+						{@render controls('finish')}
 						{#each data.next as next (next.key)}<p>
 								{data.next.length > 1 ? 'Available job' : 'Next quest'} · <EntityLink
 									entity={next}
