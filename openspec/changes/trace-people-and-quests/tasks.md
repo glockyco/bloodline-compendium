@@ -67,3 +67,9 @@
 - [x] 7.11 Walk the five night encounters in sections, check the approach to the red chairs and complete an Alchemy assignment using the station.
 - [x] 7.12 Verify the last three College practicals, reward timing and board access. Check that the coverage report shows zero unreviewed College starts.
 - [x] 7.13 Test 350 and 351 current mana, carry the library tome to a study seat and compare Cairnbrook's shop grades and displayed prices.
+
+## 8. Stronghold trades
+
+- [x] 8.1 Check the vegetables, flour batches, loaf, dialogue transitions, retained meals and payouts at Charles's fire.
+- [x] 8.2 Follow the six smithy stages, check the collapsed oven list and a short inventory, distinguish the required component from the finished sword and verify the final return.
+- [x] 8.3 Bind station photographs to their reviewed steps, capture both speakers and distinguish an automatic objective payout from a required return visit.

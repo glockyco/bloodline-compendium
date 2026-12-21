@@ -169,3 +169,12 @@ node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-11-
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-25-22-902Z-render celestial-current:garden=orbgarden celestial-current:hall=orbarch
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-25-22-902Z-render foundations-of-flame=libraryshelf foundations-of-flame:approach=librarydesk
 ```
+
+## Stronghold trades on 24464547
+
+Used disposable game characters, positioned near placed actors. Opened dialogue and station menus through game handlers, selected the bound replies and crafting controls and checked inventories and quest counters. Save and reload separated some visits. These checks cover the interactions in sections. They do not measure travel time or verify an uninterrupted controller route.
+
+- Charles gave one carrot, cabbage and potato. Add all three before cooking even if Cook lights up early. Returning with Basic Stew paid 50 gold and 25 XP and led straight into the second lesson with eight Wheat. Cooking two Wheat four times yielded four Flour. Cooking those together made one Bread. After the second hand-in both meals remained, with 350 gold and 50 XP from a 250 gold start.
+- Follow CrackingStone_Improved and its five linked continuations. Interact at the small stone and coal deposits. At eight the pile was unfinished. The ninth triggered the return. The level counted nine deposits while the journal counted one pile. Theo supplied ten ore. The oven showed Copper Ingot under Smelting Level 1 before and during the job. The counter advanced after each Craft, consuming three ore and one coal each time. In a separate post-quest check add one ore to the remaining one. With two ore and five coal the button was enabled but clicking produced no inventory change.
+- Theo gave ten Pine Logs and asked for a shortsword. Weapon Components → One Handed Sword → Blade → Copper Shortblade used all three ingots. Return to Theo became available immediately. The shortsword reply completed the last stage, leaving the blade and ten logs. Quest rows total 60 gold and 75 XP. The actual gold change was 250 to 320 including the extra mining award. Keep crafting and other earnings separate from quest rewards.
+- A return objective can pay automatically on conversation. Basic Theory and the smithy still require a visit. Only the reviewed final Cryomancy kill skips it. Check the last step and the person's role together.
