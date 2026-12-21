@@ -13,6 +13,41 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: ['translate runes', 'pyromancy tome', 'rune translation', 'study pyromancy'],
+		steps: [['foundations-of-flame', 'Translate five words at a library desk']]
+	},
+	{
+		terms: ['classroom quiz', 'classroom streak', 'ten questions', '10 questions'],
+		steps: [['basic-theory', 'Answer ten questions in a row for Crikhael']]
+	},
+	{
+		terms: ['magic card table', 'rune matching', 'memorize runes', 'rune book'],
+		steps: [['runic-resonance', 'Match nine pairs on each of three boards']]
+	},
+	{
+		terms: ['alchemists insight', 'alchemist insight', 'ladle', 'cauldron'],
+		steps: [['an-alchemists-lesson', "Collect three Insight at Solenne's cauldron"]]
+	},
+	{
+		terms: [
+			'wand crafting',
+			'craft a wand',
+			'make a wand',
+			'focus assembly table',
+			'wand assembly',
+			'kindle core'
+		],
+		steps: [['focus-fundamentals', 'Craft and name a fire wand with Falcrest']]
+	},
+	{
+		terms: ['chiseling', 'chiseling station', 'chiselstone', 'excavation'],
+		steps: [['excavation-practicum', 'Clear 50 clumps for Cairnbrook']]
+	},
+	{
+		terms: ['human fossil', 'fossil trading', 'fossil shop'],
+		steps: [['bones-in-the-stone', 'Extract a human fossil to trade with Cairnbrook']]
+	},
+	{
 		terms: [
 			'join the mages college',
 			'join mages college',
@@ -97,10 +132,13 @@ export function guideEntries(guides: GuideIndex, entities: SearchResult[]): Titl
 		const result = route('people', p.entity.slug);
 		const short = p.shortName ?? p.entity.name.split(' ')[0];
 		if (p.lesson) {
-			add([p.lesson.title, p.role, p.role + ' location'], {
+			const guided = guides.quests.some(
+				(q) => q.giver.key === p.entity.key && q.entity.key === p.lesson?.stageKey
+			);
+			add([...(guided ? [] : [p.lesson.title]), p.role, p.role + ' location'], {
 				...result,
 				detail: p.lesson.title + ' · ' + p.place.name,
-				url: result.url + '#lesson'
+				url: result.url + (guided ? '#quests' : '#lesson')
 			});
 		}
 		if (short !== p.entity.name) add([short], result);

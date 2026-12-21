@@ -76,6 +76,7 @@ it('links a first assignment to the right teacher without inventing a quest page
 		shortName: 'Dorn',
 		role: 'Pyromancy teacher',
 		lesson: {
+			stageKey: 'lesson-stage',
 			title: 'Foundations of Flame',
 			task: 'Translate five runes.',
 			admission: quests[0].entity
@@ -87,4 +88,24 @@ it('links a first assignment to the right teacher without inventing a quest page
 		expect(titleMatches(entries, term)[0].url).toBe(page.url + '#lesson');
 	expect(titleMatches(entries, 'dorn')[0].url).toBe(page.url);
 	expect(titleMatches(entries, 'master')).toEqual([]);
+	const published = {
+		...quests[0],
+		giver: teacher.entity,
+		entity: { ...quests[0].entity, key: teacher.lesson.stageKey, name: teacher.lesson.title }
+	};
+	const guided = guideEntries({ people: [teacher], quests: [published] }, [page, pages[0]]);
+	expect(titleMatches(guided, 'foundations of flame')).toEqual([]);
+	expect(titleMatches(guided, 'pyromancy teacher')[0].url).toBe(page.url + '#quests');
+	const other = { ...published, entity: { ...published.entity, key: 'another-stage' } };
+	const sameTitle = guideEntries({ people: [teacher], quests: [other] }, [page, pages[0]]);
+	expect(titleMatches(sameTitle, 'foundations of flame')[0].url).toBe(page.url + '#lesson');
+});
+
+it('separates rune matching at a card table from translation at a desk', () => {
+	const slugs = ['runic-resonance', 'foundations-of-flame'];
+	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));
+	const results = slugs.map((slug) => ({ ...pages[0], url: '/quests/' + slug + '/' }));
+	const entries = guideEntries({ people: [], quests: routes }, results);
+	expect(titleMatches(entries, 'memorize runes').map((r) => r.url)).toEqual([results[0].url]);
+	expect(titleMatches(entries, 'translate runes').map((r) => r.url)).toEqual([results[1].url]);
 });
