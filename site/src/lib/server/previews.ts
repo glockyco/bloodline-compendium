@@ -69,7 +69,10 @@ export const previewSources: {
 					p.place.name,
 					...d.quests
 						.filter(
-							(q) => q.person.entity.key === p.entity.key || q.finish?.entity.key === p.entity.key
+							(q) =>
+								q.person.entity.key === p.entity.key ||
+								q.finish?.entity.key === p.entity.key ||
+								q.alternate?.entity.key === p.entity.key
 						)
 						.map((q) => q.entity.name)
 				]

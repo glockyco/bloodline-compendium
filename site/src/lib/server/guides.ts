@@ -45,16 +45,28 @@ export async function directory() {
 	return {
 		people: profiles,
 		quests: quests.map(
-			({ entity, summary, giver, finisher, destination, approach, board, stops }) => {
+			({
+				entity,
+				summary,
+				giver,
+				finisher,
+				alternativeFinish,
+				destination,
+				approach,
+				board,
+				stops
+			}) => {
 				const person = contact(giver);
 				const boardSlug = entity.slug + '-board';
 				const approachSlug = entity.slug + '-approach';
+				const alternate = alternativeFinish ? contact(alternativeFinish.person) : null;
 				const finish = finisher ? contact(finisher) : null;
 				return {
 					entity,
 					summary,
 					person,
 					finish,
+					alternate,
 					stopPhotos: (stops ?? []).map((stop) => {
 						const key = entity.slug + '-' + stop.slug;
 						return photos.includes(key) ? key : null;
@@ -62,7 +74,12 @@ export async function directory() {
 					boardPhoto: board && photos.includes(boardSlug) ? boardSlug : null,
 					approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
 					detail: finish
-						? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
+						? person.entity.name +
+							' → ' +
+							finish.entity.name +
+							(alternate ? ' or ' + alternate.entity.name : '') +
+							' · ' +
+							person.place.name
 						: person.entity.name + ' · ' + person.place.name,
 					photo: photos.includes(entity.slug!) ? entity.slug : null,
 					scene: scenes.includes(destination.slug!) ? destination.slug : null
@@ -127,7 +144,12 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 		return steps;
 	}
 	return quests
-		.filter((q) => q.giver.key === personKey || q.finisher?.key === personKey)
+		.filter(
+			(q) =>
+				q.giver.key === personKey ||
+				q.finisher?.key === personKey ||
+				q.alternativeFinish?.person.key === personKey
+		)
 		.map((q) => ({ quest: q, depth: depth(q) }))
 		.sort((a, b) => a.depth - b.depth)
 		.map(({ quest }) => quest);
@@ -135,7 +157,31 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 
 const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
 const topics: Record<string, string[]> = {
+	'bishop-grove': [
+		'character:father-linn',
+		'skill:arcane-bolt',
+		'skill:final-rites',
+		'contractBoard:board-church-of-arosa'
+	],
+	'father-linn': ['contractBoard:board-church-of-arosa'],
+	'false-hope': ['contractBoard:board-church-of-arosa', 'character:father-linn'],
+	'blessings-for-the-dead': ['character:bishop-grove', 'skill:final-rites'],
+	'corrupted-grounds': [
+		'character:bishop-grove',
+		'skill:final-rites',
+		'skill:arcane-bolt',
+		'character:father-linn'
+	],
+	'the-forest-grave': [
+		'place:elderglen',
+		'contractBoard:board-church-of-arosa',
+		'skill:final-rites',
+		'skill:arcane-bolt'
+	],
 	'crafting-the-spellweaver': [
+		'character:father-linn',
+		'contractBoard:board-church-of-arosa',
+		'questGuide:the-forest-grave',
 		'item:hetrum-ore',
 		'item:ethereal-archstone',
 		'character:korfil-silvergrog'
@@ -224,7 +270,9 @@ export async function guideReferences(slug: string) {
 	if (!keys) return [];
 	const { entities } = await readGraph();
 	return keys.map((key) => {
-		const targets = entities.filter(({ entity }) => entity.kind + ':' + entity.slug === key);
+		const targets = entities.filter(
+			({ entity }) => entity.kind + ':' + (entity.slug ?? entity.fragment) === key
+		);
 		if (targets.length !== 1) throw new Error('Review guide reference ' + key + ' for ' + slug);
 		return targets[0].entity;
 	});

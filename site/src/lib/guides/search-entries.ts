@@ -13,6 +13,32 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: [
+			'become a priest',
+			'priesthood',
+			'join church of arosa',
+			'priest quests',
+			'church of arosa'
+		],
+		steps: [
+			['false-hope', 'Start with Father Linn and find Brom'],
+			['blessings-for-the-dead', 'Learn Final Rites from Bishop Grove'],
+			['corrupted-grounds', 'Clear four sites outside the church'],
+			['the-forest-grave', 'Pass the last test and accept the title']
+		]
+	},
+	{
+		terms: ['brom', 'brom journal', 'check on brom'],
+		steps: [['false-hope', 'Enter the house and read the book by the candle']]
+	},
+	{
+		terms: ['unholy corruption', 'purify grave'],
+		steps: [
+			['corrupted-grounds', 'Cast Final Rites before Arcane Bolt'],
+			['the-forest-grave', 'Find the old grave in Elderglen Woods']
+		]
+	},
+	{
 		terms: ['spellweaver gauntlet', 'korfil quest', 'korfil gauntlet'],
 		steps: [
 			['ashes-of-silvergrog', 'Start with the ashes at Parford Monastery'],

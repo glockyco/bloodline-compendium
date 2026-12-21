@@ -1621,6 +1621,8 @@ internal sealed record GuideStop(
     public EntityReference? Contact { get; init; }
 }
 
+internal sealed record GuideFinish(EntityReference Person, string Eligible);
+
 internal sealed record QuestGuide(
     EntityReference Entity,
     EntityReference Giver,
@@ -1648,5 +1650,6 @@ internal sealed record QuestGuide(
     public GuideBoard? Board { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
+    public GuideFinish? AlternativeFinish { get; init; }
     public EntityReference? Previous { get; init; }
 }

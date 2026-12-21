@@ -68,3 +68,15 @@ it('orders a profile by prerequisites without changing the index or losing hando
 		profileQuests([{ ...first, previous: second.entity }, second], first.giver.key)
 	).toThrow('Invalid quest chain');
 });
+
+it('shows a conditional hand-in on both profiles once', () => {
+	const [first, second] = (fixture as GuideIndex).quests;
+	const conditional = {
+		...second,
+		alternativeFinish: { person: { ...first.giver, key: 'other' }, eligible: 'Members' }
+	};
+	const quests = [first, conditional];
+	expect(profileQuests(quests, 'other')).toEqual([conditional]);
+	expect(profileQuests(quests, second.finisher!.key)).toEqual([conditional]);
+	expect(profileQuests(quests, first.giver.key)).toEqual(quests);
+});

@@ -1486,6 +1486,22 @@
       "title": "GuideBoard",
       "type": "object"
     },
+    "GuideFinish": {
+      "properties": {
+        "eligible": {
+          "type": "string"
+        },
+        "person": {
+          "$ref": "#/$defs/EntityReference"
+        }
+      },
+      "required": [
+        "person",
+        "eligible"
+      ],
+      "title": "GuideFinish",
+      "type": "object"
+    },
     "GuideIndex": {
       "properties": {
         "people": {
@@ -3449,6 +3465,16 @@
     },
     "QuestGuide": {
       "properties": {
+        "alternativeFinish": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideFinish"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "alternativeStageKey": {
           "type": [
             "string",

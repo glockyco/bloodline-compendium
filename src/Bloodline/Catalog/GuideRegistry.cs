@@ -59,6 +59,10 @@ internal sealed partial class GuideProducer
                         is
                             ("BasicTheory", "Get10StreakInClassroom")
                             or
+                            ("FalseHope", "CheckOnBrom")
+                            or
+                            ("FalseHope_2", "Find_Explaination_Brom")
+                            or
                             ("CrackingStone_Improved", "ClearStones")
                             or
                             ("CrackingStone_Improved_2", "Craft Copper Ingot")
@@ -72,6 +76,11 @@ internal sealed partial class GuideProducer
                         0
                     ];
                     Check("start", giver, alternative);
+                    Check(
+                        "finish",
+                        dialogues.Keys.Single(person => person.Slug == "korfil-silvergrog"),
+                        stages[^1]
+                    );
                     const string forge =
                         "/Game/Dialogue/Korfil_Silvergrog_AtGearbeards.Korfil_Silvergrog_AtGearbeards";
                     if (
@@ -92,7 +101,7 @@ internal sealed partial class GuideProducer
                 }
                 Check(
                     "finish",
-                    part.Row == "TheSpellWeaver_BeginCrafting" ? giver : finisher,
+                    part.Row is "TheSpellWeaver_BeginCrafting" or "FalseHope_3" ? giver : finisher,
                     part
                 );
             }
@@ -195,6 +204,25 @@ internal sealed partial class GuideProducer
                 0
             );
             var linn = Include("Father_Linn", "Elderglen", "father-linn", "Priest of Arosa", 0);
+            var grove = Include(
+                "BishopGrove_2",
+                "Elderglen",
+                "bishop-grove",
+                "Bishop of the Chapter",
+                0
+            );
+            Route(
+                "FalseHope",
+                "false-hope",
+                linn,
+                grove,
+                "FalseHope_2",
+                "FalseHope_3",
+                "FalseHope_4"
+            );
+            Route("BlessingsForTheDead", "blessings-for-the-dead", grove);
+            Route("CorruptedGrounds", "corrupted-grounds", grove);
+            Route("TheForestGrave", "the-forest-grave", grove);
             Route("AshesOfSilvergrog", "ashes-of-silvergrog", korfil);
             Route("TheSpellweaver_Step1", "the-spellweaver", korfil, bomith);
             Route(

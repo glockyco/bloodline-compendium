@@ -76,14 +76,17 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     Lesson = lessons.GetValueOrDefault(p.Entity),
                     ShortName =
                         lessons.ContainsKey(p.Entity) ? p.Entity.Name.Split(' ')[^1]
-                        : p.Entity.Slug is "father-cillian" or "father-linn" ? p.Entity.Name
+                        : p.Entity.Slug is "father-cillian" or "father-linn" or "bishop-grove"
+                            ? p.Entity.Name
                         : null,
                     Story = p.Entity.Slug switch
                     {
                         "korfil-silvergrog" =>
                             "Korfil's father helped build Parford Monastery. His son inherited a gauntlet that still answers only to its old owner. Help Korfil lay his father to rest, then meet him at Bomith's forge to make a new Spellweaver.",
+                        "bishop-grove" =>
+                            "Look for Bishop Grove on the upper balcony of the Chapter's Court. He chose Brom to help Father Linn. Bring him news of Brom to volunteer for the vacant post and learn the prayers of the Church of Arosa.",
                         "father-linn" =>
-                            "Father Linn is waiting for a new priest at the Church of Arosa. Ask what's troubling him to start looking for Brom. He can also bless Korfil's gauntlet.",
+                            "Father Linn is waiting for a new priest at the Church of Arosa. Ask what is troubling him to start looking for Brom. He can also bless Korfil's gauntlet.",
                         "theo-macgowan" =>
                             "Theo supplies the ore for your first three ingots. Save the coal you mine beside his counter. When he asks for a shortsword, a Copper Shortblade is enough.",
                         "charles-hullett" =>
@@ -145,14 +148,128 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "FalseHope" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Find out why Brom missed his first days at the church. Reporting back opens a path into the priesthood.",
+                        "At the Church of Arosa, ask Father Linn why he is stressed. Agree to check on Brom.",
+                        "Enter Brom's house",
+                        "Follow the road between the stables and the graveyard to the small timbered house. Use the front door. The journal updates as you enter, before you inspect the remains.",
+                        "Tell Bishop Grove you come bearing terrible news. To begin the priest trials, offer to take the position when he talks about needing an assistant.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Stops =
+                        [
+                            new(
+                                "journal",
+                                q.Stages[1].Key,
+                                home,
+                                "Read the open journal",
+                                "Look left as you enter. On the table under the window, open the book beside the candle. Reading it changes the objective to returning to Father Linn.",
+                                null
+                            ),
+                            new(
+                                "report",
+                                q.Stages[2].Key,
+                                home,
+                                "Report to Father Linn",
+                                "Return to the church. Explain what you saw and what Brom wrote in his journal. Agree to deliver the news.",
+                                null
+                            ),
+                            new(
+                                "court",
+                                q.Stages[3].Key,
+                                home,
+                                "Go upstairs at the Chapter's Court",
+                                "Leave the church and find the Chapter's Court. Look along the upper balcony for the white-haired man in a black vest.",
+                                null
+                            ),
+                        ],
+                    },
+                    "BlessingsForTheDead" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Learn Final Rites and bless the new grave in Elderglen's cemetery.",
+                        "Choose \"Perhaps I could take the position?\" and confirm your interest. If you have yet to learn Final Rites, Bishop Grove teaches you during the conversation.",
+                        "Bless the newly dug grave",
+                        "Equip Final Rites. In the cemetery, find the headstone with a shovel and loose boards on the dirt beside it. Stand by the stone and cast Final Rites. Look for 1/1 in the journal.",
+                        "Tell Bishop Grove the blessing went well. Stay to learn how to clear corruption.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("FalseHope"),
+                    },
+                    "CorruptedGrounds" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Clear four patches of purple corruption outside Father Linn's church.",
+                        "Keep talking to Bishop Grove. He teaches Arcane Bolt if you need it. Equip it alongside Final Rites.",
+                        "Pray first, then hit the purple swirl",
+                        "Search the fenced ground outside the church, including the corners by the iron railings. Stand near a purple swirl and cast Final Rites. Aim Arcane Bolt into the swirl while it is exposed. The prayer alone leaves the counter unchanged. Look for the purple light to disappear and repeat at three more sites.",
+                        "Report back to Bishop Grove at 4/4. He sends you outside the city for the last test.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("BlessingsForTheDead"),
+                    },
+                    "TheForestGrave" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Elderglen Woods"),
+                        "Purify one grave beyond the city to earn an invitation to join the Church of Arosa.",
+                        "Keep Final Rites and Arcane Bolt equipped. Bring healing supplies and be ready to fight as soon as you pray.",
+                        "Purify the grave and survive the attack",
+                        "Cast Final Rites beside the headstone and hit the purple swirl with Arcane Bolt. The grave can count while enemies are still attacking. Check for 1/1 and get clear before you leave.",
+                        "Tell Bishop Grove the grave has been purified. Choose \"I'm ready\" to accept the title of Priest.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("CorruptedGrounds"),
+                        Board = new(
+                            "Church of Arosa",
+                            "Once you accept the title, use the wooden board beside the church steps in Elderglen. Check each notice for the destination and required amount. Choose Accept to take a job. Upgrade Job requires 500 gold. The balance stayed at 500 when the job changed."
+                        ),
+                        Approach = new(
+                            "Look for the stone marker",
+                            "Find the grassy rise among the firs. Look for a small stack of stones beside a round headstone and a patch of flowers."
+                        ),
+                    },
                     "AshesOfSilvergrog" => new QuestGuide(
                         q.Entity,
                         q.Giver,
                         Find(EntityKind.Place, "Parford Lake"),
-                        "Carry Korfil's father's ashes to the monastery he helped build.",
-                        "Choose \"Depends on the work.\" Accept the delivery and stay for Korfil's warning about the undead. He gives you ten Blessed Blaststones.",
+                        "Carry the ashes of Korfil's father to the monastery he helped build.",
+                        "Look beside the iron fence near the church. Choose \"Depends on the work.\" Accept the delivery and stay for Korfil's warning about the undead. He gives you ten Blessed Blaststones.",
                         "Place the ashes in the crypt",
-                        "Enter the crypt at Parford Monastery. Beside the stone steps, interact with the green urn on its square pedestal",
+                        "Look beside the steps for a green urn on a square pedestal. Interact with it in the crypt of Parford Monastery",
                         "Tell Korfil his father has been put to rest. Stay for the scroll with instructions for making Blessed Blaststones.",
                         [],
                         gold,
@@ -170,7 +287,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Speak to Korfil again. Encourage him to follow his heart and agree to help with a Spellweaver Gauntlet.",
                         "Meet at Gearbeards",
                         "Follow Korfil to the outdoor forge. Look for Bomith at the anvil beside the brick furnace. You can ask about the gauntlet without taking his engineering lessons.",
-                        "Choose the greeting that mentions Korfil. Keep talking to choose which material you'll bring.",
+                        "Choose the greeting that mentions Korfil. Keep talking to choose which material to bring.",
                         [],
                         gold,
                         xp,
@@ -190,7 +307,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Choose the material you want to supply in Bomith's dialogue. Korfil takes the other job.",
                         "Choose one material to bring to Korfil",
                         "Wait until Korfil reaches the forge. If he still talks about getting to the shop, let him finish walking. Carry one Ethereal Archstone or all ten Hetrum Ore, then tell Korfil you have them. You keep the materials after he pays you.",
-                        "Ask Father Linn at the Church of Arosa to perform a blessing on the gauntlet.",
+                        "Otherwise agree to go to the church. Ask Father Linn to bless the gauntlet. If Korfil lingers at the forge, you can speak to Father Linn ahead of him.",
                         [
                             Material("Deliver_Ethereal_Archstone_Gearbeard", "Ethereal Archstone"),
                             new(
@@ -210,6 +327,10 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     {
                         Previous = Previous("TheSpellweaver_Step1"),
                         AlternativeStageKey = OreBranch().Key,
+                        AlternativeFinish = new(
+                            profiles.Single(p => p.Entity.Slug == "korfil-silvergrog").Entity,
+                            "Priests"
+                        ),
                         Stops =
                         [
                             new(
@@ -217,7 +338,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 q.Stages[1].Key,
                                 home,
                                 "Let Bomith do the forging",
-                                "Tell Bomith you've collected the resources. He makes the gauntlet during the conversation. Watch for the Archstone to light up as it binds to Korfil.",
+                                "Tell Bomith you have collected the resources. He makes the gauntlet during the conversation. Watch for the Archstone to light up as it binds to Korfil.",
                                 null
                             ),
                             new(
@@ -225,7 +346,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 q.Stages[2].Key,
                                 home,
                                 "Arrange the blessing",
-                                "Talk to Korfil after the fitting and head to the church. If he lingers at the forge, you can speak to Father Linn ahead of him.",
+                                "Talk to Korfil after the fitting. If you joined the Church of Arosa after The Forest Grave, choose \"It would be my honor, Korfil.\" You bless the gauntlet in dialogue and collect the last payment here.",
                                 null
                             ),
                         ],

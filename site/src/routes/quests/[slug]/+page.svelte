@@ -25,6 +25,7 @@
 			width={image.width}
 			height={image.height}
 			mobile={image.mobile}
+			refs={data.refs}
 			caption={image.caption}
 		/>{/if}
 {/snippet}
@@ -63,6 +64,11 @@
 						/>
 					</div>
 				</div>
+				{#if id === 'finish' && q.alternativeFinish}<p>
+						{q.alternativeFinish.eligible} can finish with <EntityLink
+							entity={q.alternativeFinish.person}
+						/> instead.
+					</p>{/if}
 			</Section>
 		{/snippet}
 		<div class="text-layout quest-layout" class:handoff={!!data.finish}>
@@ -161,7 +167,10 @@
 						{#if q.autoCompletes}
 							<h3>Automatic completion</h3>
 							<p><GuideText text={q.finish} refs={data.refs} /></p>
-						{:else if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
+						{:else if data.finish}<h3>
+								{q.alternativeFinish ? 'Or finish with' : 'Finish with'}
+								<EntityLink entity={data.finish.entity} />
+							</h3>
 							<p><GuideText text={q.finish} refs={data.refs} /></p>{:else}<h3>
 								Return to <EntityLink entity={p.entity}>{first}</EntityLink>
 							</h3>
@@ -182,11 +191,13 @@
 					</li>
 				</ol>
 				{#if q.board}
-					<h3 id="assignments">{q.board.subject} assignments</h3>
+					<h3 id="assignments">
+						<GuideText text={q.board.subject} refs={data.refs} /> assignments
+					</h3>
 					<p><GuideText text={q.board.directions} refs={data.refs} /></p>
 					{#if data.boardPhoto}<GuidePhoto
 							slug={data.boardPhoto}
-							alt="{q.board.subject} assignment board in the College hallway"
+							alt="{q.board.subject} assignment board"
 						/>{/if}
 					{@render controls('board')}
 				{/if}

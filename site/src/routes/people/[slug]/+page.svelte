@@ -63,21 +63,28 @@
 										<th scope="row"><EntityLink entity={q.entity} /></th><td>
 											{q.autoCompletes
 												? 'Start'
-												: q.finisher
-													? q.giver.key === p.entity.key
-														? 'Start'
-														: 'Finish'
-													: 'Start and finish'}
+												: q.alternativeFinish?.person.key === p.entity.key
+													? 'Finish · ' + q.alternativeFinish.eligible
+													: q.finisher
+														? q.giver.key === p.entity.key
+															? 'Start'
+															: 'Finish'
+														: 'Start and finish'}
 										</td>
 									</tr>
 								</tbody>
 							</table>
 							<p>
-								{#if q.finisher && q.finisher.key === p.entity.key}Start with <EntityLink
-										entity={q.giver}
-									/>. {#if q.stops}{q.summary}{:else}{q.task} {q.finish}{/if}
+								{#if q.finisher?.key === p.entity.key || q.alternativeFinish?.person.key === p.entity.key}Start
+									with <EntityLink entity={q.giver} />. {#if q.stops}{q.summary}{:else}{q.task}
+										{q.finish}{/if}
 								{:else}<Start quest={q} refs={data.refs} />
-									{#if q.finisher}Finish with <EntityLink entity={q.finisher} />.{/if}{/if}
+									{#if q.finisher}Finish with <EntityLink
+											entity={q.finisher}
+										/>.{#if q.alternativeFinish}
+											{q.alternativeFinish.eligible} can finish with <EntityLink
+												entity={q.alternativeFinish.person}
+											/> instead.{/if}{/if}{/if}
 							</p>
 							{#if q.product}
 								{#if q.approach}<p>
@@ -109,7 +116,13 @@
 									<GuideText text={q.task} refs={data.refs} />
 								</p>{/if}
 							<Materials materials={q.materials} choice={!!q.alternativeStageKey} />
-							<p><GuideText text={q.finish} refs={data.refs} /></p>
+							{#if q.alternativeFinish}<p>
+									{q.alternativeFinish.eligible} can finish with <EntityLink
+										entity={q.alternativeFinish.person}
+									/> after the fitting. Everyone else should ask <EntityLink entity={q.finisher!} /> at
+									the church.
+								</p>
+							{:else}<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
 						</Section>{/if}
 					{#if q.gift}<Section title="Optional reward" id={'gift-' + q.entity.slug}>
 							<p>

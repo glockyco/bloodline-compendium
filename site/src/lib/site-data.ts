@@ -886,6 +886,7 @@ export interface GuideOffer {
  * via the `definition` "QuestGuide".
  */
 export interface QuestGuide {
+  alternativeFinish?: GuideFinish | null;
   alternativeStageKey?: string | null;
   approach?: GuideApproach | null;
   autoCompletes?: boolean;
@@ -910,6 +911,15 @@ export interface QuestGuide {
   task: string;
   taskHeading: string;
   xp: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideFinish".
+ */
+export interface GuideFinish {
+  eligible: string;
+  person: EntityReference;
   [k: string]: unknown;
 }
 /**

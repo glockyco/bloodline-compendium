@@ -1,4 +1,6 @@
 <script lang="ts">
+	import GuideText from './GuideText.svelte';
+	import type { EntityReference } from '#lib/site-data.js';
 	import type { ResolvedPathname } from '$app/types';
 	let {
 		slug,
@@ -6,6 +8,7 @@
 		width = 1600,
 		height = 900,
 		mobile,
+		refs = [],
 		caption
 	}: {
 		slug: string;
@@ -13,6 +16,7 @@
 		width?: number;
 		height?: number;
 		mobile?: { name: string; width: number; height: number };
+		refs?: EntityReference[];
 		caption?: string;
 	} = $props();
 	// The asset step copies reviewed files to this origin-root directory.
@@ -40,7 +44,7 @@
 				<img src={path} {width} {height} {alt} loading="lazy" />
 			</picture>
 		</a>
-		<figcaption>{caption}</figcaption>
+		<figcaption><GuideText text={caption} {refs} /></figcaption>
 	</figure>
 {:else}
 	<a href={path} data-sveltekit-reload aria-label="Enlarge photograph · {alt}">
