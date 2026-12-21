@@ -223,6 +223,16 @@ internal sealed partial class GuideProducer
             Route("BlessingsForTheDead", "blessings-for-the-dead", grove);
             Route("CorruptedGrounds", "corrupted-grounds", grove);
             Route("TheForestGrave", "the-forest-grave", grove);
+            var morrim = Include(
+                "Dwarven_Shopkeeper_Working2",
+                "Elderglen",
+                "morrim-gearbeard",
+                "Inventor",
+                0
+            );
+            var gina = Include("GinaCarver_4", "Elderglen", "gina-carver", "Gil's sister", 0);
+            Route("SlimeForGearbeard", "slime-for-gearbeard", morrim);
+            Route("TheMissingMiner", "the-missing-miner", gina);
             Route("AshesOfSilvergrog", "ashes-of-silvergrog", korfil);
             Route("TheSpellweaver_Step1", "the-spellweaver", korfil, bomith);
             Route(

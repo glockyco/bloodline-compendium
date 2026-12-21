@@ -1648,6 +1648,7 @@ internal sealed record QuestGuide(
     public string? StartPhotoAlt { get; init; }
     public bool AutoCompletes { get; init; }
     public GuideBoard? Board { get; init; }
+    public string? ExtraGoldChoice { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public GuideFinish? AlternativeFinish { get; init; }

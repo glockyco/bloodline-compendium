@@ -157,6 +157,19 @@ export function objectiveMatches({
       a.name === landmark.name && a.class.split(".").at(-1) === landmark.class,
   );
   if (placed.length !== 1) return false;
+  if (stage.row === "TheMissingMiner" && step === "approach")
+    return (
+      !stop &&
+      landmark.class === "TeleportPlayerVolume_C" &&
+      landmark.name === "TeleportPlayerVolume_2" &&
+      actors.some(
+        (a) =>
+          a.name === "QuestGoalLocation2_4" &&
+          a.class.split(".").at(-1) === "QuestGoalLocation_C" &&
+          a.properties?.Quest === stage.row,
+      )
+    );
+
   if (
     ["BlessingsForTheDead", "CorruptedGrounds", "TheForestGrave"].includes(
       stage.row,

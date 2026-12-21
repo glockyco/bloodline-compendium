@@ -85,6 +85,10 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                             "Korfil's father helped build Parford Monastery. His son inherited a gauntlet that still answers only to its old owner. Help Korfil lay his father to rest, then meet him at Bomith's forge to make a new Spellweaver.",
                         "bishop-grove" =>
                             "Look for Bishop Grove on the upper balcony of the Chapter's Court. He chose Brom to help Father Linn. Bring him news of Brom to volunteer for the vacant post and learn the prayers of the Church of Arosa.",
+                        "morrim-gearbeard" =>
+                            "Morrim handed the forge to his son Bomith when his hammer arm weakened. He still has experiments in mind. Look for him sitting beside the ladder under the gear sign.",
+                        "gina-carver" =>
+                            "Gina is waiting by the red banner outside the tavern. Her brother Gil went looking for rare ore to sell. His last lead was a new cave in the Molten Crag.",
                         "father-linn" =>
                             "Father Linn is waiting for a new priest at the Church of Arosa. Ask what is troubling him to start looking for Brom. He can also bless Korfil's gauntlet.",
                         "theo-macgowan" =>
@@ -148,6 +152,53 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "SlimeForGearbeard" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Elderglen Woods"),
+                        "Bring Morrim ten pieces of slime for his experiment. You can still use them at the forge afterwards.",
+                        "At the forge, look to the right of Bomith's anvil for the dwarf seated beside the ladder. Ask Morrim for work and agree to fetch the slime.",
+                        "Count the raw slime",
+                        "Keep ten pieces of raw slime until Morrim pays you. Afterwards, at Smelting level 3, five pieces make one Green Slime Ingot. You can also use raw slime in a Poison Grenade.",
+                        "Return to Morrim. With nine pieces you can only tell him you are still looking. With ten he pays you and leaves all ten in your inventory.",
+                        [Material("Deliver_Greenslimes_Morrim", "Green Slime")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Approach = new(
+                            "Hunt in Elderglen Woods",
+                            "Both the Green Slime and the Small Green Slime can drop what Morrim needs. Check your inventory after each fight."
+                        ),
+                    },
+                    "TheMissingMiner" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "The Molten Crag"),
+                        "Follow Gil's trail into a lava cave. Gina needs news of her brother. You can leave the mining tools at home.",
+                        "Look for Gina beside the red banner outside the tavern. Ask what is wrong, then ask about her brother and offer to search.",
+                        "Read Gil's journal",
+                        "Follow the passage ahead to the lava. Look along the left wall for a skeleton on the dark ledge. Interact with the bones to open the journal and update the quest.",
+                        "Return to Gina. A kind or neutral reply lets you take the purse or leave it with her. Refusing still pays 75 gold. Taking it pays 275 in all. The rude reply also pays 275 without another choice.",
+                        [],
+                        gold,
+                        xp,
+                        200,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        ExtraGoldChoice = "Gina's purse",
+                        Approach = new(
+                            "Find the cave entrance",
+                            "In the Molten Crag, follow the marker to the dark opening in the rocks above the black boulder. Walk through to enter the cave. The marker then moves to Gil. The deposits along the route can change between visits. If you see a Coal Deposit, you can mine a Chunk of Coal to smelt a Copper Ingot later."
+                        ),
+                    },
                     "FalseHope" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -155,7 +206,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Find out why Brom missed his first days at the church. Reporting back opens a path into the priesthood.",
                         "At the Church of Arosa, ask Father Linn why he is stressed. Agree to check on Brom.",
                         "Enter Brom's house",
-                        "Follow the road between the stables and the graveyard to the small timbered house. Use the front door. The journal updates as you enter, before you inspect the remains.",
+                        "Between the stables and the graveyard, look for a timbered house with a round red chimney on the left. Use the door under the little peaked roof. The journal updates as you enter, before you inspect the remains.",
                         "Tell Bishop Grove you come bearing terrible news. To begin the priest trials, offer to take the position when he talks about needing an assistant.",
                         [],
                         gold,

@@ -894,6 +894,7 @@ export interface QuestGuide {
   destination: EntityReference;
   entity: EntityReference;
   extraGold: number;
+  extraGoldChoice?: string | null;
   finish: string;
   finisher?: EntityReference | null;
   gift: EntityReference | null;

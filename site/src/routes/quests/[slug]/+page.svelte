@@ -83,12 +83,15 @@
 						</tr>
 						{#if q.extraGold}<tr>
 								<th scope="row">
-									{hasMultipleStages(q) ? 'Final conversation' : 'Later in the conversation'}
+									{q.extraGoldChoice ??
+										(hasMultipleStages(q) ? 'Final conversation' : 'Later in the conversation')}
 								</th><td>
 									{formatNumber(q.extraGold)} gold
 								</td>
 							</tr><tr class="total">
-								<th scope="row">Total</th><td>{formatNumber(q.gold + q.extraGold)} gold</td>
+								<th scope="row">{q.extraGoldChoice ? 'Total with purse' : 'Total'}</th><td>
+									{formatNumber(q.gold + q.extraGold)} gold
+								</td>
 							</tr>{/if}
 						<tr><th scope="row">Listed experience</th><td>{q.xp} XP</td></tr>
 						{#if q.gift}<tr>
@@ -112,11 +115,13 @@
 						{#if data.photo && q.startPhotoAlt}<GuidePhoto
 								slug={data.photo}
 								alt={q.startPhotoAlt}
-							/>{/if}
+							/>{:else if p.photo && !data.photo && !data.approachPhoto && !data.boardPhoto && !data.stopPhotos.some(Boolean)}
+							<GuidePhoto slug={p.photo} alt="{p.entity.name} in {p.place.name}" />
+						{/if}
 					</li>
 					{#if q.approach}
 						<li>
-							<h3>{q.approach.heading}</h3>
+							<h3><GuideText text={q.approach.heading} refs={data.refs} /></h3>
 							<p>
 								<EntityLink entity={q.destination} /> · <GuideText
 									text={q.approach.directions}

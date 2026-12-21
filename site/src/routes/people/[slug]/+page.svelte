@@ -95,8 +95,9 @@
 								<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
 							<p>
 								{#if hasMultipleStages(q)}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp}
-									XP listed.{:else if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold
-									and lists {q.xp}
+									XP listed.{:else if q.extraGoldChoice}{q.gold} gold and {q.xp} XP listed. {q.extraGoldChoice}
+									adds {q.extraGold} gold if accepted.{:else if q.extraGold}Completing the quest
+									pays {formatNumber(q.gold)} gold and lists {q.xp}
 									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
 									· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
 							</p>

@@ -13,6 +13,15 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: ['gil carver', 'where is gil', 'gina brother', 'missing miner cave'],
+		steps: [['the-missing-miner', "Follow the cave marker and read Gil's journal"]]
+	},
+	{
+		terms: ['morrim', 'green slime quest', 'slime delivery'],
+		steps: [['slime-for-gearbeard', 'Bring ten pieces of raw slime to Morrim at the forge']]
+	},
+
+	{
 		terms: [
 			'become a priest',
 			'priesthood',

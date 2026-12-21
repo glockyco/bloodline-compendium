@@ -2,6 +2,23 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objectiveMatches } from "./guide-objectives.mjs";
 
+test("the Crag entrance needs Gil's marker and the reviewed travel volume", () => {
+  const data = example(
+    "TeleportPlayerVolume_C",
+    "TeleportPlayerVolume_2",
+    "TheMissingMiner",
+  );
+  data.step = "approach";
+  assert.equal(objectiveMatches(data), false);
+  data.actors.push({
+    name: "QuestGoalLocation2_4",
+    class: "QuestGoalLocation_C",
+    properties: { Quest: data.stage.row },
+  });
+  assert.equal(objectiveMatches(data), true);
+  data.step = undefined;
+  assert.equal(objectiveMatches(data), false);
+});
 function example(kind, name = "TestTarget", row = "Test") {
   const landmark = { name, class: kind };
   const guide = {

@@ -3513,6 +3513,12 @@
         "extraGold": {
           "type": "integer"
         },
+        "extraGoldChoice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "finish": {
           "type": "string"
         },
