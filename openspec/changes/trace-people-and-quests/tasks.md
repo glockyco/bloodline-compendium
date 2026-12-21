@@ -79,3 +79,10 @@
 - [x] 9.1 Review the smithy and cooking controls against game captures. Recheck the flour batch and separate the two recipes.
 - [x] 9.2 Review the other walkthroughs, preserving HUD-free landmarks and placing menu examples beside the relevant choices.
 - [x] 9.3 Validate capture identity, optional sections, mobile crops, keyboard enlargement, text-only fallback and retired image removal.
+
+## 10. Korfil and Bishop Grove
+
+- [x] 10.1 Follow the ashes to the crypt. Test both material choices, the ore threshold, crafting, priest and non-priest endings.
+- [x] 10.2 Trace Brom's door and book, both reports, the fresh grave, four corruptions and the forest trial to joining the church.
+- [x] 10.3 Verify the church board at 499 and 500 gold, record the missing debit and pair the controls with a location photo.
+- [x] 10.4 Check search terms, both hand-in profiles, board and dialogue crops, cooking scenes and small-screen ordering.

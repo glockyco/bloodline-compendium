@@ -188,3 +188,19 @@ Reviewed all 34 guides. Kept UI for 21 decisions or examples on 17 routes. Use t
 - Show a rune board before Begin, a nearby book and its symbol key, the fossil health gauge, cauldron targets and the vault lock. Avoid quiz answer spoilers, stale interaction prompts and repeated lock frames.
 - All six boards use examples. On small screens show a single offer from the same frame and open the full set on activation. Do not infer the debit from a displayed upgrade price. The Alchemy discrepancy remains in the issue registry.
 - Other routes retain directions and available location photos. Prefer the actual landmarks for pickups, visits, enemies and travel. Reassess whenever controls or objectives change.
+
+## Elderglen · 24464547 · 21 December
+
+The private render run 2026-12-21T19-56-11-037Z-render used a disposable character. Positioning, level travel, inventory setup, conversation entry, skill binding and balance changes were lab operations. Read live replies, spell effects, counters, inventory and gold. These checks do not establish walking routes, resource drop rates or combat difficulty.
+
+- Korfil gave ten Blessed Blaststones. Using the crypt urn brought the ashes objective to 1/1. His return dialogue paid 200 gold and described the recipe scroll. The configured 200 XP was not confirmed in the live balance. Meeting Bomith paid 20 gold without first completing Engineering 101.
+- The forge dialogue changed after Korfil arrived. Nine Hetrum Ore gave no delivery reply, ten did. The other route worked with one Ethereal Archstone. Each delivery paid 50 gold and left the selected stack intact. Bomith crafted in dialogue for another 50. The priest and Father Linn endings each paid the last 50. The three stage total only includes one material choice. The alternate finish requires joining the church, not simply learning Final Rites.
+- The front door progressed False Hope. Examining the skeleton in isolation did not. The book, Father Linn and Bishop Grove completed the remaining stages. Gold went from 520 to 580. Volunteering unlocked the first trial and taught Final Rites.
+- At the shovel grave Final Rites gave 1/1. The next dialogue taught Arcane Bolt. At the church, a bolt before prayer and prayer alone both failed to advance the counter. Prayer followed by a bolt cleared each site. The same sequence counted in the woods while enemies were active. The first run ended in death. Repeat verification preserved 1/1 on return before accepting the title. Do not rely on the dialogue option alone as proof of completion. Hand-ins paid 15, 25 and 25 gold separately from site rewards.
+- Opening the Church of Arosa board after joining produced four offers. A fresh purification offer stayed at nine sites at 499 gold. At 500 it changed to eighteen, doubled both experience amounts and tithes and left 500 gold. Recheck the balance on a new build. The board belongs to the issuing town even when the final objective is in another level.
+- Preserve the two kitchen scene views with the cooking controls. Retain the material and priest replies and one board example on phones with all four offers on enlargement. The private guide-interfaces.json holds the reviewed crops.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T19-56-11-037Z-render korfil-silvergrog=kshade bishop-grove=gbalc2 false-hope=bhouse false-hope:journal=deskbook2 blessings-for-the-dead=prnew corrupted-grounds=chyard2 the-forest-grave:approach=oldgrave the-forest-grave:board=arosa father-linn=linnaisle ashes-of-silvergrog=crypt1 the-spellweaver=paired2 the-basics-of-cooking=roomfire the-basics-of-cooking-2=tablefire
+node tools/runtime/guide-interfaces.mjs artifacts/24464547
+```
