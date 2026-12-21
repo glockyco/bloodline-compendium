@@ -62,7 +62,7 @@ const spiritSlots = new Map([
   ["counter", 5],
 ]);
 
-export function objectiveMatches({ guide, stage, stop, pose, actors }) {
+export function objectiveMatches({ guide, stage, stop, step, pose, actors }) {
   if (
     !stage ||
     stage.key !== (stop?.stageKey ?? guide.entity.key) ||
@@ -70,6 +70,27 @@ export function objectiveMatches({ guide, stage, stop, pose, actors }) {
   )
     return false;
   const { landmark, requiredQuest, harvest } = pose;
+  if (step === "board") {
+    const subject = guide.board?.subject;
+    if (
+      !subject ||
+      stop ||
+      landmark.class !== "AssignmentBoard_AchievementBased_C"
+    )
+      return false;
+    const matches = actors.filter(
+      (a) =>
+        a.name === landmark.name &&
+        a.class.split(".").at(-1) === landmark.class,
+    );
+    const props = matches[0]?.properties;
+    return (
+      matches.length === 1 &&
+      props?.["Achievement Required"] === subject + "_Class" &&
+      props?.["Assignment Window Title"]?.$text ===
+        subject + " Class Assignments"
+    );
+  }
   // The five spirits spawn at night, without placements in the level export.
   // Match the active goal at the same position, using the level's numbered
   // references. Runtime object names change after every reload.

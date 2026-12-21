@@ -47,7 +47,11 @@ for (const choice of choices) {
   const stop = guide.stops?.find((entry) => entry.slug === step);
   if (
     step &&
-    (!(step === "approach" ? guide.approach : stop) ||
+    (!(step === "board"
+      ? guide.board
+      : step === "approach"
+        ? guide.approach
+        : stop) ||
       [...people, ...quests].some((p) => p.entity.slug === asset))
   )
     throw Error("Unexpected step for " + slug);
@@ -90,7 +94,7 @@ for (const choice of choices) {
       s.placement.toLowerCase() === placement.toLowerCase() &&
       s.actorClass.split(".").at(-1) === landmark.class,
   );
-  if (actors.length !== 1) {
+  if (actors.length !== 1 || step === "board") {
     if (!guide.destination || actors.length)
       throw Error("Unexpected speaker for " + slug);
 
@@ -100,6 +104,7 @@ for (const choice of choices) {
         guide,
         stage,
         stop,
+        step,
         pose: pose.result,
         actors: map.actors,
       })

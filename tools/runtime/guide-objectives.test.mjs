@@ -169,3 +169,18 @@ test("night captures require a matching active goal and time", () => {
   sample.pose.requiredQuest = "unrelated";
   assert.equal(objectiveMatches(second), false);
 });
+
+test("a board must match the subject and window title at the photographed placement", () => {
+  const sample = example("AssignmentBoard_AchievementBased_C");
+  sample.step = "board";
+  sample.guide.board = { subject: "Alchemy" };
+  const props = sample.actors[0].properties;
+  props["Achievement Required"] = "Alchemy_Class";
+  props["Assignment Window Title"] = { $text: "Alchemy Class Assignments" };
+  assert.equal(objectiveMatches(sample), true);
+  props["Achievement Required"] = "Geomancy_Class";
+  assert.equal(objectiveMatches(sample), false);
+  props["Achievement Required"] = "Alchemy_Class";
+  props["Assignment Window Title"].$text = "Another board";
+  assert.equal(objectiveMatches(sample), false);
+});
