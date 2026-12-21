@@ -40,7 +40,49 @@
 			</div>
 			<p class="intro"><GuideText text={q.summary} refs={data.refs} /></p>
 		</header>
-		<div class="text-layout">
+		{#snippet contactSection(contact: typeof p, title: string, id: string)}
+			<Section {title} {id} class={id}>
+				<div class="companion">
+					<Portrait slug={contact.portrait} small />
+					<div class="stack">
+						<EntityLink entity={contact.entity} pictured={!!contact.portrait} /><EntityLink
+							entity={contact.place}
+						/>
+					</div>
+				</div>
+			</Section>
+		{/snippet}
+		<div class="text-layout quest-layout" class:handoff={!!data.finish}>
+			{@render contactSection(p, data.finish ? 'Start' : 'Quest giver', 'giver')}
+			<Section title="Rewards" id="rewards" class="quest-rewards">
+				<table aria-label="Quest rewards">
+					<tbody>
+						<tr>
+							<th scope="row">{q.stops ? 'All stages' : 'Quest completion'}</th><td>
+								{formatNumber(q.gold)} gold
+							</td>
+						</tr>
+						{#if q.extraGold}<tr>
+								<th scope="row">
+									{q.stops ? 'Final conversation' : 'Later in the conversation'}
+								</th><td>
+									{formatNumber(q.extraGold)} gold
+								</td>
+							</tr><tr class="total">
+								<th scope="row">Total</th><td>{formatNumber(q.gold + q.extraGold)} gold</td>
+							</tr>{/if}
+						<tr><th scope="row">Listed experience</th><td>{q.xp} XP</td></tr>
+						{#if q.gift}<tr>
+								<th scope="row">Optional</th><td><EntityLink entity={q.gift} icon /></td>
+							</tr>{/if}
+						{#if q.opensShop}<tr>
+								<th scope="row">Unlocks</th><td>
+									<EntityLink entity={p.entity}>{first}’s shop</EntityLink>
+								</td>
+							</tr>{/if}
+					</tbody>
+				</table>
+			</Section>
 			<Section id="walkthrough" title="Walkthrough" class="text-main">
 				<ol class="panel">
 					<li>
@@ -130,56 +172,35 @@
 					</table>
 				{/if}
 			</Section>
-			<aside class="sections">
-				<Section title="Rewards" id="rewards">
-					<table aria-label="Quest rewards">
-						<tbody>
-							<tr>
-								<th scope="row">{q.stops ? 'All stages' : 'Quest completion'}</th><td>
-									{formatNumber(q.gold)} gold
-								</td>
-							</tr>
-							{#if q.extraGold}<tr>
-									<th scope="row">
-										{q.stops ? 'Final conversation' : 'Later in the conversation'}
-									</th><td>
-										{formatNumber(q.extraGold)} gold
-									</td>
-								</tr><tr class="total">
-									<th scope="row">Total</th><td>{formatNumber(q.gold + q.extraGold)} gold</td>
-								</tr>{/if}
-							<tr><th scope="row">Listed experience</th><td>{q.xp} XP</td></tr>
-							{#if q.gift}<tr>
-									<th scope="row">Optional</th><td><EntityLink entity={q.gift} icon /></td>
-								</tr>{/if}
-							{#if q.opensShop}<tr>
-									<th scope="row">Unlocks</th><td>
-										<EntityLink entity={p.entity}>{first}’s shop</EntityLink>
-									</td>
-								</tr>{/if}
-						</tbody>
-					</table>
-				</Section>
-				{#snippet contactSection(contact: typeof p, title: string, id: string)}
-					<Section {title} {id}>
-						<div class="companion">
-							<Portrait slug={contact.portrait} small />
-							<div class="stack">
-								<EntityLink entity={contact.entity} pictured={!!contact.portrait} /><EntityLink
-									entity={contact.place}
-								/>
-							</div>
-						</div>
-					</Section>
-				{/snippet}
-				{@render contactSection(p, data.finish ? 'Start' : 'Quest giver', 'giver')}
-				{#if data.finish}{@render contactSection(data.finish, 'Finish', 'finish')}{/if}
-			</aside>
+			{#if data.finish}{@render contactSection(data.finish, 'Finish', 'finish')}{/if}
 		</div>
 	</div>
 </EntityPage>
 
 <style>
+	@media (width >= 64rem) {
+		.quest-layout {
+			grid-template-areas: 'steps giver' 'steps rewards';
+			grid-template-rows: auto 1fr;
+		}
+		.quest-layout.handoff {
+			grid-template-areas: 'steps giver' 'steps finish' 'steps rewards';
+			grid-template-rows: auto auto 1fr;
+		}
+		.quest-layout > :global(.text-main) {
+			grid-area: steps;
+		}
+		.quest-layout > :global(.giver) {
+			grid-area: giver;
+		}
+		.quest-layout > :global(.finish) {
+			grid-area: finish;
+		}
+		.quest-layout > :global(.quest-rewards) {
+			grid-area: rewards;
+		}
+	}
+
 	.banner {
 		position: relative;
 		isolation: isolate;

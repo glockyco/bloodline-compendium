@@ -80,3 +80,35 @@ test('gold offers without payment IDs keep the condition on the right row', asyn
 	await prism.getByRole('link', { name: 'A Lost Bell' }).press('Enter');
 	await expect(page).toHaveURL('/quests/a-lost-bell/');
 });
+
+test('quest contacts and rewards follow the reading order at each width', async ({ page }) => {
+	await page.goto('/people/iris-reed/');
+	await page.getByRole('article').getByRole('link', { name: 'A Sealed Letter' }).click();
+	for (const width of [390, 1023, 1024, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		const headings = page.locator('article :is(#giver,#finish,#walkthrough,#rewards)');
+		await expect(headings).toHaveCount(4);
+		const [giver, rewards, walkthrough, finish] = await headings.evaluateAll((nodes) =>
+			nodes.map((el) => ({
+				id: el.id,
+				x: el.getBoundingClientRect().x,
+				y: el.getBoundingClientRect().y
+			}))
+		);
+		expect([giver.id, rewards.id, walkthrough.id, finish.id]).toEqual([
+			'giver',
+			'rewards',
+			'walkthrough',
+			'finish'
+		]);
+		if (width < 1024) {
+			expect(giver.y).toBeLessThan(rewards.y);
+			expect(rewards.y).toBeLessThan(walkthrough.y);
+			expect(walkthrough.y).toBeLessThan(finish.y);
+		} else {
+			expect(giver.x).toBeGreaterThan(walkthrough.x);
+			expect(giver.y).toBeLessThan(finish.y);
+			expect(finish.y).toBeLessThan(rewards.y);
+		}
+	}
+});
