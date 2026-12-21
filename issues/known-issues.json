@@ -3,9 +3,9 @@
   "issues": [
     {
       "id": "alchemy-board-upgrade-price",
-      "title": "Alchemy Assignment Upgrades Leave Your Gold Unchanged",
+      "title": "Alchemy and Church Assignment Upgrades Leave Your Gold Unchanged",
       "withoutPages": true,
-      "effect": "The Alchemy board checks that you have 500 gold for an upgrade. Your balance stays the same when the assignment changes.",
+      "effect": "Both the Alchemy and priest assignment boards check that you have 500 gold for an upgrade. Your balance stays the same when the assignment changes.",
       "workaround": null,
       "steps": [
         {
@@ -22,7 +22,7 @@
         }
       ],
       "expected": "The upgrade deducts the advertised 500 gold.",
-      "observed": "With 499 gold the offer stayed the same. With 500 gold the upgrade succeeded and the balance stayed at 500. Two upgrades at 555 gold also left the balance unchanged.",
+      "observed": "With 499 gold the offer stayed the same. With 500 gold the upgrade succeeded and the balance stayed at 500. Two Alchemy upgrades at 555 gold also left the balance unchanged. At the church board, the Wolfdover Timberland purification job stayed at nine sites with 499 gold. At 500 it rose to eighteen, doubled both XP rewards and tithes, and left 500 gold.",
       "cause": "The price check compares the balance with the required amount. The upgrade succeeded without a deduction in the observed cases. The reason for the missing charge is unknown.",
       "citations": [
         "/Game/BloodlinesAlpha/UI/CharacterSheet/AchievementAssignmentSelectionWindow:Check Player Money",
