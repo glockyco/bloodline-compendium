@@ -72,6 +72,23 @@ if landmark and landmark.class == 'QuestBasedInteractionObject_C' then
   requiredQuest = actor['Required Quest']:ToString()
   assert(not actor.bHidden, 'Quest object is hidden. Check the active quest first.')
 end
+local spirit
+if landmark and landmark.class == 'LostSpirit_C' then
+  local hall = assert(live('TheMagesCollege_MainHall_C'))
+  local target = actor:K2_GetActorLocation()
+  for i = 1, 5 do
+    local goal = hall['Lost Spirit '..i..' Quest Goal']
+    if goal:IsValid() and not goal.bHidden then
+      local g = goal:K2_GetActorLocation()
+      if (target.X-g.X)^2 + (target.Y-g.Y)^2 + (target.Z-g.Z)^2 < 1 then
+        assert(not spirit, 'Ambiguous spirit marker')
+        requiredQuest = goal.Quest:ToString()
+        spirit = { slot = i, goal = goal:GetFName():ToString(), time = live('Ultra_Dynamic_Sky_C')['Time of Day'] }
+      end
+    end
+  end
+  assert(spirit and requiredQuest == 'EchoesInTheHalls' and not actor.bHidden, 'Missing active spirit marker')
+end
 local harvest
 if landmark and landmark.class == 'HarvestableInteractionObject_C' then
   harvest = { preset = actor['Custom Preset Name']:ToString(), items = {} }
@@ -145,5 +162,5 @@ if actor and (args.focusChild or args.calendar) then
   -- Follow a moving subject through the engine screenshot request rather than the sampled position.
   camera:K2_AttachToActor(actor, FName('None'), 1, 1, 1, false)
 end
-return { world = args.world, origin = origin, landmark = landmark, requiredQuest = requiredQuest, harvest = harvest, light = light,
+return { world = args.world, origin = origin, landmark = landmark, requiredQuest = requiredQuest, spirit = spirit, harvest = harvest, light = light,
   location = location, yaw = yaw, pitch = pitch, fov = fov, event = event, calendar = args.calendar }

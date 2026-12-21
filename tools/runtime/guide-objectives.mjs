@@ -23,6 +23,45 @@ const reviewed = new Map([
   ],
 ]);
 
+// Several fixtures share one quest and class. Bind each photographed stop
+// to the instance whose interaction advanced the live counter.
+const placements = new Map([
+  [
+    "OfficialBusiness",
+    new Map([
+      ["first", "11_2"],
+      ["wax", "12_5"],
+    ]),
+  ],
+  [
+    "StoneworkStudy",
+    new Map([
+      ["first", "6_2"],
+      ["basin", "7"],
+      ["wall", "8"],
+      ["stairs", "9"],
+      ["scrolls", "10"],
+    ]),
+  ],
+  [
+    "TheMastersNotes",
+    new Map([
+      ["first", "5"],
+      ["bench", "2"],
+      ["alcove", "_2"],
+      ["door", "3"],
+      ["candle", "4"],
+    ]),
+  ],
+]);
+const spiritSlots = new Map([
+  ["first", 1],
+  ["barrel", 2],
+  ["gallery", 3],
+  ["windows", 4],
+  ["counter", 5],
+]);
+
 export function objectiveMatches({ guide, stage, stop, pose, actors }) {
   if (
     !stage ||
@@ -31,14 +70,39 @@ export function objectiveMatches({ guide, stage, stop, pose, actors }) {
   )
     return false;
   const { landmark, requiredQuest, harvest } = pose;
-  // Both College objects have the same class and required quest. The live
-  // counters identify which placement advances each objective.
+  // The five spirits spawn at night, without placements in the level export.
+  // Match the active goal at the same position, using the level's numbered
+  // references. Runtime object names change after every reload.
+  const key = stop?.slug ?? "first";
+  if (stage.row === "EchoesInTheHalls") {
+    const { spirit } = pose;
+    return (
+      landmark.class === "LostSpirit_C" &&
+      requiredQuest === stage.row &&
+      !!spirit &&
+      Number.isInteger(spirit.slot) &&
+      spirit.slot === spiritSlots.get(key) &&
+      !!spirit.goal &&
+      Number.isFinite(spirit.time) &&
+      ((spirit.time >= 2000 && spirit.time <= 2400) ||
+        (spirit.time >= 0 && spirit.time <= 500))
+    );
+  }
+  // A completed College object can survive a reload at the world origin,
+  // with its quest name intact but the mesh gone.
   if (
-    stage.row === "OfficialBusiness" &&
-    landmark.name !==
-      (stop?.slug === "wax"
-        ? "QuestBasedInteractionObject12_5"
-        : "QuestBasedInteractionObject11_2")
+    (stage.row === "TheMastersNotes" || stage.row === "StoneworkStudy") &&
+    (!pose.origin ||
+      ![pose.origin.X, pose.origin.Y, pose.origin.Z].every(Number.isFinite) ||
+      Math.hypot(pose.origin.X, pose.origin.Y, pose.origin.Z) === 0)
+  )
+    return false;
+  const route = placements.get(stage.row);
+  if (
+    route &&
+    (landmark.class !== "QuestBasedInteractionObject_C" ||
+      !route.has(key) ||
+      landmark.name !== "QuestBasedInteractionObject" + route.get(key))
   )
     return false;
   const placed = actors.filter(

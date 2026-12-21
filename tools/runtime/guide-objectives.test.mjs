@@ -118,3 +118,54 @@ test("a classroom quiz chair cannot stand in for the card table", () => {
     true,
   );
 });
+
+test("a photo of another patch or note cannot stand in for the selected stop", () => {
+  for (const [row, suffix, slug] of [
+    ["StoneworkStudy", "7", "basin"],
+    ["TheMastersNotes", "_2", "alcove"],
+  ]) {
+    const sample = example(
+      "QuestBasedInteractionObject_C",
+      "QuestBasedInteractionObject" + suffix,
+      row,
+    );
+    sample.pose.requiredQuest = row;
+    sample.pose.origin = { X: 1, Y: 1, Z: 1 };
+    const match = (slug) =>
+      objectiveMatches({
+        ...sample,
+        stop: { stageKey: sample.stage.key, slug },
+      });
+    assert.equal(match(slug), true);
+    assert.equal(match("wrong"), false);
+    sample.pose.origin = { X: 0, Y: 0, Z: 0 };
+    assert.equal(match(slug), false);
+    assert.equal(objectiveMatches(sample), false);
+  }
+});
+test("night captures require a matching active goal and time", () => {
+  const sample = example("LostSpirit_C", "spawn", "EchoesInTheHalls");
+  sample.actors = [];
+  sample.pose.requiredQuest = sample.stage.row;
+  assert.equal(objectiveMatches(sample), false);
+  for (const [time, ok] of [
+    [1999, false],
+    [2000, true],
+    [0, true],
+    [500, true],
+    [501, false],
+    [undefined, false],
+  ]) {
+    sample.pose.spirit = { time, slot: 1, goal: "marker" };
+    assert.equal(objectiveMatches(sample), ok);
+  }
+  sample.pose.spirit = { time: 2100, slot: 2, goal: "marker" };
+  assert.equal(objectiveMatches(sample), false);
+  const second = {
+    ...sample,
+    stop: { stageKey: sample.stage.key, slug: "barrel" },
+  };
+  assert.equal(objectiveMatches(second), true);
+  sample.pose.requiredQuest = "unrelated";
+  assert.equal(objectiveMatches(second), false);
+});
