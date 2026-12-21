@@ -136,3 +136,19 @@ Reproduce the photo selection with the active objectives. Cleared objects can re
 ```sh
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T14-51-12-075Z-college-campus stonework-study=arch6 stonework-study:basin=gate7 stonework-study:wall=east8 stonework-study:stairs=tile9 stonework-study:scrolls=arch10 echoes-in-the-halls=spirit1a echoes-in-the-halls:barrel=spirit2b echoes-in-the-halls:gallery=spirit3a echoes-in-the-halls:windows=spirit4b echoes-in-the-halls:counter=spirit5b the-masters-notes=note5c the-masters-notes:bench=note2c the-masters-notes:alcove=note1g the-masters-notes:door=note3e the-masters-notes:candle=note4a
 ```
+
+### Normal controls and College boards on 24464547
+
+Use `artifacts/24464547/runtime/2026-12-21T15-37-52-919Z-render/run.jsonl`, CampusWalk04. The lab positioned a disposable character near teachers, supplied admission progress, advanced the cauldron setup and reloaded between conversations. Movement used the pawn's movement input with collision. Use the actual door mesh center when aiming, since a door's origin can be at the hinge. Verify the prompt and the next counter. No floor or page handler was dispatched directly.
+
+- From Daskir walk to the bookcase, through the lower door to the basin and opposite wall, then through the double doors into the Main Hall. Repair the tiles downstairs and upstairs. The five Interact actions increased FixStoneFloors from zero to five. Looking at the desk from a distance showed no prompt. At close range the uneven edge can be hard to see.
+- Daskir paid 35 and the journal asked for Conjure Rock. Supply the skill, bind it to a real slot and cast in class. Ignore failed casts. SummonRocks advanced to 10 without an attack. Return for 25 gold and 50 XP, then open the Geomancy board.
+- Supply Absorb and Final Rites on hotbar slots. Position near each numbered goal at night. Aim and cast through the controller. Absorb on 1, 3 and 4 and Final Rites on 2 and 5 gave 3 Spirit Essence and 2 Divine Favor. The fourth view was obstructed. This verifies cast credit, not an uninterrupted route through the upper rooms. Mooren paid 75. Supplement the stack to 19. Only Not yet was available. With 20, Here you go completed Studies in Spirit Essence and paid 50. All 20 remained after saving and reloading. The quantity condition on dialogue node 21 matches this. No removal event runs on that reply. The XP field did not increase for either hand-in.
+- From the Elixarium collect page 5 and try the board. It did not open. Use the upper door, reach the garden bench, climb the library-side stairs and collect the floor page. Check the nearby candlelit table and cross to the classroom-side alcove. Return through the upper door. All five pickups advanced FindLostNotes. The first return conversation did not start. Reload and approach from the hallway. The talk prompt, 35 gold, 75 XP and Alchemy board then worked.
+- Each teacher's board opened to its named window. Four Alchemy offers included repeated objectives. Upgrade and accept the second one. After 5 progress events, rewards were still pending. At 6, the assignment manager removed the job and awarded 24 XP and 12 College XP before any return visit. Events used Update Assignment Progress with Use Heated Ingredients. Recheck real ingredient preparation separately. For the pricing discrepancy use the registry entry and `tools/runtime/checks/issues.sh alchemy-board`. The code index resolves the price comparison and button binding. The computed upgrade branch is only partly parsed.
+
+Select the wide doorway photo for Alchemy, the red chairs for Geomancy and the purple banners for Necromancy.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T15-37-52-919Z-render shaping-stone:board=geomancyhall studies-in-spirit-essence:board=necrowide the-masters-notes:board=alchemyhall
+```

@@ -60,3 +60,8 @@
 
 - [x] 7.6 Check five repairs, mixed spirit responses across night boundaries and five pages after the cauldron. Record partial reloads, payouts and fifteen photographed locations.
 - [x] 7.7 Keep one reward per shared counter. Verify phone contact order and desktop sidebar placement on a handoff.
+
+- [x] 7.8 Walk the repair and page routes using movement and interaction inputs. Check hotbar targeting, mixed spirit credit and the hand-ins separately.
+- [x] 7.9 Verify Shaping Stone without an attack and the 19 and 20 Spirit Essence replies and inventory changes.
+- [x] 7.10 Check the three board identities, Alchemy access, offers, upgrades and automatic XP on completion. Expose board links and verified photographs.
+- [ ] 7.11 Walk between all five night encounters, check the approach to the red chairs and complete an Alchemy assignment using the station.

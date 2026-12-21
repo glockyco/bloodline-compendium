@@ -116,3 +116,16 @@ The publication graph SHALL distinguish an opening assignment from a complete ro
 - **WHEN** the quest starts and ends with different contacts
 - **THEN** the narrow layout shows Start, Rewards, Walkthrough and Finish in order
 - **AND** the wide sidebar groups both contacts above Rewards
+
+#### Scenario: An assignment board follows the last conversation
+
+- **WHEN** a reviewed assignment board follows a teacher's quest
+- **THEN** show it after the hand-in without adding another required step
+- **AND** link searches for that subject's board to the assignment heading
+- **AND** require the photographed placement to match the board class, subject and assignment window title
+
+#### Scenario: A delivery checks a stack without consuming it
+
+- **WHEN** the hand-in checks a quantity and the item remains after the conversation
+- **THEN** show the required quantity and whether the player keeps it
+- **AND** link from the item back to the guide
