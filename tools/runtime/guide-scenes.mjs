@@ -99,6 +99,17 @@ for (const choice of choices) {
       throw Error("Unexpected speaker for " + slug);
 
     const map = await read(join(root, "records/levels", level + ".json"));
+    const shelfType =
+      landmark.class === "BookshelfInteractionObject_C"
+        ? (
+            await read(
+              join(
+                root,
+                "records/classes/Game/BloodlinesAlpha/Interactables/BookshelfInteractionObject.json",
+              ),
+            )
+          ).properties["Shelf Type"]
+        : undefined;
     if (
       !objectiveMatches({
         guide,
@@ -107,6 +118,7 @@ for (const choice of choices) {
         step,
         pose: pose.result,
         actors: map.actors,
+        shelfType,
       })
     )
       throw Error("Unexpected objective for " + slug);

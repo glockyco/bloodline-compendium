@@ -206,3 +206,27 @@ test("each constellation shot needs its own active Electromancy ring", () => {
   d.pose.origin = { X: 0, Y: 0, Z: 0 };
   assert.equal(objectiveMatches(d), false);
 });
+
+test("the library shelf must teach Pyromancy and the nearby chair must support study", () => {
+  const d = example(
+    "BookshelfInteractionObject_C",
+    "BookshelfInteractionObject65",
+    "FoundationsOfFlame",
+  );
+  assert.equal(objectiveMatches(d), false);
+  d.shelfType = "Pyromancy";
+  assert.equal(objectiveMatches(d), true);
+  d.actors[0].properties["Shelf Type"] = "Cryomancy";
+  assert.equal(objectiveMatches(d), false);
+  const c = example(
+    "BuildableChair_C",
+    "BuildableChair30",
+    "FoundationsOfFlame",
+  );
+  c.step = "approach";
+  assert.equal(objectiveMatches(c), false);
+  c.actors[0].properties.Tags = ["MagicStudyChair"];
+  assert.equal(objectiveMatches(c), true);
+  delete c.step;
+  assert.equal(objectiveMatches(c), false);
+});

@@ -1,7 +1,6 @@
 // The quest key is resolved through the reviewed stage. Generic actors have
 // no quest field, so only accept placements checked in the game for that step.
 const reviewed = new Map([
-  ["FoundationsOfFlame", ["BuildableChair_C", "BuildableChair10"]],
   ["ExcavationPracticum", ["ChiselingStation_C", "ChiselingStation_2"]],
   ["FocusFundamentals", ["FocusAssemblyTable_C", "FocusAssemblyTable_2"]],
   ["AnAlchemistsLesson", ["CauldronMinigame_C", "CauldronMinigame_2"]],
@@ -62,7 +61,15 @@ const spiritSlots = new Map([
   ["counter", 5],
 ]);
 
-export function objectiveMatches({ guide, stage, stop, step, pose, actors }) {
+export function objectiveMatches({
+  guide,
+  stage,
+  stop,
+  step,
+  pose,
+  actors,
+  shelfType,
+}) {
   if (
     !stage ||
     stage.key !== (stop?.stageKey ?? guide.entity.key) ||
@@ -133,6 +140,17 @@ export function objectiveMatches({ guide, stage, stop, step, pose, actors }) {
       a.name === landmark.name && a.class.split(".").at(-1) === landmark.class,
   );
   if (placed.length !== 1) return false;
+  if (stage.row === "FoundationsOfFlame") {
+    if (stop) return false;
+    return step === "approach"
+      ? landmark.class === "BuildableChair_C" &&
+          landmark.name === "BuildableChair30" &&
+          placed[0].properties?.Tags?.includes("MagicStudyChair") === true
+      : !step &&
+          landmark.class === "BookshelfInteractionObject_C" &&
+          landmark.name === "BookshelfInteractionObject65" &&
+          (placed[0].properties?.["Shelf Type"] ?? shelfType) === "Pyromancy";
+  }
   if (stage.row === "CelestialCurrent") {
     const rings = new Map([
       ["first", "ElementalLock2"],
