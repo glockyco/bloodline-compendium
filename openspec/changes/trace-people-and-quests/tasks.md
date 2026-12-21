@@ -49,3 +49,11 @@
 - [x] 6.2 Check the admission failure, retry and acceptance. Compare the observed drain with the installed level script.
 - [x] 6.3 Bind opening assignments to the placed teachers, their start events and their exact objectives. Keep the lesson links separate from completed quest routes.
 - [ ] 6.4 Check lesson completions and follow-ups, including the class streak and wand continuations. Compare Cairnbrook’s actual currency and gold offers before and after Bones in the Stone.
+
+## 7. College practicals
+
+- [x] 7.1 Bind the teacher, admission list and search destinations to the opening stage key.
+- [x] 7.2 Verify excavation acceptance, clump credit, fossil failure and success, and the trading dialogue.
+- [x] 7.3 Verify the four wand stages, costs, stock supplied, named assembly and payouts.
+- [x] 7.4 Verify cauldron progress, automatic streak completion, the return visit and three rune boards.
+- [x] 7.5 Check the library desk with and without a nearby tome, translate five words and confirm the hand-in.

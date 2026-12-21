@@ -100,3 +100,25 @@ Reload the level if a closed conversation leaves the lab pawn’s dialogue flag 
 node tools/runtime/people-portraits.mjs artifacts/24464547/runtime/2026-12-20T19-00-17-517Z-placed-people artifacts/24464547/runtime/2026-12-20T19-37-32-527Z-stronghold-guides artifacts/24464547/runtime/2026-12-20T20-00-07-041Z-fingers artifacts/24464547/runtime/2026-12-20T20-48-24-010Z-company artifacts/24464547/runtime/2026-12-20T21-13-52-134Z-guild-leads artifacts/24464547/runtime/2026-12-20T22-45-30-287Z-teachers-bomith
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-20T22-45-30-287Z-teachers-bomith esophi=teach15 the-chamber-of-dissolution=chamber8 professor-cairnbrook=teach24 master-solenne=teach34 master-crikhael=teach41 master-orick=teach51 master-daskir=teach63 master-mooren=teach73 master-dorn=teach83 professor-falcrest=teach93 bomith-gearbeard=teach011 engineering-101=teach012 an-explosive-start=teach09
 ```
+
+## College practicals on build 24464547
+
+Use the ignored run below for the dialogue, objective counters, inventory, captures and hand-ins. The lab used a fresh character, supplied admission progress, spoke to Esophi, moved to each subject and saved and reloaded the hall between conversations. These observations cover handlers and quest state. They do not measure travel time or difficulty. Listed XP comes from the quest rows. The XP snapshot did not increase on the final fossil or wand hand-in, so do not equate the listed XP with the observed change.
+
+- After taking advice, a cleared clump gave no credit. Returning to Cairnbrook and accepting the assignment enabled credit. The small tool, aimed by the lab, advanced the counter from 49 to 50 before the stone was clear. Exiting and handing in paid 20 gold and supplied five Chiselstones. Breaking a human fossil gave no credit. For the successful round the lab cleared dirt with the clump damage handler and let the station resolve the find on a final strike. Both fossils remained after the hand-in for 35 gold. Reopening dialogue offered human, creature, treasure and gear choices. Do not infer odds, guaranteed grades or a particular exchange rate.
+- Supply pine in the lab. Use the focus table dropdowns and Craft button in order and check each part before and after the conversation. The focus and shaft each use one log. Falcrest supplied three ingots and three Emberglass for the core. One remaining log failed to cover the pine grip. Three worked. A blank weapon name stopped assembly. Naming it consumed all four parts and produced a custom weapon. The four hand-ins paid 20, 20, 20 and 50 gold.
+- Use the cauldron gain and penalty handlers. At five points the progress meter reset and both Insight and the objective increased by one. Test a penalty between gains, finish three cycles and return for 35 gold. Solenne starts a search for five pages.
+- Start the classroom quiz at the back seat with the teacher handler. Answer using the live buttons and the current answer data. Ten consecutive successes finished BasicTheory automatically for 50 gold. One conversation with Crikhael completed BasicTheory1 for another 50 even though that row specifies ten. Preserve both keys and link the return to the same guide.
+- Open the rune game from Orick's study chair. Use the card click handlers, pairing by live rune image. Eight pairs gave zero credit. Nine gave one. Repeat for two more boards and return to Orick for 25 gold.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T11-49-58-335Z-college-practicals excavation-practicum=digroom focus-fundamentals=focusc an-alchemists-lesson=potd basic-theory=seat1 runic-resonance=bookf
+```
+
+### Library desk on the same build
+
+The first run stopped responding during widget inspection. Repeat on the fresh college-library character below. Supply admission progress as above and speak to Dorn. Without a nearby book the study chair displays the bookshelf instructions. Use the level's book spawn handler at the desk and open study through BuildableChair10. Select Pyromancy. Supply the matching visible symbols to the widget's next-rune handler in word order. Each complete word gave one objective increment. Five different words worked with one tome. The gold balance rose by 50 during study before speaking to Dorn. His conversation paid another 35, completed the quest and described the next assignment. Keep the study reward separate from the hand-in. Direct travel put the shelf actors below the library, so the exact pickup and carry path remains open.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T12-21-39-493Z-college-library foundations-of-flame=deska
+```

@@ -92,3 +92,15 @@ The publication graph SHALL distinguish an opening assignment from a complete ro
 - **WHEN** one unpaid line invokes equal grants of the same item multiple times
 - **THEN** the source counts each invocation, including repeated references to one event
 - **AND** separate replies are never summed
+
+#### Scenario: An opening assignment gains a walkthrough
+
+- **WHEN** a reviewed quest has the opening stage key and the same placed teacher
+- **THEN** admission and exact title search link to the walkthrough
+- **AND** teacher searches link to the quest list without repeating the assignment
+- **AND** a different stage with the same title does not replace the first assignment
+
+#### Scenario: The game completes a quiz before the return conversation
+
+- **WHEN** the quiz automatically completes its first stage and accepts a return stage
+- **THEN** the route preserves both keys and payouts and verifies the final conversation against the return stage
