@@ -8,6 +8,12 @@
 # quotes and charges, then check the items received separately.
 set -euo pipefail
 lab() { bun "$(dirname "$0")/../lab.mjs" "$@"; }
+# On a disposable save, open a fresh Alchemy board after The Master's Notes.
+# This changes the balance and upgrades one offer. Reload without saving.
+if [[ "${1:-all}" == "alchemy-board" ]]; then
+  lab eval "$(dirname "$0")/alchemy-board.lua"
+  exit
+fi
 if [[ "${1:-all}" != "staff" ]]; then
   : "${BLOODLINE_SITE_DATA:?Set BLOODLINE_SITE_DATA to the regenerated catalog.}"
 item=/Game/BloodlinesAlpha/Interactables

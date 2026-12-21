@@ -2,6 +2,39 @@
   "$schema": "./known-issues.schema.json",
   "issues": [
     {
+      "id": "alchemy-board-upgrade-price",
+      "title": "Alchemy Assignment Upgrades Leave Your Gold Unchanged",
+      "withoutPages": true,
+      "effect": "The Alchemy board checks that you have 500 gold for an upgrade. Your balance stays the same when the assignment changes.",
+      "workaround": null,
+      "steps": [
+        {
+          "action": "After The Master's Notes, visit the Alchemy board with 500 gold.",
+          "result": "The board displays four jobs."
+        },
+        {
+          "action": "Choose Upgrade Job on a fresh offer.",
+          "result": "The required amount and both XP rewards double."
+        },
+        {
+          "action": "Close the board and check your inventory.",
+          "result": "The balance is still 500 gold."
+        }
+      ],
+      "expected": "The upgrade deducts the advertised 500 gold.",
+      "observed": "With 499 gold the offer stayed the same. With 500 gold the upgrade succeeded and the balance stayed at 500. Two upgrades at 555 gold also left the balance unchanged.",
+      "cause": "The price check compares the balance with the required amount. The upgrade succeeded without a deduction in the observed cases. The reason for the missing charge is unknown.",
+      "citations": [
+        "/Game/BloodlinesAlpha/UI/CharacterSheet/AchievementAssignmentSelectionWindow:Check Player Money",
+        "/Game/BloodlinesAlpha/UI/CharacterSheet/AchievementAssignmentSelectionWindow:BndEvt__AchievementAssignmentSelectionWindow_Upgrade1_K2Node_ComponentBoundEvent_1_OnButtonClickedEvent__DelegateSignature"
+      ],
+      "builds": [
+        24464547
+      ],
+      "report": "notReported",
+      "reportUrl": null
+    },
+    {
       "id": "armor-without-row",
       "title": "Some Armor Adds No Armor When Worn",
       "effect": "Some armor pieces, such as Leather Pants and the Velosian Plume-helm, add no armor when worn and do not lower the damage you take, although their tooltips show an armor value.",
