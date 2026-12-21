@@ -280,3 +280,19 @@ test("a grave must advance the right objective even when the actor name is reuse
   props["Quest Required"] = "CorruptedGrounds";
   assert.equal(objectiveMatches(x), false);
 });
+
+test("the church board belongs to the forest hand-in and requires its own placement", () => {
+  const x = example(
+    "AssignmentBoard_AchievementBased_C",
+    "AssignmentBoard_AchievementBased3_4",
+    "TheForestGrave",
+  );
+  x.guide.board = { subject: "Church of Arosa" };
+  x.step = "board";
+  x.actors[0].properties["Assignment Window Title"] = {
+    $text: "Church of Arosa",
+  };
+  assert.equal(objectiveMatches(x), true);
+  x.pose.landmark.name = x.actors[0].name = "AnotherBoard";
+  assert.equal(objectiveMatches(x), false);
+});

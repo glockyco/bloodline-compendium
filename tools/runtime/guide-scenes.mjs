@@ -77,7 +77,12 @@ for (const choice of choices) {
     throw Error("Expected one HUD-free landmark capture for " + shot);
   const { world, landmark } = pose.result;
   const level = world.slice(6).split(".")[0];
-  const place = stop?.destination ?? guide.destination ?? guide.place;
+  // Boards are at the issuing institution, even when the last test is elsewhere.
+  const place =
+    step === "board"
+      ? people.find((p) => p.entity.key === guide.giver.key)?.place
+      : (stop?.destination ?? guide.destination ?? guide.place);
+  if (!place) throw Error("Missing scene location for " + slug);
   const stage = stages.find(
     (s) => s.key === (stop?.stageKey ?? guide.entity.key),
   );

@@ -100,6 +100,14 @@ export function objectiveMatches({
         a.class.split(".").at(-1) === landmark.class,
     );
     const props = matches[0]?.properties;
+    if (subject === "Church of Arosa") {
+      return (
+        stage.row === "TheForestGrave" &&
+        matches.length === 1 &&
+        landmark.name === "AssignmentBoard_AchievementBased3_4" &&
+        props?.["Assignment Window Title"]?.$text === subject
+      );
+    }
     return (
       matches.length === 1 &&
       props?.["Achievement Required"] === subject + "_Class" &&
