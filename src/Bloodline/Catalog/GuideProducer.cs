@@ -232,8 +232,8 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         home,
                         "Turn eight Wheat into four Flour, then bake one loaf at the same fire.",
                         "Stay for the next lesson. Charles gives you eight Wheat and asks for a loaf of bread.",
-                        "Make flour and bake the loaf",
-                        "Select Wheat twice and press Cook. Wait for one Flour to reach your inventory. Repeat three more times. Each batch takes two Wheat. Once you have four Flour, select Flour four times and press Cook to bake the Bread.",
+                        "Bake the loaf",
+                        "At the same fire, select Flour four times and press Cook to bake the Bread.",
                         "Tell Charles you figured it out. You keep the loaf.",
                         [Ingredient("Wheat", "Two per batch")],
                         gold,
@@ -245,6 +245,10 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     )
                     {
                         Previous = Previous("TheBasicsOfCooking"),
+                        Approach = new(
+                            "Make four batches of flour",
+                            "At the cooking fire, select Wheat twice and press Cook. Wait for one Flour to reach your inventory. Repeat three more times, using two Wheat each time."
+                        ),
                         Product = Material("Bread_Cooked", "Bread"),
                     },
                     "ExcavationPracticum" => new QuestGuide(

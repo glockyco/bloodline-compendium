@@ -79,7 +79,11 @@
 								{:else}<Start quest={q} refs={data.refs} />
 									{#if q.finisher}Finish with <EntityLink entity={q.finisher} />.{/if}{/if}
 							</p>
-							{#if q.product}<p><GuideText text={q.task} refs={data.refs} /></p>
+							{#if q.product}
+								{#if q.approach}<p>
+										<GuideText text={q.approach.directions} refs={data.refs} />
+									</p>{/if}
+								<p><GuideText text={q.task} refs={data.refs} /></p>
 								<Materials materials={q.materials} product={q.product} />
 								<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
 							<p>
