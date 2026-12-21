@@ -18,6 +18,11 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         "/Game/BloodlinesAlpha/Interactables/HearthsongCandle.HearthsongCandle_C",
         LootItem,
     ];
+    private const string Soulfly =
+        "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/Soulfly.Soulfly_C";
+    private const string TreeHopper =
+        "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/TreeHopperBug.TreeHopperBug_C";
+
     private static readonly (string Class, string Field, int? Quantity)[] Collectibles =
     [
         (
@@ -36,6 +41,8 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
             "Illumiscuttle",
             1
         ),
+        (Soulfly, "Bug Ref", 1),
+        (TreeHopper, "Bug Ref", 1),
         ("/Game/PuzzleProps/Betwixt_Petals_Pickup.Betwixt_Petals_Pickup_C", "Petals", null),
         (
             "/Game/BloodlinesAlpha/Interactables/EmberboughLeaf_Pickup.EmberboughLeaf_Pickup_C",
@@ -121,7 +128,22 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                         context,
                         properties,
                         places.Count == 1 ? places[0].Key : null
-                    )
+                    ),
+                    triggers: rule.Class switch
+                    {
+                        Soulfly
+                            when places.Any(place =>
+                                place.Key == "/Game/Overworld/OpenWorldAreas/Glennheim_Hills"
+                            ) =>
+                        [
+                            "Look for moving blue lights around the roots of the Boarheart Stump. Get close and interact with a light as it passes. Soulflies can be absent on a visit.",
+                        ],
+                        TreeHopper =>
+                        [
+                            "Look up in the branches. Watch where the insect pauses, then get close and interact with it.",
+                        ],
+                        _ => [],
+                    }
                 );
             }
         }
@@ -145,7 +167,8 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         EntityReference entity,
         IReadOnlyList<RelationCondition> conditions,
         IReadOnlyList<string>? notes = null,
-        bool present = false
+        bool present = false,
+        IReadOnlyList<string>? triggers = null
     ) =>
         new(
             item,
@@ -166,6 +189,7 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
             )
             {
                 Entity = entity,
+                Triggers = triggers ?? [],
                 Conditions = conditions,
                 Unconfirmed = places.Count == 0,
                 Odds =

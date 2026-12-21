@@ -7,6 +7,27 @@ namespace Bloodline.Tests.Catalog;
 
 public sealed class PickupObjectMechanismTests
 {
+    [Theory]
+    [InlineData("Soulfly")]
+    [InlineData("TreeHopperBug")]
+    public void CatchGivesOneReferencedInsectAtItsPlacement(string kind)
+    {
+        var defaults = Parse("""{"Bug Ref":{"$ref":"/Game/Invented/Leaf.Leaf_C"}}""");
+        var type = $"/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/{kind}.{kind}_C";
+        var grant = Assert.Single(
+            new PickupObjectMechanism().FindSources(Context(defaults, ancestor: type))
+        );
+        Assert.Equal(Item, grant.Key);
+        Assert.Equal(new Amount(1, 1), grant.Source.Amount);
+        Assert.Equal(Level, Assert.Single(grant.Source.Places).Key);
+        Assert.Null(grant.Source.Odds);
+        Assert.Empty(
+            new PickupObjectMechanism().FindSources(
+                Context(defaults, ancestor: "/Game/Invented/Other.Other_C")
+            )
+        );
+    }
+
     private const string Item = "/Game/Invented/Leaf.Leaf_C";
     private const string Object = "/Game/Invented/Bundle.Bundle_C";
     private const string Level = "/Game/Invented/Grove";
