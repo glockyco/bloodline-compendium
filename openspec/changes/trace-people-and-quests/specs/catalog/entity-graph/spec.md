@@ -104,3 +104,15 @@ The publication graph SHALL distinguish an opening assignment from a complete ro
 
 - **WHEN** the quiz automatically completes its first stage and accepts a return stage
 - **THEN** the route preserves both keys and payouts and verifies the final conversation against the return stage
+
+#### Scenario: Five locations advance one quest counter
+
+- **WHEN** each photographed stop advances the opening stage's single objective
+- **THEN** the number of distinct locations must match the required count
+- **AND** the guide and teacher show one completion reward
+
+#### Scenario: A quest ends with another person
+
+- **WHEN** the quest starts and ends with different contacts
+- **THEN** the narrow layout shows Start, Rewards, Walkthrough and Finish in order
+- **AND** the wide sidebar groups both contacts above Rewards

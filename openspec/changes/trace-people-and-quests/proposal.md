@@ -122,3 +122,17 @@ The first run stopped responding during widget inspection. Repeat on the fresh c
 ```sh
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T12-21-39-493Z-college-library foundations-of-flame=deska
 ```
+
+### Five locations per assignment on 24464547
+
+See `artifacts/24464547/runtime/2026-12-21T14-51-12-075Z-college-campus/run.jsonl`. On CampusAudit03, seed admission progress, talk to Esophi, load the Main Hall and position the pawn with the lab. For floors and pages, invoke the placed object's bound interaction dispatcher. A generic interaction did not advance the repair counter. These checks cover credit and hand-ins. Ordinary input, targeting and walking between rooms still need a separate pass.
+
+- Repair 7 first. Reload at 1/5 and check that 7 stays inactive. Repair 8, 6_2, 9 and 10. Daskir paid 35 gold (300 to 335) and offered ten rocks.
+- Run the hall's hourly checks at noon, 19:59 and 20:00. Five spirits appeared at 20:00. Send Prayer Detected to 1 and Absorb to 2. Reload at noon. At 05:01 none appeared and at 04:58 only 3, 4 and 5 remained. Absorb 4 and bless 3 and 5. Confirm three Divine Favor, two Spirit Essence, 75 gold (335 to 410) and the next request for 20 Spirit Essence. Treat listed XP separately.
+- Repeat the cauldron gain handler to reach three Insight. Hand in to Solenne and check automatic acceptance. Collect page 5 and reload at 1/5. Collect the other four. Solenne paid 35 gold (445 to 480) and mentioned the board. Grading remains unverified.
+
+Reproduce the photo selection with the active objectives. Cleared objects can return the world origin.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T14-51-12-075Z-college-campus stonework-study=arch6 stonework-study:basin=gate7 stonework-study:wall=east8 stonework-study:stairs=tile9 stonework-study:scrolls=arch10 echoes-in-the-halls=spirit1a echoes-in-the-halls:barrel=spirit2b echoes-in-the-halls:gallery=spirit3a echoes-in-the-halls:windows=spirit4b echoes-in-the-halls:counter=spirit5b the-masters-notes=note5c the-masters-notes:bench=note2c the-masters-notes:alcove=note1g the-masters-notes:door=note3e the-masters-notes:candle=note4a
+```

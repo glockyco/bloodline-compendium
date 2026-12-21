@@ -57,3 +57,6 @@
 - [x] 7.3 Verify the four wand stages, costs, stock supplied, named assembly and payouts.
 - [x] 7.4 Verify cauldron progress, automatic streak completion, the return visit and three rune boards.
 - [x] 7.5 Check the library desk with and without a nearby tome, translate five words and confirm the hand-in.
+
+- [x] 7.6 Check five repairs, mixed spirit responses across night boundaries and five pages after the cauldron. Record partial reloads, payouts and fifteen photographed locations.
+- [x] 7.7 Keep one reward per shared counter. Verify phone contact order and desktop sidebar placement on a handoff.
