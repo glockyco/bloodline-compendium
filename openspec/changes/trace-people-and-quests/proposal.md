@@ -204,3 +204,17 @@ The private render run 2026-12-21T19-56-11-037Z-render used a disposable charact
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T19-56-11-037Z-render korfil-silvergrog=kshade bishop-grove=gbalc2 false-hope=bhouse false-hope:journal=deskbook2 blessings-for-the-dead=prnew corrupted-grounds=chyard2 the-forest-grave:approach=oldgrave the-forest-grave:board=arosa father-linn=linnaisle ashes-of-silvergrog=crypt1 the-spellweaver=paired2 the-basics-of-cooking=roomfire the-basics-of-cooking-2=tablefire
 node tools/runtime/guide-interfaces.mjs artifacts/24464547
 ```
+
+## Morrim, Gina and place navigation on 24464547
+
+Private lab run 2026-12-21T20-37-05-980Z-render used a disposable character, positioned travel, dialogue entry and supplied counts. Both jobs started through replies. Keep PNGs, inventory and dialogue records out of Git.
+
+- SlimeForGearbeard checked Deliver_Greenslimes_Morrim. Nine offered only the negative reply. Ten gave 150 gold and all ten remained in inventory immediately after the conversation. No blueprint was awarded then. In the woods the inventory rose from 35 to 41 to 47 across isolated batches of six standard and six small green slimes killed through their death handlers. Counting loose loot alone missed the drops. No spawn rate or guaranteed yield inferred.
+- The smelting level was set to three. Invoking the recipe and craft handlers left four raw pieces unchanged and converted five to one ingot. The captured menu did not show an enabled craft button, so these checks establish conversion only. The Poison Grenade input and copper smelting links come from recipe data.
+- TheMissingMiner used Find_GineCarversBrother. The entrance volume beside QuestGoalLocation2_4 took the player into the cave. Interacting with the remains opened the journal and advanced progress. A coal node yielded two chunks and Hollowstone. The deposits varied across loads. No mining requirement. From 250 gold, comfort and accept ended at 525, neutral and refuse at 325, rude at 525 with no purse prompt. XP values are the listed amounts.
+- Count people by identity across item sources and placed guides. Keep item filtering limited to matching sources. In Brittlebean seven people include three item sources and the ten local quests have a separate shortcut. In Elderglen three civilian placements with identical Dewdrop offers share one card and retain their count. A route image should include approach landmarks. Keep a tight detail when it identifies a small objective. Supersede the three earlier selections below after rebuilding the earlier runs.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T20-37-05-980Z-render false-hope=hpath morrim-gearbeard=morpath gina-carver=ginaroad the-missing-miner:approach=crmouth3 the-missing-miner=giledge corrupted-grounds=chwide0 official-business=sealwide2
+node tools/runtime/guide-interfaces.mjs artifacts/24464547
+```

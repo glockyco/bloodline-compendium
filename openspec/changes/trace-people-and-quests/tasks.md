@@ -86,3 +86,10 @@
 - [x] 10.2 Trace Brom's door and book, both reports, the fresh grave, four corruptions and the forest trial to joining the church.
 - [x] 10.3 Verify the church board at 499 and 500 gold, record the missing debit and pair the controls with a location photo.
 - [x] 10.4 Check search terms, both hand-in profiles, board and dialogue crops, cooking scenes and small-screen ordering.
+
+## 11. Elderglen materials and place navigation
+
+- [x] 11.1 Test Slime For Gearbeard at nine and ten, both enemy sources, item retention and the ingot recipe.
+- [x] 11.2 Follow Gil's entrance marker, journal and Gina's three dialogue paths. Separate the purse from quest gold.
+- [x] 11.3 Connect gathering and recipes both ways. Check the place roster, quest contacts, portraits and finder against real data.
+- [x] 11.4 Reframe Brom's house, the corrupted churchyard and the College seal. Review final hand-in controls alongside scene photos.
