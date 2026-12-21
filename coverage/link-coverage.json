@@ -4,10 +4,10 @@
     "building": 21,
     "calendarEvent": 1,
     "container": 46,
-    "merchant": 89,
-    "person": 56,
+    "merchant": 88,
+    "person": 55,
     "pickup": 3,
-    "quest": 62,
+    "quest": 61,
     "recipe": 9
   },
   "unlinked": {
@@ -19,7 +19,6 @@
     "item or recipe": 1,
     "item or resource": 5,
     "mechanic": 2,
-    "merchant or person": 1,
     "person": 16,
     "place": 50,
     "quest": 1,

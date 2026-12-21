@@ -158,6 +158,16 @@ it('distinguishes finishing blows, ignition and the three rings', () => {
 	}
 });
 
+it('finds the smithy by menu problem or dialogue wording', () => {
+	const slug = 'restoring-the-smithy';
+	const quest = { ...quests[0], entity: { ...quests[0].entity, slug } };
+	const result = { ...pages[0], url: '/quests/' + slug + '/' };
+	const entries = guideEntries({ people: [], quests: [quest] }, [result]);
+	for (const term of ['empty smelting menu', 'copper shortsword quest', 'cracking stone']) {
+		expect(titleMatches(entries, term).map((r) => r.url)).toEqual([result.url]);
+	}
+});
+
 it('separates learning to cook from making flour and bread', () => {
 	const slugs = ['the-basics-of-cooking', 'the-basics-of-cooking-2'];
 	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));

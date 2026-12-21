@@ -50,12 +50,20 @@ internal sealed partial class GuideProducer
             Check("start", giver, stage);
             foreach (var part in stages)
             {
-                // The quiz completes its own stage. The dialogue checks only the return visit.
+                // Only skip reviewed automatic transitions. Return objectives can
+                // also auto-complete, but still need a dialogue at the right person.
                 if (
-                    part.Row == "BasicTheory"
-                    && stages.Length == 2
-                    && stages[1].Row == "BasicTheory1"
-                    && stages[1].Objectives.Single().Id == "ReturnToCrikhael"
+                    part != stages[^1]
+                    && part.AutoCompletes
+                    && (part.Row, part.Objectives.Single().Id)
+                        is
+                            ("BasicTheory", "Get10StreakInClassroom")
+                            or
+                            ("CrackingStone_Improved", "ClearStones")
+                            or
+                            ("CrackingStone_Improved_2", "Craft Copper Ingot")
+                            or
+                            ("CrackingStone_Improved_4", "Craft_Copper_Shortblade")
                 )
                     continue;
                 Check("finish", finisher, part);
@@ -338,6 +346,24 @@ internal sealed partial class GuideProducer
 
         public void Stronghold()
         {
+            var theo = Include(
+                "ShopKeeper_Base_4",
+                "Harbinger Stronghold",
+                "theo-macgowan",
+                "Smith and merchant",
+                22
+            );
+            Route(
+                "CrackingStone_Improved",
+                "restoring-the-smithy",
+                theo,
+                null,
+                "CrackingStone_Improved_1",
+                "CrackingStone_Improved_2",
+                "CrackingStone_Improved_3",
+                "CrackingStone_Improved_4",
+                "CrackingStone_Improved_5"
+            );
             var charles = Include(
                 "ChefCharlesHullett_2",
                 "Harbinger Stronghold",

@@ -6,6 +6,15 @@ namespace Bloodline.Catalog;
 /// graph. A destination may represent several of those roles but never a shared display name.</summary>
 internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
 {
+    // An automatic payout can still require a conversation to reach the objective.
+    internal static bool EndsWithoutVisit(QuestStage final) =>
+        final
+            is {
+                Row: "ALessonInColdPrecision",
+                AutoCompletes: true,
+                Objectives: [{ Id: "KillEnemiesCryomancy" }]
+            };
+
     private readonly Dictionary<EntityReference, GuideLesson> lessons = [];
     private readonly List<(EntityReference Entity, string Town, string Role, int Offers)> people =
     [];
@@ -71,6 +80,8 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         : null,
                     Story = p.Entity.Slug switch
                     {
+                        "theo-macgowan" =>
+                            "Theo supplies the ore for your first three ingots. Save the coal you mine beside his counter. When he asks for a shortsword, a Copper Shortblade is enough.",
                         "charles-hullett" =>
                             "Charles teaches both lessons at the kitchen fire. He supplies all the ingredients. Save the wheat he gives you after the stew for the bread lesson.",
                         "esophi" =>
@@ -129,6 +140,68 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "CrackingStone_Improved" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Clear the smithy and test the oven and anvil for Theo. You only need to make the blade.",
+                        "Ask Theo about the big pile of rubble beside his counter.",
+                        "Mine all nine deposits",
+                        "Work around the pile and interact with each sparkling stone or coal deposit. Click when the marker reaches the green area for a chance at extra loot. A miss still counts. Keep at least three chunks of coal for the oven.",
+                        "Choose \"About that copper shortsword...\" and thank Theo. You keep the Copper Shortblade.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Stops =
+                        [
+                            new(
+                                "ore",
+                                q.Stages[1].Key,
+                                home,
+                                "Collect the ore from Theo",
+                                "Tell Theo the rubble is clear. He gives you ten Copper Ore. You need nine for the next step.",
+                                null
+                            ),
+                            new(
+                                "ingots",
+                                q.Stages[2].Key,
+                                home,
+                                "Smelt three ingots",
+                                "If the oven menu looks empty, expand Smelting Level 1. Select Copper Ingot and press Craft three times. Each ingot costs three Copper Ore and one Chunk of Coal. If Craft does nothing, check the counts. At 2/3 ore the button still looks ready.",
+                                null
+                            ),
+                            new(
+                                "logs",
+                                q.Stages[3].Key,
+                                home,
+                                "Show Theo the ingots",
+                                "Ask about the copper ingots. Theo gives you ten Pine Logs and asks for a shortsword. The journal asks for the blade alone.",
+                                null
+                            ),
+                            new(
+                                "blade",
+                                q.Stages[4].Key,
+                                home,
+                                "Craft the Copper Shortblade",
+                                "At the anvil, stay in Weapon Components. Choose One Handed Sword, then Blade, then Copper Shortblade. Press Craft to use all three ingots.",
+                                null
+                            ),
+                            new(
+                                "journal",
+                                q.Stages[5].Key,
+                                home,
+                                "Check the journal before assembly",
+                                "Once the objective changes to Return to Theo, exit the anvil. You can skip Weapon Assembly and keep all ten logs.",
+                                null
+                            ),
+                        ],
+                    },
                     "TheBasicsOfCooking" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -285,7 +358,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Answer ten questions in a row in Crikhael's classroom.",
                         "Take his first lesson, then sit in the open chair in the back row.",
                         "Build a streak of ten",
-                        "Choose one answer to each question. Watch the streak counter. A wrong answer resets the streak. Ten correct answers in a row complete the lesson automatically.",
+                        "Choose one answer to each question. Watch the streak counter. A wrong answer resets the streak. Ten correct answers in a row finish the quiz.",
                         "Speak to him once for another 50 gold. He asks you to defeat ten enemies with Cryomancy for his next lesson.",
                         [],
                         gold,
@@ -1052,8 +1125,8 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     );
                 return guide with
                 {
+                    AutoCompletes = EndsWithoutVisit(q.Stages[^1]),
                     Finisher = q.Giver == q.Finisher ? null : q.Finisher,
-                    AutoCompletes = q.Stages[^1].AutoCompletes,
                 };
             })
             .OrderBy(q => q.Entity.Name, StringComparer.Ordinal)

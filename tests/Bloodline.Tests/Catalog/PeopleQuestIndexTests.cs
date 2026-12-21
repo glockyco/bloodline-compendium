@@ -11,6 +11,26 @@ public sealed class PeopleQuestIndexTests
     public void UnreviewedBuildKeepsCandidatesPrivate() =>
         Assert.Empty(GuideProducer.Review(Read()).References);
 
+    [Theory]
+    [InlineData("BasicTheory1", "ReturnToCrikhael", false)]
+    [InlineData("CrackingStone_Improved_5", "Return to Theo", false)]
+    [InlineData("ALessonInColdPrecision", "KillEnemiesCryomancy", true)]
+    public void DistinguishesReturnVisitsFromAutomaticPayouts(
+        string row,
+        string objective,
+        bool expected
+    )
+    {
+        var stage = Read().Stages.First() with
+        {
+            Row = row,
+            Objectives = [new(objective, null, 1)],
+            AutoCompletes = true,
+        };
+        Assert.Equal(expected, GuideProducer.EndsWithoutVisit(stage));
+        Assert.False(GuideProducer.EndsWithoutVisit(stage with { AutoCompletes = false }));
+    }
+
     [Fact]
     public void FollowsExplicitAutomaticStartsOnly()
     {

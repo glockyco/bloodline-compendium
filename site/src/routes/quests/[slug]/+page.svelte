@@ -127,7 +127,7 @@
 					{#each q.stops ?? [] as stop, i (stop.slug)}
 						{@const photo = data.stopPhotos[i]}
 						<li id={stop.slug}>
-							<h3>{stop.heading}</h3>
+							<h3><GuideText text={stop.heading} refs={data.refs} /></h3>
 							<p>
 								{#if stop.destination.key !== (i === 0 ? q.destination.key : q.stops![i - 1].destination.key)}<EntityLink
 										entity={stop.destination}

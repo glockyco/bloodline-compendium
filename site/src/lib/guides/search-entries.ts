@@ -14,6 +14,32 @@ type Activity = { terms: string[]; steps: readonly (readonly [string, string])[]
 const activities: Activity[] = [
 	{
 		terms: [
+			'empty smelting menu',
+			'smelting list empty',
+			'smelting oven',
+			'smelt copper',
+			'make copper ingots',
+			'cracking stone',
+			'clear the rubble'
+		],
+		steps: [
+			[
+				'restoring-the-smithy',
+				'Clear the rubble for Theo, then expand Smelting Level 1 at the oven'
+			]
+		]
+	},
+	{
+		terms: [
+			'craft copper shortblade',
+			'copper shortsword quest',
+			'test the anvil',
+			'theo shortsword'
+		],
+		steps: [['restoring-the-smithy', 'Choose One Handed Sword, then Blade and Copper Shortblade']]
+	},
+	{
+		terms: [
 			'cooking tutorial',
 			'learn to cook',
 			'cook basic stew',

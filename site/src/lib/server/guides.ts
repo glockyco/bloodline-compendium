@@ -129,6 +129,14 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 
 const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
 const topics: Record<string, string[]> = {
+	'theo-macgowan': ['item:copper-shortblade', 'item:copper-ingot'],
+	'restoring-the-smithy': [
+		'item:copper-ore',
+		'item:chunk-of-coal',
+		'item:copper-ingot',
+		'item:pine-log',
+		'item:copper-shortblade'
+	],
 	'charles-hullett': [
 		'item:basic-stew',
 		'item:carrot',
