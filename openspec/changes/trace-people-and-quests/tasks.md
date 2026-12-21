@@ -64,4 +64,6 @@
 - [x] 7.8 Walk the repair and page routes using movement and interaction inputs. Check hotbar targeting, mixed spirit credit and the hand-ins separately.
 - [x] 7.9 Verify Shaping Stone without an attack and the 19 and 20 Spirit Essence replies and inventory changes.
 - [x] 7.10 Check the three board identities, Alchemy access, offers, upgrades and automatic XP on completion. Expose board links and verified photographs.
-- [ ] 7.11 Walk between all five night encounters, check the approach to the red chairs and complete an Alchemy assignment using the station.
+- [x] 7.11 Walk the five night encounters in sections, check the approach to the red chairs and complete an Alchemy assignment using the station.
+- [x] 7.12 Verify the last three College practicals, reward timing and board access. Check that the coverage report shows zero unreviewed College starts.
+- [x] 7.13 Test 350 and 351 current mana, carry the library tome to a study seat and compare Cairnbrook's shop grades and displayed prices.

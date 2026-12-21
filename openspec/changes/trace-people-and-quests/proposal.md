@@ -119,9 +119,7 @@ node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T11-49-
 
 The first run stopped responding during widget inspection. Repeat on the fresh college-library character below. Supply admission progress as above and speak to Dorn. Without a nearby book the study chair displays the bookshelf instructions. Use the level's book spawn handler at the desk and open study through BuildableChair10. Select Pyromancy. Supply the matching visible symbols to the widget's next-rune handler in word order. Each complete word gave one objective increment. Five different words worked with one tome. The gold balance rose by 50 during study before speaking to Dorn. His conversation paid another 35, completed the quest and described the next assignment. Keep the study reward separate from the hand-in. Direct travel put the shelf actors below the library, so the exact pickup and carry path remains open.
 
-```sh
-node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T12-21-39-493Z-college-library foundations-of-flame=deska
-```
+The shelf and chair pair in [College practicals](#college-practicals-on-build-24464547) supersedes the earlier desk-only capture from `2026-12-21T12-21-39-493Z-college-library`.
 
 ### Five locations per assignment on 24464547
 
@@ -151,4 +149,23 @@ Select the wide doorway photo for Alchemy, the red chairs for Geomancy and the p
 
 ```sh
 node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T15-37-52-919Z-render shaping-stone:board=geomancyhall studies-in-spirit-essence:board=necrowide the-masters-notes:board=alchemyhall
+```
+
+## College practicals on build 24464547
+
+Use the ignored runs below. Admission, prerequisite objectives, spell access, mana refills, stationary enemies and starting positions were supplied on disposable characters. These checks cover gameplay triggers and route segments. They do not measure difficulty or time to reach the College.
+
+- In the first run, start each practical through its teacher's dialogue. Damage alone did not advance either combat counter. Two ignitions on one living target counted. Dorn still required a conversation at ten and paid 40 gold. Ten lethal Ice Shards completed Crikhael's quest immediately. His board opened before another conversation. The listed XP and quest gold come from quest data, separate from combat rewards.
+- Aim Spark at the white centers. The two courtyard rings and upper hall ring gave three credits. Repeating a resolved ring gave none. Orick paid 35 gold. Check all three board prompts against the named windows.
+- Accept Craft Potions and reload. Supply Gildleaf and Bone Dust. Heat the Bone Dust and craft the same recipe three times in one station session. The job advanced twice, then disappeared. XP rose from 75 to 99 and College XP from 200 to 212. The earlier heated-ingredient job used supplied progress.
+- In the second run, spend supplied level points through the level-up buttons. Ten Intelligence increases gave a 350 maximum. Walk into the chamber at 350 and fail. Add one Willpower for a 355 maximum and hold current mana at 351 through the entry sample. Release the control and let the chamber drain for 30 seconds. One mana remained and Esophi paid 50 gold. This isolates current mana from capacity.
+- Use the upper courtyard door. Walk upstairs, interact with the Pyromancy bookcase beside the steps and pick up the red book with the physics pickup handler. Carry the same actor to the candlelit table and drop it by a study chair. Interact with the seat and select Pyromancy from Nearby books. Confirm the rune exercise opens.
+- Set night and walk from the lawn to the barrel and up to the gallery. The navigation path ends outside the dormitory. Stage inside to check the fourth cast, then retrace the approach on foot in sections. The wooden door at the end of the Cryomancy corridor opens despite the diagonal beam. Follow the red carpet beside the fountain to the tall windows. Return through the same door and descend to the Main Hall entrance. Climb the stairs to the counter and cast Absorb there for 5/5. This was not a continuous run.
+
+- For the shop test, supply both excavation objectives, take the actual dialogue choices and reopen after a reload. Compare all three currency windows with their dialogue offers. Three fragmented and three weathered human fossils gave a balance of zero. Pressing purchase left the inventory unchanged. Supply three pristine human fossils and press the same button. The robe top count rose from zero to one, currency fell from three to zero and gold stayed at 385. Creature and treasure prices are window checks only.
+
+```sh
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-11-46-300Z-render a-lesson-in-cold-precision:board=cryodoor trial-by-ember:board=pyrodoor celestial-current:board=elecdoor celestial-current=orb0b
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-25-22-902Z-render celestial-current:garden=orbgarden celestial-current:hall=orbarch
+node tools/runtime/guide-scenes.mjs artifacts/24464547/runtime/2026-12-21T17-25-22-902Z-render foundations-of-flame=libraryshelf foundations-of-flame:approach=librarydesk
 ```
