@@ -59,6 +59,8 @@ internal sealed record PeopleQuestIndex(
                     RecordValues.Text(values["DisplayName"]),
                     RecordValues.Text(values["FinishQuestInfo"]),
                     objectives,
+                    RecordValues.Boolean(values["FinishAutomaticallyOnObjectivesCompleted"])
+                        == true,
                     RecordValues.Integer(RecordValues.At(values, "Reward.Gold")),
                     RecordValues.Integer(RecordValues.At(values, "Reward.XP")),
                     RecordValues
@@ -192,6 +194,7 @@ internal sealed record QuestStage(
     string? Title,
     string? Finish,
     IReadOnlyList<QuestTarget> Objectives,
+    bool AutoCompletes,
     long? ConfiguredGold,
     long? ConfiguredXp,
     IReadOnlyList<string> AcceptedOnFinish

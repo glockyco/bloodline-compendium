@@ -143,3 +143,17 @@ it('routes College location questions to the relevant five-objective guide', () 
 		expect(matches[0].detail).toContain('five');
 	}
 });
+
+it('distinguishes finishing blows, ignition and the three rings', () => {
+	const slugs = ['a-lesson-in-cold-precision', 'trial-by-ember', 'celestial-current'];
+	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));
+	const results = slugs.map((slug) => ({ ...pages[0], url: '/quests/' + slug + '/' }));
+	const entries = guideEntries({ people: [], quests: routes }, results);
+	for (const [i, term] of [
+		'kill enemies with cryomancy',
+		'ignite enemies',
+		'constellation rings'
+	].entries()) {
+		expect(titleMatches(entries, term).map((r) => r.url)).toEqual([results[i].url]);
+	}
+});

@@ -887,6 +887,7 @@ export interface GuideOffer {
  */
 export interface QuestGuide {
   approach?: GuideApproach | null;
+  autoCompletes?: boolean;
   board?: GuideBoard | null;
   destination: EntityReference;
   entity: EntityReference;

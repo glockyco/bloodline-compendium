@@ -13,6 +13,29 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: [
+			'cryomancy kills',
+			'kill enemies with cryomancy',
+			'kill enemies with cryomancy magic',
+			'cold precision'
+		],
+		steps: [['a-lesson-in-cold-precision', 'Land ten finishing blows with Cryomancy']]
+	},
+	{
+		terms: ['ignite enemies', 'ignite 10 enemies', 'dorn ignitions', 'set enemies on fire'],
+		steps: [['trial-by-ember', 'Ignite enemies ten times for Dorn']]
+	},
+	{
+		terms: [
+			'constellation rings',
+			'constellation ring',
+			'activate all constellation rings',
+			'activate constellation rings',
+			'shock the orb'
+		],
+		steps: [['celestial-current', 'Cast Spark at the center of three different rings']]
+	},
+	{
 		terms: ['summon rock', 'summon rocks', 'strike rocks', 'daskirs rocks', 'conjure ten rocks'],
 		steps: [['shaping-stone', 'Cast Conjure Rock ten times for Daskir']]
 	},

@@ -1642,6 +1642,7 @@ internal sealed record QuestGuide(
     public IReadOnlyList<GuideStop>? Stops { get; init; }
     public GuideMaterial? Product { get; init; }
     public string? StartPhotoAlt { get; init; }
+    public bool AutoCompletes { get; init; }
     public GuideBoard? Board { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }

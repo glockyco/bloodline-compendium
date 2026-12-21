@@ -152,7 +152,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Take the five Chiselstones to a chiseling station. You may uncover treasure or a creature fossil before you find human remains.",
                         "Free a human fossil",
                         "Chip away the dirt around the bones. Watch Artifact Health. If it drops to zero, the fossil breaks and you need another Chiselstone. Keep clearing dirt until the journal shows the fossil objective is complete.",
-                        "Tell him you found a human fossil. You keep the fossils. Speak to him again to trade human fossils, creature fossils or treasure, or ask to see his gear.",
+                        "Tell him you found a human fossil. You keep the fossils. Speak to him again to trade. Each piece of pale clothing costs 3 Pristine Human Fossils. Fragmented and weathered ones give no credit in this shop. Bring Pristine Creature Fossils for Ossuary wand parts (5 each) or field gear (6 each). His treasure shop takes Pristine Treasure Artifacts.",
                         [],
                         gold,
                         xp,
@@ -287,7 +287,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         q.Giver,
                         home,
                         "Translate five complete words at a library desk for Dorn.",
-                        "Bring a Pyromancy Tome from a library shelf to a study desk. Sit down and choose Pyromancy under Nearby books. If the list is empty, move the book closer to your chair.",
+                        "Enter the library from the upper courtyard. Go up one floor and look for the bookcase beside the short flight of steps and the stone railing. Stand close to the books and interact.",
                         "Translate five words",
                         "Use the key on the right to match each letter to a symbol. Choose the symbols in order from left to right. A full word counts once. Keep the same tome nearby for all five words.",
                         "Tell Dorn you translated the runes. He asks you to ignite enemies next.",
@@ -300,7 +300,103 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         false
                     )
                     {
-                        StartPhotoAlt = "Study chair beside the long candlelit library table",
+                        StartPhotoAlt =
+                            "Pyromancy shelf between the short steps and the library railing",
+                        Approach = new(
+                            "Carry the red tome to a chair",
+                            "Look down at the foot of the shelf. Pick up the red book and carry it to the candlelit table on the same floor. Drop it beside a free chair. Aim at the seat, sit down and choose Pyromancy under Nearby books. If the list is empty, move the book closer."
+                        ),
+                    },
+                    "ALessonInColdPrecision" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Defeat ten enemies with Cryomancy. The last kill completes the lesson.",
+                        "Stay for Crikhael's next lesson. If you ask about learning Cryomancy, he leaves that part to you. Put Ice Shard on your hotbar before you go hunting.",
+                        "Land ten finishing blows",
+                        "Use Ice Shard to finish a wounded enemy. A hit that leaves the target alive gives no credit. Check the journal after the kill and repeat until you reach ten.",
+                        "The tenth kill pays the reward immediately. You can use the Cryomancy board without reporting back to Crikhael.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("BasicTheory"),
+                        Board = new(
+                            "Cryomancy",
+                            "Upstairs in the classroom wing, follow the dark runner to the board under the pointed stone arch beside Crikhael's classroom."
+                        ),
+                    },
+                    "TrialByEmber" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Ignite enemies ten times for Dorn. A single enemy can count more than once.",
+                        "Stay for Dorn's practical lesson and equip Emberspark from the Pyromancy tree.",
+                        "Watch for the ignition",
+                        "Hit a sturdy enemy with Emberspark. The spell can deal damage without starting a fire. Watch the quest counter and keep casting. You can get another ignition on the same enemy while it is still alive.",
+                        "At 10/10, tell Dorn you are done to collect the reward and unlock his assignment board.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("FoundationsOfFlame"),
+                        Board = new(
+                            "Pyromancy",
+                            "Upstairs in the classroom wing, look beside the arch into Dorn's classroom. The wooden board stands between the arch and a stone pillar."
+                        ),
+                    },
+                    "CelestialCurrent" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Power two constellation rings in the courtyard and one in the Main Hall.",
+                        "Stay for the next assignment. Equip Spark from the Electromancy tree and aim at the glowing orb in the center of each ring.",
+                        "Light the ring near Orick",
+                        "Leave Orick's classroom for the courtyard. Look in the grass outside the arches. Cast Spark at the white orb. Once the counter advances, move on to a different ring.",
+                        "Once the journal shows all three rings, tell Orick they are active. He opens his Electromancy board to you.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("RunicResonance"),
+                        Board = new(
+                            "Electromancy",
+                            "Look in the lower corridor outside Orick's classroom. A barrel and a stack of sacks flank the assignment board."
+                        ),
+                        Stops =
+                        [
+                            new(
+                                "garden",
+                                stage.Key,
+                                home,
+                                "Cross the garden",
+                                "Follow the garden path toward the far end of the courtyard. Look for another ring among the benches and trees. Aim for the center again.",
+                                null
+                            ),
+                            new(
+                                "hall",
+                                stage.Key,
+                                home,
+                                "Enter the Main Hall",
+                                "Go through the doors into the Main Hall. Go upstairs and look beneath the chandelier for a ring next to a tall stone pillar. Cast Spark at the center.",
+                                null
+                            ),
+                        ],
                     },
                     "ShapingStone" => new QuestGuide(
                         q.Entity,
@@ -437,7 +533,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Check the upper gallery",
-                                "Go up one level from the lawn. Follow the blue runner between bookshelves beneath the timber beams. Look near the wall candles.",
+                                "Take the broad stairs from the courtyard to the gallery above the lawn. Follow the blue runner between bookshelves beneath the timber beams. Look near the wall candles.",
                                 null
                             ),
                             new(
@@ -445,7 +541,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Find the red reading chairs",
-                                "Look higher up in the room with tall windows and red upholstered chairs. Check the end of the red carpet between the windows and the chairs.",
+                                "From the gallery, follow the upper corridor past Cryomancy. Interact with the wooden door at the end of the blue runner, even though it looks boarded up. In the dormitory, pass the fountain and turn left toward the tall windows. Check the red carpet behind the chairs.",
                                 null
                             ),
                             new(
@@ -453,7 +549,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Visit the upstairs counter",
-                                "In the Main Hall, go upstairs and look between the open counter and the tall rack of scrolls.",
+                                "Leave through the same dormitory door. Retrace the blue runner, descend the courtyard stairs and enter the Main Hall. Go upstairs and look between the open counter and the tall rack of scrolls.",
                                 null
                             ),
                         ],
@@ -479,7 +575,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         Previous = Previous("AnAlchemistsLesson"),
                         Board = new(
                             "Alchemy",
-                            "Use the wooden board beside the Elixarium doorway where you found the first page. Compare the four offers before accepting one. Upgrade Job requires 500 gold and doubles the target and both XP rewards. The board leaves your balance unchanged. The last point of progress pays both rewards automatically."
+                            "Use the wooden board beside the Elixarium doorway where you found the first page. Compare the four offers before accepting one. Upgrade Job requires 500 gold and doubles the target and both XP rewards. The board leaves your balance unchanged. The last point of progress pays both rewards automatically. For Craft Potions, each brew counts once, even if you repeat the same recipe at the same table."
                         ),
                         Stops =
                         [
@@ -524,7 +620,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Pass Esophi's mana test to study with the College teachers.",
                         "Tell Esophi you want to join. Find the chamber on the left of the lower floor in the Main Hall.",
                         "Stay inside for 30 seconds",
-                        "Enter with at least 351 current mana. The chamber drains 350 over 30 seconds. A full bar of 350 or less still fails. Stay by the crystal without using spells, wards or potions. If you run dry, step out and recover before trying again.",
+                        "Enter with at least 351 current mana. The chamber drains 350 over 30 seconds. A full bar of 350 still fails. Starting from 100 mana, ten points in Intelligence and one in Willpower give you 355. Wait for the bar to fill before entering. Stay by the crystal without using spells, wards or potions. If you run dry, step out and recover before trying again.",
                         "Wait for the crystal to turn green, then return to Esophi and ask if you are accepted. You can now choose a teacher.",
                         [],
                         gold,
@@ -907,7 +1003,11 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     throw new InvalidDataException(
                         $"Review the objective locations for {stage.Row}"
                     );
-                return guide with { Finisher = q.Giver == q.Finisher ? null : q.Finisher };
+                return guide with
+                {
+                    Finisher = q.Giver == q.Finisher ? null : q.Finisher,
+                    AutoCompletes = q.Stages[^1].AutoCompletes,
+                };
             })
             .OrderBy(q => q.Entity.Name, StringComparer.Ordinal)
             .ToArray();

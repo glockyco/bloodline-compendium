@@ -99,7 +99,12 @@
 					{#if q.approach}
 						<li>
 							<h3>{q.approach.heading}</h3>
-							<p><EntityLink entity={q.destination} /> · {q.approach.directions}</p>
+							<p>
+								<EntityLink entity={q.destination} /> · <GuideText
+									text={q.approach.directions}
+									refs={data.refs}
+								/>
+							</p>
 							{#if data.approachPhoto}<GuidePhoto
 									slug={data.approachPhoto}
 									alt={q.approach.heading}
@@ -134,7 +139,10 @@
 						</li>
 					{/each}
 					<li>
-						{#if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
+						{#if q.autoCompletes}
+							<h3>Automatic completion</h3>
+							<p><GuideText text={q.finish} refs={data.refs} /></p>
+						{:else if data.finish}<h3>Finish with <EntityLink entity={data.finish.entity} /></h3>
 							<p><GuideText text={q.finish} refs={data.refs} /></p>{:else}<h3>
 								Return to <EntityLink entity={p.entity}>{first}</EntityLink>
 							</h3>

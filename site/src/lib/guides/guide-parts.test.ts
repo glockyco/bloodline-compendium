@@ -26,3 +26,12 @@ it('keeps the station name when directing a reader to its profession', () => {
 		{ text: 'Focus Assembly Table', entity: target }
 	]);
 });
+
+it('links regular plurals of reviewed items while preserving their text', () => {
+	const fossil = item('Pristine Human Fossil');
+	const text = '3 Pristine Human Fossils';
+	expect(guideParts(text, [fossil])).toEqual([
+		{ text: '3 ', entity: null },
+		{ text: 'Pristine Human Fossils', entity: fossil }
+	]);
+});

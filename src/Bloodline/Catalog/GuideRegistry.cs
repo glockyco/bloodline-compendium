@@ -219,6 +219,28 @@ internal sealed partial class GuideProducer
             );
             Route("AnAlchemistsLesson", "an-alchemists-lesson", solenne);
             Route("TheMastersNotes", "the-masters-notes", solenne);
+            void FinalLesson(
+                string row,
+                string slug,
+                EntityReference teacher,
+                string objective,
+                long count,
+                bool automatic
+            )
+            {
+                var stage = index.ReviewedSequence(row).Single();
+                var target = stage.Objectives.Single();
+                if (
+                    target.Id != objective
+                    || target.Required != count
+                    || stage.AutoCompletes != automatic
+                )
+                    throw new InvalidDataException(
+                        $"Review final lesson {row} with {teacher.Name}"
+                    );
+                Route(row, slug, teacher);
+            }
+
             var crikhael = Lesson(
                 "CryomancyTeacher",
                 "master-crikhael",
@@ -230,6 +252,14 @@ internal sealed partial class GuideProducer
                 "Take the open chair in the back row and answer ten questions correctly in a row. The quest counts one complete streak."
             );
             Route("BasicTheory", "basic-theory", crikhael, null, "BasicTheory1");
+            FinalLesson(
+                "ALessonInColdPrecision",
+                "a-lesson-in-cold-precision",
+                crikhael,
+                "KillEnemiesCryomancy",
+                10,
+                true
+            );
             var orick = Lesson(
                 "ElectromancyTeacher",
                 "master-orick",
@@ -241,6 +271,14 @@ internal sealed partial class GuideProducer
                 "Sit at the stone table at the back of the classroom. Memorize the pattern in the rune book three times."
             );
             Route("RunicResonance", "runic-resonance", orick);
+            FinalLesson(
+                "CelestialCurrent",
+                "celestial-current",
+                orick,
+                "Activate_ConstellationRings",
+                3,
+                false
+            );
             var daskir = Lesson(
                 "GeomancyTeacher",
                 "master-daskir",
@@ -276,6 +314,7 @@ internal sealed partial class GuideProducer
                 "Find Pyromancy books in the library and translate five runes. Dorn starts with reading before he asks you to light anything."
             );
             Route("FoundationsOfFlame", "foundations-of-flame", dorn);
+            FinalLesson("TrialByEmber", "trial-by-ember", dorn, "IgniteEnemies", 10, false);
             var falcrest = Lesson(
                 "Shalah_2",
                 "professor-falcrest",

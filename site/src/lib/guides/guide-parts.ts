@@ -13,7 +13,10 @@ export function guideParts(text: string, refs: EntityReference[]): LinkPart[] {
 					? 'Focus Assembly Table'
 					: entity.name;
 			const pattern = new RegExp(
-				'(?<![\\w-])' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])',
+				'(?<![\\w-])' +
+					label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+					(entity.kind === 'item' && !label.endsWith('s') ? 's?' : '') +
+					'(?![\\w-])',
 				'g'
 			);
 			return Array.from(text.matchAll(pattern), (match) => ({

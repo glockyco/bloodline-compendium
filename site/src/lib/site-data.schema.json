@@ -3459,6 +3459,9 @@
             }
           ]
         },
+        "autoCompletes": {
+          "type": "boolean"
+        },
         "board": {
           "anyOf": [
             {

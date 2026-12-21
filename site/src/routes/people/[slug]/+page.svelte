@@ -61,11 +61,13 @@
 								<tbody>
 									<tr>
 										<th scope="row"><EntityLink entity={q.entity} /></th><td>
-											{q.finisher
-												? q.giver.key === p.entity.key
-													? 'Start'
-													: 'Finish'
-												: 'Start and finish'}
+											{q.autoCompletes
+												? 'Start'
+												: q.finisher
+													? q.giver.key === p.entity.key
+														? 'Start'
+														: 'Finish'
+													: 'Start and finish'}
 										</td>
 									</tr>
 								</tbody>

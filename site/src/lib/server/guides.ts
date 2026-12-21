@@ -84,7 +84,8 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 				kind === 'place'
 					? placeRole(
 							residents.some((p) => p.entity.key === q.giver.key),
-							residents.some((p) => p.entity.key === (q.finisher ?? q.giver).key),
+							!q.autoCompletes &&
+								residents.some((p) => p.entity.key === (q.finisher ?? q.giver).key),
 							q.destination.slug === slug ||
 								!!q.stops?.some((stop) => stop.destination.slug === slug)
 						)
@@ -133,8 +134,16 @@ const topics: Record<string, string[]> = {
 	'bomith-gearbeard': workshop,
 	'the-chamber-of-dissolution': ['character:esophi'],
 	'excavation-practicum': ['item:chiselstone'],
-	'bones-in-the-stone': ['item:chiselstone'],
+	'bones-in-the-stone': [
+		'item:chiselstone',
+		'item:pristine-human-fossil',
+		'item:pristine-creature-fossil',
+		'item:pristine-treasure-artifact'
+	],
 	'foundations-of-flame': ['discipline:pyromancy'],
+	'a-lesson-in-cold-precision': ['skill:ice-shard', 'discipline:cryomancy'],
+	'trial-by-ember': ['skill:emberspark', 'discipline:pyromancy'],
+	'celestial-current': ['skill:spark', 'discipline:electromancy'],
 	'shaping-stone': ['skill:conjure-rock', 'discipline:geomancy'],
 	'master-daskir': ['character:professor-cairnbrook', 'skill:conjure-rock', 'discipline:geomancy'],
 	'studies-in-spirit-essence': [
@@ -145,6 +154,7 @@ const topics: Record<string, string[]> = {
 	],
 	'stonework-study': ['character:professor-cairnbrook'],
 	'echoes-in-the-halls': [
+		'discipline:cryomancy',
 		'skill:final-rites',
 		'skill:absorb',
 		'item:divine-favor',
@@ -159,7 +169,9 @@ const topics: Record<string, string[]> = {
 		'item:divine-favor',
 		'item:spirit-essence'
 	],
-	'master-dorn': ['discipline:pyromancy'],
+	'master-dorn': ['discipline:pyromancy', 'skill:emberspark'],
+	'master-crikhael': ['discipline:cryomancy', 'skill:ice-shard'],
+	'master-orick': ['discipline:electromancy', 'skill:spark'],
 	'focus-fundamentals': [
 		'item:pine-wand-focus',
 		'item:pine-wand-shaft',
