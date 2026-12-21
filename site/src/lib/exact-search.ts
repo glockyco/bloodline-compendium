@@ -45,6 +45,12 @@ export function titleQueries(query: string): string[] {
 		)
 	];
 }
+// Names players use when searching for catches. Scope variants to their item pages.
+const itemAliases = new Map<string, string[]>([
+	['/items/soulfly/', ['soulflies', 'soul fly', 'soul flies']],
+	['/items/tree-hopper/', ['tree hoppers', 'treehopper', 'treehoppers']]
+]);
+
 export function titleEntries(
 	kinds: EntityKindDefinition[],
 	entities: SearchResult[],
@@ -60,7 +66,7 @@ export function titleEntries(
 	add({ url: '/planner/', title: 'Character Planner', kind: 'Page', detail: null, icon: null }, [
 		'Planner'
 	]);
-	for (const result of entities) add(result);
+	for (const result of entities) add(result, itemAliases.get(result.url));
 	for (const { url, title, detail, icon, words } of lists)
 		add({ url, title, detail, icon, kind: 'List' }, words);
 	return entries;

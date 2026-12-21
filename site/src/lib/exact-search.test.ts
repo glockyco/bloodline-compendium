@@ -1,6 +1,12 @@
 import { searchKey } from './name-search.js';
 import { expect, it } from 'vitest';
-import { mergeResults, titleMatches, titleBucket, titleEntries } from './exact-search.js';
+import {
+	mergeResults,
+	titleQueries,
+	titleMatches,
+	titleBucket,
+	titleEntries
+} from './exact-search.js';
 import type { SearchResult } from './search.js';
 
 const item: SearchResult = {
@@ -54,4 +60,17 @@ it('keeps variant words and meaningful symbols while tolerating omitted punctuat
 		expect(titleMatches(entries, q)).toEqual([helm]);
 	for (const q of ['moon o wisp helm', '()', '-', 'moon o wisp helm blue 1'])
 		expect(titleMatches(entries, q)).toEqual([]);
+});
+
+it('resolves catch questions without expanding similarly named items', () => {
+	const fly = { ...item, title: 'Soulfly', url: '/items/soulfly/' };
+	const hopper = { ...item, title: 'Tree Hopper', url: '/items/tree-hopper/' };
+	const entries = titleEntries([], [fly, hopper, { ...item, title: 'Soulfly Wing' }], []);
+	const lookup = (question: string) =>
+		titleQueries(question).flatMap((q) => titleMatches(entries, q));
+	expect(lookup('Where do I find soulflies?')).toEqual([fly]);
+	expect(lookup('soul fly')).toEqual([fly]);
+	expect(lookup('treehopper')).toEqual([hopper]);
+	expect(lookup('Where are tree hoppers?')).toEqual([hopper]);
+	expect(lookup('soul flies wings')).toEqual([]);
 });
