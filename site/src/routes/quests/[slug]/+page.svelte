@@ -17,6 +17,18 @@
 	const first = $derived(p.shortName);
 </script>
 
+{#snippet controls(step: string)}
+	{@const image = data.interfaces[step]}
+	{#if image}<GuidePhoto
+			slug={image.name}
+			alt={image.alt}
+			width={image.width}
+			height={image.height}
+			mobile={image.mobile}
+			caption={image.caption}
+		/>{/if}
+{/snippet}
+
 <EntityPage
 	entity={q.entity}
 	kinds={data.kinds}
@@ -109,6 +121,7 @@
 									slug={data.approachPhoto}
 									alt={q.approach.heading}
 								/>{/if}
+							{@render controls('approach')}
 						</li>
 					{/if}
 					<li>
@@ -123,6 +136,7 @@
 								alt={q.taskHeading}
 							/>{/if}
 						{#if q.materials.length}<Materials materials={q.materials} product={q.product} />{/if}
+						{@render controls('task')}
 					</li>
 					{#each q.stops ?? [] as stop, i (stop.slug)}
 						{@const photo = data.stopPhotos[i]}
@@ -136,6 +150,7 @@
 							</p>
 							{#if stop.received}<p>Received · <EntityLink entity={stop.received} icon /></p>{/if}
 							{#if photo}<GuidePhoto slug={photo} alt={stop.heading} />{/if}
+							{@render controls(stop.slug)}
 						</li>
 					{/each}
 					<li>
@@ -169,6 +184,7 @@
 							slug={data.boardPhoto}
 							alt="{q.board.subject} assignment board in the College hallway"
 						/>{/if}
+					{@render controls('board')}
 				{/if}
 				{#if data.teachers.length}
 					<h3>Choose a teacher</h3>

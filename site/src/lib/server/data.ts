@@ -40,6 +40,46 @@ async function json<T>(name: string): Promise<T> {
 	cache.set(path, { modified, value });
 	return value;
 }
+interface InterfaceCrop {
+	name: string;
+	width: number;
+	height: number;
+}
+interface InterfaceShot extends InterfaceCrop {
+	mobile?: InterfaceCrop;
+	alt: string;
+	caption: string;
+}
+type IndexedShot = InterfaceShot & { slug: string; step: string; stage: string };
+
+// Only the rendering fields go to the client. Source runs and hashes stay private.
+export async function guideInterfaces(quest: GuideIndex['quests'][number]) {
+	const shots: Record<string, InterfaceShot> = {};
+	let index: { buildId: number; images: IndexedShot[] };
+	try {
+		index = await json<typeof index>('../renders/guide-interfaces.json');
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return shots;
+		throw error;
+	}
+	if (String(index.buildId) !== String((await readBuild()).buildId))
+		throw Error('Stale guide interfaces');
+	for (const { slug, step, stage, ...image } of index.images) {
+		if (slug !== quest.entity.slug) continue;
+		const expected =
+			step === 'board'
+				? quest.board?.subject
+				: step === 'task' || (step === 'approach' && quest.approach)
+					? quest.entity.key
+					: quest.stops?.find((s) => s.slug === step)?.stageKey;
+		if (!expected || stage !== expected || shots[step])
+			throw Error('Review interface for ' + slug + ':' + step);
+		const { name, width, height, alt, caption, mobile } = image;
+		shots[step] = { name, width, height, alt, caption, mobile };
+	}
+	return shots;
+}
+
 export const readGuides = () => json<GuideIndex>('guides.json');
 export const readBuild = () => json<SiteBuild>('build.json');
 export const readIndex = () => json<ItemIndex>('items.json');

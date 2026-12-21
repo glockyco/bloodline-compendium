@@ -1,6 +1,6 @@
 import { entityRoute } from '#lib/server/entity-route.js';
 import { guideReferences, directory } from '#lib/server/guides.js';
-import { readGuides } from '#lib/server/data.js';
+import { guideInterfaces, readGuides } from '#lib/server/data.js';
 export const { entries, load } = entityRoute({
 	name: 'Quest',
 	index: directory,
@@ -12,6 +12,7 @@ export const { entries, load } = entityRoute({
 		const quest = quests.find((q) => q.entity.slug === slug)!;
 		return {
 			refs: await guideReferences(slug),
+			interfaces: await guideInterfaces(quest),
 			person,
 			finish,
 			detail,
