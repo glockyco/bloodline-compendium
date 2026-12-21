@@ -1639,6 +1639,8 @@ internal sealed record QuestGuide(
     bool OpensShop
 )
 {
+    // Mutually exclusive first stage with the same payout and continuation.
+    public string? AlternativeStageKey { get; init; }
     public IReadOnlyList<GuideStop>? Stops { get; init; }
     public GuideMaterial? Product { get; init; }
     public string? StartPhotoAlt { get; init; }

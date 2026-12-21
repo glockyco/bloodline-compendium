@@ -886,6 +886,7 @@ export interface GuideOffer {
  * via the `definition` "QuestGuide".
  */
 export interface QuestGuide {
+  alternativeStageKey?: string | null;
   approach?: GuideApproach | null;
   autoCompletes?: boolean;
   board?: GuideBoard | null;

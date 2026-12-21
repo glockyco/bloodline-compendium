@@ -66,7 +66,35 @@ internal sealed partial class GuideProducer
                             ("CrackingStone_Improved_4", "Craft_Copper_Shortblade")
                 )
                     continue;
-                Check("finish", finisher, part);
+                if (part.Row == "TheSpellweaver_Archstone")
+                {
+                    var alternative = index.ReviewedSequence("TheSpellweaver_Ore", stages[1].Row)[
+                        0
+                    ];
+                    Check("start", giver, alternative);
+                    const string forge =
+                        "/Game/Dialogue/Korfil_Silvergrog_AtGearbeards.Korfil_Silvergrog_AtGearbeards";
+                    if (
+                        alternative.ConfiguredGold != part.ConfiguredGold
+                        || alternative.ConfiguredXp != part.ConfiguredXp
+                        || !new[] { part, alternative }.All(branch =>
+                            index.Events.Any(e =>
+                                e.Dialogue == forge
+                                && e.Role == "finish"
+                                && e.QuestKey == branch.Key
+                            )
+                        )
+                    )
+                        throw new InvalidDataException(
+                            "Review Korfil's material choices at the forge."
+                        );
+                    continue;
+                }
+                Check(
+                    "finish",
+                    part.Row == "TheSpellWeaver_BeginCrafting" ? giver : finisher,
+                    part
+                );
             }
             if (result.quests.Any(q => q.Stages.Intersect(stages).Any()))
                 throw new InvalidDataException($"A stage in {row} already has a guide.");
@@ -158,6 +186,24 @@ internal sealed partial class GuideProducer
                 "bomith-gearbeard",
                 "Engineer and merchant",
                 13
+            );
+            var korfil = Include(
+                "KorfilSilvergrog",
+                "Elderglen",
+                "korfil-silvergrog",
+                "Brewmaster",
+                0
+            );
+            var linn = Include("Father_Linn", "Elderglen", "father-linn", "Priest of Arosa", 0);
+            Route("AshesOfSilvergrog", "ashes-of-silvergrog", korfil);
+            Route("TheSpellweaver_Step1", "the-spellweaver", korfil, bomith);
+            Route(
+                "TheSpellweaver_Archstone",
+                "crafting-the-spellweaver",
+                bomith,
+                linn,
+                "TheSpellWeaver_BeginCrafting",
+                "TheSpellWeaver_CompleteCrafting"
             );
             Route("Engineering101", "engineering-101", bomith);
             Route("AnExplosiveStart", "an-explosive-start", bomith);

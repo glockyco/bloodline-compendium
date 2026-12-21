@@ -76,10 +76,14 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     Lesson = lessons.GetValueOrDefault(p.Entity),
                     ShortName =
                         lessons.ContainsKey(p.Entity) ? p.Entity.Name.Split(' ')[^1]
-                        : p.Entity.Slug == "father-cillian" ? p.Entity.Name
+                        : p.Entity.Slug is "father-cillian" or "father-linn" ? p.Entity.Name
                         : null,
                     Story = p.Entity.Slug switch
                     {
+                        "korfil-silvergrog" =>
+                            "Korfil's father helped build Parford Monastery. His son inherited a gauntlet that still answers only to its old owner. Help Korfil lay his father to rest, then meet him at Bomith's forge to make a new Spellweaver.",
+                        "father-linn" =>
+                            "Father Linn is waiting for a new priest at the Church of Arosa. Ask what's troubling him to start looking for Brom. He can also bless Korfil's gauntlet.",
                         "theo-macgowan" =>
                             "Theo supplies the ore for your first three ingots. Save the coal you mine beside his counter. When he asks for a shortsword, a Copper Shortblade is enough.",
                         "charles-hullett" =>
@@ -107,6 +111,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                 };
             })
             .ToArray();
+        QuestStage OreBranch() => evidence.Stages.Single(s => s.Row == "TheSpellweaver_Ore");
         var routes = quests
             .Select(q =>
             {
@@ -140,6 +145,91 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "AshesOfSilvergrog" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        Find(EntityKind.Place, "Parford Lake"),
+                        "Carry Korfil's father's ashes to the monastery he helped build.",
+                        "Choose \"Depends on the work.\" Accept the delivery and stay for Korfil's warning about the undead. He gives you ten Blessed Blaststones.",
+                        "Place the ashes in the crypt",
+                        "Enter the crypt at Parford Monastery. Beside the stone steps, interact with the green urn on its square pedestal",
+                        "Tell Korfil his father has been put to rest. Stay for the scroll with instructions for making Blessed Blaststones.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
+                    "TheSpellweaver_Step1" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Help Korfil find a gauntlet he can use. His father's Spellweaver is still bound to its old owner.",
+                        "Speak to Korfil again. Encourage him to follow his heart and agree to help with a Spellweaver Gauntlet.",
+                        "Meet at Gearbeards",
+                        "Follow Korfil to the outdoor forge. Look for Bomith at the anvil beside the brick furnace. You can ask about the gauntlet without taking his engineering lessons.",
+                        "Choose the greeting that mentions Korfil. Keep talking to choose which material you'll bring.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("AshesOfSilvergrog"),
+                    },
+                    "TheSpellweaver_Archstone" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Bring one material to Korfil, have Bomith make the gauntlet and arrange a blessing. Korfil keeps the Spellweaver.",
+                        "Choose the material you want to supply in Bomith's dialogue. Korfil takes the other job.",
+                        "Choose one material to bring to Korfil",
+                        "Wait until Korfil reaches the forge. If he still talks about getting to the shop, let him finish walking. Carry one Ethereal Archstone or all ten Hetrum Ore, then tell Korfil you have them. You keep the materials after he pays you.",
+                        "Ask Father Linn at the Church of Arosa to perform a blessing on the gauntlet.",
+                        [
+                            Material("Deliver_Ethereal_Archstone_Gearbeard", "Ethereal Archstone"),
+                            new(
+                                Find(EntityKind.Item, "Hetrum Ore"),
+                                OreBranch()
+                                    .Objectives.Single(o => o.Id == "Deliver_HetrumOre_Gearbeard")
+                                    .Required!.Value
+                            ),
+                        ],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("TheSpellweaver_Step1"),
+                        AlternativeStageKey = OreBranch().Key,
+                        Stops =
+                        [
+                            new(
+                                "forge",
+                                q.Stages[1].Key,
+                                home,
+                                "Let Bomith do the forging",
+                                "Tell Bomith you've collected the resources. He makes the gauntlet during the conversation. Watch for the Archstone to light up as it binds to Korfil.",
+                                null
+                            ),
+                            new(
+                                "blessing",
+                                q.Stages[2].Key,
+                                home,
+                                "Arrange the blessing",
+                                "Talk to Korfil after the fitting and head to the church. If he lingers at the forge, you can speak to Father Linn ahead of him.",
+                                null
+                            ),
+                        ],
+                    },
                     "CrackingStone_Improved" => new QuestGuide(
                         q.Entity,
                         q.Giver,

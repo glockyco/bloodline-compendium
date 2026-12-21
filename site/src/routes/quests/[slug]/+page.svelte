@@ -135,7 +135,11 @@
 								slug={data.photo}
 								alt={q.taskHeading}
 							/>{/if}
-						{#if q.materials.length}<Materials materials={q.materials} product={q.product} />{/if}
+						{#if q.materials.length}<Materials
+								choice={!!q.alternativeStageKey}
+								materials={q.materials}
+								product={q.product}
+							/>{/if}
 						{@render controls('task')}
 					</li>
 					{#each q.stops ?? [] as stop, i (stop.slug)}

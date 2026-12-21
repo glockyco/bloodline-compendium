@@ -13,6 +13,18 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: ['spellweaver gauntlet', 'korfil quest', 'korfil gauntlet'],
+		steps: [
+			['ashes-of-silvergrog', 'Start with the ashes at Parford Monastery'],
+			['the-spellweaver', 'Meet Bomith at the forge'],
+			['crafting-the-spellweaver', 'Choose a material and get the gauntlet blessed']
+		]
+	},
+	{
+		terms: ['korfil walking', 'korfil stuck', 'hetrum ore quest', 'ethereal archstone quest'],
+		steps: [['crafting-the-spellweaver', 'When to hand over the materials to Korfil']]
+	},
+	{
 		terms: [
 			'empty smelting menu',
 			'smelting list empty',

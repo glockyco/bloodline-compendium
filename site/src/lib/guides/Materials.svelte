@@ -1,15 +1,19 @@
 <script lang="ts">
 	import type { GuideMaterial } from '#lib/site-data.js';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
-	let { materials, product }: { materials: GuideMaterial[]; product?: GuideMaterial | null } =
-		$props();
+	let {
+		materials,
+		product,
+		choice = false
+	}: { choice?: boolean; materials: GuideMaterial[]; product?: GuideMaterial | null } = $props();
 </script>
 
-<table aria-label="Materials">
+<table aria-label={choice ? 'Choose one material' : 'Materials'}>
 	<tbody>
-		{#each materials as m (m.item.key)}<tr>
+		{#each materials as m, i (m.item.key)}<tr>
 				<th scope="row">
-					{#if product}Provided ·
+					{#if choice && i > 0}Or ·
+					{/if}{#if product}Provided ·
 					{/if}<EntityLink entity={m.item} icon />
 				</th><td>
 					{#if m.preparation && !product}{m.preparation + ' · '}{/if}{m.count}

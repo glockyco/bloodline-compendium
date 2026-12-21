@@ -3449,6 +3449,12 @@
     },
     "QuestGuide": {
       "properties": {
+        "alternativeStageKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "approach": {
           "anyOf": [
             {

@@ -38,6 +38,18 @@ it('links every stage of a chain to one guide and rejects conflicting owners', (
 	expect(() => guideLinks({ ...guides, quests: [chain, second] })).toThrow('Ambiguous quest stage');
 });
 
+it('links either material choice to one guide and rejects a second owner', () => {
+	const guides = fixture as GuideIndex;
+	const [first, second] = guides.quests;
+	const branch = { ...first, alternativeStageKey: second.entity.key };
+	const links = guideLinks({ ...guides, quests: [branch] });
+	expect(links['quest:' + first.entity.key]).toEqual(first.entity);
+	expect(links['quest:' + second.entity.key]).toEqual(first.entity);
+	expect(() => guideLinks({ ...guides, quests: [branch, second] })).toThrow(
+		'Ambiguous quest stage'
+	);
+});
+
 it('distinguishes towns from contacts when a quest changes hands', () => {
 	expect(placeRole(true, true, false)).toBe('Start and finish');
 	expect(placeRole(true, false, false)).toBe('Start');

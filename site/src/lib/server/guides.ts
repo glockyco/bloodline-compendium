@@ -7,8 +7,12 @@ export function guideLinks({ people, quests }: GuideIndex) {
 		links['person:' + entity.key] = entity;
 		links['merchant:' + entity.key] = entity;
 	}
-	for (const { entity, stops } of quests) {
-		for (const key of [entity.key, ...(stops ?? []).map((stop) => stop.stageKey)]) {
+	for (const { entity, stops, alternativeStageKey } of quests) {
+		for (const key of [
+			entity.key,
+			...(alternativeStageKey ? [alternativeStageKey] : []),
+			...(stops ?? []).map((stop) => stop.stageKey)
+		]) {
 			const prior = links['quest:' + key];
 			if (prior && prior.key !== entity.key) throw new Error('Ambiguous quest stage ' + key);
 			links['quest:' + key] = entity;
@@ -98,7 +102,9 @@ export async function relatedGuides(kind: 'place' | 'item', slug: string) {
 								: material?.preparation
 									? 'Supplied ingredient · ' + material.preparation
 									: material
-										? 'Required material'
+										? q.alternativeStageKey
+											? 'One of two material choices'
+											: 'Required material'
 										: null;
 			return label ? [{ entity: q.entity, label }] : [];
 		})
@@ -129,6 +135,11 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 
 const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
 const topics: Record<string, string[]> = {
+	'crafting-the-spellweaver': [
+		'item:hetrum-ore',
+		'item:ethereal-archstone',
+		'character:korfil-silvergrog'
+	],
 	'theo-macgowan': ['item:copper-shortblade', 'item:copper-ingot'],
 	'restoring-the-smithy': [
 		'item:copper-ore',

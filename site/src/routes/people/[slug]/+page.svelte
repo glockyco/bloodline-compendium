@@ -98,15 +98,17 @@
 				{/if}
 				{#each data.quests as q (q.entity.key)}
 					{#if !q.product && q.materials.length}<Section
-							title={q.materials.some((m) => m.preparation)
-								? 'Ingredients provided'
-								: 'What to bring'}
+							title={q.alternativeStageKey
+								? 'Bring one of these'
+								: q.materials.some((m) => m.preparation)
+									? 'Ingredients provided'
+									: 'What to bring'}
 							id={'materials-' + q.entity.slug}
 						>
 							{#if q.materials.some((m) => m.preparation)}<p>
 									<GuideText text={q.task} refs={data.refs} />
 								</p>{/if}
-							<Materials materials={q.materials} />
+							<Materials materials={q.materials} choice={!!q.alternativeStageKey} />
 							<p><GuideText text={q.finish} refs={data.refs} /></p>
 						</Section>{/if}
 					{#if q.gift}<Section title="Optional reward" id={'gift-' + q.entity.slug}>

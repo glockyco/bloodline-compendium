@@ -14,6 +14,7 @@ export function guideCoverage(index, guides, levels) {
   for (const q of guides.quests) {
     for (const key of new Set([
       q.entity.key,
+      ...(q.alternativeStageKey ? [q.alternativeStageKey] : []),
       ...(q.stops ?? []).map((s) => s.stageKey),
     ])) {
       if (covered.has(key)) throw Error("Multiple owners for " + key);
