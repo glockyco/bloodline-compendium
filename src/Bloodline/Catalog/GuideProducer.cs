@@ -71,6 +71,8 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         : null,
                     Story = p.Entity.Slug switch
                     {
+                        "charles-hullett" =>
+                            "Charles teaches both lessons at the kitchen fire. He supplies all the ingredients. Save the wheat he gives you after the stew for the bread lesson.",
                         "esophi" =>
                             "Esophi keeps the College ledger. After admission, she points you to the dorms across the courtyard and says your scholar robes are on your bed.",
                         "bomith-gearbeard" =>
@@ -127,6 +129,51 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "TheBasicsOfCooking" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Cook Basic Stew with the vegetables Charles gives you.",
+                        "Ask Charles to teach you how to cook. Choose the cooking tutorial and stay until he gives you all three vegetables.",
+                        "Cook at the fire behind Charles",
+                        "Select one Carrot, one Cabbage and one Potato at the cooking fire. You can add them in any order. Press Cook once all three are in the pot and wait for the stew to reach your inventory.",
+                        "Tell Charles you made the stew. You keep it. Continue the conversation to receive eight Wheat for his bread lesson.",
+                        [
+                            Ingredient("Carrot", "Add one"),
+                            Ingredient("Cabbage", "Add one"),
+                            Ingredient("Potato", "Add one"),
+                        ],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Product = Material("BasicStew_Cooked", "Basic Stew"),
+                    },
+                    "TheBasicsOfCooking_2" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Turn eight Wheat into four Flour, then bake one loaf at the same fire.",
+                        "Stay for the next lesson. Charles gives you eight Wheat and asks for a loaf of bread.",
+                        "Make flour and bake the loaf",
+                        "Select Wheat twice and press Cook. Wait for one Flour to reach your inventory. Repeat three more times. Each batch takes two Wheat. Once you have four Flour, select Flour four times and press Cook to bake the Bread.",
+                        "Tell Charles you figured it out. You keep the loaf.",
+                        [Ingredient("Wheat", "Two per batch")],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("TheBasicsOfCooking"),
+                        Product = Material("Bread_Cooked", "Bread"),
+                    },
                     "ExcavationPracticum" => new QuestGuide(
                         q.Entity,
                         q.Giver,

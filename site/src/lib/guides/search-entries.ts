@@ -14,6 +14,27 @@ type Activity = { terms: string[]; steps: readonly (readonly [string, string])[]
 const activities: Activity[] = [
 	{
 		terms: [
+			'cooking tutorial',
+			'learn to cook',
+			'cook basic stew',
+			'make basic stew',
+			'stronghold cooking'
+		],
+		steps: [
+			['the-basics-of-cooking', 'Ask Charles for the vegetables and cook at the fire behind him']
+		]
+	},
+	{
+		terms: ['make flour', 'make bread', 'bake bread', 'cook bread', 'wheat to flour', 'four flour'],
+		steps: [
+			[
+				'the-basics-of-cooking-2',
+				'Cook two Wheat at a time, then combine four Flour at the same fire'
+			]
+		]
+	},
+	{
+		terms: [
 			'cryomancy kills',
 			'kill enemies with cryomancy',
 			'kill enemies with cryomancy magic',

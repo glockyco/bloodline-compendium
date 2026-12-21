@@ -129,6 +129,23 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 
 const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
 const topics: Record<string, string[]> = {
+	'charles-hullett': [
+		'item:basic-stew',
+		'item:carrot',
+		'item:cabbage',
+		'item:potato',
+		'item:wheat',
+		'item:flour',
+		'item:bread'
+	],
+	'the-basics-of-cooking': [
+		'item:basic-stew',
+		'item:carrot',
+		'item:cabbage',
+		'item:potato',
+		'item:wheat'
+	],
+	'the-basics-of-cooking-2': ['item:wheat', 'item:flour', 'item:bread'],
 	'engineering-101': workshop,
 	'an-explosive-start': workshop,
 	'bomith-gearbeard': workshop,

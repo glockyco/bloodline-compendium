@@ -338,6 +338,15 @@ internal sealed partial class GuideProducer
 
         public void Stronghold()
         {
+            var charles = Include(
+                "ChefCharlesHullett_2",
+                "Harbinger Stronghold",
+                "charles-hullett",
+                "Chef",
+                0
+            );
+            Route("TheBasicsOfCooking", "the-basics-of-cooking", charles);
+            Route("TheBasicsOfCooking_2", "the-basics-of-cooking-2", charles);
             var marek = Include(
                 "HarbingerStrongholdGroundskeeper_2",
                 "Harbinger Stronghold",

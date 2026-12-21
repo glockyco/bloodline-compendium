@@ -157,3 +157,13 @@ it('distinguishes finishing blows, ignition and the three rings', () => {
 		expect(titleMatches(entries, term).map((r) => r.url)).toEqual([results[i].url]);
 	}
 });
+
+it('separates learning to cook from making flour and bread', () => {
+	const slugs = ['the-basics-of-cooking', 'the-basics-of-cooking-2'];
+	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));
+	const results = slugs.map((slug) => ({ ...pages[0], url: '/quests/' + slug + '/' }));
+	const entries = guideEntries({ people: [], quests: routes }, results);
+	for (const [i, term] of ['cooking tutorial', 'make flour'].entries()) {
+		expect(titleMatches(entries, term).map((r) => r.url)).toEqual([results[i].url]);
+	}
+});

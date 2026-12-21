@@ -230,3 +230,16 @@ test("the library shelf must teach Pyromancy and the nearby chair must support s
   delete c.step;
   assert.equal(objectiveMatches(c), false);
 });
+
+test("both Stronghold meals use Charles's cooking fire", () => {
+  for (const row of ["TheBasicsOfCooking", "TheBasicsOfCooking_2"]) {
+    assert.equal(
+      objectiveMatches(example("CookingFire_C", "CookingFire_5", row)),
+      true,
+    );
+    assert.equal(
+      objectiveMatches(example("Smelting_Oven_C", "Smelting_Oven_8", row)),
+      false,
+    );
+  }
+});
