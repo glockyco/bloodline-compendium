@@ -505,7 +505,7 @@
 		gap: var(--gap-section);
 	}
 	.summary[open] > .summary-body {
-		margin-top: var(--gap-block);
+		margin-top: var(--gap-groups);
 	}
 	@media (width >= 64rem) {
 		.summary > summary {

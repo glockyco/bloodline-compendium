@@ -247,6 +247,10 @@
 		padding: var(--inset-loose);
 		text-shadow: var(--shadow-text);
 	}
+	/* Leave a full group break after the walkthrough while keeping the heading with its directions. */
+	ol.panel ~ h3 {
+		margin-block-start: calc(var(--gap-groups) - var(--gap-block));
+	}
 	ol.panel {
 		padding: 0;
 		counter-reset: step;

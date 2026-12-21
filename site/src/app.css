@@ -182,7 +182,7 @@ label {
 }
 /* A side column with several groups, such as a page's contents and related pages, spaces the groups apart more
    than a heading from its links. */
-.text-side:has(> section) {
+.text-layout > .text-side:has(> section) {
 	gap: var(--gap-groups);
 }
 .text-side > section {
