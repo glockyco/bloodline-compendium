@@ -1,4 +1,4 @@
-import { directory } from './guides.js';
+import { directory, placeGuides } from './guides.js';
 import {
 	readDiscipline,
 	readDisciplines,
@@ -297,7 +297,8 @@ export const previewSources: {
 		},
 		async build(slug): Promise<PlacePreview> {
 			const [place, scenes] = await Promise.all([readPlace(slug), readSceneSlugs('places')]);
-			const { sections, lessons } = placeCounts(place);
+			const { residents, jobs } = await placeGuides(slug);
+			const { sections, lessons } = placeCounts(place, residents);
 			return {
 				kind: 'place',
 				name: place.name,
@@ -306,6 +307,7 @@ export const previewSources: {
 					...sections
 						.filter(({ count }) => count)
 						.map(({ count, noun }) => plural(count, noun[0], noun[1])),
+					...(jobs.length ? [plural(jobs.length, 'quest', 'quests')] : []),
 					...(lessons ? [plural(lessons, 'skill to learn', 'skills to learn')] : [])
 				]
 			};

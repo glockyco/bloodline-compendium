@@ -16,8 +16,10 @@
 </script>
 
 <script lang="ts">
-	import Related from '#lib/guides/Related.svelte';
-	import type { ComponentProps } from 'svelte';
+	import GuideText from '#lib/guides/GuideText.svelte';
+	import Portrait from '#lib/guides/Portrait.svelte';
+	import GuideRole from '#lib/guides/GuideRole.svelte';
+	import type { placeGuides } from '#lib/server/guides.js';
 	import { afterNavigate } from '$app/navigation';
 	import { tick } from 'svelte';
 	import Conditions from '#lib/Conditions.svelte';
@@ -43,12 +45,14 @@
 	 * that give it.
 	 */
 	let {
-		related,
+		guides,
+		references,
 		place,
 		kinds,
 		categories
 	}: {
-		related: ComponentProps<typeof Related>['links'];
+		references: EntityReference[];
+		guides: Awaited<ReturnType<typeof placeGuides>>;
 		place: PlacePage;
 		kinds: EntityKindDefinition[];
 		categories: { slug: string; plural: string }[];
@@ -62,7 +66,9 @@
 	});
 	// One thing per entity across the ways it gives items, with each way's count and every item once. A merchant and
 	// a person of one key, such as a vendor who also gives items in dialogue, are one card.
-	const things = $derived(
+	const profiles = $derived(new Map(guides.residents.map((person) => [person.entity.key, person])));
+	const face = $derived(guides.residents.find((p) => p.portrait)?.portrait);
+	const sources = $derived(
 		[
 			...Map.groupBy(
 				place.groups.flatMap((group) => group.things.map((entry) => ({ kind: group.kind, entry }))),
@@ -81,6 +87,18 @@
 			relationIds: ways.flatMap(({ entry }) => entry.relationIds)
 		}))
 	);
+	const things = $derived([
+		...sources,
+		...guides.residents
+			.filter((p) => !sources.some((t) => t.entity.key === p.entity.key))
+			.map(({ entity }): PlaceThing => ({
+				entity,
+				roles: [],
+				items: [],
+				conditions: [],
+				relationIds: []
+			}))
+	]);
 	afterNavigate(async ({ type }) => {
 		if (type === 'popstate' || !page.url.hash) return;
 		await tick();
@@ -99,7 +117,11 @@
 		placeSections
 			.map((section) => {
 				const all = things
-					.filter((thing) => section.kinds.includes(thing.entity.kind))
+					.filter(
+						(thing) =>
+							section.kinds.includes(thing.entity.kind) ||
+							(section.id === 'people' && thing.entity.kind === 'character')
+					)
 					.toSorted((a, b) => a.entity.name.localeCompare(b.entity.name, 'en'));
 				return {
 					...section,
@@ -113,11 +135,32 @@
 								.map((role) => ({ ...role, items: role.items.filter(matches) }))
 								.filter((role) => role.items.length)
 						}))
-						.filter((thing) => thing.items.length)
+						.filter((thing) => !finding || thing.items.length)
 				};
 			})
 			.filter((section) => section.all.length)
 	);
+	// Preserve the head count while sharing one card for identical civilian offers.
+	function peopleCards(shown: PlaceThing[]) {
+		return [
+			...Map.groupBy(shown, (t) => {
+				if (
+					t.entity.kind !== 'person' ||
+					t.entity.name !== 'Civilian' ||
+					t.roles.length !== 1 ||
+					t.roles[0].kind !== 'dialogue' ||
+					t.entity.slug ||
+					profiles.has(t.entity.key) ||
+					t.conditions.length ||
+					t.relationIds.length
+				)
+					return t;
+				return JSON.stringify(
+					t.roles.map((r) => [r.kind, r.items.map((i) => i.item.key ?? i.item.name)])
+				);
+			}).values()
+		].map((group) => ({ thing: group[0], count: group.length }));
+	}
 	const items = $derived([
 		...new Map(
 			things.flatMap((thing) => thing.items.map((entry) => [entry.item.key, entry] as const))
@@ -146,6 +189,16 @@
 							.find(Boolean) ?? null)
 					: null
 		})),
+		...(guides.jobs.length
+			? [
+					{
+						id: 'quests',
+						text: plural(guides.jobs.length, 'quest', 'quests'),
+						icon: null,
+						portrait: null
+					}
+				]
+			: []),
 		...(place.lessons.length
 			? [
 					{
@@ -179,11 +232,34 @@
 	</header>
 	<div class="place" data-pagefind-ignore="all">
 		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
-		{#if tiles.length}<CardGrid rows={1} columns={4} small label="What is in {place.name}">
+		{#if tiles.length}<CardGrid
+				rows={1}
+				columns={tiles.length === 5 ? 5 : 4}
+				small
+				label="What is in {place.name}"
+			>
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
 						<span class="tile">
 							<span class="tile-icon">
-								{#if tile.id === 'creatures'}<CreatureBust image={tile.portrait} size="100%" />
+								{#if tile.id === 'people' && face}<img
+										class="face"
+										alt=""
+										src="/renders/people/{face}.webp"
+									/>
+								{:else if tile.id === 'quests'}<svg
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="1.6"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path
+											d="M6 4h12a2 2 0 0 1 2 2v3h-4M6 4a2 2 0 0 0-2 2v11h10v2a2 2 0 0 0 4 0V6M4 17H2v2a2 2 0 0 0 2 2h12M8 9h6m-6 4h4"
+										/>
+									</svg>
+								{:else if tile.id === 'creatures'}<CreatureBust image={tile.portrait} size="100%" />
 								{:else}<IconSlot icon={tile.icon} size="pair" />{/if}
 							</span>
 							<span>{tile.text.replace(' ', '\u00a0')}</span>
@@ -257,6 +333,39 @@
 								things={section.shown}
 								title={section.title}
 							/>
+						{:else if section.id === 'people'}
+							<CardGrid rows={1} columns={3} label="People in {place.name}">
+								{#each peopleCards(section.shown) as { thing, count } (thing.entity.key)}
+									{@const profile = profiles.get(thing.entity.key)}
+									<Card>
+										<div class="person">
+											<div class="identity">
+												<Portrait slug={profile?.portrait ?? null} small />
+												<div>
+													<p class="name">
+														{#if count > 1}{count} civilians{:else}<EntityLink
+																entity={profile?.entity ?? thing.entity}
+															/>{/if}
+													</p>
+													{#if profile}<p class="roles"><GuideRole role={profile.role} /></p>{/if}
+													{#if count > 1}<p class="roles">
+															Each offers {plural(thing.items.length, 'item', 'items')} in dialogue
+														</p>{:else if thing.roles.length}<p class="roles">
+															{thing.roles
+																.map((role) => placeRoles[role.kind]?.(role.items.length))
+																.filter(Boolean)
+																.join(' · ')}
+														</p>{/if}
+												</div>
+											</div>
+											{#if thing.items.length}<ItemStrip
+													items={thing.items.map((entry) => entry.item)}
+													label="Items from {thing.entity.name}"
+												/>{/if}
+										</div>
+									</Card>
+								{/each}
+							</CardGrid>
 						{:else}{@render cards(section.shown, section.title)}{/if}
 					{/if}
 				</Section>{/if}{/each}
@@ -298,11 +407,45 @@
 						</Card>{/each}
 				</CardGrid>
 			</Section>{/if}
-		{#if !finding}<Related links={related} />{/if}
+		{#if guides.jobs.length}<Section title="Quests" id="quests" count={guides.jobs.length}>
+				<CardGrid rows={2} columns={3} label="Quests in {place.name}">
+					{#each guides.jobs as job (job.entity.key)}<Card>
+							<div>
+								<p class="name"><EntityLink entity={job.entity} /></p>
+								<p class="roles"><GuideText text={job.label} refs={job.contacts} /></p>
+							</div>
+							<p class="summary"><GuideText text={job.summary} refs={references} /></p>
+						</Card>{/each}
+				</CardGrid>
+			</Section>{/if}
 	</div>
 </EntityPage>
 
 <style>
+	.identity {
+		display: flex;
+		align-items: center;
+		gap: var(--gap-block);
+		overflow-wrap: anywhere;
+	}
+	.person {
+		display: grid;
+		align-content: start;
+		gap: var(--gap-block);
+	}
+	.face,
+	.tile-icon svg {
+		width: 100%;
+		height: 100%;
+		border-radius: var(--radius-1);
+		background: var(--surface-portrait);
+		object-fit: cover;
+		object-position: top;
+	}
+	.summary {
+		margin: 0;
+		font-size: var(--type-meta);
+	}
 	.place {
 		display: grid;
 		gap: var(--gap-section);

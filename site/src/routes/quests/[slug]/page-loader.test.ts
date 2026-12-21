@@ -1,7 +1,8 @@
 import { it, expect, vi } from 'vitest';
 import { load } from './+page.server.js';
 import { readGuides } from '#lib/server/data.js';
-import { relatedGuides } from '#lib/server/guides.js';
+import { placeCounts } from '#lib/places/counts.js';
+import { placeGuides, relatedGuides } from '#lib/server/guides.js';
 import fixture from '../../../../fixtures/site-data/guides.json';
 import type { GuideIndex } from '#lib/site-data.js';
 
@@ -42,4 +43,44 @@ it('links the next quest by row identity and distinguishes provided ingredients 
 	expect((await load({ params: { slug: 'other' } })).next).toEqual([]);
 	expect((await relatedGuides('item', 'leaf'))[0].label).toBe('Supplied ingredient · Ground');
 	expect((await relatedGuides('item', 'stone'))[0].label).toBe('Required material');
+});
+
+it('merges residents by identity and keeps objectives distinct from local hand-ins', async () => {
+	const guides = fixture as GuideIndex;
+	const [p] = guides.people;
+	const [q] = guides.quests;
+	const other = { ...p, entity: { ...p.entity, key: 'other', slug: 'other', name: 'Other' } };
+	vi.mocked(readGuides).mockResolvedValue({
+		...guides,
+		people: [p, other],
+		quests: [{ ...q, giver: p.entity, finisher: other.entity, autoCompletes: false }]
+	});
+	const { residents, jobs } = await placeGuides(p.place.slug!);
+	expect(jobs[0].label).toBe('Start with ' + p.entity.name + ' and finish with Other');
+	const counts = placeCounts({ groups: [], lessons: [] }, [...residents, p]);
+	expect(counts.sections.find((s) => s.id === 'people')?.count).toBe(2);
+});
+it('keeps creature sources separate from materials with the same slug', async () => {
+	const guides = fixture as GuideIndex;
+	const [q] = guides.quests;
+	const slime = {
+		kind: 'item' as const,
+		key: 'slime',
+		name: 'Slime',
+		slug: 'green-slime',
+		icon: null
+	};
+	vi.mocked(readGuides).mockResolvedValue({
+		...guides,
+		quests: [
+			{
+				...q,
+				entity: { ...q.entity, slug: 'slime-for-gearbeard' },
+				materials: [{ item: slime, count: 10 }]
+			}
+		]
+	});
+	expect((await relatedGuides('item', 'green-slime'))[0].label).toBe('Required material');
+	expect((await relatedGuides('creature', 'green-slime'))[0].label).toContain('Morrim');
+	expect(await relatedGuides('resource', 'green-slime')).toEqual([]);
 });

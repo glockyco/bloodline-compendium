@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
+	import type { ComponentProps } from 'svelte';
 	import { page } from '$app/state';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import type { CreaturePage, EntityKindDefinition } from '#lib/site-data.js';
@@ -8,9 +10,11 @@
 	import { defenceRows, ownRows } from './hero.svelte.js';
 
 	let {
+		related = [],
 		creature,
 		kinds
 	}: {
+		related?: ComponentProps<typeof Related>['links'];
 		creature: CreaturePage;
 		kinds: EntityKindDefinition[];
 	} = $props();
@@ -52,7 +56,7 @@
 			shared={variants.length > 1}
 			onlevel={(level) => (selection = { slug: creature.slug, level })}
 		/>
-	{/key}
+	{/key}<Related links={related} />
 	<div class="item-relations" data-pagefind-ignore="all">
 		{#key creature.slug}<CreatureTail {creature} {variant} {level} {own} />{/key}
 	</div>

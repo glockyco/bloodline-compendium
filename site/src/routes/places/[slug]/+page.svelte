@@ -4,7 +4,8 @@
 </script>
 
 <PlacePage
-	related={data.related}
+	guides={data.guides}
+	references={data.references}
 	place={data.place}
 	kinds={data.kinds}
 	categories={data.categories}

@@ -3,4 +3,4 @@
 	let { data } = $props();
 </script>
 
-<CreaturePage creature={data.creature} kinds={data.kinds} />
+<CreaturePage related={data.related} creature={data.creature} kinds={data.kinds} />

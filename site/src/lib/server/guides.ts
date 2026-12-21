@@ -94,38 +94,92 @@ export function placeRole(start: boolean, finish: boolean, objective: boolean) {
 	if (finish) return 'Finish';
 	return objective ? 'Objective' : null;
 }
-export async function relatedGuides(kind: 'place' | 'item', slug: string) {
-	const { people, quests } = await readGuides();
-	const residents = people.filter((p) => kind === 'place' && p.place.slug === slug);
-	return [
-		...residents.map((p) => ({ entity: p.entity, label: p.role })),
-		...quests.flatMap((q) => {
-			const material = q.materials.find((m) => m.item.slug === slug);
-			const label =
-				kind === 'place'
-					? placeRole(
-							residents.some((p) => p.entity.key === q.giver.key),
-							!q.autoCompletes &&
-								residents.some((p) => p.entity.key === (q.finisher ?? q.giver).key),
-							q.destination.slug === slug ||
-								!!q.stops?.some((stop) => stop.destination.slug === slug)
-						)
-					: q.stops?.some((stop) => stop.received?.slug === slug)
-						? 'Received during the quest'
-						: q.gift?.slug === slug
-							? 'Optional reward · Accept the gift after handing in the quest'
-							: q.product?.item.slug === slug
-								? 'Craft ' + q.product.count
-								: material?.preparation
-									? 'Supplied ingredient · ' + material.preparation
-									: material
-										? q.alternativeStageKey
-											? 'One of two material choices'
-											: 'Required material'
-										: null;
-			return label ? [{ entity: q.entity, label }] : [];
-		})
-	];
+
+export async function placeGuides(slug: string) {
+	const [{ people, quests }, portraits] = await Promise.all([
+		readGuides(),
+		readSceneSlugs('people')
+	]);
+	const residents = people
+		.filter((p) => p.place.slug === slug)
+		.map(({ entity, role }) => ({
+			entity,
+			role,
+			portrait: portraits.includes(entity.slug!) ? entity.slug : null
+		}));
+	const here = (person: EntityReference) => residents.some((p) => p.entity.key === person.key);
+	const jobs = quests.flatMap((q) => {
+		const finish = [
+			q.finisher ?? q.giver,
+			...(q.alternativeFinish ? [q.alternativeFinish.person] : [])
+		].find(here);
+		const role = placeRole(
+			here(q.giver),
+			!q.autoCompletes && !!finish,
+			q.destination.slug === slug || !!q.stops?.some((stop) => stop.destination.slug === slug)
+		);
+		if (!role) return [];
+		const contact = role === 'Finish' ? finish! : q.giver;
+		const label =
+			role === 'Objective'
+				? 'From ' + contact.name
+				: role === 'Finish'
+					? 'Report to ' + contact.name
+					: role === 'Start'
+						? 'Start with ' + contact.name
+						: finish && finish.key !== contact.key
+							? 'Start with ' + contact.name + ' and finish with ' + finish.name
+							: contact.name;
+		return [
+			{
+				entity: q.entity,
+				label,
+				summary: q.summary,
+				contacts: finish ? [q.giver, finish] : [q.giver]
+			}
+		];
+	});
+	return { residents, jobs };
+}
+
+const slimeSources = {
+	'creature:green-slime': 'Collect ten pieces of raw slime for Morrim.',
+	'creature:small-green-slime': 'Small slimes count toward the same ten pieces.',
+	'item:green-slime-ingot': 'Save the raw slime for Morrim before smelting.',
+	'item:poison-grenade': 'Show Morrim the slime before using it in grenades.'
+};
+const caveSources = {
+	'resource:coal-deposit': 'Watch for deposits on the way to Gil.',
+	'item:chunk-of-coal': 'Optional mining on the way to Gil.',
+	'item:copper-ingot': 'You can gather coal while looking for Gil.'
+};
+const connections: Record<string, Record<string, string>> = {
+	'slime-for-gearbeard': slimeSources,
+	'the-missing-miner': caveSources
+};
+
+export async function relatedGuides(kind: 'item' | 'creature' | 'resource', slug: string) {
+	const { quests } = await readGuides();
+	return quests.flatMap((q) => {
+		const linked = connections[q.entity.slug!]?.[kind + ':' + slug];
+		if (linked) return [{ entity: q.entity, label: linked }];
+		if (kind !== 'item') return [];
+		const material = q.materials.find((m) => m.item.slug === slug);
+		const label = q.stops?.some((stop) => stop.received?.slug === slug)
+			? 'Received during the quest'
+			: q.gift?.slug === slug
+				? 'Optional reward · Accept the gift after handing in the quest'
+				: q.product?.item.slug === slug
+					? 'Craft ' + q.product.count
+					: material?.preparation
+						? 'Supplied ingredient · ' + material.preparation
+						: material
+							? q.alternativeStageKey
+								? 'One of two material choices'
+								: 'Required material'
+							: null;
+		return label ? [{ entity: q.entity, label }] : [];
+	});
 }
 
 // Keep the directory alphabetical. On a profile, show prerequisites before later jobs,
@@ -157,6 +211,12 @@ export function profileQuests(quests: GuideIndex['quests'], personKey: EntityRef
 
 const workshop = ['item:blaststone', 'item:blastpowder', 'item:stone', 'item:explosive-grenade'];
 const topics: Record<string, string[]> = {
+	'slime-for-gearbeard': [
+		...Object.keys(slimeSources),
+		'profession:smelting',
+		'place:elderglen-woods'
+	],
+	'the-missing-miner': Object.keys(caveSources),
 	'bishop-grove': [
 		'character:father-linn',
 		'skill:arcane-bolt',

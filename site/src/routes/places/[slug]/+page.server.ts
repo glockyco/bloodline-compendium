@@ -1,4 +1,4 @@
-import { relatedGuides } from '#lib/server/guides.js';
+import { placeGuides, guideReferences } from '#lib/server/guides.js';
 import {
 	readCreatureReferences,
 	readIndex,
@@ -23,8 +23,15 @@ export const { entries, load } = entityRoute({
 		for (const group of place.groups)
 			for (const { entity } of group.things)
 				if (entity.kind === 'creature' && entity.slug) creatures.add(entity.slug);
+		const guides = await placeGuides(slug);
+		const references = await Promise.all(
+			guides.jobs.map(async (job) =>
+				(await guideReferences(job.entity.slug!)).filter((ref) => job.summary.includes(ref.name))
+			)
+		);
 		return {
-			related: await relatedGuides('place', slug),
+			guides,
+			references: references.flat(),
 			place,
 			categories: index.categories.map(({ slug, plural }) => ({ slug, plural })),
 			creatureReferences: await readCreatureReferences(creatures),

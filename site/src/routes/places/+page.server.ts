@@ -1,3 +1,4 @@
+import { placeGuides } from '#lib/server/guides.js';
 import { placeCounts } from '#lib/places/counts.js';
 import { readPlace, readPlaces, readSceneSlugs } from '#lib/server/data.js';
 
@@ -6,7 +7,7 @@ export async function load() {
 	const places = await Promise.all(
 		index.places.map(async ({ key, name, slug }) => {
 			const place = await readPlace(slug);
-			const { sections, lessons } = placeCounts(place);
+			const { sections, lessons } = placeCounts(place, (await placeGuides(slug)).residents);
 			return {
 				key,
 				name,
