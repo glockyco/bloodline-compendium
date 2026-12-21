@@ -245,7 +245,7 @@
 		flex: 1 1 var(--size-filter-control);
 	}
 	.group-title {
-		margin: calc(var(--gap-groups) - var(--gap-block)) 0 0;
+		margin: var(--gap-group-extra) 0 0;
 		color: var(--text-muted);
 		font-size: var(--type-0);
 	}

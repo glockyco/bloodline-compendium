@@ -109,6 +109,7 @@
 	--gap-inline: var(--space-2);
 	--gap-block: var(--space-3);
 	--gap-groups: var(--space-5);
+	--gap-group-extra: calc(var(--gap-groups) - var(--gap-block));
 	--gap-section: var(--space-6);
 	/* From a section heading to its body, more than the blocks inside the body are from each other. */
 	--gap-heading: var(--space-4);

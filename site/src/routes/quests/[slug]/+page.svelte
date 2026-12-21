@@ -249,7 +249,7 @@
 	}
 	/* Leave a full group break after the walkthrough while keeping the heading with its directions. */
 	ol.panel ~ h3 {
-		margin-block-start: calc(var(--gap-groups) - var(--gap-block));
+		margin-block-start: var(--gap-group-extra);
 	}
 	ol.panel {
 		padding: 0;

@@ -57,7 +57,7 @@
 				{#if data.quests.length}
 					<Section title="Quests" id="quests">
 						{#each data.quests as q (q.entity.key)}
-							<table aria-label="Quest roles">
+							<table class="quest-role" aria-label="Quest roles">
 								<tbody>
 									<tr>
 										<th scope="row"><EntityLink entity={q.entity} /></th><td>
@@ -184,6 +184,9 @@
 	header.portrait {
 		min-height: var(--size-profile-height);
 		padding-left: var(--inset-profile);
+	}
+	.quest-role ~ .quest-role {
+		margin-block-start: var(--gap-group-extra);
 	}
 	.location {
 		overflow: hidden;
