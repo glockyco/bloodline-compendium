@@ -231,6 +231,26 @@ test("the library shelf must teach Pyromancy and the nearby chair must support s
   assert.equal(objectiveMatches(c), false);
 });
 
+test("smithy stages distinguish the oven from the anvil", () => {
+  for (const [row, cls, name] of [
+    ["CrackingStone_Improved_2", "Smelting_Oven_C", "Smelting_Oven_8"],
+    ["CrackingStone_Improved_4", "Anvil_Workbench_C", "Anvil_Workbench_2"],
+  ]) {
+    assert.equal(objectiveMatches(example(cls, name, row)), true);
+    assert.equal(
+      objectiveMatches(
+        example(
+          cls,
+          name,
+          row.endsWith("_2")
+            ? "CrackingStone_Improved_4"
+            : "CrackingStone_Improved_2",
+        ),
+      ),
+      false,
+    );
+  }
+});
 test("both Stronghold meals use Charles's cooking fire", () => {
   for (const row of ["TheBasicsOfCooking", "TheBasicsOfCooking_2"]) {
     assert.equal(

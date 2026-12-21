@@ -16,6 +16,7 @@ local modular = "SK_Character_Base_01_Skeleton"
 local riderGraphs = { MountedEnemyAnimBP_C = true, MountedEnemyAnimBP_Ranged_C = true }
 local mountRigs = { Boar_Skeleton = true, Horse_Skeleton = true, ["Camel-00-Basemodel_Skeleton"] = true }
 local idleClips = {
+  SK_Character_SciFiCity_Skeleton = "/Game/GenericNPCAnimPack/Anim_Idle_1",
   [modular] = "/Game/MovementAnimsetPro/Idle",
   SK_BR_Chr_Dwarf_King_01_Skeleton = "/Game/Animations/Dwarf/Idle",
   SK_BR_Character_Skeleton = "/Game/Animations/Ogre/idle1",
