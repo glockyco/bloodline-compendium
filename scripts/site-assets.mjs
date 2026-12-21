@@ -14,10 +14,18 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   const sharp = require("sharp");
   const target = assetDirectory(site, dataDirectory);
   const written = new Set();
-  async function write(file, image, keepExisting = false) {
+  // Check content-named files before decoding or compositing any source.
+  async function writeCached(file, createImage) {
+    const path = join(target, file);
+    if (await stat(path).catch(() => null)) {
+      written.add(path);
+      return;
+    }
+    await write(file, await createImage());
+  }
+  async function write(file, image) {
     const path = join(target, file);
     written.add(path);
-    if (keepExisting && (await stat(path).catch(() => null))) return;
     await mkdir(dirname(path), { recursive: true });
     const partial = path + ".partial";
     await image.toFile(partial);
@@ -27,12 +35,10 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   for (const name of await readdir(join(dataDirectory, "icons"))) {
     if (!name.endsWith(".png")) continue;
     for (const size of [48, 160])
-      await write(
-        `icons/${name.slice(0, -4)}-${size}.webp`,
+      await writeCached(`icons/${name.slice(0, -4)}-${size}.webp`, () =>
         sharp(join(dataDirectory, "icons", name))
           .resize(size, size, { fit: "inside", withoutEnlargement: true })
           .webp({ quality: 82 }),
-        true,
       );
   }
 
@@ -41,13 +47,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   for (const name of await readdir(join(dataDirectory, "icons"))) {
     if (!name.endsWith(".png")) continue;
     const source = join(dataDirectory, "icons", name);
-    const icon = await sharp(source)
-      .trim()
-      .toBuffer()
-      .catch(() => sharp(source).toBuffer());
-    await write(
-      `share/${name}`,
-      sharp({
+    await writeCached(`share/${name}`, async () => {
+      const icon = await sharp(source)
+        .trim()
+        .toBuffer()
+        .catch(() => sharp(source).toBuffer());
+      return sharp({
         create: { width: 256, height: 256, channels: 4, background: "#261f37" },
       })
         .composite([
@@ -60,9 +65,8 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
               .toBuffer(),
           },
         ])
-        .png(),
-      true,
-    );
+        .png();
+    });
   }
 
   // Item pages show renders at two densities. A shared link to an item with a render shows it large, centred on the
@@ -73,15 +77,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     const source = join(dataDirectory, "renders", name);
     const hash = name.slice(0, -5);
     for (const size of [320, 640])
-      await write(
-        `renders/${hash}-${size}.webp`,
+      await writeCached(`renders/${hash}-${size}.webp`, () =>
         sharp(source)
           .resize(size, size, { fit: "inside", withoutEnlargement: true })
           .webp({ quality: 85, alphaQuality: 100 }),
-        true,
       );
-    await write(
-      `share/render-${hash}.png`,
+    await writeCached(`share/render-${hash}.png`, async () =>
       sharp({
         create: {
           width: 1200,
@@ -101,7 +102,6 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
           },
         ])
         .png(),
-      true,
     );
   }
 
