@@ -218,6 +218,7 @@ internal sealed partial class GuideProducer
                 "Collect three Alchemist's Insight at the cauldron beside the potioncrafting table at the back of the Elixarium. Solenne says to catch five glowing gems with the ladle for each Insight."
             );
             Route("AnAlchemistsLesson", "an-alchemists-lesson", solenne);
+            Route("TheMastersNotes", "the-masters-notes", solenne);
             var crikhael = Lesson(
                 "CryomancyTeacher",
                 "master-crikhael",
@@ -240,7 +241,7 @@ internal sealed partial class GuideProducer
                 "Sit at the stone table at the back of the classroom. Memorize the pattern in the rune book three times."
             );
             Route("RunicResonance", "runic-resonance", orick);
-            Lesson(
+            var daskir = Lesson(
                 "GeomancyTeacher",
                 "master-daskir",
                 "Geomancy teacher",
@@ -250,7 +251,8 @@ internal sealed partial class GuideProducer
                 5,
                 "Repair five damaged stone floors around the College. Daskir teaches next door to Professor Cairnbrook."
             );
-            Lesson(
+            Route("StoneworkStudy", "stonework-study", daskir);
+            var mooren = Lesson(
                 "NecromancyTeacher",
                 "master-mooren",
                 "Necromancy teacher",
@@ -260,6 +262,7 @@ internal sealed partial class GuideProducer
                 5,
                 "Look for five lost spirits on campus at night. Mooren accepts either Final Rites to bless them or Absorb to consume them."
             );
+            Route("EchoesInTheHalls", "echoes-in-the-halls", mooren);
             var dorn = Lesson(
                 "PyromancyTeacher_2",
                 "master-dorn",

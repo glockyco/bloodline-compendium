@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hasMultipleStages } from '#lib/guides/stages.js';
 	import GuideText from '#lib/guides/GuideText.svelte';
 	import GuideRole from '#lib/guides/GuideRole.svelte';
 	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
@@ -58,13 +59,13 @@
 				<table aria-label="Quest rewards">
 					<tbody>
 						<tr>
-							<th scope="row">{q.stops ? 'All stages' : 'Quest completion'}</th><td>
+							<th scope="row">{hasMultipleStages(q) ? 'All stages' : 'Quest completion'}</th><td>
 								{formatNumber(q.gold)} gold
 							</td>
 						</tr>
 						{#if q.extraGold}<tr>
 								<th scope="row">
-									{q.stops ? 'Final conversation' : 'Later in the conversation'}
+									{hasMultipleStages(q) ? 'Final conversation' : 'Later in the conversation'}
 								</th><td>
 									{formatNumber(q.extraGold)} gold
 								</td>

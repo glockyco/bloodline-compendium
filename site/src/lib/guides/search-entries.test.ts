@@ -109,3 +109,15 @@ it('separates rune matching at a card table from translation at a desk', () => {
 	expect(titleMatches(entries, 'memorize runes').map((r) => r.url)).toEqual([results[0].url]);
 	expect(titleMatches(entries, 'translate runes').map((r) => r.url)).toEqual([results[1].url]);
 });
+
+it('routes College location questions to the relevant five-objective guide', () => {
+	const slugs = ['stonework-study', 'echoes-in-the-halls', 'the-masters-notes'];
+	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));
+	const results = slugs.map((slug) => ({ ...pages[0], url: '/quests/' + slug + '/' }));
+	const entries = guideEntries({ people: [], quests: routes }, results);
+	for (const [i, term] of ['repair floors', 'lost spirits', 'missing pages'].entries()) {
+		const matches = titleMatches(entries, term);
+		expect(matches.map((r) => r.url)).toEqual([results[i].url]);
+		expect(matches[0].detail).toContain('five');
+	}
+});

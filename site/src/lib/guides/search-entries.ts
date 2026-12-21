@@ -13,6 +13,30 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: ['repair floors', 'broken tiles', 'stone floors', 'fix stone floors', 'damaged floors'],
+		steps: [['stonework-study', 'Repair five patches of floor for Daskir']]
+	},
+	{
+		terms: [
+			'lost spirits',
+			'college spirits',
+			'lost spirits at night',
+			'bless spirits',
+			'absorb spirits'
+		],
+		steps: [['echoes-in-the-halls', 'Find five spirits at night for Mooren']]
+	},
+	{
+		terms: [
+			'missing pages',
+			'lost notes',
+			'solennes notes',
+			'alchemical harmonies',
+			'solennes missing pages'
+		],
+		steps: [['the-masters-notes', "Find Solenne's five pages after the cauldron lesson"]]
+	},
+	{
 		terms: ['translate runes', 'pyromancy tome', 'rune translation', 'study pyromancy'],
 		steps: [['foundations-of-flame', 'Translate five words at a library desk']]
 	},

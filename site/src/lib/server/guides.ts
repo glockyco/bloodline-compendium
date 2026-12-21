@@ -131,10 +131,22 @@ const topics: Record<string, string[]> = {
 	'excavation-practicum': ['item:chiselstone'],
 	'bones-in-the-stone': ['item:chiselstone'],
 	'foundations-of-flame': ['discipline:pyromancy'],
+	'stonework-study': ['character:professor-cairnbrook'],
+	'echoes-in-the-halls': [
+		'skill:final-rites',
+		'skill:absorb',
+		'item:divine-favor',
+		'item:spirit-essence'
+	],
 	'basic-theory': ['discipline:cryomancy'],
 	'professor-cairnbrook': ['item:chiselstone'],
 	'master-daskir': ['character:professor-cairnbrook'],
-	'master-mooren': ['skill:final-rites', 'skill:absorb'],
+	'master-mooren': [
+		'skill:final-rites',
+		'skill:absorb',
+		'item:divine-favor',
+		'item:spirit-essence'
+	],
 	'master-dorn': ['discipline:pyromancy'],
 	'focus-fundamentals': [
 		'item:pine-wand-focus',

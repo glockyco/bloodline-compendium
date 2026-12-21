@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hasMultipleStages } from '#lib/guides/stages.js';
 	import GuideText from '#lib/guides/GuideText.svelte';
 	import GuideRole from '#lib/guides/GuideRole.svelte';
 	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
@@ -80,8 +81,9 @@
 								<Materials materials={q.materials} product={q.product} />
 								<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
 							<p>
-								{#if q.stops}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp} XP listed.{:else if q.extraGold}Completing
-									the quest pays {formatNumber(q.gold)} gold and lists {q.xp}
+								{#if hasMultipleStages(q)}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp}
+									XP listed.{:else if q.extraGold}Completing the quest pays {formatNumber(q.gold)} gold
+									and lists {q.xp}
 									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
 									· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
 							</p>

@@ -302,6 +302,169 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     {
                         StartPhotoAlt = "Study chair beside the long candlelit library table",
                     },
+                    "StoneworkStudy" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Repair five raised sections of floor. Three are near the classrooms and two are in the Main Hall.",
+                        "Find Daskir next door to Professor Cairnbrook. Look for uneven stones sticking up from the floor. Interact with each damaged patch once. You can do these in any order.",
+                        "Check the bookcase by the desk",
+                        "In the lower classroom wing, look for a writing desk with a purple chair. Repair the large corner of stone jutting out from the pillar between the desk and the bookcase.",
+                        "Report all five repairs. His next assignment is to summon and strike ten rocks.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Stops =
+                        [
+                            new(
+                                "basin",
+                                stage.Key,
+                                home,
+                                "Check beside the stone basin",
+                                "Follow the blue runner around the courtyard. Look between the basin and the tall flower urn. The broken stones run along the edge of the carpet.",
+                                null
+                            ),
+                            new(
+                                "wall",
+                                stage.Key,
+                                home,
+                                "Follow the opposite corridor",
+                                "Across the courtyard, look along the bare brick wall beside the blue runner. The damaged slabs are against the wall, across from the arches.",
+                                null
+                            ),
+                            new(
+                                "stairs",
+                                stage.Key,
+                                home,
+                                "Check the Main Hall stairs",
+                                "On the lower floor of the Main Hall, check the foot of the stairs where the red carpet meets the stone railing.",
+                                null
+                            ),
+                            new(
+                                "scrolls",
+                                stage.Key,
+                                home,
+                                "Go upstairs to the scroll racks",
+                                "Look for tall racks with diamond-shaped compartments. Repair the pale tiles sticking up beside the pillar in front of the scrolls.",
+                                null
+                            ),
+                        ],
+                    },
+                    "EchoesInTheHalls" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Find five lost spirits at night. Blessing and absorbing both count, and you can mix them.",
+                        "Look between 8 pm and 5 am. Use Final Rites to receive Divine Favor or Absorb to get Spirit Essence. Mooren asks for 20 Spirit Essence next, so keep any you collect.",
+                        "Search the courtyard lawn",
+                        "Walk among the trees inside the courtyard. Look for a glowing green skeleton on the grass beside the path.",
+                        "Return after all five spirits are gone. If you leave partway through, come back at night for the ones you missed.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Stops =
+                        [
+                            new(
+                                "barrel",
+                                stage.Key,
+                                home,
+                                "Follow the covered walkway",
+                                "Near the passage to the Main Hall, look for the end of a blue runner beside a barrel and a low stone railing.",
+                                null
+                            ),
+                            new(
+                                "gallery",
+                                stage.Key,
+                                home,
+                                "Check the upper gallery",
+                                "Go up one level from the lawn. Follow the blue runner between bookshelves beneath the timber beams. Look near the wall candles.",
+                                null
+                            ),
+                            new(
+                                "windows",
+                                stage.Key,
+                                home,
+                                "Find the red reading chairs",
+                                "Look higher up in the room with tall windows and red upholstered chairs. Check the end of the red carpet between the windows and the chairs.",
+                                null
+                            ),
+                            new(
+                                "counter",
+                                stage.Key,
+                                home,
+                                "Visit the upstairs counter",
+                                "In the Main Hall, go upstairs and look between the open counter and the tall rack of scrolls.",
+                                null
+                            ),
+                        ],
+                    },
+                    "TheMastersNotes" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Find five pages of Solenne's Alchemical Harmonies. Two are on candlelit tables in separate alcoves.",
+                        "Stay for her next assignment. Check the classroom hall before you head outside. You can pick up the pages in any order.",
+                        "Look outside the Elixarium",
+                        "Check the floor at the classroom doorway, between the wooden noticeboard and the blue runner. The page lies against the stone doorpost.",
+                        "Tell her you found all five pages. She directs you to the class assignment board in the hall.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("AnAlchemistsLesson"),
+                        Stops =
+                        [
+                            new(
+                                "bench",
+                                stage.Key,
+                                home,
+                                "Search the garden bench",
+                                "Go down to the courtyard lawn. Look on the seat of the wooden bench beside the path through the trees.",
+                                null
+                            ),
+                            new(
+                                "alcove",
+                                stage.Key,
+                                home,
+                                "Check the classroom side upstairs",
+                                "On the upper walkway, search the windowed alcove on the classroom side of the courtyard. Look between two chairs for a page beside a candle.",
+                                null
+                            ),
+                            new(
+                                "door",
+                                stage.Key,
+                                home,
+                                "Look down near the library door",
+                                "Cross the upper walkway toward the library. Before the door with the red mat, look on the flagstones beside the blue runner.",
+                                null
+                            ),
+                            new(
+                                "candle",
+                                stage.Key,
+                                home,
+                                "Check the second window alcove",
+                                "Stay on the library side of the courtyard. Look for another small table between chairs under the tall windows. Take the page next to the candle.",
+                                null
+                            ),
+                        ],
+                    },
                     "TheChamberOfDissolution" => new QuestGuide(
                         q.Entity,
                         q.Giver,
@@ -681,6 +844,17 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     },
                     _ => throw new InvalidDataException(stage.Row),
                 };
+                if (
+                    guide.Stops is { Count: > 0 } stops
+                    && stops.All(s => s.StageKey == stage.Key)
+                    && (
+                        stage.Objectives.Single().Required != stops.Count + 1
+                        || stops.Select(s => s.Slug).Distinct().Count() != stops.Count
+                    )
+                )
+                    throw new InvalidDataException(
+                        $"Review the objective locations for {stage.Row}"
+                    );
                 return guide with { Finisher = q.Giver == q.Finisher ? null : q.Finisher };
             })
             .OrderBy(q => q.Entity.Name, StringComparer.Ordinal)
