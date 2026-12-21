@@ -128,10 +128,23 @@ const topics: Record<string, string[]> = {
 	'an-explosive-start': workshop,
 	'bomith-gearbeard': workshop,
 	'the-chamber-of-dissolution': ['character:esophi'],
+	'excavation-practicum': ['item:chiselstone'],
+	'bones-in-the-stone': ['item:chiselstone'],
+	'foundations-of-flame': ['discipline:pyromancy'],
+	'basic-theory': ['discipline:cryomancy'],
 	'professor-cairnbrook': ['item:chiselstone'],
 	'master-daskir': ['character:professor-cairnbrook'],
 	'master-mooren': ['skill:final-rites', 'skill:absorb'],
 	'master-dorn': ['discipline:pyromancy'],
+	'focus-fundamentals': [
+		'item:pine-wand-focus',
+		'item:pine-wand-shaft',
+		'item:pine-wand-grip',
+		'item:pine-log',
+		'item:wand-kindle-core',
+		'item:emberglass',
+		'profession:focus-crafting'
+	],
 	'professor-falcrest': ['item:pine-wand-focus', 'profession:focus-crafting']
 };
 export async function guideReferences(slug: string) {

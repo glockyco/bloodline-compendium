@@ -1586,7 +1586,12 @@ internal sealed record CharacterGuide(
     public GuideLesson? Lesson { get; init; }
 }
 
-internal sealed record GuideLesson(string Title, string Task, EntityReference Admission);
+internal sealed record GuideLesson(
+    string Title,
+    string Task,
+    EntityReference Admission,
+    string StageKey
+);
 
 internal sealed record GuideOffer(EntityReference Item, Price Price)
 {
@@ -1634,6 +1639,7 @@ internal sealed record QuestGuide(
 {
     public IReadOnlyList<GuideStop>? Stops { get; init; }
     public GuideMaterial? Product { get; init; }
+    public string? StartPhotoAlt { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }

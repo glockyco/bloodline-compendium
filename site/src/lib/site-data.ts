@@ -866,6 +866,7 @@ export interface CharacterGuide {
  */
 export interface GuideLesson {
   admission: EntityReference;
+  stageKey: string;
   task: string;
   title: string;
   [k: string]: unknown;
@@ -900,6 +901,7 @@ export interface QuestGuide {
   previous?: EntityReference | null;
   product?: GuideMaterial | null;
   start: string;
+  startPhotoAlt?: string | null;
   stops?: GuideStop[] | null;
   summary: string;
   task: string;

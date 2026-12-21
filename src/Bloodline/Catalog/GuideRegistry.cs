@@ -49,7 +49,17 @@ internal sealed partial class GuideProducer
             }
             Check("start", giver, stage);
             foreach (var part in stages)
+            {
+                // The quiz completes its own stage. The dialogue checks only the return visit.
+                if (
+                    part.Row == "BasicTheory"
+                    && stages.Length == 2
+                    && stages[1].Row == "BasicTheory1"
+                    && stages[1].Objectives.Single().Id == "ReturnToCrikhael"
+                )
+                    continue;
                 Check("finish", finisher, part);
+            }
             if (result.quests.Any(q => q.Stages.Intersect(stages).Any()))
                 throw new InvalidDataException($"A stage in {row} already has a guide.");
             result.quests.Add(
@@ -155,7 +165,7 @@ internal sealed partial class GuideProducer
 
             // An opening assignment is searchable on its teacher's page. It
             // does not imply a verified walkthrough, finish or reward.
-            void Lesson(
+            EntityReference Lesson(
                 string actor,
                 string slug,
                 string role,
@@ -179,9 +189,13 @@ internal sealed partial class GuideProducer
                     )
                 )
                     throw new InvalidDataException($"Review {row} with {person.Name}");
-                result.lessons.Add(person, new GuideLesson(stage.Title, task, admission));
+                result.lessons.Add(
+                    person,
+                    new GuideLesson(stage.Title, task, admission, stage.Key)
+                );
+                return person;
             }
-            Lesson(
+            var cairnbrook = Lesson(
                 "ProfessorCairnbrook_2",
                 "professor-cairnbrook",
                 "Fossils and relics",
@@ -191,7 +205,9 @@ internal sealed partial class GuideProducer
                 50,
                 "Tell Cairnbrook you are interested in the past and ask him to explain Chiselstones. He gives you one to take to a chiseling station. Clear 50 pieces of debris."
             );
-            Lesson(
+            Route("ExcavationPracticum", "excavation-practicum", cairnbrook);
+            Route("BonesintheStone", "bones-in-the-stone", cairnbrook);
+            var solenne = Lesson(
                 "AlchemyTeacher",
                 "master-solenne",
                 "Alchemy teacher",
@@ -201,7 +217,8 @@ internal sealed partial class GuideProducer
                 3,
                 "Collect three Alchemist's Insight at the cauldron beside the potioncrafting table at the back of the Elixarium. Solenne says to catch five glowing gems with the ladle for each Insight."
             );
-            Lesson(
+            Route("AnAlchemistsLesson", "an-alchemists-lesson", solenne);
+            var crikhael = Lesson(
                 "CryomancyTeacher",
                 "master-crikhael",
                 "Cryomancy teacher",
@@ -211,7 +228,8 @@ internal sealed partial class GuideProducer
                 1,
                 "Take the open chair in the back row and answer ten questions correctly in a row. The quest counts one complete streak."
             );
-            Lesson(
+            Route("BasicTheory", "basic-theory", crikhael, null, "BasicTheory1");
+            var orick = Lesson(
                 "ElectromancyTeacher",
                 "master-orick",
                 "Electromancy teacher",
@@ -221,6 +239,7 @@ internal sealed partial class GuideProducer
                 3,
                 "Sit at the stone table at the back of the classroom. Memorize the pattern in the rune book three times."
             );
+            Route("RunicResonance", "runic-resonance", orick);
             Lesson(
                 "GeomancyTeacher",
                 "master-daskir",
@@ -241,7 +260,7 @@ internal sealed partial class GuideProducer
                 5,
                 "Look for five lost spirits on campus at night. Mooren accepts either Final Rites to bless them or Absorb to consume them."
             );
-            Lesson(
+            var dorn = Lesson(
                 "PyromancyTeacher_2",
                 "master-dorn",
                 "Pyromancy teacher",
@@ -251,7 +270,8 @@ internal sealed partial class GuideProducer
                 5,
                 "Find Pyromancy books in the library and translate five runes. Dorn starts with reading before he asks you to light anything."
             );
-            Lesson(
+            Route("FoundationsOfFlame", "foundations-of-flame", dorn);
+            var falcrest = Lesson(
                 "Shalah_2",
                 "professor-falcrest",
                 "Wand and staff crafting",
@@ -260,6 +280,15 @@ internal sealed partial class GuideProducer
                 "CraftPineWandFocus",
                 1,
                 "Use a Focus Assembly Table in the Focus Foundry to make a Pine Wand Focus. Falcrest explains that the focus determines the wand's heavy attack."
+            );
+            Route(
+                "FocusFundamentals",
+                "focus-fundamentals",
+                falcrest,
+                null,
+                "FocusFundamentals2",
+                "FocusFundamentals3",
+                "FocusFundamentals4"
             );
         }
 

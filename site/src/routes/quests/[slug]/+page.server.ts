@@ -23,7 +23,18 @@ export const { entries, load } = entityRoute({
 			quest,
 			teachers: people
 				.flatMap(({ entity, role, lesson }) =>
-					lesson?.admission.key === quest.entity.key ? [{ entity, role, title: lesson.title }] : []
+					lesson?.admission.key === quest.entity.key
+						? [
+								{
+									entity,
+									role,
+									title: lesson.title,
+									route: quests.find(
+										(q) => q.entity.key === lesson.stageKey && q.giver.key === entity.key
+									)?.entity
+								}
+							]
+						: []
 				)
 				.sort((a, b) => a.role.localeCompare(b.role)),
 			next: quests.filter((q) => q.previous?.key === quest.entity.key).map((q) => q.entity)

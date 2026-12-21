@@ -1497,6 +1497,9 @@
         "admission": {
           "$ref": "#/$defs/EntityReference"
         },
+        "stageKey": {
+          "type": "string"
+        },
         "task": {
           "type": "string"
         },
@@ -1507,7 +1510,8 @@
       "required": [
         "title",
         "task",
-        "admission"
+        "admission",
+        "stageKey"
       ],
       "title": "GuideLesson",
       "type": "object"
@@ -3514,6 +3518,12 @@
         },
         "start": {
           "type": "string"
+        },
+        "startPhotoAlt": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "stops": {
           "items": {

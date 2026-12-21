@@ -14,6 +14,11 @@
 	import '#lib/guides/guide.css';
 	let { data } = $props();
 	const p = $derived(data.person);
+	const guided = $derived(
+		data.quests.some(
+			(q) => q.giver.key === p.entity.key && q.entity.key === data.shop.lesson?.stageKey
+		)
+	);
 	const unlock = $derived(data.quests.find((q) => q.opensShop && q.giver.key === p.entity.key));
 </script>
 
@@ -37,9 +42,10 @@
 		<div class="text-layout">
 			<div class="text-main sections">
 				{#if data.shop.lesson}
-					<Section title="First assignment" id="lesson">
-						<h3 data-game>{data.shop.lesson.title}</h3>
-						<p><GuideText text={data.shop.lesson.task} refs={data.refs} /></p>
+					<Section title={guided ? 'Enrollment' : 'First assignment'} id="lesson">
+						{#if !guided}
+							<h3 data-game>{data.shop.lesson.title}</h3>
+							<p><GuideText text={data.shop.lesson.task} refs={data.refs} /></p>{/if}
 						<p>
 							To enroll, complete <EntityLink entity={data.shop.lesson.admission} /> with <EntityLink
 								entity={data.examiner!}
@@ -107,7 +113,9 @@
 								{#if unlock.finisher}
 									Finish the welcome conversation, then ask to see the goods.{/if}
 							</p>
-							<p>Gold prices can vary with trading.</p>
+							{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
+									Gold prices can vary with trading.
+								</p>{/if}
 						{:else}<Conditions
 								conditions={data.shop.access}
 							/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>

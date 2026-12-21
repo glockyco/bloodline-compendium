@@ -127,6 +127,181 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     quests.Single(other => other.Stages[0].Row == row).Entity;
                 var guide = stage.Row switch
                 {
+                    "ExcavationPracticum" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Clear 50 clumps of dirt at a chiseling station to join Cairnbrook on his next dig.",
+                        "After enrollment, ask about Chiselstones. Choose \"On it\" to start. If you asked for advice and got a Chiselstone, speak to him again. Check your journal before using it.",
+                        "Clear 50 pieces of debris",
+                        "Use a Chiselstone at the stone bench between the glass display case and the green rug. Aim for the dirt. A clump can take several hits, but only clearing it advances the count. At 50 you can leave the station even if the find is still buried.",
+                        "Tell him you are done. He gives you five more Chiselstones for the fossil hunt.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    ),
+                    "BonesintheStone" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Extract a human fossil to open Cairnbrook's shop.",
+                        "Take the five Chiselstones to a chiseling station. You may uncover treasure or a creature fossil before you find human remains.",
+                        "Free a human fossil",
+                        "Chip away the dirt around the bones. Watch Artifact Health. If it drops to zero, the fossil breaks and you need another Chiselstone. Keep clearing dirt until the journal shows the fossil objective is complete.",
+                        "Tell him you found a human fossil. You keep the fossils. Speak to him again to trade human fossils, creature fossils or treasure, or ask to see his gear.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        true
+                    )
+                    {
+                        Previous = Previous("ExcavationPracticum"),
+                    },
+                    "FocusFundamentals" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Build a fire wand in the Focus Foundry. Bring five Pine Logs if you want a pine grip.",
+                        "Ask for your first assignment. Return to Falcrest after each part so the next task appears in your journal.",
+                        "Craft the focus",
+                        "At a Focus Assembly Table choose Wand, then Wand Focus. Craft a Pine Wand Focus with one Pine Log. It sets the heavy attack. Show it to Falcrest and keep it for assembly.",
+                        "Show her the finished wand. You keep it.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Stops =
+                        [
+                            new(
+                                "shaft",
+                                q.Stages[1].Key,
+                                home,
+                                "Craft the shaft",
+                                "Select Wand Shaft and spend one Pine Log on a Pine Wand Shaft. It sets the standard attack. Show it to Falcrest to get the materials for the core.",
+                                null
+                            ),
+                            new(
+                                "core",
+                                q.Stages[2].Key,
+                                home,
+                                "Make the fire core",
+                                "Choose Wand Core and select Wand Kindle Core. Use the three Iron Ingots and three Emberglass from Falcrest. Show her the core before assembling the wand.",
+                                null
+                            ),
+                            new(
+                                "assembly",
+                                q.Stages[3].Key,
+                                home,
+                                "Name and assemble the wand",
+                                "Falcrest accepts any grip. For a Pine Wand Grip, select Grip and use three Pine Logs. Open Weapon Assembly and choose Wand. Fill the slots in order with the grip, shaft, focus and core. Enter a name before pressing Craft. A blank name stops assembly.",
+                                null
+                            ),
+                        ],
+                    },
+                    "AnAlchemistsLesson" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Gather three Alchemist's Insight with the ladle in the Elixarium.",
+                        "Ask Solenne about Insight. Look for the bubbling green cauldron beside the potioncrafting table at the back of the classroom.",
+                        "Catch the glowing gems",
+                        "Move the ladle over the glowing gems and avoid the obstacles. Five points earn one Insight. A penalty takes away one point, so you may need more than five catches. Watch the quest counter for three Insight.",
+                        "Tell her you are done. Stay for her next assignment to find five missing pages.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        StartPhotoAlt =
+                            "Green cauldron between the barrels and the potioncrafting table",
+                    },
+                    "BasicTheory" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Answer ten questions in a row in Crikhael's classroom.",
+                        "Take his first lesson, then sit in the open chair in the back row.",
+                        "Build a streak of ten",
+                        "Choose one answer to each question. Watch the streak counter. A wrong answer resets the streak. Ten correct answers in a row complete the lesson automatically.",
+                        "Speak to him once for another 50 gold. He asks you to defeat ten enemies with Cryomancy for his next lesson.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        StartPhotoAlt = "Open chair behind the desk with the white quill",
+                        Stops =
+                        [
+                            new(
+                                "streak",
+                                q.Stages[1].Key,
+                                home,
+                                "Check the journal",
+                                "You receive 50 gold when the streak reaches ten. Once the journal asks you to return, you can leave the chair. You only need one successful streak.",
+                                null
+                            ),
+                        ],
+                    },
+                    "RunicResonance" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Match nine pairs of runes on each of three boards.",
+                        "Look for the stone table at the back of Orick's classroom. Sit in the chair facing the open book.",
+                        "Clear three boards",
+                        "Study the three rows of six cards before pressing Begin. Remember where the matching symbols are, then turn over two cards at a time. All nine pairs count as one board. Press Begin again for the next board.",
+                        "Tell him you are done when the counter reaches three. His next lesson involves the constellation rings.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        StartPhotoAlt = "Chair facing the open rune book on the stone table",
+                    },
+                    "FoundationsOfFlame" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Translate five complete words at a library desk for Dorn.",
+                        "Bring a Pyromancy Tome from a library shelf to a study desk. Sit down and choose Pyromancy under Nearby books. If the list is empty, move the book closer to your chair.",
+                        "Translate five words",
+                        "Use the key on the right to match each letter to a symbol. Choose the symbols in order from left to right. A full word counts once. Keep the same tome nearby for all five words.",
+                        "Tell Dorn you translated the runes. He asks you to ignite enemies next.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        StartPhotoAlt = "Study chair beside the long candlelit library table",
+                    },
                     "TheChamberOfDissolution" => new QuestGuide(
                         q.Entity,
                         q.Giver,

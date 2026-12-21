@@ -48,6 +48,10 @@
 						<p>
 							Start in <EntityLink entity={p.place} />. <Start quest={q} refs={data.refs} />
 						</p>
+						{#if data.photo && q.startPhotoAlt}<GuidePhoto
+								slug={data.photo}
+								alt={q.startPhotoAlt}
+							/>{/if}
 					</li>
 					{#if q.approach}
 						<li>
@@ -66,14 +70,22 @@
 									entity={q.destination}
 								/>.{:else}<GuideText text={q.task} refs={data.refs} />{/if}
 						</p>
-						{#if data.photo}<GuidePhoto slug={data.photo} alt={q.taskHeading} />{/if}
+						{#if data.photo && !q.startPhotoAlt}<GuidePhoto
+								slug={data.photo}
+								alt={q.taskHeading}
+							/>{/if}
 						{#if q.materials.length}<Materials materials={q.materials} product={q.product} />{/if}
 					</li>
 					{#each q.stops ?? [] as stop, i (stop.slug)}
 						{@const photo = data.stopPhotos[i]}
 						<li id={stop.slug}>
 							<h3>{stop.heading}</h3>
-							<p><EntityLink entity={stop.destination} /> · {stop.directions}</p>
+							<p>
+								{#if stop.destination.key !== (i === 0 ? q.destination.key : q.stops![i - 1].destination.key)}<EntityLink
+										entity={stop.destination}
+									/> ·
+								{/if}<GuideText text={stop.directions} refs={data.refs} />
+							</p>
 							{#if stop.received}<p>Received · <EntityLink entity={stop.received} icon /></p>{/if}
 							{#if photo}<GuidePhoto slug={photo} alt={stop.heading} />{/if}
 						</li>
@@ -107,8 +119,10 @@
 								<tr>
 									<th scope="row">
 										<EntityLink entity={teacher.entity} /><br /><GuideRole role={teacher.role} />
-									</th><td data-game>
-										{teacher.title}
+									</th><td>
+										{#if teacher.route}<EntityLink entity={teacher.route} />{:else}<span data-game>
+												{teacher.title}
+											</span>{/if}
 									</td>
 								</tr>
 							{/each}
