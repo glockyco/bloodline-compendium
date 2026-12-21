@@ -1,6 +1,11 @@
 // The quest key is resolved through the reviewed stage. Generic actors have
 // no quest field, so only accept placements checked in the game for that step.
 const reviewed = new Map([
+  ["ExcavationPracticum", ["ChiselingStation_C", "ChiselingStation_2"]],
+  ["FocusFundamentals", ["FocusAssemblyTable_C", "FocusAssemblyTable_2"]],
+  ["AnAlchemistsLesson", ["CauldronMinigame_C", "CauldronMinigame_2"]],
+  ["BasicTheory", ["BuildableChair_C", "BuildableChair158"]],
+  ["RunicResonance", ["BuildableChair_C", "BuildableChair190"]],
   ["TheChamberOfDissolution", ["QuestGoalLocation_C", "QuestGoalLocation9_4"]],
   ["AnHonestMistake", ["GregHammond_C", "NaiveMerchant"]],
   ["PotionBasics", ["PotioncraftingTable_C", "PotioncraftingTable_2"]],

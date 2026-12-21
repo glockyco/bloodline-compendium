@@ -101,3 +101,20 @@ test("the admission photo requires the chamber marker in the Main Hall", () => {
   assert.equal(match("QuestGoalLocation9_4"), true);
   assert.equal(match("QuestGoalLocation12_4"), false);
 });
+
+test("a classroom quiz chair cannot stand in for the card table", () => {
+  const chair = example("BuildableChair_C", "BuildableChair158", "BasicTheory");
+  assert.equal(objectiveMatches(chair), true);
+  assert.equal(
+    objectiveMatches(
+      example("BuildableChair_C", "BuildableChair158", "RunicResonance"),
+    ),
+    false,
+  );
+  assert.equal(
+    objectiveMatches(
+      example("BuildableChair_C", "BuildableChair190", "RunicResonance"),
+    ),
+    true,
+  );
+});
