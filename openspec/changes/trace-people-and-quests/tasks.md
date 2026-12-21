@@ -73,3 +73,9 @@
 - [x] 8.1 Check the vegetables, flour batches, loaf, dialogue transitions, retained meals and payouts at Charles's fire.
 - [x] 8.2 Follow the six smithy stages, check the collapsed oven list and a short inventory, distinguish the required component from the finished sword and verify the final return.
 - [x] 8.3 Bind station photographs to their reviewed steps, capture both speakers and distinguish an automatic objective payout from a required return visit.
+
+## 9. Interface screenshots
+
+- [x] 9.1 Review the smithy and cooking controls against game captures. Recheck the flour batch and separate the two recipes.
+- [x] 9.2 Review the other walkthroughs, preserving HUD-free landmarks and placing menu examples beside the relevant choices.
+- [x] 9.3 Validate capture identity, optional sections, mobile crops, keyboard enlargement, text-only fallback and retired image removal.

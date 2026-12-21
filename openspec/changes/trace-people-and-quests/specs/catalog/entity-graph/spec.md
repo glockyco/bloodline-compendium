@@ -129,3 +129,21 @@ The publication graph SHALL distinguish an opening assignment from a complete ro
 - **WHEN** the hand-in checks a quantity and the item remains after the conversation
 - **THEN** show the required quantity and whether the player keeps it
 - **AND** link from the item back to the guide
+
+### Requirement: Interface evidence at the relevant step
+The site SHALL distinguish reviewed interface screenshots from location photographs. Each screenshot SHALL come from a verified UI capture on the same build and address a specific choice, input or indicator in the named step. Directions SHALL remain usable without images.
+
+#### Scenario: An interface clarifies a station choice
+- **WHEN** a step has both a location photograph and an interface screenshot
+- **THEN** preserve the location and show the controls with a caption and text alternative in the same step
+- **AND** allow a reader to open the wider image by keyboard or touch
+
+#### Scenario: Several offers fit on the board but the text is too small on a phone
+- **WHEN** a board has a reviewed mobile crop
+- **THEN** show a readable example on narrow screens with a link to the full board
+- **AND** keep assignments outside the required walkthrough
+
+#### Scenario: A reviewed capture is superseded
+- **WHEN** the original bytes, capture mode, build or reviewed objective no longer match
+- **THEN** reject that selection during image generation
+- **AND** omit retired crops from subsequent site asset builds
