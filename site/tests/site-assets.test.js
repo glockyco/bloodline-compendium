@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeSiteAssets } from '../../scripts/site-assets.mjs';
 
@@ -24,7 +24,23 @@ it('reuses content-named images before decoding while refreshing named scenes', 
 		const file = (await readdir(places)).find((n) => n.endsWith('.webp'));
 		const replacement = await readFile(join(directory, 'brand/emblem-96.webp'));
 		await writeFile(join(places, file), replacement);
+		const guides = join(site, 'fixtures/renders/guides');
+		await mkdir(guides, { recursive: true });
+		const name = 'ui-' + 'a'.repeat(24);
+		const index = join(guides, '../guide-interfaces.json');
+		await writeFile(join(guides, name + '.webp'), replacement);
+		const mobile = { name: 'ui-' + 'b'.repeat(24) };
+		await writeFile(join(guides, mobile.name + '.webp'), replacement);
+		await writeFile(index, JSON.stringify({ images: [{ name, mobile }] }));
+		expect((await build()).files).toBe(files + 2);
+		const selected = join(directory, 'renders/guides', name + '.webp');
+		expect(await readFile(selected)).toEqual(replacement);
+		const detail = join(directory, 'renders/guides', mobile.name + '.webp');
+		expect(await readFile(detail)).toEqual(replacement);
+		await writeFile(index, JSON.stringify({ images: [] }));
 		expect((await build()).files).toBe(files);
+		await expect(readFile(selected)).rejects.toMatchObject({ code: 'ENOENT' });
+		await expect(readFile(detail)).rejects.toMatchObject({ code: 'ENOENT' });
 		expect(await readFile(join(directory, 'renders/places', file))).toEqual(replacement);
 		for (const [i, name] of shares.entries())
 			expect((await readFile(join(directory, 'share', name))).equals(original[i])).toBe(true);

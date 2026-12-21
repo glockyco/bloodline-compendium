@@ -1,5 +1,13 @@
 import { createRequire } from "node:module";
-import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { assetDirectory } from "./asset-directory.mjs";
 import { storeHeroArt } from "./store-art.mjs";
@@ -119,6 +127,21 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     await rename(path + ".partial", path);
   }
 
+  // A new crop supersedes the earlier one. Never ship unselected UI captures.
+  const index = await readFile(
+    join(dataDirectory, "..", "renders", "guide-interfaces.json"),
+    "utf8",
+  )
+    .then(JSON.parse)
+    .catch((error) => {
+      if (error.code === "ENOENT") return { images: [] };
+      throw error;
+    });
+  const selected = new Set(
+    index.images.flatMap(({ name, mobile }) =>
+      mobile ? [name + ".webp", mobile.name + ".webp"] : [name + ".webp"],
+    ),
+  );
   // Scene images can change at the same slug, unlike content-named portraits.
   for (const kind of ["places", "events", "people", "guides"]) {
     const source = join(dataDirectory, "..", "renders", kind);
@@ -129,6 +152,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
       },
     )) {
       if (!entry.isFile() || !entry.name.endsWith(".webp")) continue;
+      if (
+        kind === "guides" &&
+        /^ui-[a-f0-9]{24}\.webp$/.test(entry.name) &&
+        !selected.has(entry.name)
+      )
+        continue;
       const path = join(target, "renders", kind, entry.name);
       written.add(path);
       await mkdir(dirname(path), { recursive: true });
