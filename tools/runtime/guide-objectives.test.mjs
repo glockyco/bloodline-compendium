@@ -184,3 +184,25 @@ test("a board must match the subject and window title at the photographed placem
   props["Assignment Window Title"].$text = "Another board";
   assert.equal(objectiveMatches(sample), false);
 });
+
+test("each constellation shot needs its own active Electromancy ring", () => {
+  const d = example("ElementalLock_C", "ElementalLock2", "CelestialCurrent");
+  const props = d.actors[0].properties;
+  props["Requires Quest?"] = true;
+  props["Quest Required"] = d.stage.row;
+  props["Element Needed"] = { display: "Electromancy" };
+  d.pose.origin = { X: 1, Y: 2, Z: 3 };
+  assert.equal(objectiveMatches(d), true);
+  d.stop = { slug: "garden", stageKey: d.stage.key };
+  assert.equal(objectiveMatches(d), false);
+  d.pose.landmark.name = d.actors[0].name = "ElementalLock_2";
+  assert.equal(objectiveMatches(d), true);
+  d.stop.slug = "hall";
+  d.pose.landmark.name = d.actors[0].name = "ElementalLock3";
+  assert.equal(objectiveMatches(d), true);
+  props["Element Needed"].display = "Pyromancy";
+  assert.equal(objectiveMatches(d), false);
+  props["Element Needed"].display = "Electromancy";
+  d.pose.origin = { X: 0, Y: 0, Z: 0 };
+  assert.equal(objectiveMatches(d), false);
+});

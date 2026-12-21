@@ -112,7 +112,9 @@ export function objectiveMatches({ guide, stage, stop, step, pose, actors }) {
   // A completed College object can survive a reload at the world origin,
   // with its quest name intact but the mesh gone.
   if (
-    (stage.row === "TheMastersNotes" || stage.row === "StoneworkStudy") &&
+    ["TheMastersNotes", "StoneworkStudy", "CelestialCurrent"].includes(
+      stage.row,
+    ) &&
     (!pose.origin ||
       ![pose.origin.X, pose.origin.Y, pose.origin.Z].every(Number.isFinite) ||
       Math.hypot(pose.origin.X, pose.origin.Y, pose.origin.Z) === 0)
@@ -131,6 +133,21 @@ export function objectiveMatches({ guide, stage, stop, step, pose, actors }) {
       a.name === landmark.name && a.class.split(".").at(-1) === landmark.class,
   );
   if (placed.length !== 1) return false;
+  if (stage.row === "CelestialCurrent") {
+    const rings = new Map([
+      ["first", "ElementalLock2"],
+      ["garden", "ElementalLock_2"],
+      ["hall", "ElementalLock3"],
+    ]);
+    const props = placed[0].properties;
+    return (
+      landmark.class === "ElementalLock_C" &&
+      rings.get(key) === landmark.name &&
+      props?.["Quest Required"] === stage.row &&
+      props?.["Requires Quest?"] === true &&
+      props?.["Element Needed"]?.display === "Electromancy"
+    );
+  }
   if (landmark.class === "QuestBasedInteractionObject_C")
     return (
       requiredQuest === stage.row &&
