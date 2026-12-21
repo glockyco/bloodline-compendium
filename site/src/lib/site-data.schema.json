@@ -1470,6 +1470,22 @@
       "title": "GuideApproach",
       "type": "object"
     },
+    "GuideBoard": {
+      "properties": {
+        "directions": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "directions"
+      ],
+      "title": "GuideBoard",
+      "type": "object"
+    },
     "GuideIndex": {
       "properties": {
         "people": {
@@ -3437,6 +3453,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/GuideApproach"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "board": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideBoard"
             },
             {
               "type": "null"

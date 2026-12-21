@@ -13,6 +13,19 @@ const membership = [
 type Activity = { terms: string[]; steps: readonly (readonly [string, string])[] };
 const activities: Activity[] = [
 	{
+		terms: ['summon rock', 'summon rocks', 'strike rocks', 'daskirs rocks', 'conjure ten rocks'],
+		steps: [['shaping-stone', 'Cast Conjure Rock ten times for Daskir']]
+	},
+	{
+		terms: [
+			'mooren spirit essence',
+			'20 spirit essence',
+			'deliver spirit essence',
+			'moorens spirit essence'
+		],
+		steps: [['studies-in-spirit-essence', 'Bring 20 Spirit Essence to Mooren and keep it']]
+	},
+	{
 		terms: ['repair floors', 'broken tiles', 'stone floors', 'fix stone floors', 'damaged floors'],
 		steps: [['stonework-study', 'Repair five patches of floor for Daskir']]
 	},
@@ -170,6 +183,22 @@ export function guideEntries(guides: GuideIndex, entities: SearchResult[]): Titl
 	}
 	for (const q of guides.quests) {
 		const result = route('quests', q.entity.slug);
+		if (q.board) {
+			const subject = q.board.subject;
+			add(
+				[
+					subject + ' board',
+					subject + ' assignments',
+					subject + ' assignment board',
+					q.giver.name.split(' ').at(-1) + ' assignments'
+				],
+				{
+					...result,
+					url: result.url + '#assignments',
+					detail: subject + ' assignments · Find the board after ' + q.entity.name
+				}
+			);
+		}
 		for (const stop of q.stops ?? []) {
 			if (!stop.contact) continue;
 			const name = stop.contact.name;

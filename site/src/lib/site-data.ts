@@ -887,6 +887,7 @@ export interface GuideOffer {
  */
 export interface QuestGuide {
   approach?: GuideApproach | null;
+  board?: GuideBoard | null;
   destination: EntityReference;
   entity: EntityReference;
   extraGold: number;
@@ -916,6 +917,15 @@ export interface QuestGuide {
 export interface GuideApproach {
   directions: string;
   heading: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideBoard".
+ */
+export interface GuideBoard {
+  directions: string;
+  subject: string;
   [k: string]: unknown;
 }
 /**

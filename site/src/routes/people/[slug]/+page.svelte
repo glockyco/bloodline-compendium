@@ -97,9 +97,11 @@
 								: 'What to bring'}
 							id={'materials-' + q.entity.slug}
 						>
-							{#if q.materials.some((m) => m.preparation)}<p>{q.task}</p>{/if}
+							{#if q.materials.some((m) => m.preparation)}<p>
+									<GuideText text={q.task} refs={data.refs} />
+								</p>{/if}
 							<Materials materials={q.materials} />
-							<p>{q.finish}</p>
+							<p><GuideText text={q.finish} refs={data.refs} /></p>
 						</Section>{/if}
 					{#if q.gift}<Section title="Optional reward" id={'gift-' + q.entity.slug}>
 							<p>

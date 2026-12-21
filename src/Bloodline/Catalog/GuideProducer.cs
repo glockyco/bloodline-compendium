@@ -302,15 +302,63 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     {
                         StartPhotoAlt = "Study chair beside the long candlelit library table",
                     },
+                    "ShapingStone" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Cast Conjure Rock ten times. Each rock counts as it appears.",
+                        "Daskir calls the spell Summon Rock. Look for Conjure Rock in the Geomancy skill tree and put it on your hotbar.",
+                        "Conjure ten rocks",
+                        "You can stay in the classroom. Face an open patch of floor and cast Conjure Rock. Each cast costs 20 mana. Wait for the spell to recharge and let your mana recover between casts. You can leave the rocks where they land. The counter advances without striking them.",
+                        "At 10/10, speak to Daskir again. He invites you to take Geomancy assignments from the board in the hall.",
+                        [],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("StoneworkStudy"),
+                        Board = new(
+                            "Geomancy",
+                            "Look outside Daskir's classroom on the lower floor. The wooden board stands between the doorway and a pair of red chairs. Check for the title Geomancy Class Assignments."
+                        ),
+                    },
+                    "StudiesInSpiritEssence" => new QuestGuide(
+                        q.Entity,
+                        q.Giver,
+                        home,
+                        "Bring Mooren 20 Spirit Essence. You keep all 20 after the conversation.",
+                        "Count the Spirit Essence in your inventory. Any you collected with Absorb during the spirit hunt counts toward the 20.",
+                        "Gather 20 Spirit Essence",
+                        "Each lost spirit you absorbed gave you one. If you absorbed all five, you still need 15. Mooren suggests killing enemies with Necromancy. You can also check coffins at Thraesir's Vale. The material page lists the chances for each place.",
+                        "With 19 you can only say you are still looking. At 20, choose \"Here you go.\" Mooren pays you and invites you to take Necromancy assignments in the hall.",
+                        [new GuideMaterial(Find(EntityKind.Item, "Spirit Essence"), 20)],
+                        gold,
+                        xp,
+                        0,
+                        null,
+                        null,
+                        false
+                    )
+                    {
+                        Previous = Previous("EchoesInTheHalls"),
+                        Board = new(
+                            "Necromancy",
+                            "Look for a dark board set into a pointed stone arch beside the purple banners. Check that the title reads Necromancy Class Assignments."
+                        ),
+                    },
                     "StoneworkStudy" => new QuestGuide(
                         q.Entity,
                         q.Giver,
                         home,
-                        "Repair five raised sections of floor. Three are near the classrooms and two are in the Main Hall.",
-                        "Find Daskir next door to Professor Cairnbrook. Look for uneven stones sticking up from the floor. Interact with each damaged patch once. You can do these in any order.",
+                        "Repair five raised sections of floor. One is in the classroom wing, two are in the courtyard and two are in the Main Hall.",
+                        "Find Daskir next door to Professor Cairnbrook. Stand close and look down until the Interact prompt appears. Check the counter after each repair. You can do these in any order.",
                         "Check the bookcase by the desk",
                         "In the lower classroom wing, look for a writing desk with a purple chair. Repair the large corner of stone jutting out from the pillar between the desk and the bookcase.",
-                        "Report all five repairs. His next assignment is to summon and strike ten rocks.",
+                        "Report all five repairs. Stay for his next lesson on creating rocks.",
                         [],
                         gold,
                         xp,
@@ -327,7 +375,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Check beside the stone basin",
-                                "Follow the blue runner around the courtyard. Look between the basin and the tall flower urn. The broken stones run along the edge of the carpet.",
+                                "Leave through the lower classroom door to the courtyard and follow the blue runner. Look between the basin and the tall flower urn. The broken stones run along the edge of the carpet.",
                                 null
                             ),
                             new(
@@ -343,7 +391,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Check the Main Hall stairs",
-                                "On the lower floor of the Main Hall, check the foot of the stairs where the red carpet meets the stone railing.",
+                                "Take the double doors from the courtyard into the Main Hall. On the lower floor, check the foot of the stairs where the red carpet meets the stone railing.",
                                 null
                             ),
                             new(
@@ -361,7 +409,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         q.Giver,
                         home,
                         "Find five lost spirits at night. Blessing and absorbing both count, and you can mix them.",
-                        "Look between 8 pm and 5 am. Use Final Rites to receive Divine Favor or Absorb to get Spirit Essence. Mooren asks for 20 Spirit Essence next, so keep any you collect.",
+                        "Look between 8 pm and 5 am. Stand close and aim at the glowing skeleton. Use Final Rites to receive Divine Favor or Absorb to get Spirit Essence. Mooren asks for 20 Spirit Essence next, so keep any you collect.",
                         "Search the courtyard lawn",
                         "Walk among the trees inside the courtyard. Look for a glowing green skeleton on the grass beside the path.",
                         "Return after all five spirits are gone. If you leave partway through, come back at night for the ones you missed.",
@@ -429,6 +477,10 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     )
                     {
                         Previous = Previous("AnAlchemistsLesson"),
+                        Board = new(
+                            "Alchemy",
+                            "Use the wooden board beside the Elixarium doorway where you found the first page. Compare the four offers before accepting one. Upgrade Job requires 500 gold and doubles the target and both XP rewards. The board leaves your balance unchanged. The last point of progress pays both rewards automatically."
+                        ),
                         Stops =
                         [
                             new(
@@ -436,31 +488,31 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                                 stage.Key,
                                 home,
                                 "Search the garden bench",
-                                "Go down to the courtyard lawn. Look on the seat of the wooden bench beside the path through the trees.",
-                                null
-                            ),
-                            new(
-                                "alcove",
-                                stage.Key,
-                                home,
-                                "Check the classroom side upstairs",
-                                "On the upper walkway, search the windowed alcove on the classroom side of the courtyard. Look between two chairs for a page beside a candle.",
+                                "Leave through the upper classroom door and head down to the courtyard lawn. Look on the seat of the wooden bench beside the path through the trees.",
                                 null
                             ),
                             new(
                                 "door",
                                 stage.Key,
                                 home,
-                                "Look down near the library door",
-                                "Cross the upper walkway toward the library. Before the door with the red mat, look on the flagstones beside the blue runner.",
+                                "Climb the stairs to the library door",
+                                "From the lawn, climb the courtyard stairs on the library side. At the top, check the flagstones beside the blue runner before the door with the red mat.",
                                 null
                             ),
                             new(
                                 "candle",
                                 stage.Key,
                                 home,
-                                "Check the second window alcove",
-                                "Stay on the library side of the courtyard. Look for another small table between chairs under the tall windows. Take the page next to the candle.",
+                                "Search the library side upstairs",
+                                "Stay on the library side of the courtyard. Look for a small table between chairs under the tall windows. Take the page next to the candle.",
+                                null
+                            ),
+                            new(
+                                "alcove",
+                                stage.Key,
+                                home,
+                                "Cross to the classroom side",
+                                "Cross the upper gallery toward the classrooms. Follow the blue runner past the pillars and look in the window alcove between two chairs. Take the page beside the candle and go back through the upper classroom door.",
                                 null
                             ),
                         ],

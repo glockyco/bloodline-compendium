@@ -40,27 +40,31 @@ export async function directory() {
 	}
 	return {
 		people: profiles,
-		quests: quests.map(({ entity, summary, giver, finisher, destination, approach, stops }) => {
-			const person = contact(giver);
-			const approachSlug = entity.slug + '-approach';
-			const finish = finisher ? contact(finisher) : null;
-			return {
-				entity,
-				summary,
-				person,
-				finish,
-				stopPhotos: (stops ?? []).map((stop) => {
-					const key = entity.slug + '-' + stop.slug;
-					return photos.includes(key) ? key : null;
-				}),
-				approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
-				detail: finish
-					? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
-					: person.entity.name + ' · ' + person.place.name,
-				photo: photos.includes(entity.slug!) ? entity.slug : null,
-				scene: scenes.includes(destination.slug!) ? destination.slug : null
-			};
-		})
+		quests: quests.map(
+			({ entity, summary, giver, finisher, destination, approach, board, stops }) => {
+				const person = contact(giver);
+				const boardSlug = entity.slug + '-board';
+				const approachSlug = entity.slug + '-approach';
+				const finish = finisher ? contact(finisher) : null;
+				return {
+					entity,
+					summary,
+					person,
+					finish,
+					stopPhotos: (stops ?? []).map((stop) => {
+						const key = entity.slug + '-' + stop.slug;
+						return photos.includes(key) ? key : null;
+					}),
+					boardPhoto: board && photos.includes(boardSlug) ? boardSlug : null,
+					approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
+					detail: finish
+						? person.entity.name + ' → ' + finish.entity.name + ' · ' + person.place.name
+						: person.entity.name + ' · ' + person.place.name,
+					photo: photos.includes(entity.slug!) ? entity.slug : null,
+					scene: scenes.includes(destination.slug!) ? destination.slug : null
+				};
+			}
+		)
 	};
 }
 export function placeRole(start: boolean, finish: boolean, objective: boolean) {
@@ -131,6 +135,14 @@ const topics: Record<string, string[]> = {
 	'excavation-practicum': ['item:chiselstone'],
 	'bones-in-the-stone': ['item:chiselstone'],
 	'foundations-of-flame': ['discipline:pyromancy'],
+	'shaping-stone': ['skill:conjure-rock', 'discipline:geomancy'],
+	'master-daskir': ['character:professor-cairnbrook', 'skill:conjure-rock', 'discipline:geomancy'],
+	'studies-in-spirit-essence': [
+		'item:spirit-essence',
+		'skill:absorb',
+		'discipline:necromancy',
+		'place:thraesir-s-vale'
+	],
 	'stonework-study': ['character:professor-cairnbrook'],
 	'echoes-in-the-halls': [
 		'skill:final-rites',
@@ -140,8 +152,8 @@ const topics: Record<string, string[]> = {
 	],
 	'basic-theory': ['discipline:cryomancy'],
 	'professor-cairnbrook': ['item:chiselstone'],
-	'master-daskir': ['character:professor-cairnbrook'],
 	'master-mooren': [
+		'discipline:necromancy',
 		'skill:final-rites',
 		'skill:absorb',
 		'item:divine-favor',

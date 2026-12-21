@@ -1604,6 +1604,8 @@ internal sealed record GuideMaterial(EntityReference Item, long Count)
     public string? Preparation { get; init; }
 }
 
+internal sealed record GuideBoard(string Subject, string Directions);
+
 internal sealed record GuideApproach(string Heading, string Directions);
 
 internal sealed record GuideStop(
@@ -1640,6 +1642,7 @@ internal sealed record QuestGuide(
     public IReadOnlyList<GuideStop>? Stops { get; init; }
     public GuideMaterial? Product { get; init; }
     public string? StartPhotoAlt { get; init; }
+    public GuideBoard? Board { get; init; }
     public GuideApproach? Approach { get; init; }
     public EntityReference? Finisher { get; init; }
     public EntityReference? Previous { get; init; }

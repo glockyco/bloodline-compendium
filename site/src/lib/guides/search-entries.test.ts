@@ -101,6 +101,28 @@ it('links a first assignment to the right teacher without inventing a quest page
 	expect(titleMatches(sameTitle, 'foundations of flame')[0].url).toBe(page.url + '#lesson');
 });
 
+it('finds College follow-ups by the dialogue name or the required stack', () => {
+	const slugs = ['shaping-stone', 'studies-in-spirit-essence'];
+	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));
+	const results = slugs.map((slug) => ({ ...pages[0], url: '/quests/' + slug + '/' }));
+	const entries = guideEntries({ people: [], quests: routes }, results);
+	expect(titleMatches(entries, 'summon rock')[0].url).toBe(results[0].url);
+	expect(titleMatches(entries, '20 spirit essence')[0].url).toBe(results[1].url);
+	for (const subject of ['conjure rock', 'spirit essence'])
+		expect(titleMatches(entries, subject)).toEqual([]);
+});
+
+it('opens an assignment board only when its directions are published', () => {
+	const quest = { ...quests[0], giver: { ...quests[0].giver, name: 'Master Solenne' } };
+	const board = { subject: 'Alchemy', directions: 'Check the hall.' };
+	const listed = guideEntries({ people: [], quests: [{ ...quest, board }] }, pages);
+	const absent = guideEntries({ people: [], quests: [quest] }, pages);
+	for (const query of ['alchemy board', 'alchemy assignment board', 'solenne assignments']) {
+		expect(titleMatches(listed, query)[0].url).toBe(pages[0].url + '#assignments');
+		expect(titleMatches(absent, query)).toEqual([]);
+	}
+});
+
 it('separates rune matching at a card table from translation at a desk', () => {
 	const slugs = ['runic-resonance', 'foundations-of-flame'];
 	const routes = slugs.map((slug) => ({ ...quests[0], entity: { ...quests[0].entity, slug } }));

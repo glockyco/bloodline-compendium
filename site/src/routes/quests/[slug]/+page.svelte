@@ -107,7 +107,7 @@
 						</li>
 					{/if}
 					<li>
-						<h3>{q.taskHeading}</h3>
+						<h3><GuideText text={q.taskHeading} refs={data.refs} /></h3>
 						<p>
 							{#if !q.approach && q.destination.key !== p.place.key}{q.task + ' in '}<EntityLink
 									entity={q.destination}
@@ -154,6 +154,14 @@
 							</p>{/if}
 					</li>
 				</ol>
+				{#if q.board}
+					<h3 id="assignments">{q.board.subject} assignments</h3>
+					<p><GuideText text={q.board.directions} refs={data.refs} /></p>
+					{#if data.boardPhoto}<GuidePhoto
+							slug={data.boardPhoto}
+							alt="{q.board.subject} assignment board in the College hallway"
+						/>{/if}
+				{/if}
 				{#if data.teachers.length}
 					<h3>Choose a teacher</h3>
 					<table aria-label="College teachers">

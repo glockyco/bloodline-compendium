@@ -252,6 +252,7 @@ internal sealed partial class GuideProducer
                 "Repair five damaged stone floors around the College. Daskir teaches next door to Professor Cairnbrook."
             );
             Route("StoneworkStudy", "stonework-study", daskir);
+            Route("ShapingStone", "shaping-stone", daskir);
             var mooren = Lesson(
                 "NecromancyTeacher",
                 "master-mooren",
@@ -263,6 +264,7 @@ internal sealed partial class GuideProducer
                 "Look for five lost spirits on campus at night. Mooren accepts either Final Rites to bless them or Absorb to consume them."
             );
             Route("EchoesInTheHalls", "echoes-in-the-halls", mooren);
+            Route("StudiesInSpiritEssence", "studies-in-spirit-essence", mooren);
             var dorn = Lesson(
                 "PyromancyTeacher_2",
                 "master-dorn",
