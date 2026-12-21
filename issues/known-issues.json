@@ -96,7 +96,7 @@
         },
         { "action": "Open your character sheet and hover over the spear in your inventory.", "result": "The tooltip shows DAMAGE: 14." },
         {
-          "action": "Close the character sheet and speak to Theo Macgowan in Harbinger Stronghold. Choose \"Let's see what you have in stock.\"",
+          "action": "Close the character sheet and speak to [Theo Macgowan](person:theo-macgowan) in [Harbinger Stronghold](place:harbinger-stronghold). Choose \"Let's see what you have in stock.\"",
           "result": "The Trading window opens."
         },
         { "action": "Hover over the spear under Your Inventory in Trading.", "result": "The tooltip shows DAMAGE: 11." }

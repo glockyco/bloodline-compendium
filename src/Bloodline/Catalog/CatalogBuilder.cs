@@ -266,6 +266,9 @@ internal static class CatalogBuilder
                     ),
                     .. creatures.Pages.Select(page => WorldSourceData.Creature(page.Name)),
                     .. placePages.Pages.Select(page => WorldSourceData.Place(page.Name)),
+                    // Resolve the placed speaker even on builds without a reviewed profile.
+                    // EntityLink uses the dialogue key to find the guide when available.
+                    .. peopleQuests.Speakers.Select(s => s.Person),
                 ],
                 overviews,
                 items
