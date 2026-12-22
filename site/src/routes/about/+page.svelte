@@ -110,11 +110,11 @@
 	.text-layout {
 		margin-top: var(--gap-section);
 	}
-	/* Each other compendium as an equal link card, three in a row with the logo above the name, and full-width
+	/* Each other compendium as an equal link card, two in a row with the logo above the name, and full-width
 	   rows on phones, styled like the site's other link cards. */
 	.compendiums {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--gap-block);
 		max-width: none;
 		margin: 0;

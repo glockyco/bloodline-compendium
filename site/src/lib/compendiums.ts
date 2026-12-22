@@ -14,6 +14,11 @@ export const compendiums: readonly Compendium[] = [
 		icon: 'ancient-kingdoms'
 	},
 	{ name: 'Erenshor', url: 'https://erenshor.compendiums.org/', icon: 'erenshor' },
+	{
+		name: 'Idle Raiders',
+		url: 'https://idle-raiders.compendiums.org/',
+		icon: 'idle-raiders'
+	},
 	{ name: 'The Bloodline', url: 'https://the-bloodline.compendiums.org/', icon: 'the-bloodline' }
 ];
 
