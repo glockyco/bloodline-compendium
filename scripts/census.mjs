@@ -1,7 +1,7 @@
 // Lists everything the extracted class records hold for one kind of thing, so a page design starts from all of it
 // instead of from the fields someone remembered. For every field of the classes below an ancestor, and of the game's
 // own components on them, it says how many classes set it apart from the usual value, how many values it takes,
-// their range or examples, and which game functions read it. `.agent/skills/page-design/SKILL.md` says where the
+// their range or examples, and which game functions read it. `.agents/skills/page-design/SKILL.md` says where the
 // census goes in a design.
 // Usage: bun scripts/census.mjs <records directory> --descendants-of <class path> [--only <file of class paths>]
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

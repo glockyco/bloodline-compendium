@@ -36,9 +36,9 @@ Use the same link treatment with or without an icon so readers can tell what ope
 
 Start with creatures because item pages already name them and places and effects can then link to them. The [tasks](tasks.md) give the order for later kinds. Compare standalone recipe pages with entries hosted on the pages of what they make, since both give recipe references a destination.
 
-### Compare before settling a page design
+### Settle a page's structure before its details
 
-Compare structures before committing to one, so the decision is about how the page should work rather than whether to accept a finished page. Follow the [page-design skill](../../../.agent/skills/page-design/SKILL.md) and its [comparison checks](../../../.omp/agents/comparison-check.md).
+Decide how the page works for the player before polishing it, and judge it built with real data beside its siblings, as the [page-design skill](../../../.agents/skills/page-design/SKILL.md) describes.
 
 ### Place pages describe the place
 
@@ -69,6 +69,6 @@ What the code leaves open and no run has settled, including defects it suggests:
 
 ## Where findings live
 
-- Requirements: the [entity graph](specs/catalog/entity-graph/spec.md), [link coverage](specs/catalog/link-coverage/spec.md) and [presentation](specs/site/presentation/spec.md) deltas. Page design choices and screenshots live in the [comparisons](../../../artifacts/design/process/trial/). Code readings and lab observations go in the evidence the [page-design skill](../../../.agent/skills/page-design/SKILL.md) names.
+- Requirements: the [entity graph](specs/catalog/entity-graph/spec.md), [link coverage](specs/catalog/link-coverage/spec.md) and [presentation](specs/site/presentation/spec.md) deltas. Page design choices and screenshots live in the [comparisons](../../../artifacts/design/process/trial/). Code readings and lab observations go in the evidence the [page-design skill](../../../.agents/skills/page-design/SKILL.md) names.
 - Names that the check reports: [generated link coverage](../../../artifacts/link-coverage.json) after each real-data build. The [recorded counts](../../../coverage/link-coverage.json) hold the ratchet, not the names.
 - Open work: [tasks.md](tasks.md).

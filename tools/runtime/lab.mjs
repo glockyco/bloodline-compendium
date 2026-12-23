@@ -1,5 +1,5 @@
 // The lab runtime runs a modded copy of the game off screen, drives it through the game's own functions and
-// records every run under the build's artifacts. .agent/skills/runtime-checks/SKILL.md gives the procedure.
+// records every run under the build's artifacts. .agents/skills/runtime-checks/SKILL.md gives the procedure.
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";

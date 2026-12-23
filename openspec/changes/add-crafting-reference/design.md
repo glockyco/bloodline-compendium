@@ -30,7 +30,7 @@ An assembled weapon depends on its parts and the grade of its copy, so Equipment
 
 ### Lab first
 
-Publish a rule after a lab check observes the crafted and equipped item, following the [runtime-checks skill](../../../.agent/skills/runtime-checks/SKILL.md). Verify recipe Craft and the assembly minigame separately. When testing Auto Craft, distinguish a player control from a handler invoked only in the lab.
+Publish a rule after a lab check observes the crafted and equipped item, following the [runtime-checks skill](../../../.agents/skills/runtime-checks/SKILL.md). Verify recipe Craft and the assembly minigame separately. When testing Auto Craft, distinguish a player control from a handler invoked only in the lab.
 
 ### Recipes and treatments stay, other cooking and farming do not
 

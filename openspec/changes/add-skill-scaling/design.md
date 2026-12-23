@@ -41,7 +41,7 @@ Use the base the hit applies, not the tooltip's base, so the game card and the p
 
 ### Mismatches are game issues
 
-Use the [game-issues skill](../../../.agent/skills/game-issues/SKILL.md) to distinguish a reproduced game defect from an unconfirmed result. Put the reproduction in the [issue registry](../../../issues/known-issues.json) and keep the measured value on the page.
+Use the [game-issues skill](../../../.agents/skills/game-issues/SKILL.md) to distinguish a reproduced game defect from an unconfirmed result. Put the reproduction in the [issue registry](../../../issues/known-issues.json) and keep the measured value on the page.
 
 ### Evidence applies to the build it measures
 
