@@ -96,7 +96,7 @@ test('lists places by what is there and reopens the chosen gallery without its t
 		/Containers/
 	]);
 	const glass = results.getByRole('row', { name: /Glass Reach/ });
-	await expect(glass.getByRole('cell')).toHaveText(['Glass Reach', '', '1', '', ''], {
+	await expect(glass.getByRole('cell')).toHaveText(['Glass Reach', '2', '1', '', ''], {
 		useInnerText: true
 	});
 
