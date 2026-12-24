@@ -21,18 +21,6 @@ A trace of the game's code (`artifacts/24464547/runtime/skill-scaling.md`) found
 - Show each hotbar skill's damage and mana cost in the Character Planner from the build's passive ranks, and its weapon scaling once `add-equipment-planner` gives builds a weapon.
 - Record each lab-confirmed difference between a passive's description and what the game applies as a known issue.
 
-## Capabilities
-
-### New Capabilities
-
-None.
-
-### Modified Capabilities
-
-- `catalog/skills`: skills carry their damage and mana cost inputs, and scaling passives the skills they affect.
-- `site/skill-reference`: skill pages show their scaling, and passives the skills they affect.
-- `site/skill-planner`: builds show their skills' damage and mana cost from the build's passive ranks.
-
 ## Impact
 
 - Catalog: `SkillProducer` reads the scaling helpers the skills call, and site data and planner inputs gain each skill's scaling and each passive's coefficients.

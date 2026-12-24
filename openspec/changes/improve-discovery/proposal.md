@@ -10,7 +10,6 @@ Production offers the axe head before Lionsmane Axe and misses the planner entir
 
 ## Impact
 
-- Affected specs: site/presentation
 - Affected code: static indexing, search and browser tests
 
 ## Player journeys on 24464547

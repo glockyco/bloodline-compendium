@@ -12,16 +12,6 @@ Players who share builds compare gear as well as levels and skills, and the Char
 - An Item Bar tab with its eight slots, using Equipment's item choice.
 - Equipment, armor levels and the Item Bar in build links, saved characters and the text copy.
 
-## Capabilities
-
-### New Capabilities
-
-None.
-
-### Modified Capabilities
-
-- `site/skill-planner`: builds gain Equipment, armor levels and the Item Bar, with their totals, links and text.
-
 ## Impact
 
 - `site/src/lib/planner/`, `site/src/lib/rules/` and the planner route's payload budget in `scripts/payload-gate.mjs`.

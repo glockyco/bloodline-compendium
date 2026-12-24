@@ -8,16 +8,6 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  openspec:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
-      - name: Validate OpenSpec artifacts
-        run: nix build --no-link .#checks.x86_64-linux.openspec
   check:
     runs-on: ubuntu-26.04
     timeout-minutes: 25

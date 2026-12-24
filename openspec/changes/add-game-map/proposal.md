@@ -12,16 +12,6 @@ The site rests on a small part of the game: its facts cite 166 of 57,869 functio
 - The map lists the systems by how much of each is open.
 - The open systems are then read and described in the order comparison 100 set: how things come into the world, creatures and what they drop, mounts and taming.
 
-## Capabilities
-
-### New Capabilities
-
-- `verification/game-coverage`: the map of the game's packages, their systems and states, and the check that none is unclassified.
-
-### Modified Capabilities
-
-None. Each mechanic that becomes a page or a fact adds its own requirement when it is compared and built.
-
 ## Impact
 
 - `src/Bloodline/Catalog`: a map writer and its check, run after the site data is written.

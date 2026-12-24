@@ -29,7 +29,7 @@ Verify each input through a cast that changes that input and measures what lands
 
 ### One sentence per skill, published only where measured
 
-Use one sentence with links and the combined effect, rather than repeating the discipline page's passive table on every skill page. The [skill reference spec](specs/site/skill-reference/spec.md) defines when that sentence appears.
+Use one sentence with links and the combined effect, rather than repeating the discipline page's passive table on every skill page. It appears only when a lab run saw one of the skill's hits rise by the full bonus of its discipline's damage passives.
 
 A helper can compute the bonus without passing it on, or pass it on to only one of several hits. Use the [rank sweep](../../../tools/runtime/checks/skill-ranks.sh) to confirm that a hit uses the full bonus. Isolate casts across skills so a lingering effect cannot be mistaken for a later skill's damage. A cast that does not land is not evidence of fixed damage.
 
@@ -45,7 +45,7 @@ Use the [game-issues skill](../../../.agents/skills/game-issues/SKILL.md) to dis
 
 ### Evidence applies to the build it measures
 
-Publish melee scaling as observed, not as expected after a balance update. The [shared rules spec](../../specs/site/game-rules/spec.md) requires rechecking results when a cited function changes.
+Publish melee scaling as observed, not as expected after a balance update. Record the results again on each new build, because `rules:check` compares only with results of the same build.
 
 ## Risks / Trade-offs
 

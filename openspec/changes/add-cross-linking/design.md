@@ -30,7 +30,7 @@ The entity kind registry tells publication what needs a preview. Check it agains
 
 ### One entity name style
 
-Use the same link treatment with or without an icon so readers can tell what opens a page. A plain name keeps its surrounding text style. The [presentation spec](specs/site/presentation/spec.md) defines what the layout check enforces.
+Use the same link treatment with or without an icon so readers can tell what opens a page. A plain name keeps its surrounding text style. The [layout check](../../../site/tests/layout.ts) enforces it.
 
 ### Order of page kinds
 
@@ -56,7 +56,7 @@ Attacks stays a table of each attack's notes, damage and range, Behaviour a list
 
 ## Risks / Trade-offs
 
-- A common word can also be an entity name. The [coverage spec](specs/catalog/link-coverage/spec.md) defines when to skip ambiguous names. Add a reviewed exception list beside the recorded counts only if a recurring false positive needs one.
+- A common word can also be an entity name. The comments in [link-coverage.mjs](../../../scripts/link-coverage.mjs) say when it skips an ambiguous name. Add a reviewed exception list beside the recorded counts only if a recurring false positive needs one.
 - Page kinds can land independently. The ratchet keeps each completed kind's gains while the remaining kinds are still open.
 
 ## Open questions
@@ -69,6 +69,6 @@ What the code leaves open and no run has settled, including defects it suggests:
 
 ## Where findings live
 
-- Requirements: the [entity graph](specs/catalog/entity-graph/spec.md), [link coverage](specs/catalog/link-coverage/spec.md) and [presentation](specs/site/presentation/spec.md) deltas. Page design choices and screenshots live in the [comparisons](../../../artifacts/design/process/trial/). Code readings and lab observations go in the evidence the [page-design skill](../../../.agents/skills/page-design/SKILL.md) names.
+- Page design choices and screenshots live in the [comparisons](../../../artifacts/design/process/trial/). Code readings and lab observations go in the evidence the [page-design skill](../../../.agents/skills/page-design/SKILL.md) names.
 - Names that the check reports: [generated link coverage](../../../artifacts/link-coverage.json) after each real-data build. The [recorded counts](../../../coverage/link-coverage.json) hold the ratchet, not the names.
 - Open work: [tasks.md](tasks.md).

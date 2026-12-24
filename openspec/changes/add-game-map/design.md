@@ -39,7 +39,7 @@ Use windows and placed actors as clues to what a player can meet, not as proof t
 
 ### An open package does not fail the classification check
 
-Open packages are known work. Unclassified packages fail the check because no rule accounts for them. The [coverage spec](specs/verification/game-coverage/spec.md) also requires rejecting pages that claim to describe packages that no longer exist.
+Open packages are known work. Unclassified packages fail the check because no rule accounts for them. Cataloging also rejects a page that claims to describe a package the build no longer holds, because the page has outlived an update.
 
 ## Risks / Trade-offs
 

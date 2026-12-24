@@ -2,7 +2,7 @@
 
 ## Why
 
-41 of the listed weapons have a recipe, players assemble further weapons from parts, and the reference shows only which recipe makes an item. It cannot yet say what a weapon part adds to a finished weapon, what a quality grade does, what armorsmithing quality or a rune changes, or how a recipe is learned. A crafted weapon's damage, speed and value also differ from copy to copy, because the anvil scales them by the quality the player reaches when making it. The planner can therefore hold crafted gear only once these rules are verified. This change publishes them first, as `add-skill-reference` published skills before the planner used them, and `add-equipment-planner` builds the planner's Equipment on top of it.
+41 of the listed weapons have a recipe, players assemble further weapons from parts, and the reference shows only which recipe makes an item. It cannot yet say what a weapon part adds to a finished weapon, what a quality grade does, what armorsmithing quality or a rune changes, or how a recipe is learned. An assembled weapon's damage, speed and value also differ from copy to copy, because the anvil scales them by the quality the player reaches when making it. The planner can therefore hold crafted gear only once these rules are verified. This change publishes them first, as `add-skill-reference` published skills before the planner used them, and `add-equipment-planner` builds the planner's Equipment on top of it.
 
 ## What Changes
 
@@ -10,17 +10,6 @@
 - Publish weapon assembly from parts, quality grades, armorsmithing qualities with rune slots and material costs, rune attunement, enchanting, and how each recipe is learned.
 - Correct the treatment effects on the 27 ingredient pages if the lab shows the game applies something else.
 - Add a weapon builder and armor arithmetic on armor pages, both from shared rules that the planner reuses.
-
-## Capabilities
-
-### New Capabilities
-
-- `catalog/crafting-models`: weapon assembly, quality grades, armorsmithing, rune attunement, enchanting, recipe learning, hand-mapped recipes and ingredient treatments.
-- `site/player-tools`: the weapon builder and armor arithmetic.
-
-### Modified Capabilities
-
-None. The new capabilities consume `catalog/entity-graph`, `site/game-rules` and `site/presentation` without replacing their contracts.
 
 ## Impact
 

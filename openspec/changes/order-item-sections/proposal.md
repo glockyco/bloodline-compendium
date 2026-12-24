@@ -9,5 +9,4 @@ Console help interrupts the path from getting an item to using or spending it. L
 
 ## Impact
 
-- Affected specs: site/item-page
 - Affected code: ItemVersion and item browser tests

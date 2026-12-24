@@ -32,4 +32,8 @@ Open the built pages with real data at 1440 and 390 pixels, on a short and a lon
 - Tiny icons in large tiles, unused width on desktop and columns squeezed on phones.
 - Two treatments for the same thing on neighbouring pages.
 
-A lasting decision goes into the spec that owns the behaviour, with its reason.
+Before you commit a visible change, run `bun run --cwd site layout:check` against real data, as the [README](../../../README.md#review-real-data-locally) describes. CI checks only the invented fixtures, so nothing else catches a real name or list that breaks the layout.
+
+Site-authored titles, headings, column headers and buttons use Title Case. Sentences and hints use sentence case.
+
+A lasting decision goes into a comment beside the code it governs, with its reason, or into a test when a later change could break it unnoticed.
