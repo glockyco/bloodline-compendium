@@ -1,9 +1,11 @@
 -- lab setup: spawns one creature beside the player with its own AI, heals the player between hits and removes the
 -- creature afterwards. It walks the player into reach and keeps the creature's skeleton moving off screen.
 -- Records what the creature's hits take from an unarmored player who does not block, with the creature's Damage and
--- DamageMelee at that moment, and the montage it plays, which tells an ordinary attack from a special one.
+-- DamageMelee at that moment, and the montage it plays, which tells an ordinary attack from a special one. A loss that
+-- comes with a landing is marked, because the player also takes damage from falls after a throw or a teleport.
+-- The creature spawns out of its hitbox's reach, because the hitbox is open until the creature's first tick.
 -- It ends after args.hits hits of which one took the creature's Damage, or after args.seconds.
--- Arguments: {"creature": "<class path>", "hits": 3, "seconds": 40, "distance": 250}. Run it in an open level on a new save.
+-- Arguments: {"creature": "<class path>", "hits": 3, "seconds": 40, "distance": 600}. Run it in an open level on a new save.
 local p = requirePlayer()
 local world = UEHelpers.GetWorld()
 local food = assert(live('FoodManager_C'), 'No live FoodManager')
@@ -21,7 +23,7 @@ assert(valid(class), 'Cannot load ' .. args.creature)
 local home, forward = p:K2_GetActorLocation(), p:GetActorForwardVector()
 local transform = {
   Rotation = { X = 0, Y = 0, Z = 0, W = 1 },
-  Translation = { X = home.X + forward.X * (args.distance or 250), Y = home.Y + forward.Y * (args.distance or 250), Z = home.Z + 25 },
+  Translation = { X = home.X + forward.X * (args.distance or 600), Y = home.Y + forward.Y * (args.distance or 600), Z = home.Z + 25 },
   Scale3D = { X = 1, Y = 1, Z = 1 },
 }
 local enemy = statics:BeginDeferredActorSpawnFromClass(world, class, transform, 1, nil)
@@ -39,6 +41,9 @@ local function montage()
   return valid(anim) and name(anim:GetCurrentActiveMontage()) or 'none'
 end
 local previous = p.Health
+-- 3 is MOVE_Falling.
+local function falling() return p.CharacterMovement.MovementMode == 3 end
+local fell = false
 -- Health is what a hit takes, whichever of the player's damage functions the creature calls.
 local function measure(t)
   if p.Health < previous then
@@ -50,10 +55,11 @@ local function measure(t)
       level = valid(enemy.EnemyLevelManager) and enemy.EnemyLevelManager['Enemy Level'] or nil,
       montage = montage(),
       blocking = p.IsBlocking,
+      landing = fell and not falling(),
     }
   end
   heal()
-  previous = p.Health
+  previous, fell = p.Health, falling()
 end
 local finish = defer()
 local handle
@@ -80,7 +86,7 @@ handle = LoopInGameThreadAfterFrames(1, function()
     end
     -- An ordinary hit takes the creature's Damage, and special attacks can land first.
     local ordinary = false
-    for _, hit in ipairs(out.hits) do ordinary = ordinary or math.abs(hit.amount - hit.damage) < 0.01 end
+    for _, hit in ipairs(out.hits) do ordinary = ordinary or not hit.landing and math.abs(hit.amount - hit.damage) < 0.01 end
     local enough = #out.hits >= (args.hits or 3) and ordinary
     if not enough and t < (args.seconds or 40) and valid(enemy) then return end
     CancelDelayedAction(handle)

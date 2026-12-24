@@ -53,9 +53,10 @@ const silent = [];
 for (const [index, path] of wanted.entries()) {
   const short = path.split(".").at(-1);
   try {
-    // Slow creatures can miss from the first distance, so one that lands nothing starts again from closer.
+    // Slow creatures can miss from the first distance, so one that lands nothing starts again from closer. Both lie
+    // outside the hitbox, which is open until the creature's first tick.
     let result;
-    for (const distance of [250, 130]) {
+    for (const distance of [600, 400]) {
       const args = { creature: path, seconds: 45, distance };
       result = JSON.parse(lab("eval", check, JSON.stringify(args)));
       if (result.hits?.length) break;

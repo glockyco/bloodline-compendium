@@ -3,6 +3,7 @@
 -- It tests the hitbox itself, not whether an attack animation raises the event or reaches the player.
 -- Some events strike whatever stands in front of the creature instead of opening the hitbox. With "ahead", the player
 -- stands that far in front of the creature when the event is raised and stays there.
+-- Without an event, it tells whether the creature hurts by touch alone.
 -- Arguments: {"creature": "<class path>", "event": "Enable Collision", "ahead": 200}. Run it in an open level on a new
 -- save.
 local p = requirePlayer()
@@ -62,7 +63,7 @@ handle = LoopInGameThreadAfterFrames(1, function()
       local anim = enemy.Mesh:GetAnimInstance()
       assert(valid(anim), 'No animation instance')
       out.before = enemy['Hitbox Enabled']
-      anim['AnimNotify_' .. args.event](anim)
+      if args.event then anim['AnimNotify_' .. args.event](anim) end
       out.enabled = enemy['Hitbox Enabled']
       out.collision = enemy.Box:GetCollisionEnabled()
     end
