@@ -120,6 +120,7 @@ export type ReportStatus = "notReported" | "reported";
  */
 export type Stat =
   | "value"
+  | "payout"
   | "category"
   | "damageContribution"
   | "speedContribution"

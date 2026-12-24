@@ -7,6 +7,21 @@ namespace Bloodline.Catalog;
 
 internal sealed class CraftingMechanism : ISourceMechanism
 {
+    // The crafting window adds these to the unlocked mounts and companions and skips the inventory.
+    private static readonly Dictionary<string, string> Unlocks = new(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        [
+            "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/AutonomousBot_Item.AutonomousBot_Item_C"
+        ] = "the Autonomous Bot as a companion",
+        [
+            "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/BarrelMobile.BarrelMobile_C"
+        ] = "the Barrel Mobile as a mount",
+    };
+
+    public static bool IsUnlock(string item) => Unlocks.ContainsKey(item);
+
     /// <summary>
     /// Recipes whose component row names another item than its class makes. The forge spawns the row's class and
     /// names the item after the crafting window's text, the row's name (<c>BlacksmithingMinigame</c>'s ubergraph),
@@ -251,6 +266,17 @@ internal sealed class CraftingMechanism : ISourceMechanism
             var type = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? RecordValues.EnumValue(row.Values["CraftingType"]);
             var notes = new List<string>();
+            if (
+                Unlocks.TryGetValue(item, out var unlocked)
+                && ReadFunction.Find(
+                    context,
+                    "/Game/BloodlinesAlpha/Crafting:ExecuteUbergraph_Crafting",
+                    "523d49f89376",
+                    nameof(Unlocks)
+                )
+                    is not null
+            )
+                notes.Add($"Crafting it unlocks {unlocked}. You don't get an item.");
             var conditions = new List<RelationCondition>();
             var typeName = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? (

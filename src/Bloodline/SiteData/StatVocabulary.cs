@@ -12,6 +12,7 @@ internal static class StatVocabulary
     private static readonly Dictionary<Stat, Term> Terms = new()
     {
         [Stat.Value] = new("Value", Unit: "gold"),
+        [Stat.Payout] = new("Pays out"),
         [Stat.Category] = new("Category"),
         [Stat.DamageContribution] = new("Damage contribution"),
         [Stat.SpeedContribution] = new("Speed contribution"),

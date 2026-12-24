@@ -458,6 +458,7 @@ internal sealed record Effect(string Name, double? Power, double Seconds);
 internal enum Stat
 {
     Value,
+    Payout,
     Category,
     DamageContribution,
     SpeedContribution,

@@ -19,6 +19,8 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         "/Game/BloodlinesAlpha/Interactables/HearthsongCandle.HearthsongCandle_C",
         LootItem,
     ];
+    private const string Scarecrow =
+        "/Game/BloodlinesAlpha/Interactables/ScarecrowIntObj.ScarecrowIntObj_C";
     private const string Soulfly =
         "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/Soulfly.Soulfly_C";
     private const string TreeHopper =
@@ -56,6 +58,15 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
     // An object without its own name is the item lying there, so it takes the item's name.
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
+        MerchantTrade.CheckReadings(context);
+        var strawRead =
+            ReadFunction.Find(
+                context,
+                Scarecrow.Split('.')[0] + ":ExecuteUbergraph_ScarecrowIntObj",
+                "7373a334a89c",
+                nameof(PickupObjectMechanism)
+            )
+            is not null;
         foreach (var (path, properties, places) in LootRecords.Instances(context, IsPickupObject))
         {
             var type = context.Classes[path];
@@ -82,6 +93,9 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                         $"The listed amount is {count} {(count == 1 ? "item" : "items")}, but whether multiple items are granted is unknown.",
                     ];
                 }
+                var scarecrow = strawRead && type.Path == Scarecrow;
+                if (scarecrow)
+                    amount = new Amount(1, 3);
                 yield return Grant(
                     item,
                     amount,
@@ -89,7 +103,9 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                     WorldSourceData.Reference(
                         EntityKind.Pickup,
                         path,
-                        WorldSourceData.Name(properties, path, context.ItemLink(item).Name)
+                        scarecrow
+                            ? "Scarecrow"
+                            : WorldSourceData.Name(properties, path, context.ItemLink(item).Name)
                     ),
                     [
                         .. WorldSourceData.Conditions(
@@ -115,7 +131,13 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                     ],
                     notes,
                     AlwaysPresent.Contains(path)
-                        && RecordValues.Boolean(properties["Need Quest?"]) != true
+                        && RecordValues.Boolean(properties["Need Quest?"]) != true,
+                    scarecrow
+                        ?
+                        [
+                            "Fieldscourges disguise themselves as scarecrows. Interact with the scarecrow to take the straw.",
+                        ]
+                        : null
                 );
             }
             foreach (var rule in Collectibles)
