@@ -1,47 +1,55 @@
 # Plan
 
-This roadmap lists what the compendium will build next, in order, and what each feature needs from other changes. Give each feature its own OpenSpec change when it is next or constrains work in progress. Keep requirements, tasks and design decisions in those changes.
+This roadmap covers the whole compendium and sets the order of work. Requirements, tasks and design decisions belong in the linked OpenSpec changes. Give a feature its own change when it is next or constrains work in progress.
 
-## Current priorities · local build 24464547
+Release each step when it is done. Players should not wait for the whole list.
 
-Use the order below for the next batches. Earlier feature lists are a backlog. Verify the target build before publishing anything. The local site has 43 quest guides covering 62 stage keys, 28 profiles across four places and 84 place pages. The 534 extracted rows include continuations. They are not a count of playable quests.
+## 1. Make what we have current and right
 
-1. Keep the three [player journeys](changes/improve-discovery/proposal.md#player-journeys-on-24464547) as regression checks. Activity cues, contact links and exact title priority passed at four widths. Investigate noisy multiword searches and the extra tap for linked previews with actual player feedback.
-2. Bomith’s two lessons and Esophi’s admission now lead to playable routes. Eight teachers have walkthroughs for fifteen quests. The College has no remaining unreviewed starts in the coverage report. The two insect catches from the [community questions and Steam guide review](player-questions.md) have verified sources. Theo’s six-stage smithy route and both of Charles Hullett’s cooking lessons now have guides. Korfil’s Spellweaver route and the priest trials now meet at the gauntlet blessing. Morrim’s slime job and Gina’s missing miner now connect to gathering and crafting. The current report has 20 uncovered start rows in Elderglen and 17 in the Stronghold. Check Francis Beufort’s smithing chain and Valarie Westmoth’s slime and taming leads next. Verify recipe access with the ordinary smelting menu before adding a slime ingot tutorial. Keep the older CrackingStone row separate unless a playable start is found. Regenerate the report after catalog changes. Start rows include continuations. Use placed speakers with linked events to choose checks. Give players the location, prerequisites, failure recovery, reward and next contact. Link from places and required items. Prefer a short verified section when a full profile adds little.
-3. Check decisions that cost materials. Compare Cloth with Fine Cloth and test both Hip Lantern unlocks against older directions. Follow Iron Ore through Iron Ingot to an Angled Iron Blade. Verify station, access, quantity, debit, output and the one-short case. Triage the 145 item records with no known source separately from the 46 outside normal play.
-4. Test the Brittlebean village map against written directions on a phone. Keep the whole village first, closer view optional. Only expand after a reader can reach the right building and floor more reliably. Use a new landmark photo where it resolves a wrong turn. Avoid bulk retakes.
-5. Keep the Monlodir crossing and Karraq ascent as targeted investigations. Time-box repeat attempts until there is new evidence. Before release, compare actual search paths and links, inspect responsive images, check build provenance and test rollback.
+- Move to the installed game build with the [update checklist](../README.md#after-a-game-update).
+- Correct the facts the audits found wrong and publish the missing ways to get items, as [add-game-map](changes/add-game-map/tasks.md) sections 3, 6 and 8 list them.
+- Measure the ordinary hits of creatures whose damage reads as unknown, in [add-cross-linking](changes/add-cross-linking/tasks.md) 3.2 and 3.3.
+- Release this together with the quest guides and profiles that are already built.
 
-## Release checklist and feature backlog
+## 2. Give everything a page
 
-Prioritize player decisions, especially mistakes that cost currency, materials or skill points. Older audit entries are leads. Recheck them against the matching game build before changing a claim. Use small independent releases when a fix is ready.
+Generate basic pages from the game's data. Written steps and photos go on top of the generated facts.
 
-1. Record the installed, target and published builds separately. Compare the next complete build in isolation before expanding lab work. Check changed keys, renamed pages, lost alternatives, prices, conditions and code behind claims. Retain the old snapshot for rollback.
-2. [Search](changes/improve-discovery/tasks.md) should lead with exact names, directory titles, filtered categories and the Character Planner. Preserve existing prefix searches, version identity and keyboard selection. Test the built index. Extend to useful mentions of people and quests.
-3. Remove speculation from missing sources. Check the active character's points before claiming eligibility. Include the build and relevant public destination in corrections without disclosing character state.
-4. [Acquisition](changes/add-game-map/tasks.md#8-acquisition-paths) starts with Lionsmane Axe, Iuba, enrollment, normal objective credit and the same seller on return. Check Tithes independently. Distinguish same-name sellers by place. Verify ordinary shop eligibility, city respect, proceeds and refusal.
-5. [Crafting](changes/add-crafting-reference/tasks.md) starts with Angled Iron Blade, station access, learning, level, Iron Ingot supply, debit and output. Test one level and one ingot short. Confirm compatibility before building an assembly tool.
-6. Share typed source explanations across detail, previews, list and search. Preserve qualifications, alternatives, conditions, currency and reverse uses. Keep generated facts separate from authored guidance.
+- Move guide text out of the catalog's code first, because a page per quest cannot be written there.
+- [Quests, merchants and named characters](changes/trace-people-and-quests/tasks.md).
+- Mounts, companions and achievements.
+- [Settlement buildings, containers and recipes](changes/add-cross-linking/tasks.md).
+- Test [search](changes/improve-discovery/tasks.md) for each new kind with the words in [player questions](player-questions.md), and link both ways between a page and what it names.
 
-Check the built release against actual data, including deleted routes, reciprocal links, media, old links, cold load, first preview, repeated filtering and Back. Test keyboard, touch and enlarged text. Keep a reproducible prior build.
+## 3. Explain the systems
 
-## Next · resolve recurring gaps and review the item design
+Check each rule in the running game before publishing it.
 
-1. Check Hearthsong Ember, Ghostgreen Apple, Heart and Candyberry. Preserve Spark Plug's alternatives and look for the missing chiseling route for Cryolite Bloom. Check only-source cases with uncertain enemy spawns, conversations or place requirements before bulk coverage.
-2. Test the two bounty notes, The Embersnap, Iron Ingot, Iron Ore, Chapter Boots, an unavailable item and both ends of a guild trade in a private pilot. Check identification, next action, effective numbers and limitations at 390, 768, 1024 and 1440 px. Comparison 142 remains research. Record the decision and superseding commit once.
+1. Armorsmithing, rune attunement and enchanting, then weapon and wand assembly, cooking and potions, in [add-crafting-reference](changes/add-crafting-reference/tasks.md).
+2. Vampirism and the other diseases.
+3. Taming, mounts and companions.
+4. Crime, bounties, stealth, pickpocketing and lockpicking.
+5. The Stronghold.
+6. The arena, guild ranks and town respect.
+7. Death, sleep, storage and travel.
 
-## Expand when the pilot works
+[add-game-map](changes/add-game-map/tasks.md) section 6 lists the findings behind these topics.
 
-1. [Connect Elderglen](changes/add-cross-linking/tasks.md) through people, services, guilds, quests, stations and local travel. Start guides for learning, recovery, storage and travel. Test Thomas Dornscheidt and The Dwarven Cache as search destinations. Prefer a useful section over a thin standalone page.
-2. Extend material planning, gathering, fishing, farming, portable crafting, weapon and wand assembly, armor, rune attunement and enchanting. Verify quantities and alternatives before offering totals.
-3. [Skill scaling](changes/add-skill-scaling/tasks.md) and combat explanations should share verified rules with the planner. Check elemental, weapon-dependent and status-dependent cases. Add creature tactics, variants, encounter conditions and kill credit.
-4. Test stable purchases, taming, companions, diseases, calendar events, arena, ranks, achievements, Blood Magic and Necromancy point sites, and settlement economics. Verify blacksmith stock, crime, bounties, respect and service charges. Add calculators where decisions depend on inputs.
-5. Compare two items before expanding [Equipment and the Item Bar](changes/add-equipment-planner/tasks.md). Preserve build links, character isolation and text export. Extend to verified modifiers and handcrafted gear.
-6. Test an annotated location against written directions before committing to a world map. Check arrivals, interior levels and inaccessible actors. Keep a text alternative. Try voluntary local progress inputs before considering read-only save import.
-7. Reorder work after observing actual player tasks. Track successful searches, wrong turns, decisions and recovery. No traffic assumptions. Keep command documentation focused on verified recovery needs and protect quest spoilers.
+## 4. Help players decide
+
+- [Skill damage and mana cost](changes/add-skill-scaling/tasks.md) on skill pages and in the planner.
+- A weapon builder, then [equipment and the Item Bar](changes/add-equipment-planner/tasks.md) in the planner.
+- Material totals for crafting.
+- Local maps. Test one village map against written directions on a phone before making more.
+
+## Alongside
+
+- Full quest guides with photos, one town at a time, starting with the rest of Elderglen and the Stronghold. Leave the desert kingdom until the developer has finished filling it in.
+- Keep the [player journeys](changes/improve-discovery/proposal.md#player-journeys-on-24464547) working as regression checks.
 
 ## Later, without a place in the order
 
 - A page per game update listing changed facts and linking the patch notes. Revisit the current-build scope before adding these pages.
 - Visitor analytics. Decide what to collect and how when the work is scheduled.
-- Per-build link previews. The planner's existing query format lets a server read the build without changing shared links. Decide whether to generate an image per build when choosing how to serve previews.
+- Per-build link previews. The planner's existing query format lets a server read the build without changing shared links.
+- A new form for the weapon page, whose comparison 142 is on hold.
