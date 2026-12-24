@@ -1,4 +1,5 @@
+import { readListPicture } from '#lib/server/pictures.js';
 import { directory } from '#lib/server/guides.js';
 export async function load() {
-	return { entries: (await directory()).quests };
+	return { picture: await readListPicture('quests'), entries: (await directory()).quests };
 }

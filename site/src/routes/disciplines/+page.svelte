@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -54,13 +55,10 @@
 	title="Disciplines | The Bloodline Compendium"
 	description="Every discipline of The Bloodline's skill window, with its skills by level and its passives with their cost per rank."
 />
-<header class="page-heading list-title">
-	<h1>Disciplines</h1>
-	<p class="intro">
-		The {disciplines.length} disciplines of the skill window, each with its skills by level and its passives
-		with their cost per rank.
-	</p>
-</header>
+<ListHeader title="Disciplines" picture={data.picture}>
+	The {disciplines.length} disciplines of the skill window, each with its skills by level and its passives
+	with their cost per rank.
+</ListHeader>
 <!-- The game's skill window groups disciplines in these categories, one tab each. -->
 <Tabs
 	tabs={groups.map((group) => ({

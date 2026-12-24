@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import EntityList from '#lib/list/EntityList.svelte';
@@ -65,13 +66,10 @@
 	title="Places | The Bloodline Compendium"
 	description="Every place in The Bloodline, with its merchants, creatures, containers and the items each gives."
 />
-<header class="place-index-header">
-	<h1>Places</h1>
-	<ViewSwitch bind:gallery label="Place view" />
-	<p class="muted">
-		{plural(data.places.length, 'place', 'places')}, with who and what is there.
-	</p>
-</header>
+<ListHeader title="Places" picture={data.picture}>
+	{#snippet actions()}<ViewSwitch bind:gallery label="Place view" />{/snippet}
+	{plural(data.places.length, 'place', 'places')}, with who and what is there.
+</ListHeader>
 <div class="place-results" data-list-results>
 	<EntityList
 		{rows}
@@ -111,20 +109,6 @@
 {/snippet}
 
 <style>
-	.place-index-header {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--gap-inline);
-		padding-block-end: var(--gap-block);
-		margin-block-end: var(--gap-section);
-		border-bottom: var(--border-width) solid var(--border);
-	}
-	.place-index-header p {
-		grid-column: 1 / -1;
-		font-size: var(--type-meta);
-		line-height: var(--leading-meta);
-	}
 	.gallery {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(var(--size-card-narrow), 46%), 1fr));

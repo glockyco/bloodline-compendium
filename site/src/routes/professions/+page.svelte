@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
@@ -13,13 +14,10 @@
 	title="Professions | The Bloodline Compendium"
 	description="Weaponsmithing, Cooking and every other profession in The Bloodline, with each recipe's level, ingredients and experience."
 />
-<header class="page-heading list-title">
-	<h1>Professions</h1>
-	<p class="intro">
-		Professions level up as you craft, cook and farm. Each one lists its recipes by level, with
-		ingredients and experience.
-	</p>
-</header>
+<ListHeader title="Professions" picture={data.picture}>
+	Professions level up as you craft, cook and farm. Each one lists its recipes by level, with
+	ingredients and experience.
+</ListHeader>
 <CardGrid rows={3} columns={balancedColumns(professions.length)} label="Professions">
 	{#each professions as profession (profession.key)}<Card
 			href={entityPath(

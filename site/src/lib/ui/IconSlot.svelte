@@ -38,7 +38,7 @@
 		place-items: center;
 		border: var(--marker-width) solid var(--slot-edge);
 		border-radius: var(--radius-1);
-		background: var(--surface-slot);
+		background: var(--surface-icon);
 	}
 	.row {
 		width: var(--size-icon-row);
@@ -61,5 +61,6 @@
 		width: 88%;
 		height: 88%;
 		object-fit: contain;
+		filter: var(--icon-edge);
 	}
 </style>

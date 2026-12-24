@@ -29,11 +29,11 @@ import type {
 	Source,
 	PlannerData
 } from '#lib/site-data.js';
-const directory = resolve(process.env.BLOODLINE_SITE_DATA || 'fixtures/site-data');
+export const dataDirectory = resolve(process.env.BLOODLINE_SITE_DATA || 'fixtures/site-data');
 // Every page reads the same few files, and graph.json alone is large, so each file is parsed once until it changes.
 const cache = new Map<string, { modified: number; value: Promise<unknown> }>();
 async function json<T>(name: string): Promise<T> {
-	const path = join(directory, name);
+	const path = join(dataDirectory, name);
 	const modified = (await stat(path)).mtimeMs;
 	const cached = cache.get(path);
 	if (cached?.modified === modified) return cached.value as Promise<T>;
@@ -153,7 +153,7 @@ export function readCreatureSourceReferences(
 /** The places or events that have a scene, which the assets step copies from beside the site data, fixtures too. */
 export async function readSceneSlugs(kind: 'places' | 'events' | 'people' | 'guides') {
 	try {
-		return (await readdir(resolve(directory, `../renders/${kind}`), { withFileTypes: true }))
+		return (await readdir(resolve(dataDirectory, `../renders/${kind}`), { withFileTypes: true }))
 			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))
 			.map((entry) => entry.name.slice(0, -5));
 	} catch (error) {

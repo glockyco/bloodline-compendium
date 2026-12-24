@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import { sourceHeadings } from '#lib/labels.js';
 	import type { ItemSummary, ListFacet, SourceKind } from '#lib/site-data.js';
 	import { formatNumber } from '#lib/format.js';
@@ -64,7 +65,7 @@
 	title="Items | The Bloodline Compendium"
 	description="Find The Bloodline items by name, category, type and stats. Compare values and open known shops, recipes, drops and gathering sources."
 />
-<h1 class="list-title">Items</h1>
+<ListHeader title="Items" picture={data.picture} />
 <EntityList
 	rows={index.items}
 	{model}

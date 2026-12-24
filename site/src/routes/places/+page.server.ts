@@ -1,3 +1,4 @@
+import { readListPicture } from '#lib/server/pictures.js';
 import { placeGuides } from '#lib/server/guides.js';
 import { placeCounts } from '#lib/places/counts.js';
 import { readPlace, readPlaces, readSceneSlugs } from '#lib/server/data.js';
@@ -18,5 +19,9 @@ export async function load() {
 			};
 		})
 	);
-	return { places, sceneSlugs: { places: scenes, events: [] as string[] } };
+	return {
+		picture: await readListPicture('places'),
+		places,
+		sceneSlugs: { places: scenes, events: [] as string[] }
+	};
 }

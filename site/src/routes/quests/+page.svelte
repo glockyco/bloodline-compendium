@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
@@ -9,10 +10,7 @@
 </script>
 
 <SeoHead title={title + ' | The Bloodline Compendium'} description={intro} />
-<header class="page-heading list-title">
-	<h1>{title}</h1>
-	<p class="intro">{intro}</p>
-</header>
+<ListHeader {title} picture={data.picture}>{intro}</ListHeader>
 <CardGrid rows={2} columns={balancedColumns(data.entries.length)} label={title}>
 	{#each data.entries as entry (entry.entity.key)}
 		<Card href={entityPath(entry.entity, data.kinds)!}>

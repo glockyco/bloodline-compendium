@@ -43,7 +43,9 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	await expect(place).toBeChecked();
 	await expect(sentinel).toBeVisible();
 	await expect(sentinel).not.toContainText('places');
-	await expect(page.locator('.creature-index-header')).not.toContainText('in 9 places');
+	await expect(
+		page.locator('header', { has: page.getByRole('heading', { level: 1, name: 'Creatures' }) })
+	).not.toContainText('in 9 places');
 
 	await to.fill('6');
 	await expect(page).toHaveURL(/levelTo=6/);

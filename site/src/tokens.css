@@ -14,6 +14,10 @@
 	/* Every other table row, a tint over its surface as in Afallon. */
 	--surface-stripe: rgb(255 255 255 / 2.5%);
 	--surface-slot: #261f37;
+	--surface-icon: radial-gradient(circle at 50% 42%, #433859, #282138 80%);
+	/* The game draws many weapons as thin dark lines, so an icon gets a fine light edge that no tile colour gives. */
+	--icon-edge: drop-shadow(0 0 0.5px rgb(255 255 255 / 75%))
+		drop-shadow(0 0 2px rgb(214 204 240 / 45%));
 	--surface-backdrop: rgb(10 8 16 / 72%);
 	--surface-fade: rgb(21 18 29 / 0%);
 	--surface-veil: rgb(21 18 29 / 80%);
@@ -34,6 +38,13 @@
 		170deg,
 		color-mix(in srgb, var(--border-control) 66%, var(--text-muted)),
 		var(--border-control)
+	);
+	/* The words of a list's head stand on the dark left of its photograph. */
+	--list-banner-shade: linear-gradient(
+		to right,
+		rgb(21 18 29 / 94%),
+		rgb(21 18 29 / 72%) 45%,
+		rgb(21 18 29 / 18%)
 	);
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
@@ -119,6 +130,7 @@
 
 	--radius-1: 0.5rem;
 	--radius-2: 0.75rem;
+	--radius-top: var(--radius-2) var(--radius-2) 0 0;
 	--radius-round: 999px;
 	--border-width: 1px;
 	--focus-width: 3px;
@@ -156,6 +168,8 @@
 	--size-profile-small: 5rem;
 	--size-profile-small-height: 6.25rem;
 	--size-guide-banner: clamp(10rem, 21vw, 16rem);
+	--size-list-banner: clamp(8rem, 14vw, 11rem);
+	--size-list-words: 34rem;
 	--inset-profile: calc(var(--size-profile) + var(--inset));
 	--inset-step: calc(var(--size-control) + var(--inset));
 	--layer-backdrop: -2;
