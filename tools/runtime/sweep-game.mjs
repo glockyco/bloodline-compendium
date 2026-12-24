@@ -34,7 +34,8 @@ export function startRenderGame() {
       END_ABOVE_GB,
     ].map(String),
     { stdout: "inherit", stderr: "inherit" },
-  );
+    // The guard ends with the game. It must not keep a finished script waiting for that.
+  ).unref();
   lab("new-save", `sweep${Date.now().toString(36).slice(-6)}${saves++}`);
   lab("close-tutorials");
 }

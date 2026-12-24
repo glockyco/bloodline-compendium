@@ -125,6 +125,14 @@ local function settle(actor)
   end
   _G.creaturePortraitMotion = { kind = kind, initialMode = movementNames[originalMode] }
   movement:StopMovementImmediately()
+  -- A placed speaker can sit, crouch or stand where the studio has no floor. The idle clip sets the pose, so holding
+  -- the body still is enough.
+  if _G.placedPortrait then
+    _G.creaturePortraitMotion.held = true
+    movement:DisableMovement()
+    movement:SetComponentTickEnabled(false)
+    return
+  end
   if mode == walking then
     -- Leave collision and walking physics enabled. Disabling either over empty space prevents a grounded idle.
     studioFloor(actor)
@@ -253,8 +261,8 @@ local function poseOf(subject)
     result.grounded = movement:IsMovingOnGround()
     result.crouched = subject.bIsCrouched == true
   end
-  if result.falling or (result.kind == "ground" and (not result.grounded or result.crouched))
-    or ((result.kind == "flying" or result.kind == "swimming") and result.mode ~= result.kind) then
+  if not setup.held and (result.falling or (result.kind == "ground" and (not result.grounded or result.crouched))
+    or ((result.kind == "flying" or result.kind == "swimming") and result.mode ~= result.kind)) then
     error("The creature did not settle in its " .. result.kind .. " pose (movement: " .. tostring(result.mode) .. ").")
   end
   return result
@@ -403,13 +411,21 @@ local ok, subject = pcall(function()
   local actor
   if args.placement then
     for _, candidate in ipairs(liveAll(class:GetFName():ToString())) do
-      if candidate:GetFullName():match("^%S+%s+(.+)$") == args.placement then
+      -- Names in the engine ignore case, and the running game can write one differently from its files.
+      if candidate:GetFullName():match("^%S+%s+(.+)$"):lower() == args.placement:lower() then
         actor = candidate
         break
       end
     end
-    assert(actor and actor:GetClass():GetFullName() == class:GetFullName(), "No matching placement")
+    if not (actor and actor:GetClass():GetFullName() == class:GetFullName()) then
+      local there = {}
+      for _, candidate in ipairs(liveAll(class:GetFName():ToString())) do
+        there[#there + 1] = candidate:GetFName():ToString()
+      end
+      error("No matching placement. Of this class the level has: " .. table.concat(there, ", "))
+    end
     _G.placedPortrait = actor
+    actor:SetActorHiddenInGame(false)
     actor:K2_SetActorLocation(at, false, {}, true)
     actor:K2_SetActorRotation({ Pitch = 0, Yaw = 0, Roll = 0 }, false)
   else
