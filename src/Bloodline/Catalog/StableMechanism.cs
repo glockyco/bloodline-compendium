@@ -28,7 +28,7 @@ internal sealed class StableMechanism : ISourceMechanism
             || ReadFunction.Find(
                 context,
                 Stable + ":Get Mount Data Table Info",
-                "b20ac857efd7",
+                "863a258fb685",
                 List
             )
                 is null
@@ -44,11 +44,15 @@ internal sealed class StableMechanism : ISourceMechanism
             {
                 if (RecordValues.AnyReference(entry) is not { } mount)
                     continue;
-                // Get Mount Data Table Info finds the row named like the mount's name without its spaces.
+                // Get Mount Data Table Info finds the row named like the mount's name without its spaces, and
+                // otherwise the row that Mount Row Overrides gives for the mount's class.
                 var key = context.ItemLink(mount).Name.Replace(" ", "", StringComparison.Ordinal);
-                var row = rows.SingleOrDefault(row =>
-                    string.Equals(row.Name, key, StringComparison.OrdinalIgnoreCase)
-                );
+                var row = Row(rows, key)
+                    ?? RecordValues
+                        .MapEntries(placement.Properties["Mount Row Overrides"])
+                        .Where(pair => RecordValues.AnyReference(pair.Key) == mount)
+                        .Select(pair => Row(rows, RecordValues.String(pair.Value)))
+                        .FirstOrDefault();
                 var price = row is null
                     ? null
                     : RecordValues.Integer(RecordValues.At(row.Values, "Health"));
@@ -80,4 +84,9 @@ internal sealed class StableMechanism : ISourceMechanism
             }
         }
     }
+
+    private static TableRow? Row(IEnumerable<TableRow> rows, string? name) =>
+        rows.SingleOrDefault(row =>
+            string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase)
+        );
 }
