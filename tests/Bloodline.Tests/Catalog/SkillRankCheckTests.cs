@@ -6,20 +6,20 @@ namespace Bloodline.Tests.Catalog;
 public sealed class SkillRankCheckTests
 {
     [Fact]
-    public void ReadsTheLatestPairOfCastsAndTellsARaisedHitFromAFixedOne()
+    public void CombinesTheCastsOfAllRunsAndTellsARaisedHitFromAFixedOne()
     {
         var runtime = Directory.CreateTempSubdirectory().FullName;
         try
         {
-            // An earlier sweep is replaced as a whole by a later one.
+            // Only the small burn of this skill rises, and each run lands it in just one of the two casts.
             var earlier = Directory.CreateDirectory(
                 Path.Combine(runtime, "2026-01-01-skill-ranks")
             );
             File.WriteAllLines(
                 Path.Combine(earlier.FullName, "run.jsonl"),
                 [
-                    Cast("Spire", 0, [30]),
-                    Cast("Spire", 5, [52.5]),
+                    Cast("Flame", 0, [15]),
+                    Cast("Flame", 5, [8.75, 15]),
                     Cast("Gone", 0, [5]),
                     Cast("Gone", 5, [5]),
                 ]
@@ -31,6 +31,8 @@ public sealed class SkillRankCheckTests
             File.WriteAllLines(
                 Path.Combine(run.FullName, "run.jsonl"),
                 [
+                    Cast("Flame", 0, [5, 15]),
+                    Cast("Flame", 5, [15]),
                     Cast("Flick", 0, [35, 10, 10]),
                     Cast("Flick", 5, [61.25, 10, 10]),
                     Cast("Spire", 0, [30, 30, 30], [60, 30]),
@@ -56,14 +58,12 @@ public sealed class SkillRankCheckTests
             );
             var casts = SkillRankCheck.Load(runtime);
             Assert.True(casts["Flick"].Rose(0.75));
-            Assert.False(casts["Flick"].Unchanged);
             Assert.False(casts["Spire"].Rose(0.75));
-            Assert.True(casts["Spire"].Unchanged);
             Assert.True(casts["Lost"].Rose(0.75));
             Assert.False(casts["Armor"].Rose(0.75));
-            Assert.False(casts["Armor"].Unchanged);
             Assert.True(casts["Far"].Rose(0.75));
-            Assert.DoesNotContain("Gone", casts.Keys);
+            Assert.True(casts["Flame"].Rose(0.75));
+            Assert.False(casts["Gone"].Rose(0.75));
         }
         finally
         {

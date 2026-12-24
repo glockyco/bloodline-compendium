@@ -151,6 +151,14 @@ internal static class CatalogCommand
                         ? $"Skill tooltip check: {skillTooltips} compared, {catalog.Report.Gaps.Where(gap => gap.Kind == GapKind.TooltipDifference).SelectMany(gap => gap.Entries).Count(entry => entry.Entity?.Kind == EntityKind.Skill)} differences."
                         : $"Skill tooltip check: no lab run of build {buildId} read skill tooltips."
                 );
+                var measured = records.SkillRanks.Values.Count(cast =>
+                    cast.Zero.Count > 0 && cast.Full.Count > 0
+                );
+                Console.WriteLine(
+                    measured > 0
+                        ? $"Skill rank check: {measured} skills measured, {catalog.Skills.Entries.Count(skill => skill.DamageScaling is not null)} of them rise with their damage passives."
+                        : $"Skill rank check: no lab run of build {buildId} measured skills, so no skill page names its damage passives. Run tools/runtime/checks/skill-ranks.sh."
+                );
                 var trees = records.Trees.Count(entry =>
                     catalog.Skills.Disciplines.Any(page => page.Key == entry.Tree)
                 );
