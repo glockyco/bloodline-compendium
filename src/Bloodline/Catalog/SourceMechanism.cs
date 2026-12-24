@@ -32,7 +32,11 @@ internal sealed record DialogueRequirements(
     IReadOnlyList<string> Unresolved
 );
 
-internal sealed record Placement(string Level, ActorRecord Actor, JsonObject Properties);
+internal sealed record Placement(string Level, ActorRecord Actor, JsonObject Properties)
+{
+    /// <summary>The chance that the object is there on a visit, which <see cref="PopulatorThinning"/> reads.</summary>
+    public double Presence { get; init; } = 1;
+}
 
 internal sealed class CatalogContext
 {
@@ -91,18 +95,21 @@ internal sealed class CatalogContext
             .Select(entry => entry.Path)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Places = new Places(records, ExcludedLevels);
+        var thinning = new PopulatorThinning(this);
         Placements = records
             .Levels.Where(level => !ExcludedLevels.Contains(level.Path))
             .SelectMany(level =>
-                level
-                    .Actors.Where(actor => !IsExcludedClass(actor.Class))
-                    .Select(actor => new Placement(
-                        level.Path,
-                        actor,
-                        Classes.TryGetValue(actor.Class, out var type)
-                            ? RecordMerge.OverlayProperties(type.Properties, actor.Properties)
-                            : actor.Properties
-                    ))
+                thinning.Apply([
+                    .. level
+                        .Actors.Where(actor => !IsExcludedClass(actor.Class))
+                        .Select(actor => new Placement(
+                            level.Path,
+                            actor,
+                            Classes.TryGetValue(actor.Class, out var type)
+                                ? RecordMerge.OverlayProperties(type.Properties, actor.Properties)
+                                : actor.Properties
+                        )),
+                ])
             )
             .ToArray();
         SharedPeopleClasses = Placements

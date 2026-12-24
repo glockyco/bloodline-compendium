@@ -388,40 +388,54 @@ internal sealed class ScriptedRewardMechanism : ISourceMechanism
                 throw new InvalidDataException(
                     $"{reward.Name} gives no item through {reward.Item}. Read {function.Citation} again and update {List}."
                 );
-            var places = context.Records.Levels.Any(level => level.Path == reward.Package)
-                ? [context.Places.Get(reward.Package)]
+            // A reward whose object is not always there tells for each place how likely that is.
+            var ways = context.Records.Levels.Any(level => level.Path == reward.Package)
+                ? [([context.Places.Get(reward.Package)], null)]
                 : context
                     .Placements.Where(placement => placement.Actor.Class == function.Owner)
-                    .Select(placement => context.Places.Get(placement.Level))
-                    .Distinct()
+                    .GroupBy(placement => placement.Level, StringComparer.OrdinalIgnoreCase)
+                    .Select(level =>
+                        (
+                            Place: context.Places.Get(level.Key),
+                            Spots: PopulatorThinning.Text($"A {reward.Name}", [.. level])
+                        )
+                    )
+                    .GroupBy(way => way.Spots)
+                    .Select(group =>
+                        (
+                            Places: group.Select(way => way.Place).Distinct().ToArray(),
+                            Spots: group.Key
+                        )
+                    )
                     .ToArray();
-            if (places.Length == 0)
+            if (ways.Length == 0)
                 throw new InvalidDataException(
                     $"No level in play holds {reward.Name}. Update {List}."
                 );
-            yield return new EntitySource(
-                item,
-                new Source(
-                    reward.Kind,
-                    reward.Name,
-                    places,
-                    null,
-                    new Amount(1, 1),
-                    reward.Inputs(context),
-                    []
-                )
-                {
-                    Entity = WorldSourceData.Reference(
-                        reward.Giver,
-                        reward.Giver == EntityKind.Pickup
-                            ? function.Owner
-                            : $"{function.Owner}:{reward.Name}",
-                        reward.Name
-                    ),
-                    Triggers = [reward.Text],
-                    Conditions = Conditions(context, reward),
-                }
-            );
+            foreach (var (places, spots) in ways)
+                yield return new EntitySource(
+                    item,
+                    new Source(
+                        reward.Kind,
+                        reward.Name,
+                        places,
+                        null,
+                        new Amount(1, 1),
+                        reward.Inputs(context),
+                        []
+                    )
+                    {
+                        Entity = WorldSourceData.Reference(
+                            reward.Giver,
+                            reward.Giver == EntityKind.Pickup
+                                ? function.Owner
+                                : $"{function.Owner}:{reward.Name}",
+                            reward.Name
+                        ),
+                        Triggers = spots is null ? [reward.Text] : [reward.Text, spots],
+                        Conditions = Conditions(context, reward),
+                    }
+                );
         }
     }
 

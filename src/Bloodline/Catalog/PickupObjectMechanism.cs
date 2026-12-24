@@ -101,7 +101,9 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                 .Concat(LeverHandles(context))
         )
             yield return source;
-        foreach (var (path, properties, places) in LootRecords.Instances(context, IsPickupObject))
+        foreach (
+            var (path, properties, places, _) in LootRecords.Instances(context, IsPickupObject)
+        )
         {
             var type = context.Classes[path];
             if (RecordValues.AnyReference(properties["Item"]) is { } item)
@@ -246,19 +248,19 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         )
             yield break;
         foreach (
-            var (path, properties, places) in LootRecords.Instances(context, type =>
-                type.Path == OreBeetle
-            )
+            var beetles in context
+                .Placements.Where(placement => placement.Actor.Class == OreBeetle)
+                .GroupBy(placement => placement.Level, StringComparer.OrdinalIgnoreCase)
         )
         foreach (
             var source in LootRecords.Pool(
                 context,
-                properties["Selected Loot Table"],
+                beetles.First().Properties["Selected Loot Table"],
                 SourceKind.Pickup,
                 "Ore Beetle",
-                places,
+                [context.Places.Get(beetles.Key)],
                 [],
-                WorldSourceData.Reference(EntityKind.Pickup, path, "Ore Beetle"),
+                WorldSourceData.Reference(EntityKind.Pickup, OreBeetle, "Ore Beetle"),
                 OddsEvent.Catch,
                 PickCount.Fixed(1)
             )
@@ -270,6 +272,9 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                     Triggers =
                     [
                         "Catch an Ore Beetle by touching it. Approach slowly, because it explodes when you run up to it.",
+                        .. PopulatorThinning.Text("An Ore Beetle", [.. beetles]) is { } spots
+                            ? [spots]
+                            : Array.Empty<string>(),
                     ],
                 },
             };
@@ -289,7 +294,7 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         )
             yield break;
         foreach (
-            var (path, properties, places) in LootRecords.Instances(context, type =>
+            var (path, properties, places, _) in LootRecords.Instances(context, type =>
                 type.Path == LooseItem
             )
         )

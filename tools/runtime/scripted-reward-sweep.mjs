@@ -294,6 +294,17 @@ const cases = [
       call: "Spawn Lever Piece",
     },
   ],
+  // A visit keeps each of the seven beetles with a chance of 10%, so about half of the visits have none.
+  [
+    "Ore Beetle",
+    `${areas}KhenmooreWoods`,
+    {
+      owner: "OreBeatle_1_C",
+      call: "BndEvt__Sphere1_K2Node_ComponentBoundEvent_2_ComponentBeginOverlapSignature__DelegateSignature",
+      touch: "component",
+    },
+    20,
+  ],
   ...[
     "SandSerpent",
     "LesserSandSerpent",
@@ -333,14 +344,19 @@ const chosen = cases.filter(([name]) =>
 if (!chosen.length) throw new Error(`No case is named ${part}`);
 startGame("headless", 5);
 let current;
-for (const [name, level, args] of chosen) {
-  try {
-    if (level !== current) await travel(level);
-    current = level;
-    results[name] = { place: level, ...check("scripted-reward", args) };
-  } catch (error) {
-    current = undefined;
-    results[name] = { place: level, error: String(error).slice(0, 500) };
+for (const [name, level, args, visits = 1] of chosen) {
+  for (let visit = 1; visit <= visits; visit++) {
+    try {
+      if (visit > 1) await travel(`${areas}ParfordLake`);
+      if (visit > 1 || level !== current) await travel(level);
+      current = level;
+      results[name] = { place: level, ...check("scripted-reward", args) };
+      break;
+    } catch (error) {
+      current = undefined;
+      results[name] = { place: level, error: String(error).slice(0, 500) };
+      if (!String(error).includes(`No live ${args.owner}`)) break;
+    }
   }
   const { runs, error } = results[name];
   console.log(name, error ?? JSON.stringify(runs));
