@@ -270,14 +270,14 @@
 		color: var(--text);
 		text-decoration: underline;
 	}
-	/* The other compendiums as equal cards with their logos, three in a row and full-width rows on phones. Their
+	/* The other compendiums as equal cards with their logos, two in a row and full-width rows on phones. Their
 	   label sits at the middle of the cards rather than on the baseline of their names. */
 	.footer-inner .others-band {
 		align-items: center;
 	}
 	.footer-inner .others {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--gap-block);
 	}
 	.others a {
