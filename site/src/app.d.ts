@@ -8,7 +8,7 @@ declare global {
 		// interface Locals {}
 		interface PageData {
 			creatureReferences?: CreatureReferences;
-			sceneSlugs?: { places: string[]; events: string[] };
+			sceneSlugs?: { places: string[]; events: string[]; grounds?: string[] };
 		}
 		// interface PageState {}
 		// interface Platform {}

@@ -302,6 +302,14 @@ for (const { entity, place } of people) {
     same ? null : "The person changed or moved.",
   );
 }
+for (const file of await readdir(join(from, "renders/grounds"))) {
+  if (!file.endsWith(".json")) continue;
+  const { pose } = await read(join(from, "renders/grounds", file));
+  const level = packageOf(pose.world.replace(/^\w+ /, "").split(".")[0]);
+  const reason = scenery(level) ? null : moved;
+  if (await photo("grounds", file, reason))
+    await photo("grounds", file.replace(/json$/, "webp"), null);
+}
 for (const file of await readdir(join(from, "renders/guides"))) {
   if (!file.endsWith(".json")) continue;
   const { observation, pose } = await read(join(from, "renders/guides", file));

@@ -150,8 +150,8 @@ export function readCreatureSourceReferences(
 	return readCreatureReferences(slugs, true);
 }
 
-/** The places or events that have a scene, which the assets step copies from beside the site data, fixtures too. */
-export async function readSceneSlugs(kind: 'places' | 'events' | 'people' | 'guides') {
+/** The subjects of a kind that have a picture, which the assets step copies from beside the site data, fixtures too. */
+export async function readSceneSlugs(kind: 'places' | 'events' | 'grounds' | 'people' | 'guides') {
 	try {
 		return (await readdir(resolve(dataDirectory, `../renders/${kind}`), { withFileTypes: true }))
 			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))

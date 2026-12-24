@@ -39,6 +39,21 @@
 		color-mix(in srgb, var(--border-control) 66%, var(--text-muted)),
 		var(--border-control)
 	);
+	/* A scene behind a figure hints at the place. It stays out of focus and dim, and darkest under the facts at the
+	   sides, so the figure and the text lead. */
+	--scene-focus: blur(5px) saturate(0.85) brightness(0.76);
+	--scene-overscan: 1.05;
+	--scene-shade:
+		radial-gradient(ellipse 30% 75% at 50% 48%, rgb(120 112 150 / 26%), rgb(120 112 150 / 0%)),
+		linear-gradient(
+			to right,
+			rgb(21 18 29 / 88%),
+			rgb(21 18 29 / 62%) 32%,
+			rgb(21 18 29 / 14%) 45%,
+			rgb(21 18 29 / 14%) 55%,
+			rgb(21 18 29 / 62%) 68%,
+			rgb(21 18 29 / 88%)
+		);
 	/* The words of a list's head stand on the dark left of its photograph. */
 	--list-banner-shade: linear-gradient(
 		to right,
@@ -46,6 +61,14 @@
 		rgb(21 18 29 / 72%) 45%,
 		rgb(21 18 29 / 18%)
 	);
+	/* On a phone the facts stand under the figure, so the scene fades into the frame above them. */
+	--scene-shade-stacked: linear-gradient(to bottom, rgb(21 18 29 / 14%) 55%, rgb(21 18 29 / 80%));
+	/* A light rim and a soft shadow lift a dark figure off the scene. */
+	--figure-lift: drop-shadow(0 0 1px rgb(255 255 255 / 35%))
+		drop-shadow(0 0 14px rgb(10 8 16 / 55%));
+	--position-figure-ground: auto 22% -1%;
+	--size-figure-ground: 7%;
+	--figure-ground: radial-gradient(closest-side, rgb(10 8 16 / 70%), rgb(10 8 16 / 0%));
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;
@@ -177,6 +200,7 @@
 	--size-hero-search: 40rem;
 	--size-card: 20rem;
 	--size-card-narrow: 13rem;
+	--size-card-roomy: 17rem;
 	/* The narrowest icon tile, two to a phone screen. */
 	--size-tile: 9rem;
 	/* A profession level's badge beside the items it unlocks. */
@@ -205,7 +229,6 @@
 	--size-hero-min: 16rem;
 	--size-hero-max: 46rem;
 	--size-hero-phone: 17rem;
-	--size-card-roomy: 17rem;
 	--size-tooltip: min(20rem, 90vw);
 	--size-ribbon-notch: 0.9rem;
 	--size-preview-phone: 60vh;

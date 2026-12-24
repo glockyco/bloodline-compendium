@@ -154,7 +154,10 @@ if args.torch or args.fill then
   light.position, light.intensity = fillAt, strength
 end
 
+-- Every view needs its own camera, because the view target only blends to a new one. Remove the last.
+if _G.SceneCamera and _G.SceneCamera:IsValid() then _G.SceneCamera:K2_DestroyActor() end
 local camera = spawn(StaticFindObject('/Script/Engine.CameraActor'), location)
+_G.SceneCamera = camera
 camera:K2_SetActorRotation({ Pitch = pitch, Yaw = yaw, Roll = 0 }, true)
 camera.CameraComponent:SetFieldOfView(fov)
 controller:SetViewTargetWithBlend(camera, 0, 0, 0, false)

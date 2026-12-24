@@ -6,6 +6,7 @@
 	import Hint from '#lib/ui/Hint.svelte';
 	import CreatureStage from './CreatureStage.svelte';
 	import CreatureVitals from './CreatureVitals.svelte';
+	import SceneImage from '#lib/places/SceneImage.svelte';
 	import DefenceCell from './DefenceCell.svelte';
 	import FightGlyph from './FightGlyph.svelte';
 	import { disciplineTarget, type LevelOutcome } from './fight.js';
@@ -36,6 +37,20 @@
 	});
 	const rows = $derived(
 		variant ? defenceRows(variant, creature.portraits ?? [], page.data.links ?? {}) : []
+	);
+	/**
+	 * A place the creature lives in that has an eye-level photo, which it stands in front of. Its name picks among
+	 * them, because the first by name would put most creatures in the same few places.
+	 */
+	const scenes = $derived(
+		(variant?.places ?? creature.places).filter(
+			({ slug }) => slug && page.data.sceneSlugs?.grounds?.includes(slug)
+		)
+	);
+	const scene = $derived(
+		scenes[
+			[...creature.slug].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % scenes.length
+		]
 	);
 	const links = $derived<Record<string, EntityReference | undefined>>(page.data.links ?? {});
 
@@ -90,10 +105,17 @@
 			</p>{/if}
 		<nav aria-label="Creature page sections">
 			<a href="#where">Where to Find It</a>
-			{#if creature.drops.length}<a href="#drops">Drops</a>{/if}
+			{#if creature.drops.length}<a href="#drops">
+					{creature.drops.every(({ odds }) => odds?.event === 'pickpocket')
+						? 'Pickpocket'
+						: 'Drops'}
+				</a>{/if}
 		</nav>
 	</header>
 	<section class="hero" class:lone={!variant} aria-label="{creature.name} at a Glance">
+		{#if scene}<div class="scene" aria-hidden="true">
+				<SceneImage kind="grounds" slug={scene.slug} />
+			</div>{/if}
 		<div class="figure">
 			<CreatureStage
 				name={creature.name}
@@ -183,10 +205,46 @@
 			minmax(0, 1fr) minmax(var(--size-card-narrow), min(var(--size-filter-sheet), 30%))
 			minmax(0, 1fr);
 		grid-template-areas: 'start figure end' 'foot foot foot';
+		position: relative;
+		isolation: isolate;
 		overflow: hidden;
 		border: var(--border-width) solid var(--border);
 		border-radius: var(--radius-2);
 		background: var(--surface-portrait);
+	}
+	/* A place the creature lives in stands behind it, and the plain backing shows where no photograph exists. */
+	.scene {
+		position: absolute;
+		inset: 0;
+		z-index: var(--layer-backdrop);
+	}
+	.scene::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--scene-shade);
+	}
+	.scene :global(img) {
+		height: 100%;
+		aspect-ratio: auto;
+		filter: var(--scene-focus);
+		scale: var(--scene-overscan);
+	}
+	.scene + .figure :global(.subject) {
+		position: relative;
+		isolation: isolate;
+	}
+	.scene + .figure :global(.subject img) {
+		filter: var(--figure-lift);
+	}
+	.scene + .figure :global(.subject::before) {
+		content: '';
+		position: absolute;
+		z-index: var(--layer-shade);
+		inset: var(--position-figure-ground);
+		height: var(--size-figure-ground);
+		border-radius: var(--radius-round);
+		background: var(--figure-ground);
 	}
 	/* A creature without combat facts shows its picture alone. */
 	.hero.lone {
@@ -316,6 +374,23 @@
 	/* Below desktop width the picture heads the frame and the facts stand under it in one column, so a note has
 	   the frame's width and the facts read as one list. */
 	@media (width < 64rem) {
+		.hero:has(> .scene) {
+			background: var(--surface-panel);
+		}
+		/* The photo covers the figure alone, because the whole tall frame would show only a blurred strip of it. */
+		.scene {
+			position: relative;
+			inset: auto;
+			grid-area: figure;
+			overflow: hidden;
+		}
+		.scene :global(img) {
+			position: absolute;
+			inset: 0;
+		}
+		.scene::after {
+			background: var(--scene-shade-stacked);
+		}
 		.hero {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			grid-template-areas: 'figure figure' 'start end' 'foot foot';
