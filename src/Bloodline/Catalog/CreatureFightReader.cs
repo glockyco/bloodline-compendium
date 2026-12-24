@@ -545,7 +545,12 @@ internal sealed class CreatureFightReader
                 ? RecordValues.Boolean(p["Use Stamina Instead of Armor"])
                 : null;
         var opensHitbox = verified?.Hitbox == true && SwitchesHitboxOn(type);
-        var attacks = opensHitbox ? true : ReadAttacks(type, moves, verified?.Attacks == true);
+        // An entry without any attack describes a creature that never attacks, such as one the game cannot animate
+        // because its mesh and its animation Blueprint use different skeletons.
+        var attacks =
+            moves is { Attacks.Count: 0, OrdinaryHit: CreatureOrdinaryHit.None } ? false
+            : opensHitbox ? true
+            : ReadAttacks(type, moves, verified?.Attacks == true);
         var ordinary =
             attacks == false ? CreatureOrdinaryHit.None
             : moves is { OrdinaryHit: not CreatureOrdinaryHit.Unknown } ? moves.OrdinaryHit

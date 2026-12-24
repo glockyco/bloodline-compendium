@@ -1,7 +1,10 @@
 -- lab setup: spawns one creature, raises the animation event that opens its hitbox, and moves the player into the box.
 -- Records what the touch takes from an unarmored player who does not block, with the creature's Damage at that moment.
 -- It tests the hitbox itself, not whether an attack animation raises the event or reaches the player.
--- Arguments: {"creature": "<class path>", "event": "Enable Collision"}. Run it in an open level on a new save.
+-- Some events strike whatever stands in front of the creature instead of opening the hitbox. With "ahead", the player
+-- stands that far in front of the creature when the event is raised and stays there.
+-- Arguments: {"creature": "<class path>", "event": "Enable Collision", "ahead": 200}. Run it in an open level on a new
+-- save.
 local p = requirePlayer()
 local world = UEHelpers.GetWorld()
 local food = assert(live('FoodManager_C'), 'No live FoodManager')
@@ -46,6 +49,14 @@ handle = LoopInGameThreadAfterFrames(1, function()
       previous = p.Health
       return
     end
+    if args.ahead and not opened then
+      local at, front = enemy:K2_GetActorLocation(), enemy:GetActorForwardVector()
+      local spot = { X = at.X + front.X * args.ahead, Y = at.Y + front.Y * args.ahead, Z = at.Z }
+      p:K2_SetActorLocation(spot, false, {}, true)
+      heal()
+      previous = p.Health
+      if t < 1.8 then return end
+    end
     if not opened then
       opened = t
       local anim = enemy.Mesh:GetAnimInstance()
@@ -64,6 +75,7 @@ handle = LoopInGameThreadAfterFrames(1, function()
       out.damage = enemy.Damage
       return stop()
     end
+    if args.ahead then return end
     -- A touch counts when it begins, so the player steps out of the box and back in.
     local at = enemy.Box:K2_GetComponentLocation()
     local inside = math.floor((t - opened) * 5) % 2 == 0

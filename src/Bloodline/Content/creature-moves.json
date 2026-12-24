@@ -492,7 +492,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Bear.Bear_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Side Swipes",
@@ -536,7 +536,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Blightbear.Blightbear_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "damage",
 		"attacks": [
 			{
 				"name": "Roar",
@@ -687,7 +687,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Crocodile.Crocodile_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Bite",
@@ -1026,7 +1026,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Dummy.Dummy_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [],
 		"defences": [
 			{
@@ -1044,6 +1044,10 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Dummy:ExecuteUbergraph_Dummy",
 				"5bf5cbba3054"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Dummy:ReceiveBeginPlay",
+				"26aba99154b3"
 			]
 		]
 	},
@@ -1711,7 +1715,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingGriffon.FlyingGriffon_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Flying Dash",
@@ -1763,7 +1767,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/FlyingOwl.FlyingOwl_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Flying Dash",
@@ -2129,7 +2133,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Infantry_VariableArmor.Goblin_Infantry_VariableArmor_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Rising Slash",
@@ -2330,20 +2334,8 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier.Goblin_Soldier_C",
-		"ordinaryHit": "unknown",
-		"attacks": [
-			{
-				"name": "Dropped Weapon",
-				"damage": null,
-				"reach": "Where it dies",
-				"notes": [
-					"Leaves its weapon and broken shield on the ground"
-				],
-				"evidence": [
-					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 5651-5784, 5944-6077"
-				]
-			}
-		],
+		"ordinaryHit": "none",
+		"attacks": [],
 		"defences": [
 			{
 				"label": "Shield",
@@ -2353,15 +2345,6 @@
 				"evidence": [
 					"Code: Goblin_Soldier:Damage From Player Melee 19-225",
 					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 15-168, 1200, 2855-2901, 3201-3274, 5426-5503"
-				]
-			},
-			{
-				"label": "Disarmed Swings",
-				"line": "Deals half damage once disarmed.",
-				"value": "Parry its weapon away",
-				"detail": "Its regular swings then deal half damage.",
-				"evidence": [
-					"Code: Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier 6768-6884"
 				]
 			}
 		],
@@ -2374,6 +2357,10 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier",
 				"c5cb74569aaa"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:ReceiveBeginPlay",
+				"b999ce598f31"
 			]
 		]
 	},
@@ -2679,7 +2666,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING.GoblinHeavySoldierDEFENDING_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [],
 		"defences": [
 			{
@@ -2690,15 +2677,6 @@
 				"evidence": [
 					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 3443-3654, 8570-8576",
 					"Code: GoblinHeavySoldierDEFENDING:Damage From Player Arrow 220-460, 2322-2612"
-				]
-			},
-			{
-				"label": "Disarmed Swings",
-				"line": "Deals half damage once disarmed.",
-				"value": "Parry its weapon away",
-				"detail": "Its regular swings then deal half damage.",
-				"evidence": [
-					"Code: GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING 8426-8542"
 				]
 			}
 		],
@@ -2711,6 +2689,10 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING",
 				"50ff8d2a7770"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:BndEvt__Box1_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature",
+				"3e8c8d37be6c"
 			]
 		]
 	},
@@ -2890,7 +2872,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinShaman.GoblinShaman_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Spell Shot",
@@ -2994,8 +2976,18 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GreatOgre.GreatOgre_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
+			{
+				"name": "Heavy Swing",
+				"damage": "100",
+				"reach": "Melee",
+				"notes": [],
+				"evidence": [
+					"Code: GolemWalkRunBP1:ExecuteUbergraph_GolemWalkRunBP1 1837, 3126-3516 (AnimNotify_Enable Collision of atk_front04_Montage)",
+					"Hitbox check of build 27245304 on 2026-12-24 with the player 1 m and 2.5 m ahead: each swing took 100 at Damage 243.75."
+				]
+			},
 			{
 				"name": "Grab and Throw",
 				"damage": "10",
@@ -3037,12 +3029,16 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/GreatOgre:ExecuteUbergraph_GreatOgre",
 				"f34bae39bedc"
+			],
+			[
+				"/Game/Animations/Ogre/GolemWalkRunBP1:ExecuteUbergraph_GolemWalkRunBP1",
+				"101ddfdc1821"
 			]
 		]
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GreatStoneElemental.GreatStoneElemental_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Two-Swipe Combo",
@@ -3087,7 +3083,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GrimclawBurrower.GrimclawBurrower_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Crushing Bite",
@@ -3327,7 +3323,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Herald_Cindersworn.Herald_Cindersworn_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Burning Sword",
@@ -3733,7 +3729,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Hobgoblin_Runner.Hobgoblin_Runner_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Staggering Kick",
@@ -4130,12 +4126,23 @@
 				]
 			},
 			{
+				"name": "Upward Strike",
+				"damage": "200",
+				"reach": "Melee",
+				"notes": [],
+				"evidence": [
+					"Code: GenericLargeMonster:ExecuteUbergraph_GenericLargeMonster 5210, 11832-12158 (AnimNotify_Upward Strike)",
+					"Run 2026-12-24T11-46-35-421Z-creature-hits and two hitbox checks of build 27245304 on 2026-12-24: each strike took 200 at Damage 57.5."
+				]
+			},
+			{
 				"name": "Club Combo",
-				"damage": null,
+				"damage": "Scales with level",
 				"reach": "Within 7.5 m",
 				"notes": [],
 				"evidence": [
-					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 1414-1429, 3386, 6318-6426, 7547-7744"
+					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 1414-1429, 3386, 6318-6426, 7547-7744",
+					"Run 2026-12-24T11-46-35-421Z-creature-hits: a combo hit took its Damage of 57.5."
 				]
 			},
 			{
@@ -4160,6 +4167,10 @@
 			[
 				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/ThrownEnemyLog:ExecuteUbergraph_ThrownEnemyLog",
 				"3e412d246ef2"
+			],
+			[
+				"/Game/GiantMonsterAnimset/Animations/RootMotion/GenericLargeMonster:ExecuteUbergraph_GenericLargeMonster",
+				"6a096145a816"
 			]
 		]
 	},
@@ -4506,7 +4517,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Necromancer_Magician.Necromancer_Magician_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Teleport Away",
@@ -4788,7 +4799,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Runeweaver.Runeweaver_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Close Strike",
@@ -5197,7 +5208,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/SuicideGoblin.SuicideGoblin_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Explosion",
@@ -6075,7 +6086,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/VampireLord.VampireLord_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Claw Swipe",
@@ -6426,7 +6437,7 @@
 	},
 	{
 		"class": "/Game/RockElemental.RockElemental_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Ground Strikes",
@@ -6526,6 +6537,101 @@
 			[
 				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP1:AnimNotify_Enable Collision",
 				"1642bc5cac34"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin.Goblin_C",
+		"ordinaryHit": "damage",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin:ReceiveTick",
+				"e93f2e7ffde2"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ReceiveTick",
+				"82a621aae347"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Defending.Highwayman_Defending_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Defending:UserConstructionScript",
+				"3e3a809f8732"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Defending.Bandit_Defending_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Defending:UserConstructionScript",
+				"9ca4e80f7e25"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Loot_Goblin.Loot_Goblin_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Loot_Goblin:ExecuteUbergraph_Loot_Goblin",
+				"4a677c4fcc97"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Formation_Target.Formation_Target_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Formation_Target:ReceiveBeginPlay",
+				"212b081cca58"
+			]
+		]
+	},
+	{
+		"class": "/Game/GoblinShieldBearer.GoblinShieldBearer_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/GoblinShieldBearer:ReceiveBeginPlay",
+				"308370c7bf27"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base.Goblin_Base_C",
+		"ordinaryHit": "none",
+		"attacks": [],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ReceiveTick",
+				"82a621aae347"
 			]
 		]
 	}

@@ -430,6 +430,23 @@ public sealed class CreatureFightTests
     }
 
     [Fact]
+    public void ACreatureWhoseEntryListsNoAttackNeverAttacks()
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
+        var entry = Moves(enemy, "111111111111") with
+        {
+            OrdinaryHit = CreatureOrdinaryHit.None,
+            Attacks = [],
+        };
+        var variant = Read(Context([enemy], moves: [entry]), enemy);
+        Assert.False(variant.Behaviour.Attacks);
+        Assert.Equal(CreatureOrdinaryHit.None, variant.OrdinaryHit);
+    }
+
+    [Fact]
     public void GrimclawAttacksEvenWithoutAnAttackAnimationOrWrittenMove()
     {
         var enemy = Enemy("GrimclawBurrower");
