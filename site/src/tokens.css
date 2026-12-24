@@ -205,6 +205,7 @@
 	--size-hero-min: 16rem;
 	--size-hero-max: 46rem;
 	--size-hero-phone: 17rem;
+	--size-card-roomy: 17rem;
 	--size-tooltip: min(20rem, 90vw);
 	--size-ribbon-notch: 0.9rem;
 	--size-preview-phone: 60vh;

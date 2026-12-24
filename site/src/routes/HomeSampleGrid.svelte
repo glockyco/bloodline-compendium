@@ -32,7 +32,6 @@
 <style>
 	ul {
 		display: grid;
-		grid-auto-rows: 1fr;
 		gap: var(--gap-block);
 		margin: 0;
 		padding: 0;

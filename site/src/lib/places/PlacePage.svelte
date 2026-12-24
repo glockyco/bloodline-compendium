@@ -29,7 +29,7 @@
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import { PawPrint, User, Users } from '@lucide/svelte';
-	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
+	import CardGrid from '#lib/ui/CardGrid.svelte';
 	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import ItemFinder from './ItemFinder.svelte';
 	import { placeRoles, placeSections } from '#lib/labels.js';
@@ -164,14 +164,11 @@
 	}
 	const standIn = (thing: PlaceThing, count: number) =>
 		count > 1 ? Users : thing.roles.some(({ kind }) => kind === 'stable') ? PawPrint : User;
-	// People with goods have a row of them, so they stand apart from those with a portrait and a role alone.
-	const peopleGroups = (shown: PlaceThing[]) => {
-		const cards = peopleCards(shown);
-		return [
-			cards.filter(({ thing }) => thing.items.length),
-			cards.filter(({ thing }) => !thing.items.length)
-		];
-	};
+	// People with goods have a row of them, so they come before those with a portrait and a role alone.
+	const peopleInOrder = (shown: PlaceThing[]) =>
+		peopleCards(shown).toSorted(
+			(a, b) => Number(!a.thing.items.length) - Number(!b.thing.items.length)
+		);
 	const items = $derived([
 		...new Map(
 			things.flatMap((thing) => thing.items.map((entry) => [entry.item.key, entry] as const))
@@ -243,12 +240,7 @@
 	</header>
 	<div class="place" data-pagefind-ignore="all">
 		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
-		{#if tiles.length}<CardGrid
-				rows={1}
-				columns={tiles.length > 4 && tiles.length < 8 ? tiles.length : 4}
-				small
-				label="What is in {place.name}"
-			>
+		{#if tiles.length}<CardGrid rows={1} small fill label="What is in {place.name}">
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
 						<span class="tile" class:dense={tiles.length > 5}>
 							<span class="tile-icon">
@@ -257,6 +249,7 @@
 										alt=""
 										src="/renders/people/{face}.webp"
 									/>
+								{:else if tile.id === 'people'}<User class="person-symbol" aria-hidden="true" />
 								{:else if tile.id === 'quests'}<svg
 										viewBox="0 0 24 24"
 										fill="none"
@@ -302,7 +295,6 @@
 						</CardGrid>{:else}{#snippet cards(things: PlaceThing[], title: string)}<CardGrid
 								rows={3}
 								columns={4}
-								small
 								label={title}
 							>
 								{#each things as thing (thing.entity.key ?? thing.entity.name)}<Card>
@@ -345,15 +337,11 @@
 								title={section.title}
 							/>
 						{:else if section.id === 'people'}
-							{@const [traders, others] = peopleGroups(section.shown)}
-							{#snippet people(cards: typeof traders, label: string)}<CardGrid
-									rows={2}
-									columns={balancedColumns(cards.length, 4)}
-									{label}
-								>
-									{#each cards as { thing, count } (thing.entity.key)}
-										{@const profile = profiles.get(thing.entity.key)}
-										<Card>
+							<CardGrid rows={1} columns={4} roomy label="People in {place.name}">
+								{#each peopleInOrder(section.shown) as { thing, count } (thing.entity.key)}
+									{@const profile = profiles.get(thing.entity.key)}
+									<Card>
+										<div class="person">
 											<div class="identity">
 												<Portrait
 													slug={profile?.portrait ?? null}
@@ -379,16 +367,10 @@
 													shown={5}
 													label="Items from {thing.entity.name}"
 												/>{/if}
-										</Card>
-									{/each}
-								</CardGrid>{/snippet}
-							<div class="people">
-								{#if traders.length}{@render people(
-										traders,
-										`People with items in ${place.name}`
-									)}{/if}
-								{#if others.length}{@render people(others, `Other people in ${place.name}`)}{/if}
-							</div>
+										</div>
+									</Card>
+								{/each}
+							</CardGrid>
 						{:else}{@render cards(section.shown, section.title)}{/if}
 					{/if}
 				</Section>{/if}{/each}
@@ -451,12 +433,14 @@
 		gap: var(--gap-block);
 		overflow-wrap: anywhere;
 	}
-	.people {
+	/* The goods end every card of a line together, however many lines the roles take. */
+	.person {
 		display: grid;
+		align-content: space-between;
 		gap: var(--gap-block);
 	}
 	.face,
-	.tile-icon svg {
+	.tile-icon > :global(svg) {
 		width: 100%;
 		height: 100%;
 		border-radius: var(--radius-1);
@@ -498,6 +482,9 @@
 		width: var(--size-icon-row);
 		height: var(--size-icon-row);
 	}
+	.tile-icon > :global(.person-symbol) {
+		padding: var(--inset-line);
+	}
 	.tile-icon > :global([data-ui='slot']) {
 		width: 100%;
 		height: 100%;
@@ -523,5 +510,6 @@
 	}
 	.ground {
 		display: block;
+		overflow-wrap: anywhere;
 	}
 </style>

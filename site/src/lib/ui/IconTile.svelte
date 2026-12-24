@@ -75,6 +75,7 @@
 	@media (width < 40rem) {
 		.tile {
 			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
 			justify-items: center;
 			text-align: center;
 		}

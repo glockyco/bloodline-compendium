@@ -23,6 +23,8 @@
 		rows,
 		columns,
 		small = false,
+		fill = false,
+		roomy = false,
 		label,
 		children
 	}: {
@@ -35,6 +37,10 @@
 		columns?: number;
 		/** Whether cards may narrow to an icon tile, two to a phone screen, for a name, a short line and a few icons. */
 		small?: boolean;
+		/** Whether the cards of a short last line widen to fill it, for tiles that hold only a name. */
+		fill?: boolean;
+		/** Whether cards need the room of a portrait beside its text, so a tablet holds two to a line. */
+		roomy?: boolean;
 		label?: string;
 		children: Snippet;
 	} = $props();
@@ -43,9 +49,14 @@
 <ul
 	class="card-grid"
 	class:fixed={columns !== undefined}
+	class:fill
 	style:--card-rows={rows}
 	style:--card-columns={columns}
-	style:--card-narrowest={small ? 'var(--size-tile)' : 'var(--size-card-narrow)'}
+	style:--card-narrowest={small
+		? 'var(--size-tile)'
+		: roomy
+			? 'var(--size-card-roomy)'
+			: 'var(--size-card-narrow)'}
 	aria-label={label}
 >
 	{@render children()}
@@ -61,6 +72,13 @@
 		margin: 0 0 calc(-1 * var(--gap-block));
 		padding: 0;
 		list-style: none;
+	}
+	.card-grid.fill {
+		display: flex;
+		flex-wrap: wrap;
+	}
+	.card-grid.fill > :global([data-ui='card']) {
+		flex: 1 1 var(--card-narrowest);
 	}
 	.card-grid.fixed {
 		grid-template-columns: repeat(
