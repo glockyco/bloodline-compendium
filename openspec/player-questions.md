@@ -1,4 +1,4 @@
-# Player questions worth testing on build 24464547
+# Player questions worth testing
 
 This is a qualitative sample of more than 50 thread titles in the official [in-game help forum](https://discord.com/channels/615569967588573194/1051227402791030805), selected opening posts, [wiki discussion](https://discord.com/channels/615569967588573194/1247616735046013010), [questions](https://discord.com/channels/615569967588573194/828717132086378537) and Steam guides. A guide's existence tells us someone needed an answer. Neither thread counts nor guide placement measure prevalence. Discord links require server access. Treat every community answer as a lead until reproduced in normal play.
 
@@ -13,6 +13,19 @@ This is a qualitative sample of more than 50 thread titles in the official [in-g
 4. **Can I still get Hip Lantern here?** A [guide discussion](https://steamcommunity.com/sharedfiles/filedetails/?id=3545849136) questions an old pickup. Our skill page lists both Utility Gadgets and a Glennheim Hills book. Check each unlock independently on an untrained character, including what happens if already learned. Distinguish an inert prop from an interactable pickup. Show results with build context. Never infer removal from a single failed search.
 5. **Where is the clue?** A Flamewrought Sanctuary player explicitly wanted help finding a clue without learning the statue solution. Try a landmark view from the entrance, then an optional hint, then a separately revealed solution. Check that the image, caption and search preview preserve the choice. Use the same approach for rune slates if it helps.
 6. **What does joining unlock?** Wiki contributors compare faction vendors and rank thresholds. Test the same stock before and after a rank change. Connect the joining quest, rank, currency, vendor and item in both directions. Check access conditions separately from price.
+
+## What players asked from April to December 2026
+
+Read on December 24, 2026 in [questions](https://discord.com/channels/615569967588573194/828717132086378537), [general](https://discord.com/channels/615569967588573194/615569967588573196) since September 14, the [help forum](https://discord.com/channels/615569967588573194/1051227402791030805) and [bug report titles](https://discord.com/channels/615569967588573194/1051226903509471282). The topics below came up in several threads or messages. The order is a judgement, not a count. An answer from the developer is a lead like any other until it is checked, because he often answers from memory.
+
+1. **Where do I get this?** This is the most common question. Most items asked for already have sources on their pages. The Silver Pinion, Heart and Lever Handle had none, and players also asked about the giant wolf in Wolfdover that gives Roanan's Chorus and the fairies that give Fairy Wings. Publish these first, in [add-game-map](changes/add-game-map/tasks.md) 6.19 to 6.21.
+2. **Where are all of them?** The five Herald strongholds of Fellflame Hunt, the ten ravens of Glennheim Hills, the third cinderleaf of Days in the Sun, the weapon enchantments with their triggers, the bard songs and the unique weapons. Players keep their own lists of these in the forum. A checklist per set answers them.
+3. **How do I get past this door?** Rune slates, Bloodforged, the Temple of the Envenomed, the Flamewrought Sanctuary, the Triad, the Heart of Ice tools, the Ironbark statues and the Pale Pass spire.
+4. **My quest is stuck. Is there a command?** Fellflame Hunt, The New Ralah and The Heralds' Blight. The developer hands out `CompleteQuest` commands by hand. List a quest's stages with their commands on its page after testing them.
+5. **How does this system work?** Rune Attunement (what tier and combination decide, how equal runes stack, what each enchantment does), Alchemist's Insight, taming, chiseling, crafting wands and staffs, farming and disassembling.
+6. **What does this do for my build?** Whether magic damage grows with levels and attributes, which weapon a skill needs, what Fishing changes and when Weaponsmithing stops unlocking things.
+7. **Which key is it?** Dodge, throwing weapons, the console, the radial menu, the item bar on Alt and bringing back a hidden interface.
+8. **Is it possible at all?** Curing vampirism, respeccing, selling crafted armor, travelling on the world map, passing time and the uses of ghostgreen apples and Divine Favor.
 
 ## Steam guide landscape
 
