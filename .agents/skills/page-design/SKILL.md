@@ -32,6 +32,4 @@ Open the built pages with real data at 1440 and 390 pixels, on a short and a lon
 - Tiny icons in large tiles, unused width on desktop and columns squeezed on phones.
 - Two treatments for the same thing on neighbouring pages.
 
-Then have the `visual-review` agent look at a new or redesigned page, because an author judges its own pages too kindly.
-
 A lasting decision goes into the spec that owns the behaviour, with its reason.

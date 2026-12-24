@@ -75,4 +75,4 @@
 
 ## 10. Integration
 
-- [ ] 10.1 Rebuild real data, run every check, review changed pages at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+- [ ] 10.1 Rebuild real data, run every check, review changed pages at 1440, 768 and 390 px, and record the review in the commit bodies
