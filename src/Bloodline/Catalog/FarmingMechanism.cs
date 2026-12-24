@@ -7,6 +7,13 @@ internal sealed class FarmingMechanism : ISourceMechanism
 {
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
+        // Harvest picks from the pool Yield times. It also works out a bonus from the Farming level but only prints it.
+        _ = ReadFunction.Find(
+            context,
+            "/Game/Cities/HarbingerStronghold/Decorations/FarmingPlot_Base:Harvest",
+            "a4cfa8187123",
+            nameof(FarmingMechanism)
+        );
         foreach (
             var (table, row) in context
                 .Records.Tables.Where(table => WorldSourceData.IsTable(table, "SeedDataTable"))
@@ -24,7 +31,7 @@ internal sealed class FarmingMechanism : ISourceMechanism
             {
                 notes.Add(
                     FormattableString.Invariant(
-                        $"Gives {attempts} {(attempts == 1 ? "item" : "items")} per harvest before farming bonuses."
+                        $"Gives {attempts} {(attempts == 1 ? "item" : "items")} per harvest."
                     )
                 );
             }
