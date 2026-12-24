@@ -831,10 +831,10 @@
     {
       "id": "lever-handle-out-of-reach",
       "title": "A Lever Handle Can Be Missing in the Tomb of the Betrayer",
-      "effect": "A gate in the Tomb of the Betrayer can have a broken lever whose handle is nowhere near it. About 1 in 8 handles ends up far outside the tomb.",
+      "effect": "A gate in the Tomb of the Betrayer can have a broken lever whose handle is nowhere near it. About 1 in 10 handles ends up far outside the tomb.",
       "notes": {
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/LeverHandle.LeverHandle_C": {
-          "effect": "About 1 in 8 handles in the Tomb of the Betrayer ends up far outside the tomb instead of near its gate.",
+          "effect": "About 1 in 10 handles in the Tomb of the Betrayer ends up far outside the tomb instead of near its gate.",
           "workaround": "If you find no handle within 75 m of the gate, leave the area and come back. The gate then gets a new lock at random."
         }
       },
@@ -850,7 +850,7 @@
         }
       ],
       "expected": "The handle lies within 75 m of the gate.",
-      "observed": "Each of the two gates placed its handle 40 times. 70 handles lay 5 to 76 m from their gate and 10 lay at the origin of the area.",
+      "observed": "The two gates placed 600 handles in total over three visits. 60 lay at the origin of the area and 530 lay within 75 m of their gate.",
       "cause": "Spawn Lever Piece picks a reachable point near the gate and traces from 50 units above it to 50 units below it to find the floor. It does not check whether the trace hit something. A trace that hits nothing returns the position 0, 0, 0, and the handle spawns there.",
       "citations": [
         "/Game/Overworld/Villages/VillageBuildings/GenericDungeon_StructuresAndEvents/DoorsAndGates/Generic_Gate:Spawn Lever Piece"
