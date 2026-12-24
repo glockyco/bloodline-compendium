@@ -80,3 +80,16 @@
 - [x] 8.3c Decode the verified Lionsmane predicate on mandatory paths. On 24464547 this resolves 24 offers and one of Greg Hammond's two pickaxe routes. Only Marcus Reed's trade route was exercised in the game.
 - [x] 8.3d Connect verified Elderglen achievement boards to Iuba and Tithes. Check both anchors and return links at 390, 768 and 1440 px. Build 24464547 now has 20 missing item paths, down from 28.
 - [ ] 8.3e Check other board locations and compare ordinary paper assignments independently before extending coverage.
+
+## 9. Checks and labels
+
+Found while comparing the specs with the code on 24464547. Confirm each before changing it.
+
+- [ ] 9.1 Take the generic caveats "Lava catch availability is unknown" (`FishingMechanism`) and "This kind of spot may be switched off" (`GatheringMechanism`) off the pages and list them in the maintainer report, once fishing and gathering spots are observed in the lab
+- [ ] 9.2 Use the shared stat labels in `ItemList` columns instead of labels of its own
+- [ ] 9.3 Record ranged damage that a lab run measured as an observation in `FactClaims`, not as a formula
+- [ ] 9.4 List skills with unread dialogue conditions in `report.json`. `SkillProducer` drops the unresolved ones, such as Bishop Grove's Arcane Bolt and Final Rites
+- [ ] 9.5 Report rare loot pools that no read death path rolls, and fail the catalog when an update makes a creature's code start rolling one
+- [ ] 9.6 Word quest objective conditions for players. `WorldSourceData` would publish raw names such as `Bless_Grave_Elderglen`
+- [ ] 9.7 Count creature, place, person and quest pages as described in `GameMap.DescribedPackages`
+- [ ] 9.8 Name each mechanics page whose cited functions changed after an update, which needs its evidence as function and fingerprint pairs
