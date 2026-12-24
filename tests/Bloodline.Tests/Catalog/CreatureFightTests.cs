@@ -364,6 +364,24 @@ public sealed class CreatureFightTests
         Assert.Equal(damages, variant.Levels!.Rows.All(row => row.Damage is not null));
     }
 
+    [Theory]
+    [InlineData("SK_BR_Character_Troll_01", true)]
+    [InlineData("SK_BR_Character_Troll_02", false)]
+    public void TheArmoredTrollKeepsItsMeasuredCritSpotsWhileItKeepsItsMesh(string mesh, bool human)
+    {
+        var enemy = Enemy("ArmoredHillTroll");
+        ((Dictionary<string, ComponentRecord>)enemy.Components!)["CharacterMesh0"] = new(
+            "/Script/Engine.SkeletalMeshComponent",
+            Parse(
+                $$$"""{"SkeletalMesh":{"$ref":"/Game/PolygonFantasyRivals/Meshes/Characters/{{{mesh}}}.{{{mesh}}}"}}"""
+            )
+        );
+        Assert.Equal(
+            human ? CreatureCritSockets.Human : CreatureCritSockets.Unknown,
+            Read(Context([enemy]), enemy).Defences.CritSockets
+        );
+    }
+
     [Fact]
     public void GrimclawAttacksEvenWithoutAnAttackAnimationOrWrittenMove()
     {

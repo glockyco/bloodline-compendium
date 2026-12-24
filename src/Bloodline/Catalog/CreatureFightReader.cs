@@ -18,6 +18,8 @@ internal sealed class CreatureFightReader
     private const string SkillDirectory = "/Game/UltimateSkillSystem/SkillSystemSkill/";
     private const string Grimclaw = Blueprints + "GrimclawBurrower";
     private const string ArmoredTroll = Blueprints + "ArmoredHillTroll.ArmoredHillTroll_C";
+    private const string TrollMesh =
+        "/Game/PolygonFantasyRivals/Meshes/Characters/SK_BR_Character_Troll_01.SK_BR_Character_Troll_01";
 
     private static readonly string[] HumanoidMeshFolders =
     [
@@ -774,10 +776,11 @@ internal sealed class CreatureFightReader
             return CreatureCritSockets.Unknown;
         if (list.Count == 0)
             return CreatureCritSockets.None;
-        // The lab found all 12 default sockets on this class in this build (lab-behaviour.md).
+        // The lab found all 12 default sockets on this class with this mesh (lab-behaviour.md).
         var confirmedTroll =
-            context.Records.Build.BuildId == 24464547
-            && type.Path.Equals(ArmoredTroll, StringComparison.OrdinalIgnoreCase);
+            type.Path.Equals(ArmoredTroll, StringComparison.OrdinalIgnoreCase)
+            && RecordValues.AnyReference(Component(type, "CharacterMesh0", "SkeletalMesh"))
+                == TrollMesh;
         // Records do not include mesh or skeleton bones. Only infer a humanoid rig from a known body mesh
         // folder, never from the manager's default list or an animal or flying tree.
         if (
