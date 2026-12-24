@@ -1,6 +1,6 @@
 // What the sweeps share that visit many levels in one render game.
 import { basename, join } from "node:path";
-import { footprintGb } from "./memory-guard.mjs";
+import { footprintGb, GUARD_GB, guardGame } from "./memory-guard.mjs";
 import { lab } from "./renders.mjs";
 
 export const call = (...args) => JSON.parse(lab(...args));
@@ -11,7 +11,6 @@ export const check = (name, args) =>
     JSON.stringify(args),
   );
 
-const RENDER_END_ABOVE_GB = 17;
 let saves = 0;
 
 /**
@@ -27,18 +26,12 @@ export function startGame(mode, endAboveGb) {
     while (footprintGb(session.pid) !== undefined) Bun.sleepSync(500);
   }
   const { pid } = call("launch", mode);
-  Bun.spawn(
-    ["bun", join(import.meta.dirname, "memory-guard.mjs"), pid, endAboveGb].map(
-      String,
-    ),
-    { stdout: "inherit", stderr: "inherit" },
-    // The guard ends with the game. It must not keep a finished script waiting for that.
-  ).unref();
+  guardGame(pid, endAboveGb);
   lab("new-save", `sweep${Date.now().toString(36).slice(-6)}${saves++}`);
   lab("close-tutorials");
 }
 
-export const startRenderGame = () => startGame("render", RENDER_END_ABOVE_GB);
+export const startRenderGame = () => startGame("render", GUARD_GB.render);
 
 export async function travel(level) {
   check("placed-pickups", { open: level });

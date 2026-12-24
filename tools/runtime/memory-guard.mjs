@@ -1,7 +1,20 @@
 // Usage: bun tools/runtime/memory-guard.mjs <pid> <limit in GB>
-// Ends the lab game when its footprint passes the limit or the system stays short of memory for a minute, and stops
-// when the game does. A sweep runs it beside itself,
-// because its own calls to the lab block, so a single place could otherwise fill the memory unnoticed.
+// Ends the lab game when its footprint passes the limit, when the system stays short of memory for a minute or when a
+// game above 5 GB, which is one that renders, runs on battery. It stops when the game does. A sweep runs it beside
+// itself, because its own calls to the lab block, so a single place could otherwise fill the memory unnoticed.
+import { fileURLToPath } from "node:url";
+
+/** The limits for a game that renders, which takes about 13 GB from the start, and for a headless one. */
+export const GUARD_GB = { render: 17, headless: 5 };
+
+/** Guards a game that has just started. The guard ends with the game and does not keep a finished script waiting. */
+export function guardGame(pid, limitGb) {
+  Bun.spawn(["bun", fileURLToPath(import.meta.url), pid, limitGb].map(String), {
+    stdout: "inherit",
+    stderr: "inherit",
+  }).unref();
+}
+
 export function footprintGb(pid) {
   const text = Bun.spawnSync(["footprint", String(pid)]).stdout.toString();
   const [, size, unit] = text.match(/Footprint: ([\d.]+) (KB|MB|GB)/) ?? [];
@@ -25,6 +38,16 @@ if (import.meta.main) {
       console.error(
         `Ended the game at ${size.toFixed(1)} GB, above the limit of ${limit} GB.`,
       );
+      break;
+    }
+    if (
+      limit > GUARD_GB.headless &&
+      Bun.spawnSync(["pmset", "-g", "batt"])
+        .stdout.toString()
+        .includes("Battery Power")
+    ) {
+      process.kill(pid, "SIGKILL");
+      console.error("Ended the game because the machine runs on battery.");
       break;
     }
     // 1 is normal, 2 a warning and 4 critical.

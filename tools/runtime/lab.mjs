@@ -753,6 +753,9 @@ function opaque(from, to) {
 
 async function captureScreen(config, lab, name, ui) {
   const session = await requireSession(config);
+  // A check that reads its result as values can run headless without the pictures that illustrate it.
+  if (process.env.BLOODLINE_WITHOUT_SCREENSHOTS && session.mode !== "render")
+    return { skipped: name };
   if (session.mode !== "render")
     throw new Error(
       "Screenshots need a game launched with: lab.mjs launch render",
@@ -1082,7 +1085,8 @@ Lab copy and game:
 
 In the game (arguments are one JSON object):
   new-save <name> [female]        start a new game and create a character, with the female body if named
-  capture-screen <name> [noui]    keep an engine screenshot in the run (render mode)
+  capture-screen <name> [noui]    keep an engine screenshot in the run (render mode). With
+                                  BLOODLINE_WITHOUT_SCREENSHOTS set, a headless game skips it
   capture-model <json>            keep a model render in the run (render mode)
   capture-creature <json>         keep a creature portrait in the run (render mode)
   eval <file> [json]              run a Lua file with the command helpers and args

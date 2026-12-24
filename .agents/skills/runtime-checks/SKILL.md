@@ -67,7 +67,8 @@ After each game update, re-run the checks below on the new build and follow the 
 - [Noted armor](../../../tools/runtime/checks/noted-armor.mjs): which individual armor items reproduce the known armor issues.
 - [Food](../../../tools/runtime/checks/food.sh): immediate healing and health regeneration around a meal.
 - [Ranged hits](../../../tools/runtime/checks/ranged.lua): damage from a shot using the game's bound inputs.
-- [Issue sweep](../../../tools/runtime/checks/issues.sh): the automated known issue cases.
+- [Known issue sweep](../../../tools/runtime/known-issue-sweep.mjs): repeats the known issues and gives a verdict for each. Run it once with `headless` and once with `render`, never beside another sweep, because there is only one lab game.
+- [Issue screenshots](../../../tools/runtime/checks/issues.sh): the known issue cases with a picture of each step.
 - [Hand frames](../../../tools/runtime/checks/hand-frame.lua) and [part sockets](../../../tools/runtime/checks/part-sockets.lua): held-item orientation for renders and how weapon parts join.
 
 ### Skills and crafting

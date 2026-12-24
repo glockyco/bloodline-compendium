@@ -9,13 +9,13 @@ description: Triage disagreements between the catalog, game code and the running
 
 Assign responsibility before recording the finding. See [game claims](../../../openspec/specs/verification/game-claims/spec.md) for the contract.
 
-| Finding | Action |
-| --- | --- |
-| The catalog publishes a value the game does not apply | Fix the producer and add a regression test on invented data. |
-| A tool misreads correct behaviour | Fix the tool. |
-| A lab run shows the game contradicting its own code, data or interface | Add a game issue to `issues/known-issues.json`. |
-| Code suggests a defect no run has reproduced | Record an open question in the change's design. |
-| The cause is unknown | Use the catalog's maintainer report. It lists unexplained tooltip differences without a manual entry. |
+| Finding                                                                | Action                                                                                                |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| The catalog publishes a value the game does not apply                  | Fix the producer and add a regression test on invented data.                                          |
+| A tool misreads correct behaviour                                      | Fix the tool.                                                                                         |
+| A lab run shows the game contradicting its own code, data or interface | Add a game issue to `issues/known-issues.json`.                                                       |
+| Code suggests a defect no run has reproduced                           | Record an open question in the change's design.                                                       |
+| The cause is unknown                                                   | Use the catalog's maintainer report. It lists unexplained tooltip differences without a manual entry. |
 
 Keep the applied value on the item page. If the different tooltip value is a reproduced defect, note it separately.
 
@@ -28,7 +28,7 @@ Keep the applied value on the item page. If the different tooltip value is a rep
 
 ## Recheck after a game update
 
-After extracting and cataloging the new build, run the tooltip sweep and repeat the [runtime checks](../runtime-checks/SKILL.md#checks). Add the build to `builds` for defects that still reproduce. Investigate changed results, repeating variable checks as needed. Remove a fixed issue together with its notes, tooltip cause or detector. Review the new catalog's maintainer report for unexplained differences.
+After extracting and cataloging the new build, run the tooltip sweep, the [known issue sweep](../../../tools/runtime/known-issue-sweep.mjs) and the other [runtime checks](../runtime-checks/SKILL.md#checks). Add the build to `builds` for defects that still reproduce. A verdict of "missed" or "failed" says nothing about the defect. Investigate changed results, repeating variable checks as needed. Remove a fixed issue together with its notes, tooltip cause or detector. Review the new catalog's maintainer report for unexplained differences.
 
 ## Report to the developer
 
