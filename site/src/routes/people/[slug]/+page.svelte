@@ -140,12 +140,12 @@
 									Finish the welcome conversation, then ask to see the goods.{/if}
 							</p>
 							{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
-									Gold prices can vary with trading.
+									Prices are for 0 respect in the merchant's city. More respect lowers them.
 								</p>{/if}
 						{:else}<Conditions
 								conditions={data.shop.access}
 							/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
-									Gold prices can vary with trading.
+									Prices are for 0 respect in the merchant's city. More respect lowers them.
 								</p>{/if}{/if}
 						<table aria-label="Shop prices">
 							<tbody>

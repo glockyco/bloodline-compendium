@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pricesByRespect } from './price.js';
 import { experienceRequirement } from './experience.js';
 import { attributeEffects } from './attributes.js';
 import {
@@ -28,6 +29,20 @@ describe('experience requirement', () => {
 		const result = experienceRequirement.evaluate({ level: 5 });
 		if (!result.known) throw new Error('expected a known result');
 		expect(result.steps.at(-1)).toContain('375');
+	});
+});
+
+describe('prices by respect', () => {
+	it('lists what a merchant pays and charges at each level of respect', () => {
+		expect(pricesByRespect(100, 'sell')).toBe(
+			"Depends on your respect in the merchant's city: 10 gold at 0, 20 at 250, 29 at 500 and 50 at 750. Below 0 you get less."
+		);
+		expect(pricesByRespect(100, 'buy')).toBe(
+			"Depends on your respect in the merchant's city: 140 gold at 0, 130 at 250, 120 at 500 and 100 at 750. Below 0 you pay more."
+		);
+	});
+	it('says nothing when respect changes nothing', () => {
+		expect(pricesByRespect(1, 'sell')).toBeNull();
 	});
 });
 

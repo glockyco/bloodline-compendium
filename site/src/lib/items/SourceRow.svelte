@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { RelationCondition, Source } from '../site-data.js';
 	import { formatNumber } from '../format.js';
+	import { pricesByRespect } from '#lib/rules/price.js';
 	import { alwaysThere, formatAmount, oddsLabel, payPrice, placedKinds } from './acquisition.js';
 	import { eventLabels, placeUnknownReasons } from '../labels.js';
 	import EntityLink from '../ui/EntityLink.svelte';
@@ -163,7 +164,10 @@
 			{#if source.price && payPrice(source.price) === 0}
 				Free
 			{:else if source.price && !source.price.currency}
-				{`${formatNumber(payPrice(source.price))} gold`}
+				{@const price = `${formatNumber(payPrice(source.price))} gold`}
+				{@const hint =
+					source.price.rule === 'trading' ? pricesByRespect(source.price.amount, 'buy') : null}
+				{#if hint}<Hint text={price} {hint} id={id + '-price'} />{:else}{price}{/if}
 			{:else if source.price}
 				<!-- The amount and its currency read as one phrase, wrapping only inside the currency's name. -->
 				<span class="currency-price">

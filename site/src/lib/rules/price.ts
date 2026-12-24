@@ -106,6 +106,28 @@ export const sellPrice: Rule<{ value: number; multiplier: number }, number> = {
 	}
 };
 
+/**
+ * The price of a thing at each level of respect in the merchant's city, for the hint on a price at neutral respect.
+ * Nothing when every level gives the same amount, as for something worth 1 gold.
+ */
+export function pricesByRespect(value: number, side: 'buy' | 'sell'): string | null {
+	const rule = side === 'buy' ? buyPrice : sellPrice;
+	const prices = respectBands.flatMap(({ min, multiplier }) => {
+		const price = rule.evaluate({ value, multiplier });
+		return price.known ? [{ min, gold: price.value }] : [];
+	});
+	const neutral = prices.filter(({ min }) => min >= 0);
+	const changes = neutral.filter(({ gold }, at) => gold !== neutral[at - 1]?.gold);
+	const below = prices.some(({ min, gold }) => min < 0 && gold !== neutral[0].gold);
+	if (changes.length === 1 && !below) return null;
+	const steps = changes.map(({ min, gold }, at) =>
+		at ? `${formatNumber(gold)} at ${formatNumber(min)}` : `${formatNumber(gold)} gold at 0`
+	);
+	const list = steps.length > 1 ? `${steps.slice(0, -1).join(', ')} and ${steps.at(-1)}` : steps[0];
+	const debt = below ? ` Below 0 you ${side === 'buy' ? 'pay more' : 'get less'}.` : '';
+	return `Depends on your respect in the merchant's city: ${list}.${debt}`;
+}
+
 /** What a merchant pays at neutral respect, the amount the site names "Sells for". */
 export function neutralSale(value: number): number {
 	const sale = sellPrice.evaluate({ value, multiplier: neutralMultiplier });
