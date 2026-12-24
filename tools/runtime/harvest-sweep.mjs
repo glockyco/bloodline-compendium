@@ -1,6 +1,6 @@
 // Reads every level that places harvestables or their spawners. The catalog compares the latest census of each
 // level with what it says that level gives, and fails if it finds a difference.
-// Usage: bun tools/runtime/harvest-sweep.mjs <build-id>, in a running lab session on a new save. Do not gather on
+// Usage: bun tools/runtime/harvest-sweep.mjs <build-id> [--levels <level name>,...], in a running lab session on a new save. Do not gather on
 // that save. Loading another level can bring back previously saved harvestables, and the census can miss a
 // restored spot when matching it to the save.
 // For each level the sweep reads the saved harvestable spots, opens the level, waits for its spawners, and
@@ -10,8 +10,15 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-const build = process.argv[2];
-if (!build) throw new Error("Name the build: harvest-sweep.mjs <build-id>");
+const [build, ...options] = process.argv.slice(2);
+if (!build)
+  throw new Error(
+    "Name the build: harvest-sweep.mjs <build-id> [--levels <level name>,...]",
+  );
+const filter = options.indexOf("--levels");
+if (filter >= 0 && !options[filter + 1])
+  throw new Error("Name the levels after --levels.");
+const only = filter < 0 ? null : new Set(options[filter + 1].split(","));
 const root = resolve(import.meta.dirname, "../..");
 const runtime = join(root, "artifacts", build, "runtime");
 const levels = join(root, "artifacts", build, "records", "levels");
@@ -82,7 +89,7 @@ async function doneLevels() {
 const done = await doneLevels();
 for (const path of await harvestLevels()) {
   const name = path.split("/").pop();
-  if (done.has(name)) continue;
+  if (done.has(name) || (only && !only.has(name))) continue;
   // Loading spawns the saved harvestables again at their saved spots and then saves anew, so the spots come first.
   const { saved } = JSON.parse(
     lab("eval", census, JSON.stringify({ saved: true })),
