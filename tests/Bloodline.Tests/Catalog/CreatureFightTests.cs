@@ -382,6 +382,26 @@ public sealed class CreatureFightTests
         );
     }
 
+    [Theory]
+    [InlineData("Mounted_Raider", true)]
+    [InlineData("MountedGoblin_Boar_Ranged", false)]
+    public void RidersTheMountedAttackTestsForTakeTheirDamage(string rider, bool damages)
+    {
+        var enemy = Enemy(rider);
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
+        var attack = Function(
+            Directory + "BehaviorTree/Tasks/PerformMountedAttack",
+            "ExecuteUbergraph_PerformMountedAttack",
+            "14e3accb3df3"
+        );
+        Assert.Equal(
+            damages ? CreatureOrdinaryHit.Damage : CreatureOrdinaryHit.Unknown,
+            Read(Context([enemy], functions: [attack]), enemy).OrdinaryHit
+        );
+    }
+
     [Fact]
     public void GrimclawAttacksEvenWithoutAnAttackAnimationOrWrittenMove()
     {

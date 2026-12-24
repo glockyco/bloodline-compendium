@@ -60,6 +60,16 @@ internal sealed class CreatureFightReader
         Creature + ":ExecuteUbergraph_Goblin_Base",
         "32b59417cb15"
     );
+
+    // The mounted attack task tests for these classes and takes the rider's Damage from a player within reach. The
+    // mounted archer is not among them.
+    private static readonly HashSet<string> Riders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        Blueprints + "MountedGoblin_Boar.MountedGoblin_Boar_C",
+        Blueprints + "MountedGoblin_Boar_Heavy.MountedGoblin_Boar_Heavy_C",
+        Blueprints + "Mounted_Horseman_Bandit.Mounted_Horseman_Bandit_C",
+        Blueprints + "Mounted_Raider.Mounted_Raider_C",
+    };
     private const string HitboxTouch =
         "BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature";
     private static readonly (string, string) Death = (Creature + ":Die", "45b81233a9fd");
@@ -217,6 +227,13 @@ internal sealed class CreatureFightReader
             (Creature + ":" + HitboxTouch, "87c13d6f9b06"),
             (Creature + ":ReceiveTick", "82a621aae347"),
             CreatureGraph
+        );
+        public readonly bool MountedHit = code.Holds(
+            (
+                Blueprints
+                    + "BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
+                "14e3accb3df3"
+            )
         );
         public readonly bool GuardBlocks = code.Holds(
             Melee,
@@ -521,6 +538,8 @@ internal sealed class CreatureFightReader
             attacks == false ? CreatureOrdinaryHit.None
             : moves is { OrdinaryHit: not CreatureOrdinaryHit.Unknown } ? moves.OrdinaryHit
             : verified?.Hitbox == true && SwitchesHitboxOn(type) ? CreatureOrdinaryHit.Damage
+            : verified?.MountedHit == true && Riders.Contains(type.Path)
+                ? CreatureOrdinaryHit.Damage
             : CreatureOrdinaryHit.Unknown;
         var movement = verified?.Moves == true ? ReadMovement(type) : null;
         return new CreatureVariant(
@@ -643,7 +662,10 @@ internal sealed class CreatureFightReader
             .Select(animation => (string?)animation?["$ref"])
             .OfType<string>()
             .SelectMany(path => animationEvents.GetValueOrDefault(path) ?? [])
-            .Where(name => name.StartsWith("Enable", StringComparison.OrdinalIgnoreCase))
+            .Where(name =>
+                name.StartsWith("Enable", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("Activate", StringComparison.OrdinalIgnoreCase)
+            )
             .Distinct(StringComparer.Ordinal)
             .Select(name => code.Inherited(chain, "AnimNotify_" + name))
             .Any(handler =>
