@@ -357,7 +357,7 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                 [],
                 triggers:
                 [
-                    $"A locked gate here can have a broken lever. The handle then lies within {metres:0} m of that gate.",
+                    $"A locked gate here can have a broken lever. The handle then usually lies within {metres:0} m of that gate.",
                 ],
                 chance: 0.25
             );

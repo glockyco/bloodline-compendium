@@ -1100,6 +1100,7 @@ export interface Effect {
  */
 export interface Harvest {
   item: EntityReference;
+  odds?: Odds | null;
   relationId: string;
   text: string;
   [k: string]: unknown;

@@ -202,7 +202,11 @@ internal static class CatalogGraph
                     if (!harvests.TryGetValue((source.Entity.Kind, giver), out var list))
                         harvests[(source.Entity.Kind, giver)] = list = [];
                     list.Add(
-                        new Harvest(target, string.Join(" ", source.Triggers)) { RelationId = id }
+                        new Harvest(target, string.Join(" ", source.Triggers))
+                        {
+                            RelationId = id,
+                            Odds = source.Odds,
+                        }
                     );
                 }
                 if (!source.Unconfirmed)

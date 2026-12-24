@@ -399,6 +399,10 @@ internal sealed record PublishedIssue(KnownIssue Issue, IReadOnlyList<EntityRefe
 /// </summary>
 internal sealed record Harvest(EntityReference Item, string Text)
 {
+    /// <summary>The chance per kill, absent for a debuff, which always gives the item.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Odds? Odds { get; init; }
+
     [JsonRequired]
     public string RelationId { get; init; } = "";
 }

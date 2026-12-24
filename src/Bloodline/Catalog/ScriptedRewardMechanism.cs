@@ -356,7 +356,7 @@ internal sealed class ScriptedRewardMechanism : ISourceMechanism
             "1afa473331f7",
             "SpiritOfTheSeasonRef",
             "Hearthsong Candles",
-            "Each of the 25 candles in the city also gives you 1 ember."
+            "Touch the candles in the city. Each of the 25 gives you 1 ember."
         )
         {
             Season =

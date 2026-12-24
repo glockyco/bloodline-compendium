@@ -69,6 +69,9 @@ internal static class CreatureProducer
                                 entry.Source.Odds,
                                 entry.Source.Amount,
                                 entry.Source.Notes,
+                                Exploding = entry.Source.Triggers.Contains(
+                                    EnemyDropMechanism.Exploding
+                                ),
                                 entry.Source.Conditions,
                                 entry.Source.Unconfirmed,
                             }
@@ -84,7 +87,12 @@ internal static class CreatureProducer
                         source.Odds,
                         source.Amount,
                         // The creature page says once that the creature is placed nowhere, so its rows do not.
-                        [.. source.Notes.Where(note => note != EnemyDropMechanism.Absent)]
+                        [
+                            .. source.Triggers.Where(trigger =>
+                                trigger == EnemyDropMechanism.Exploding
+                            ),
+                            .. source.Notes.Where(note => note != EnemyDropMechanism.Absent),
+                        ]
                     )
                     {
                         Conditions = source.Conditions,

@@ -6,6 +6,7 @@
 	import CreatureSources from './CreatureSources.svelte';
 	import SourcePreview from './SourcePreview.svelte';
 	import {
+		chanceKillIntro,
 		placeUnknownReasons,
 		sourceColumns,
 		sourceHeadings,
@@ -173,7 +174,9 @@
 		id={idPrefix + 'source-' + group.kind}
 		title={sourceHeadings[group.kind]}
 		count={group.sources.length}
-		line={sourceIntros[group.kind]}
+		line={group.kind === 'debuffKill' && group.sources.every((source) => source.odds)
+			? chanceKillIntro
+			: sourceIntros[group.kind]}
 	>
 		<SourcePreview
 			label={sourceHeadings[group.kind]}

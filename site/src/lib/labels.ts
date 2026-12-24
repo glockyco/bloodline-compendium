@@ -55,8 +55,10 @@ export const sourceIntros: Partial<Record<SourceKind, string>> = {
 		'A skill costs 1 [skill point](mechanic:skill-points) once its discipline reaches the required level. Clicking it again refunds the point.',
 	pickpocketing: 'You can pickpocket each person once. A success also gives you 5 to 25 gold.',
 	debuffKill:
-		'Kill a creature with one of these skills, or while one of these debuffs lasts, to get 1 of this item.'
+		'Each of these applies a debuff. A creature that dies while the debuff lasts gives you 1 of this item.'
 };
+/** Replaces the line of the kills that give an item by chance, which a skill does itself without a debuff. */
+export const chanceKillIntro = 'A kill with one of these skills can give you this item.';
 /** What is known of a way that stands somewhere but that no area places, for one row and for several alike. */
 export const placeUnknownReasons: Partial<Record<SourceKind, string>> = {
 	enemyDrop: 'No fixed spawn in any area.',

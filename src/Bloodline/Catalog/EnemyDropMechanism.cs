@@ -29,7 +29,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             // A creature that no level holds, no spawner lists and nothing in play leads to cannot be met.
             var absent = sourcePlaces.Count == 0 && !context.CanAppear(path);
             var (kind, oddsEvent) = Way(context, path);
-            foreach (var (pool, picks, notes, trigger) in Pools(context, path, properties))
+            foreach (var (pool, picks, notes, script) in Pools(context, path, properties))
             foreach (
                 var source in LootRecords.Pool(
                     context,
@@ -49,7 +49,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 )
             )
                 yield return spawned && !sites.IsRead(path)
-                    ? Triggered(source, trigger) with
+                    ? Scripted(source, script) with
                     {
                         Unresolved = [SpawnerUnread],
                     }
@@ -62,7 +62,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                             Notes = [.. source.Source.Notes, Absent],
                         },
                     }
-                : Triggered(source, trigger);
+                : Scripted(source, script);
         }
         foreach (var path in sites.Classes)
         {
@@ -75,7 +75,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 continue;
             var name = LootRecords.Name(type.Properties, "Enemy Name", path);
             var (kind, oddsEvent) = Way(context, path);
-            foreach (var (pool, picks, notes, trigger) in Pools(context, path, type.Properties))
+            foreach (var (pool, picks, notes, script) in Pools(context, path, type.Properties))
             foreach (
                 var source in LootRecords.Pool(
                     context,
@@ -95,8 +95,8 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 )
             )
                 yield return sites.IsRead(path)
-                    ? Triggered(source, trigger)
-                    : Triggered(source, trigger) with
+                    ? Scripted(source, script)
+                    : Scripted(source, script) with
                     {
                         Unresolved = [SpawnerUnread],
                     };
@@ -140,12 +140,16 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
         "Comes from a separate roll, in addition to the normal drop.",
     ];
 
-    private static EntitySource Triggered(EntitySource source, string? trigger) =>
-        trigger is null
+    private static EntitySource Scripted(EntitySource source, ScriptedDrop? script) =>
+        script is null
             ? source
             : source with
             {
-                Source = source.Source with { Triggers = [trigger] },
+                Source = source.Source with
+                {
+                    Triggers = script.Trigger is { } trigger ? [trigger] : [],
+                    Amount = script.Amount ?? source.Source.Amount,
+                },
             };
 
     // Goblin_Base:Die picks once from the normal pool for every enemy. The rare pool drops only where a death
@@ -167,7 +171,9 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
     private const string Blueprints = "/Game/AIBehaviorToolkit/Blueprints/";
     private const string Items = "/Game/BloodlinesAlpha/Interactables/";
     private const string Ores = Items + "Crafting_Items/Ore_And_Ingots/";
-    private const string Exploding = "It leaves this when it explodes, not when you kill it first.";
+
+    /// <summary>What decides whether a Geodite leaves its drop, which its creature page shows too.</summary>
+    public const string Exploding = "It leaves this when it explodes, not when you kill it first.";
 
     private sealed record ScriptedDrop(
         string Creature,
@@ -178,6 +184,9 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
     )
     {
         public string? Trigger { get; init; }
+
+        /// <summary>How many the drop holds, where the script leaves several of the same item.</summary>
+        public Amount? Amount { get; init; }
     }
 
     /// <summary>
@@ -211,9 +220,12 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             "Gloomkin",
             "Drop Loot",
             "e9666f8ad42f",
-            PickCount.Fixed(3),
+            PickCount.Fixed(1),
             (Items + "Crafting_Items/Pumpkin.Pumpkin_C", 1)
-        ),
+        )
+        {
+            Amount = new Amount(3, 3),
+        },
         new(
             "Geodite_Chilled",
             "Drop Loot",
@@ -251,7 +263,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
         JsonNode? Pool,
         PickCount Picks,
         IReadOnlyList<string> Notes,
-        string? Trigger
+        ScriptedDrop? Script
     )> Pools(CatalogContext context, string path, JsonObject properties)
     {
         yield return (properties["Loot Table"], PickCount.Fixed(1), [], null);
@@ -288,7 +300,12 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                     ),
                 ]),
             };
-            yield return (pool, drop.Picks, SeparateRoll, drop.Trigger);
+            yield return (
+                pool,
+                drop.Picks,
+                RecordValues.MapEntries(properties["Loot Table"]).Any() ? SeparateRoll : [],
+                drop
+            );
         }
         var classes = context.Classes.TryGetValue(path, out var type)
             ? type.Ancestors.Prepend(path)
