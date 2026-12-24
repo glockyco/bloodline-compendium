@@ -6,8 +6,9 @@
 // skips those already taken.
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
+import { footprintGb } from "./memory-guard.mjs";
 import { lab } from "./renders.mjs";
-import { startRenderGame, travel } from "./sweep-game.mjs";
+import { call, startRenderGame, travel } from "./sweep-game.mjs";
 
 const [build, option] = process.argv.slice(2);
 if (!/^\d+$/.test(build ?? ""))
@@ -53,6 +54,32 @@ console.log(
 );
 if (option === "--list") process.exit();
 
+/** Takes one portrait, records it or why it failed and says whether it was taken. */
+async function capture(level, { name, person, actorClass, placement }) {
+  // The live path repeats the level's name before the placed actor.
+  const live = placement.replace(":", `.${basename(level)}:`);
+  try {
+    const { file } = call(
+      "capture-creature",
+      JSON.stringify({
+        creature: actorClass,
+        placement: live,
+        name: person.key.split(".").at(-1),
+      }),
+    );
+    manifest[person.key] = { name, file };
+  } catch (error) {
+    manifest[person.key] = {
+      name,
+      failure: error.stderr?.trim() || error.message,
+    };
+  }
+  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  const { failure } = manifest[person.key];
+  console.log(`${name}: ${failure ?? "taken"}`);
+  return !failure;
+}
+
 const LEVELS_PER_START = 5;
 for (const [index, [level, cast]] of [...levels]
   .slice(0, option === "--first" ? 1 : undefined)
@@ -65,29 +92,21 @@ for (const [index, [level, cast]] of [...levels]
     console.log(`${level}: ${error.stderr?.trim() || error.message}`);
     continue;
   }
-  for (const { name, person, actorClass, placement } of cast) {
-    // The live path repeats the level's name before the placed actor.
-    const live = placement.replace(":", `.${basename(level)}:`);
-    try {
-      const { file } = JSON.parse(
-        lab(
-          "capture-creature",
-          JSON.stringify({
-            creature: actorClass,
-            placement: live,
-            name: person.key.split(".").at(-1),
-          }),
-        ),
-      );
-      manifest[person.key] = { name, file };
-    } catch (error) {
-      manifest[person.key] = {
-        name,
-        failure: error.stderr?.trim() || error.message,
-      };
-    }
-    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-    console.log(`${name}: ${manifest[person.key].failure ?? "taken"}`);
+  const failed = [];
+  for (const person of cast)
+    if (!(await capture(level, person))) failed.push(person);
+  // Someone who was walking or falling when captured usually stands still in a freshly loaded level.
+  for (const person of failed) {
+    await travel(level);
+    await capture(level, person);
+  }
+  const { running, session } = call("status");
+  console.log(
+    `footprint ${running ? footprintGb(session.pid)?.toFixed(1) : "unknown, the game has ended"} GB`,
+  );
+  if (!running) {
+    console.log("Stopped, because the game has ended.");
+    break;
   }
 }
-if (JSON.parse(lab("status")).running) lab("quit");
+if (call("status").running) lab("quit");

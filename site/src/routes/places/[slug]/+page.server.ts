@@ -1,4 +1,4 @@
-import { placeGuides, guideReferences } from '#lib/server/guides.js';
+import { placeGuides, guideReferences, portraitName } from '#lib/server/guides.js';
 import {
 	readCreatureReferences,
 	readIndex,
@@ -14,15 +14,22 @@ export const { entries, load } = entityRoute({
 	slugs: (index) => index.places.map((place) => place.slug),
 	// The item categories name the breakdown's kinds in the plural the item list uses, such as Weapons.
 	load: async (slug) => {
-		const [place, index, scenes] = await Promise.all([
+		const [place, index, scenes, portraits] = await Promise.all([
 			readPlace(slug),
 			readIndex(),
-			readSceneSlugs('places')
+			readSceneSlugs('places'),
+			readSceneSlugs('people')
 		]);
 		const creatures = new Set<string>();
 		for (const group of place.groups)
 			for (const { entity } of group.things)
 				if (entity.kind === 'creature' && entity.slug) creatures.add(entity.slug);
+		const people = new Map<string, string>();
+		for (const { entity } of place.groups.flatMap((group) => group.things)) {
+			const name = portraitName(entity);
+			if (entity.key && ['person', 'merchant'].includes(entity.kind) && portraits.includes(name))
+				people.set(entity.key, name);
+		}
 		const guides = await placeGuides(slug);
 		const references = await Promise.all(
 			guides.jobs.map(async (job) =>
@@ -34,6 +41,7 @@ export const { entries, load } = entityRoute({
 			references: references.flat(),
 			place,
 			categories: index.categories.map(({ slug, plural }) => ({ slug, plural })),
+			portraits: Object.fromEntries(people),
 			creatureReferences: await readCreatureReferences(creatures),
 			sceneSlugs: { places: scenes.filter((scene) => scene === slug), events: [] }
 		};

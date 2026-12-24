@@ -9,4 +9,5 @@
 	place={data.place}
 	kinds={data.kinds}
 	categories={data.categories}
+	portraits={data.portraits}
 />

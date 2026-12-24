@@ -95,6 +95,11 @@ export function placeRole(start: boolean, finish: boolean, objective: boolean) {
 	return objective ? 'Objective' : null;
 }
 
+/** The name of a person's portrait: the page's, or the last part of the game's key for someone without a page. */
+export function portraitName({ key, slug }: Pick<EntityReference, 'key' | 'slug'>) {
+	return slug ?? key?.split('/').at(-1)?.replace(':PersistentLevel.', '.') ?? '';
+}
+
 export async function placeGuides(slug: string) {
 	const [{ people, quests }, portraits] = await Promise.all([
 		readGuides(),

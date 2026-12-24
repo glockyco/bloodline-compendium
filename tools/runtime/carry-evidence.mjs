@@ -302,6 +302,23 @@ for (const { entity, place } of people) {
     same ? null : "The person changed or moved.",
   );
 }
+// Portraits of people without a page have the last part of the person's key as their name.
+for (const [name, speaker] of new Map(
+  speakers.map((s) => [
+    s.person.key.split("/").at(-1).replace(":PersistentLevel.", "."),
+    s,
+  ]),
+)) {
+  if (!portraits.has(`${name}.webp`)) continue;
+  const same =
+    (await sameClass(speaker.actorClass)) &&
+    (await sameActor(...speaker.placement.split(":PersistentLevel.")));
+  await photo(
+    "people",
+    `${name}.webp`,
+    same ? null : "The person changed or moved.",
+  );
+}
 for (const file of await readdir(join(from, "renders/grounds"))) {
   if (!file.endsWith(".json")) continue;
   const { pose } = await read(join(from, "renders/grounds", file));

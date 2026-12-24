@@ -50,13 +50,16 @@
 		references,
 		place,
 		kinds,
-		categories
+		categories,
+		portraits = {}
 	}: {
 		references: EntityReference[];
 		guides: Awaited<ReturnType<typeof placeGuides>>;
 		place: PlacePage;
 		kinds: EntityKindDefinition[];
 		categories: { slug: string; plural: string }[];
+		/** The portrait's name by the key of each person and merchant who has one. */
+		portraits?: Record<string, string>;
 	} = $props();
 	const reference = $derived({
 		kind: place.kind,
@@ -68,7 +71,8 @@
 	// One thing per entity across the ways it gives items, with each way's count and every item once. A merchant and
 	// a person of one key, such as a vendor who also gives items in dialogue, are one card.
 	const profiles = $derived(new Map(guides.residents.map((person) => [person.entity.key, person])));
-	const face = $derived(guides.residents.find((p) => p.portrait)?.portrait);
+	const portraitOf = (thing: PlaceThing) =>
+		profiles.get(thing.entity.key)?.portrait ?? portraits[thing.entity.key ?? ''] ?? null;
 	const sources = $derived(
 		[
 			...Map.groupBy(
@@ -100,6 +104,7 @@
 				relationIds: []
 			}))
 	]);
+	const face = $derived(things.map(portraitOf).find(Boolean));
 	afterNavigate(async ({ type }) => {
 		if (type === 'popstate' || !page.url.hash) return;
 		await tick();
@@ -343,11 +348,7 @@
 									<Card>
 										<div class="person">
 											<div class="identity">
-												<Portrait
-													slug={profile?.portrait ?? null}
-													symbol={standIn(thing, count)}
-													small
-												/>
+												<Portrait slug={portraitOf(thing)} symbol={standIn(thing, count)} small />
 												<div>
 													<p class="name">
 														{#if count > 1}{count} civilians{:else}<EntityLink
