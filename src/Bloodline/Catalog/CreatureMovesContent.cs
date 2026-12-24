@@ -111,6 +111,18 @@ internal sealed class CreatureCode(CatalogContext context, Coverage coverage)
         return function.Calls;
     }
 
+    /// <summary>The function a class or its nearest parent holds under a name, which counts as read.</summary>
+    public CodeFunction? Inherited(IEnumerable<string> classes, string name)
+    {
+        foreach (var path in classes)
+            if (functions.TryGetValue((path.Split('.')[0], name), out var function))
+            {
+                context.Readings.Add(function.Citation);
+                return function;
+            }
+        return null;
+    }
+
     public bool Holds(params (string Citation, string Fingerprint)[] rules)
     {
         var allHold = true;

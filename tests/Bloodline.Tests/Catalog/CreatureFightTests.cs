@@ -310,6 +310,60 @@ public sealed class CreatureFightTests
         Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
     }
 
+    [Theory]
+    [InlineData("Hitbox Enabled", null, false, true)]
+    [InlineData(null, "Box", false, true)]
+    [InlineData(null, "MeleeCollision", false, false)]
+    [InlineData("Hitbox Enabled", null, true, false)]
+    public void AnAnimationThatSwitchesTheSharedHitboxOnMakesTheOrdinaryHitTakeDamage(
+        string? writes,
+        string? reads,
+        bool ownTouch,
+        bool damages
+    )
+    {
+        const string Touch =
+            "BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature";
+        const string Blueprint = "/Game/Anims/Wolf_AnimBP";
+        const string Montage = "/Game/Anims/Bite.Bite";
+        CodeTarget[] Targets(string? field) =>
+            field is null ? [] : [new(CodeTargetKind.Property, Base + ".Goblin_Base_C:" + field)];
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            $$"""{"Animations":[{"$ref":"{{Montage}}"}]}"""
+        );
+        ((Dictionary<string, ComponentRecord>)enemy.Components)["CharacterMesh0"] = new(
+            "/Script/Engine.SkeletalMeshComponent",
+            Parse($$$"""{"AnimClass":{"$ref":"{{{Blueprint}}}.Wolf_AnimBP_C"}}""")
+        );
+        CodeFunction[] functions =
+        [
+            Function(Base, Touch, "87c13d6f9b06"),
+            Function(Blueprint, "AnimNotify_Enable Collision", "333333333333") with
+            {
+                Writes = Targets(writes),
+                Reads = Targets(reads),
+                Calls = ["/Script/Engine.PrimitiveComponent:SetCollisionEnabled"],
+            },
+            .. ownTouch
+                ? [Function(Directory + "Wolf", Touch, "444444444444")]
+                : Array.Empty<CodeFunction>(),
+        ];
+        var variant = Read(
+            Context(
+                [enemy],
+                functions: functions,
+                animations: [new(Montage, ["Parryable", "Enable Collision"])]
+            ),
+            enemy
+        );
+        Assert.Equal(
+            damages ? CreatureOrdinaryHit.Damage : CreatureOrdinaryHit.Unknown,
+            variant.OrdinaryHit
+        );
+        Assert.Equal(damages, variant.Levels!.Rows.All(row => row.Damage is not null));
+    }
+
     [Fact]
     public void GrimclawAttacksEvenWithoutAnAttackAnimationOrWrittenMove()
     {
@@ -651,7 +705,8 @@ public sealed class CreatureFightTests
         IReadOnlyList<LevelRecord>? levels = null,
         string drawFingerprint = "f2aac1db9656",
         string booterFingerprint = "17426feb6f1b",
-        IReadOnlyList<CodeFunction>? functions = null
+        IReadOnlyList<CodeFunction>? functions = null,
+        IReadOnlyList<AnimationRecord>? animations = null
     )
     {
         var tables = new TableRecord(
@@ -711,6 +766,7 @@ public sealed class CreatureFightTests
         )
         {
             CreatureMoves = moves ?? [],
+            Animations = animations ?? [],
             Code = new CodeIndex(
                 [
                     Function(Manager, "Initialize", "b789dddb62b3"),

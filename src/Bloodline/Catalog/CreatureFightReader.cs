@@ -58,6 +58,8 @@ internal sealed class CreatureFightReader
         Creature + ":ExecuteUbergraph_Goblin_Base",
         "32b59417cb15"
     );
+    private const string HitboxTouch =
+        "BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature";
     private static readonly (string, string) Death = (Creature + ":Die", "45b81233a9fd");
     private static readonly (string, string) Melee = (
         Creature + ":Damage From Player Melee",
@@ -206,6 +208,14 @@ internal sealed class CreatureFightReader
             CreatureGraph
         );
         public readonly bool Block = code.Holds(Melee, CreatureGraph);
+
+        // Every creature inherits one hitbox, Box. While it is on, touching a player who does not block takes the
+        // creature's Damage. An animation switches it on directly or through Hitbox Enabled, which the tick applies.
+        public readonly bool Hitbox = code.Holds(
+            (Creature + ":" + HitboxTouch, "87c13d6f9b06"),
+            (Creature + ":ReceiveTick", "82a621aae347"),
+            CreatureGraph
+        );
         public readonly bool GuardBlocks = code.Holds(
             Melee,
             (Creature + ":Block Player Attack", "2ff5f3fffbb0"),
@@ -308,6 +318,7 @@ internal sealed class CreatureFightReader
     private readonly CreatureCode code;
     private readonly IReadOnlyDictionary<string, CreatureMoveEntry> content;
     private readonly HashSet<string> staleAttacks;
+    private readonly Dictionary<string, IReadOnlyList<string>> animationEvents;
     private readonly ILookup<string, Placement> placements;
     private readonly ILookup<string, CreatureQuest> quests;
     private readonly string[] humanSockets;
@@ -334,6 +345,11 @@ internal sealed class CreatureFightReader
             )
             .Select(entry => entry.Class)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        animationEvents = context.Records.Animations.ToDictionary(
+            animation => animation.Path,
+            animation => animation.Events,
+            StringComparer.Ordinal
+        );
         placements = context
             .Placements.Where(placement => placement.Properties.ContainsKey("Enemy Name"))
             .ToLookup(placement => placement.Actor.Class, StringComparer.OrdinalIgnoreCase);
@@ -500,9 +516,10 @@ internal sealed class CreatureFightReader
                 : null;
         var attacks = ReadAttacks(type, moves, verified?.Attacks == true);
         var ordinary =
-            attacks == false
-                ? CreatureOrdinaryHit.None
-                : moves?.OrdinaryHit ?? CreatureOrdinaryHit.Unknown;
+            attacks == false ? CreatureOrdinaryHit.None
+            : moves is { OrdinaryHit: not CreatureOrdinaryHit.Unknown } ? moves.OrdinaryHit
+            : verified?.Hitbox == true && SwitchesHitboxOn(type) ? CreatureOrdinaryHit.Damage
+            : CreatureOrdinaryHit.Unknown;
         var movement = verified?.Moves == true ? ReadMovement(type) : null;
         return new CreatureVariant(
             1,
@@ -599,6 +616,44 @@ internal sealed class CreatureFightReader
             return true;
         // A stale entry cannot prove an attack, but removing it does not prove the creature is passive.
         return melee == 0 && ranged == 0 && !staleAttacks.Contains(type.Path) ? false : null;
+    }
+
+    /// <summary>
+    /// Whether one of the class's melee animations raises an event that switches the shared hitbox on in the class's
+    /// animation Blueprint. A class with a touch handler of its own decides itself what a touch does.
+    /// </summary>
+    private bool SwitchesHitboxOn(ClassRecord type)
+    {
+        if (
+            code.Inherited([type.Path, .. type.Ancestors], HitboxTouch)?.Package != Creature
+            || (string?)Component(type, "CharacterMesh0", "AnimClass")?["$ref"] is not { } blueprint
+        )
+            return false;
+        string[] chain =
+        [
+            blueprint,
+            .. context.Classes.GetValueOrDefault(blueprint)?.Ancestors ?? [],
+        ];
+        return RecordValues
+            .Elements(
+                Component(type, "BehaviorComponent", "AttackMeleeBehaviorConfig")?["Animations"]
+            )
+            .Select(animation => (string?)animation?["$ref"])
+            .OfType<string>()
+            .SelectMany(path => animationEvents.GetValueOrDefault(path) ?? [])
+            .Where(name => name.StartsWith("Enable", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.Ordinal)
+            .Select(name => code.Inherited(chain, "AnimNotify_" + name))
+            .Any(handler =>
+                handler is not null
+                && (
+                    handler.Writes.Any(target => target.Path == BaseClass + ":Hitbox Enabled")
+                    || handler.Reads.Any(target => target.Path == BaseClass + ":Box")
+                        && handler.Calls.Any(call =>
+                            call.EndsWith(":SetCollisionEnabled", StringComparison.Ordinal)
+                        )
+                )
+            );
     }
 
     private JsonNode? Component(ClassRecord type, string component, string field)

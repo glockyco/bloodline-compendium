@@ -88,6 +88,7 @@ On a fresh headless character, use `eval tools/runtime/checks/placed-pickups.lua
 - [Placed pickups](../../../tools/runtime/checks/placed-pickups.lua) and [completed tags](../../../tools/runtime/checks/completed-tags.lua): which pickups are in play and what the game records when they are taken.
 - [Level triggers](../../../tools/runtime/checks/level-triggers.lua): where trigger volumes sit relative to named places.
 - [Live maps](../../../tools/runtime/checks/live-maps.lua): what a placed actor's map property contains after inheritance.
+- [Creature hits](../../../tools/runtime/checks/creature-hits.lua) and [creature hit sweep](../../../tools/runtime/creature-hit-sweep.mjs): the health a creature's hits take from an unarmored player who does not block. The catalog reads most ordinary hits from the attack animations, so fight only creatures it lists as unknown and a sample of the rest. Two attacks that land in one frame are recorded as one hit.
 - [Harvest census](../../../tools/runtime/checks/harvest-census.lua) and [harvest sweep](../../../tools/runtime/harvest-sweep.mjs): which harvestables are in play in one level or across the build.
 - [Harvest presets](../../../tools/runtime/checks/harvest-presets.lua) and [harvest yield](../../../tools/runtime/checks/harvest-yield.lua): loot and level requirements, experience and bonus chances.
 - [Outcrops](../../../tools/runtime/checks/outcrops.lua) and [populators](../../../tools/runtime/checks/populators.lua): which resources a dungeon spawns and which spawn settings are live.
