@@ -129,7 +129,7 @@ Use the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md) to prepar
 
 ## Read the game's code
 
-To find facts that cite changed or missing code, compare the previous build's catalog with the new build's extracted records. Set `previous_build` to the previous Steam build ID:
+To find what an update changed, compare the previous build's catalog with the new build's extracted records. `changedCitations` lists the published facts that cite changed or missing code, and `changedCode` lists every function that differs. Set `previous_build` to the previous Steam build ID:
 
 ```sh
 dotnet run --project src/Bloodline -- compare "artifacts/$previous_build" "artifacts/$build"
