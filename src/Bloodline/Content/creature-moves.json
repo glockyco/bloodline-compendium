@@ -532,11 +532,14 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Bear:ExecuteUbergraph_Bear",
 				"a01ea34d0066"
 			]
+		],
+		"evidence": [
+			"Code: no function of Bear's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Blightbear.Blightbear_C",
-		"ordinaryHit": "damage",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Roar",
@@ -557,6 +560,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Blightbear:ExecuteUbergraph_Blightbear",
 				"96825d89e75c"
 			]
+		],
+		"evidence": [
+			"Code: no function of Blightbear's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -702,13 +708,14 @@
 			},
 			{
 				"name": "Tail Sweep",
-				"damage": "35",
+				"damage": "35 or 50",
 				"reach": "Within 3 m",
 				"notes": [
 					"Knocks you back"
 				],
 				"evidence": [
-					"Code: Crocodile:ExecuteUbergraph_Crocodile 15, 253, 1273-1296, 3270, 4108, 4865, 5622, 6379"
+					"Code: Crocodile:ExecuteUbergraph_Crocodile 15, 253, 1273-1296, 3270, 4108, 4865, 5622, 6379",
+					"Code: Crocodile:ExecuteUbergraph_Crocodile 253 takes 50 and 6379 takes 35. Run 2026-12-24T09-23-06-978Z-creature-hits recorded both."
 				]
 			}
 		],
@@ -719,6 +726,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Crocodile:ExecuteUbergraph_Crocodile",
 				"dbe4028915d3"
 			]
+		],
+		"evidence": [
+			"Code: no function of Crocodile's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -883,7 +893,8 @@
 			"DefeatDemonOfGrief"
 		],
 		"evidence": [
-			"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 2051, 2267, 4961-5241, 6128-6490, 6947-7212, 15493-15654 (quest TheMirage5, objective DefeatDemonOfGrief in DT_UQC_Quests)"
+			"Code: DemonOfGrief:ExecuteUbergraph_DemonOfGrief 2051, 2267, 4961-5241, 6128-6490, 6947-7212, 15493-15654 (quest TheMirage5, objective DefeatDemonOfGrief in DT_UQC_Quests)",
+			"Code: no function of DemonOfGrief's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		],
 		"code": [
 			[
@@ -926,6 +937,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Hotshot:ExecuteUbergraph_DesertRaider_Hotshot",
 				"95c4a6eacc49"
 			]
+		],
+		"evidence": [
+			"Code: no function of DesertRaider_Hotshot's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -988,6 +1002,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Sandclaw:Select Next Attack",
 				"3a1cdf2a0faf"
 			]
+		],
+		"evidence": [
+			"Code: no function of DesertRaider_Sandclaw's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -1026,7 +1043,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Dummy.Dummy_C",
-		"ordinaryHit": "none",
+		"ordinaryHit": "unknown",
 		"attacks": [],
 		"defences": [
 			{
@@ -1044,10 +1061,6 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Dummy:ExecuteUbergraph_Dummy",
 				"5bf5cbba3054"
-			],
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Dummy:ReceiveBeginPlay",
-				"26aba99154b3"
 			]
 		]
 	},
@@ -1413,6 +1426,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Fairy:ExecuteUbergraph_Fairy",
 				"d0cdf932fe26"
 			]
+		],
+		"evidence": [
+			"Code: no function of Fairy's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -1763,6 +1779,9 @@
 				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
 				"ef672d6e2f90"
 			]
+		],
+		"evidence": [
+			"Code: no function of FlyingGriffon's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -1815,6 +1834,9 @@
 				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
 				"ef672d6e2f90"
 			]
+		],
+		"evidence": [
+			"Code: no function of FlyingOwl's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -2211,6 +2233,10 @@
 				"/Game/Blueprints/Goblin_Commander_Barrel:ExecuteUbergraph_Goblin_Commander_Barrel",
 				"f3c525230b8c"
 			]
+		],
+		"evidence": [
+			"Code: Goblin_Infantry_VariableArmor's own functions read the hitbox of the player's weapon and scale Damage with its armor, but never deal it.",
+			"Run 2026-12-24T12-38-11: its hits took only the listed 25, 35 and 50 at Damage 130."
 		]
 	},
 	{
@@ -2334,7 +2360,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier.Goblin_Soldier_C",
-		"ordinaryHit": "none",
+		"ordinaryHit": "unknown",
 		"attacks": [],
 		"defences": [
 			{
@@ -2357,10 +2383,6 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:ExecuteUbergraph_Goblin_Soldier",
 				"c5cb74569aaa"
-			],
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Soldier:ReceiveBeginPlay",
-				"b999ce598f31"
 			]
 		]
 	},
@@ -2406,7 +2428,7 @@
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
@@ -2415,8 +2437,11 @@
 					"Run 2026-11-28T22-34-53-266Z-creature-ranged-stronghold: the directly invoked shooting notify spawned EnemyArrow with its owner's Damage of 17.25. The arrow missed.",
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
 					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
-					"Code: GoblinArcher:ExecuteUbergraph_GoblinArcher 34-44"
-				]
+					"Code: GoblinArcher:ExecuteUbergraph_GoblinArcher 34-44",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 1112-1180 subtracts Damage from the player's Health without TakeDamage, so armor does not reduce it."
+				],
+				"takesDamage": true,
+				"ignoresArmor": true
 			}
 		],
 		"defences": [],
@@ -2434,6 +2459,10 @@
 				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
 				"35f58bb2737e"
 			]
+		],
+		"evidence": [
+			"Class record: GoblinArcher's hitbox generates no overlap events, so a touch never reaches the player.",
+			"Hitbox check of build 27245304 on 2026-12-24: the opened hitbox took nothing."
 		]
 	},
 	{
@@ -2535,6 +2564,9 @@
 				"/Game/EnemyArrow2:ExecuteUbergraph_EnemyArrow2",
 				"ac0a8355a0bf"
 			]
+		],
+		"evidence": [
+			"Code: no function of GoblinDeadeye's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -2578,6 +2610,9 @@
 				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
 				"697743d6f96f"
 			]
+		],
+		"evidence": [
+			"Code: no function of GoblinGrenedier's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -2666,7 +2701,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING.GoblinHeavySoldierDEFENDING_C",
-		"ordinaryHit": "none",
+		"ordinaryHit": "unknown",
 		"attacks": [],
 		"defences": [
 			{
@@ -2689,10 +2724,6 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:ExecuteUbergraph_GoblinHeavySoldierDEFENDING",
 				"50ff8d2a7770"
-			],
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/GoblinHeavySoldierDEFENDING:BndEvt__Box1_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature",
-				"3e8c8d37be6c"
 			]
 		]
 	},
@@ -2913,6 +2944,9 @@
 				"/Game/BloodlinesAlpha/Blueprints/GoblinSpell:ExecuteUbergraph_GoblinSpell",
 				"e824f4ca232f"
 			]
+		],
+		"evidence": [
+			"Code: no function of GoblinShaman's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -2972,6 +3006,9 @@
 				"/Game/UltimateSkillSystem/SkillSystemSkill/FrozenGround:ExecuteUbergraph_FrozenGround",
 				"7f34bc14b5ac"
 			]
+		],
+		"evidence": [
+			"Code: no function of GreaterIceElemental's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -2985,7 +3022,8 @@
 				"notes": [],
 				"evidence": [
 					"Code: GolemWalkRunBP1:ExecuteUbergraph_GolemWalkRunBP1 1837, 3126-3516 (AnimNotify_Enable Collision of atk_front04_Montage)",
-					"Hitbox check of build 27245304 on 2026-12-24 with the player 1 m and 2.5 m ahead: each swing took 100 at Damage 243.75."
+					"Hitbox check of build 27245304 on 2026-12-24 with the player 1 m and 2.5 m ahead: each swing took 100 at Damage 243.75.",
+					"Fight of build 27245304 on 2026-12-24: atk_front04_Montage took 100 at Damage 243.75."
 				]
 			},
 			{
@@ -3034,6 +3072,9 @@
 				"/Game/Animations/Ogre/GolemWalkRunBP1:ExecuteUbergraph_GolemWalkRunBP1",
 				"101ddfdc1821"
 			]
+		],
+		"evidence": [
+			"Code: GolemWalkRunBP1's Enable Collision event strikes for a fixed 100 instead of opening the hitbox."
 		]
 	},
 	{
@@ -3079,6 +3120,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/GreatStoneElemental:ExecuteUbergraph_GreatStoneElemental",
 				"6bd0257c2160"
 			]
+		],
+		"evidence": [
+			"Code: no function of GreatStoneElemental's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -3104,6 +3148,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/GrimclawBurrower:ExecuteUbergraph_GrimclawBurrower",
 				"73249625a40c"
 			]
+		],
+		"evidence": [
+			"Code: GrimclawBurrower:ExecuteUbergraph_GrimclawBurrower 1505-1834, 2807-3136: its boxes stagger and drain a blocking player with Damage, and its bite takes the listed amount."
 		]
 	},
 	{
@@ -3112,7 +3159,7 @@
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
@@ -3120,8 +3167,11 @@
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
 					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
-					"Code: HelotArcher:ExecuteUbergraph_HelotArcher 584-1255"
-				]
+					"Code: HelotArcher:ExecuteUbergraph_HelotArcher 584-1255",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 1112-1180 subtracts Damage from the player's Health without TakeDamage, so armor does not reduce it."
+				],
+				"takesDamage": true,
+				"ignoresArmor": true
 			}
 		],
 		"defences": [],
@@ -3408,6 +3458,9 @@
 				"/Game/UltimateSkillSystem/SkillSystemSkill/FireGround:ExecuteUbergraph_FireGround",
 				"23677348c7e0"
 			]
+		],
+		"evidence": [
+			"Code: Herald_Cindersworn's own functions only switch the shared hitbox off, and no animation it plays raises an event that opens it."
 		]
 	},
 	{
@@ -3463,7 +3516,7 @@
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
@@ -3471,8 +3524,11 @@
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
 					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
-					"Code: Highwayman_Archer:ExecuteUbergraph_Highwayman_Archer 228-712"
-				]
+					"Code: Highwayman_Archer:ExecuteUbergraph_Highwayman_Archer 228-712",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 1112-1180 subtracts Damage from the player's Health without TakeDamage, so armor does not reduce it."
+				],
+				"takesDamage": true,
+				"ignoresArmor": true
 			}
 		],
 		"defences": [],
@@ -3490,6 +3546,10 @@
 				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
 				"35f58bb2737e"
 			]
+		],
+		"evidence": [
+			"Class record: Highwayman_Archer's hitbox generates no overlap events, so a touch never reaches the player.",
+			"Hitbox check of build 27245304 on 2026-12-24: the opened hitbox took nothing."
 		]
 	},
 	{
@@ -3657,7 +3717,8 @@
 			"Kill_HillTroll"
 		],
 		"evidence": [
-			"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 10601 (Kill_HillTroll)"
+			"Code: HillTroll_Green:ExecuteUbergraph_HillTroll_Green 10601 (Kill_HillTroll)",
+			"Code: no function of HillTroll_Green's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		],
 		"code": [
 			[
@@ -3714,7 +3775,8 @@
 			"Kill_HillTroll"
 		],
 		"evidence": [
-			"Code: HillTroll:ExecuteUbergraph_HillTroll 10495 (Kill_HillTroll)"
+			"Code: HillTroll:ExecuteUbergraph_HillTroll 10495 (Kill_HillTroll)",
+			"Code: no function of HillTroll's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		],
 		"code": [
 			[
@@ -3768,6 +3830,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Hobgoblin_Runner:ExecuteUbergraph_Hobgoblin_Runner",
 				"57a4ede3d661"
 			]
+		],
+		"evidence": [
+			"Code: Hobgoblin_Runner's own functions only switch the shared hitbox off, and no animation it plays raises an event that opens it."
 		]
 	},
 	{
@@ -4063,6 +4128,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/LesserSandSerpent:ExecuteUbergraph_LesserSandSerpent",
 				"9d6a204c53ce"
 			]
+		],
+		"evidence": [
+			"Code: no function of LesserSandSerpent's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -4137,13 +4205,14 @@
 			},
 			{
 				"name": "Club Combo",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "Within 7.5 m",
 				"notes": [],
 				"evidence": [
 					"Code: LesserTroll:ExecuteUbergraph_LesserTroll 1414-1429, 3386, 6318-6426, 7547-7744",
 					"Run 2026-12-24T11-46-35-421Z-creature-hits: a combo hit took its Damage of 57.5."
-				]
+				],
+				"takesDamage": true
 			},
 			{
 				"name": "Log Throw",
@@ -4338,19 +4407,7 @@
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Mounted_Horseman_Bandit.Mounted_Horseman_Bandit_C",
 		"ordinaryHit": "unknown",
-		"attacks": [
-			{
-				"name": "Mounted Strike",
-				"damage": null,
-				"reach": "Melee",
-				"notes": [
-					"You can block the strike"
-				],
-				"evidence": [
-					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
-				]
-			}
-		],
+		"attacks": [],
 		"defences": [],
 		"quests": [],
 		"code": [
@@ -4358,24 +4415,15 @@
 				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
 				"14e3accb3df3"
 			]
+		],
+		"evidence": [
+			"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
 		]
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Mounted_Raider.Mounted_Raider_C",
 		"ordinaryHit": "unknown",
-		"attacks": [
-			{
-				"name": "Mounted Strike",
-				"damage": null,
-				"reach": "Melee",
-				"notes": [
-					"You can block the strike"
-				],
-				"evidence": [
-					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
-				]
-			}
-		],
+		"attacks": [],
 		"defences": [],
 		"quests": [],
 		"code": [
@@ -4383,24 +4431,15 @@
 				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
 				"14e3accb3df3"
 			]
+		],
+		"evidence": [
+			"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
 		]
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar_Heavy.MountedGoblin_Boar_Heavy_C",
 		"ordinaryHit": "unknown",
-		"attacks": [
-			{
-				"name": "Mounted Strike",
-				"damage": null,
-				"reach": "Melee",
-				"notes": [
-					"You can block the strike"
-				],
-				"evidence": [
-					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
-				]
-			}
-		],
+		"attacks": [],
 		"defences": [],
 		"quests": [],
 		"code": [
@@ -4408,6 +4447,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/BehaviorTree/Tasks/PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack",
 				"14e3accb3df3"
 			]
+		],
+		"evidence": [
+			"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
 		]
 	},
 	{
@@ -4416,7 +4458,7 @@
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
@@ -4424,8 +4466,11 @@
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
 					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
-					"Code: MountedEnemyAnimBP_Ranged:ExecuteUbergraph_MountedEnemyAnimBP_Ranged 2689"
-				]
+					"Code: MountedEnemyAnimBP_Ranged:ExecuteUbergraph_MountedEnemyAnimBP_Ranged 2689",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 1112-1180 subtracts Damage from the player's Health without TakeDamage, so armor does not reduce it."
+				],
+				"takesDamage": true,
+				"ignoresArmor": true
 			}
 		],
 		"defences": [],
@@ -4442,31 +4487,27 @@
 			[
 				"/Game/MountedEnemyAnimBP_Ranged:ExecuteUbergraph_MountedEnemyAnimBP_Ranged",
 				"738c463d6123"
+			],
+			[
+				"/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar_Ranged:ExecuteUbergraph_MountedGoblin_Boar_Ranged",
+				"6ba12ab436dd"
 			]
+		],
+		"evidence": [
+			"Code: no function of MountedGoblin_Boar_Ranged's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar.MountedGoblin_Boar_C",
 		"ordinaryHit": "damage",
-		"attacks": [
-			{
-				"name": "Mounted Strike",
-				"damage": "Scales with level",
-				"reach": "Melee",
-				"notes": [
-					"You can block the strike"
-				],
-				"evidence": [
-					"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the mounted slash dealt the level-scaled Damage of 40.25.",
-					"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
-				]
-			}
-		],
+		"attacks": [],
 		"defences": [],
 		"quests": [],
 		"evidence": [
 			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: three mounted swings dealt 40.25 at level 2, rather than DamageMelee of 25.",
-			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330"
+			"Code: EnemyLevelManager:Set Stat Multiplier 5-203, 1262-1330",
+			"Run 2026-11-28T22-15-50-965Z-creature-attacks-a: the mounted slash dealt the level-scaled Damage of 40.25.",
+			"Code: PerformMountedAttack:ExecuteUbergraph_PerformMountedAttack 1432-1542, 2575, 2819, 3059, 3911-4223"
 		],
 		"code": [
 			[
@@ -4584,6 +4625,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Necromancer_Magician:ExecuteUbergraph_Necromancer_Magician",
 				"8d60b90aa6d7"
 			]
+		],
+		"evidence": [
+			"Code: Necromancer_Magician's own functions only switch the shared hitbox off, and no animation it plays raises an event that opens it."
 		]
 	},
 	{
@@ -4767,6 +4811,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Raider_Geomancer:ExecuteUbergraph_Raider_Geomancer",
 				"75c6cd81e735"
 			]
+		],
+		"evidence": [
+			"Code: no function of Raider_Geomancer's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -4861,6 +4908,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Runeweaver:Leap Around Player",
 				"8ed43ebd5dec"
 			]
+		],
+		"evidence": [
+			"Code: Runeweaver's own functions only switch the shared hitbox off, and no animation it plays raises an event that opens it."
 		]
 	},
 	{
@@ -4897,6 +4947,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Sandscourge:ExecuteUbergraph_Sandscourge",
 				"e998782cb10a"
 			]
+		],
+		"evidence": [
+			"Code: no function of Sandscourge's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -4931,6 +4984,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/SandSerpent:ExecuteUbergraph_SandSerpent",
 				"07fd3c2e7a2a"
 			]
+		],
+		"evidence": [
+			"Code: no function of SandSerpent's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -5231,6 +5287,9 @@
 				"/Game/GeneralExplosionENEMY:ExecuteUbergraph_GeneralExplosionENEMY",
 				"697743d6f96f"
 			]
+		],
+		"evidence": [
+			"Code: no function of SuicideGoblin's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -5254,6 +5313,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Sungrub:ExecuteUbergraph_Sungrub",
 				"f3bed069f714"
 			]
+		],
+		"evidence": [
+			"Code: no function of Sungrub's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -5705,6 +5767,9 @@
 				"/Game/AIBehaviorToolkit/Blueprints/Undead_Neckslasher:ExecuteUbergraph_Undead_Neckslasher",
 				"0d00b02773ce"
 			]
+		],
+		"evidence": [
+			"Code: no function of Undead_Neckslasher's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -5843,7 +5908,7 @@
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
-				"damage": "Scales with level",
+				"damage": null,
 				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
@@ -5851,8 +5916,11 @@
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
 					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 851-1007, 1101-1180, 3036-3131, 3474-4325 and class record",
-					"Code: UndeadArcher:ExecuteUbergraph_UndeadArcher 228-712"
-				]
+					"Code: UndeadArcher:ExecuteUbergraph_UndeadArcher 228-712",
+					"Code: EnemyArrow:ExecuteUbergraph_EnemyArrow 1112-1180 subtracts Damage from the player's Health without TakeDamage, so armor does not reduce it."
+				],
+				"takesDamage": true,
+				"ignoresArmor": true
 			}
 		],
 		"defences": [],
@@ -5870,6 +5938,10 @@
 				"/Game/EnemyArrow:ExecuteUbergraph_EnemyArrow",
 				"35f58bb2737e"
 			]
+		],
+		"evidence": [
+			"Class record: UndeadArcher's hitbox generates no overlap events, so a touch never reaches the player.",
+			"Hitbox check of build 27245304 on 2026-12-24: the opened hitbox took nothing."
 		]
 	},
 	{
@@ -6162,6 +6234,9 @@
 				"/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_Projectile_WaterBall01GreenENEMYNECRO:FindClosestTarget",
 				"ef672d6e2f90"
 			]
+		],
+		"evidence": [
+			"Code: no function of VampireLord's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -6199,6 +6274,9 @@
 				"/Game/WarpHuskAnimBP:ExecuteUbergraph_WarpHuskAnimBP",
 				"7c275e5e4241"
 			]
+		],
+		"evidence": [
+			"Code: Warp_Husk's attack event strikes for a fixed 15 instead of opening the hitbox."
 		]
 	},
 	{
@@ -6479,6 +6557,9 @@
 				"/Game/RockElemental:ExecuteUbergraph_RockElemental",
 				"3ef4eb6bc7ed"
 			]
+		],
+		"evidence": [
+			"Code: no function of RockElemental's own opens the shared hitbox or deals its Damage, and no animation it plays raises an event that opens the hitbox."
 		]
 	},
 	{
@@ -6508,6 +6589,9 @@
 				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP:AnimNotify_Enable Collision",
 				"8f534db5e0df"
 			]
+		],
+		"evidence": [
+			"Code: the attack event of Steclops's animation Blueprint returns at once, so its swings never open the hitbox."
 		]
 	},
 	{
@@ -6538,62 +6622,9 @@
 				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP1:AnimNotify_Enable Collision",
 				"1642bc5cac34"
 			]
-		]
-	},
-	{
-		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin.Goblin_C",
-		"ordinaryHit": "damage",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Goblin:ReceiveTick",
-				"e93f2e7ffde2"
-			],
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ReceiveTick",
-				"82a621aae347"
-			]
-		]
-	},
-	{
-		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Defending.Highwayman_Defending_C",
-		"ordinaryHit": "none",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Highwayman_Defending:UserConstructionScript",
-				"3e3a809f8732"
-			]
-		]
-	},
-	{
-		"class": "/Game/AIBehaviorToolkit/Blueprints/Bandit_Defending.Bandit_Defending_C",
-		"ordinaryHit": "none",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Bandit_Defending:UserConstructionScript",
-				"9ca4e80f7e25"
-			]
-		]
-	},
-	{
-		"class": "/Game/AIBehaviorToolkit/Blueprints/Loot_Goblin.Loot_Goblin_C",
-		"ordinaryHit": "none",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Loot_Goblin:ExecuteUbergraph_Loot_Goblin",
-				"4a677c4fcc97"
-			]
+		],
+		"evidence": [
+			"Code: the attack event of CorruptedElf's animation Blueprint returns at once, so its swings never open the hitbox."
 		]
 	},
 	{
@@ -6602,36 +6633,14 @@
 		"attacks": [],
 		"defences": [],
 		"quests": [],
+		"evidence": [
+			"Class record: it has no body mesh, so it has no animation to attack with.",
+			"Four creature-hits runs of build 27245304 on 2026-12-24: it played no animation and took no health in 45 seconds each."
+		],
 		"code": [
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Formation_Target:ReceiveBeginPlay",
 				"212b081cca58"
-			]
-		]
-	},
-	{
-		"class": "/Game/GoblinShieldBearer.GoblinShieldBearer_C",
-		"ordinaryHit": "none",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/GoblinShieldBearer:ReceiveBeginPlay",
-				"308370c7bf27"
-			]
-		]
-	},
-	{
-		"class": "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base.Goblin_Base_C",
-		"ordinaryHit": "none",
-		"attacks": [],
-		"defences": [],
-		"quests": [],
-		"code": [
-			[
-				"/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:ReceiveTick",
-				"82a621aae347"
 			]
 		]
 	}

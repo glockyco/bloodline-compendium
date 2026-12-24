@@ -1124,11 +1124,17 @@ internal enum CreatureMovesOn
     Animal,
 }
 
+/// <summary>
+/// An attack of a creature. One that takes the creature's damage rises with its level like the ordinary hit, and its
+/// amount is the level's. Any other takes the fixed amount in <see cref="Damage"/>.
+/// </summary>
 internal sealed record CreatureAttack(
     string Name,
     string? Damage,
     string? Reach,
-    IReadOnlyList<string> Notes
+    IReadOnlyList<string> Notes,
+    bool TakesDamage,
+    bool IgnoresArmor
 );
 
 /// <summary>
@@ -1139,10 +1145,14 @@ internal sealed record CreatureOwnDefence(string Label, string Line, string Valu
 
 internal sealed record CreatureQuest(EntityReference Quest, string Objective);
 
+/// <summary>
+/// How a creature deals the damage of its level: with its melee attacks, to whoever touches it, or not at all.
+/// </summary>
 internal enum CreatureOrdinaryHit
 {
     Unknown,
     Damage,
+    Touch,
     None,
 }
 

@@ -13,12 +13,18 @@ internal sealed record CreatureMoveEntry(
     IReadOnlyList<string[]> Code
 );
 
+/// <summary>
+/// An attack read from a creature's code. One with <see cref="TakesDamage"/> takes the creature's Damage at its level
+/// instead of a fixed amount, and one that <see cref="IgnoresArmor"/> takes health without the player's TakeDamage.
+/// </summary>
 internal sealed record CreatureAttackReading(
     string Name,
     string? Damage,
     string? Reach,
     IReadOnlyList<string> Notes,
-    IReadOnlyList<string> Evidence
+    IReadOnlyList<string> Evidence,
+    bool TakesDamage = false,
+    bool IgnoresArmor = false
 );
 
 internal sealed record CreatureDefenceReading(

@@ -209,6 +209,9 @@
             "null"
           ]
         },
+        "ignoresArmor": {
+          "type": "boolean"
+        },
         "name": {
           "type": "string"
         },
@@ -223,13 +226,18 @@
             "string",
             "null"
           ]
+        },
+        "takesDamage": {
+          "type": "boolean"
         }
       },
       "required": [
         "name",
         "damage",
         "reach",
-        "notes"
+        "notes",
+        "takesDamage",
+        "ignoresArmor"
       ],
       "title": "CreatureAttack",
       "type": "object"
@@ -601,6 +609,7 @@
       "enum": [
         "unknown",
         "damage",
+        "touch",
         "none"
       ],
       "title": "CreatureOrdinaryHit"

@@ -60,7 +60,7 @@ export type OddsEvent = "container" | "lootSpot" | "kill" | "delivery" | "use" |
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureOrdinaryHit".
  */
-export type CreatureOrdinaryHit = "unknown" | "damage" | "none";
+export type CreatureOrdinaryHit = "unknown" | "damage" | "touch" | "none";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "RelationDirection".
@@ -402,9 +402,11 @@ export interface CreatureVariant {
  */
 export interface CreatureAttack {
   damage: string | null;
+  ignoresArmor: boolean;
   name: string;
   notes: string[];
   reach: string | null;
+  takesDamage: boolean;
   [k: string]: unknown;
 }
 /**

@@ -342,7 +342,8 @@ internal sealed class CreatureFightReader
     private readonly CreatureCode code;
     private readonly IReadOnlyDictionary<string, CreatureMoveEntry> content;
     private readonly HashSet<string> staleAttacks;
-    private readonly Dictionary<string, IReadOnlyList<string>> animationEvents;
+    private readonly Dictionary<string, AnimationRecord> animations;
+    private readonly Dictionary<string, string?> skeletons;
     private readonly ILookup<string, string> ownAnimations;
     private readonly ILookup<string, Placement> placements;
     private readonly ILookup<string, CreatureQuest> quests;
@@ -370,10 +371,14 @@ internal sealed class CreatureFightReader
             )
             .Select(entry => entry.Class)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        animationEvents = context.Records.Animations.ToDictionary(
+        animations = context.Records.Animations.ToDictionary(
             animation => animation.Path,
-            animation => animation.Events,
-            StringComparer.Ordinal
+            StringComparer.OrdinalIgnoreCase
+        );
+        skeletons = context.Records.Skeletons.ToDictionary(
+            record => record.Path,
+            record => record.Skeleton,
+            StringComparer.OrdinalIgnoreCase
         );
         ownAnimations = context
             .Records.Animations.SelectMany(animation =>
@@ -544,26 +549,43 @@ internal sealed class CreatureFightReader
             verified?.ArmorBar == true
                 ? RecordValues.Boolean(p["Use Stamina Instead of Armor"])
                 : null;
-        var opensHitbox = verified?.Hitbox == true && SwitchesHitboxOn(type);
-        // An entry without any attack describes a creature that never attacks, such as one the game cannot animate
-        // because its mesh and its animation Blueprint use different skeletons.
+        var canAttack = verified?.Hitbox != true || CanAttack(type, moves);
+        var opensHitbox =
+            verified?.Hitbox == true && canAttack && SwitchesHitboxOn(type, fitting: true);
         var attacks =
-            moves is { Attacks.Count: 0, OrdinaryHit: CreatureOrdinaryHit.None } ? false
+            !canAttack ? false
             : opensHitbox ? true
             : ReadAttacks(type, moves, verified?.Attacks == true);
+        if (opensHitbox && moves is { OrdinaryHit: CreatureOrdinaryHit.None })
+            coverage.Add(
+                GapKind.UnknownFact,
+                "Contradicted creature moves",
+                null,
+                $"{type.Path} opens its hitbox, although creature-moves.json says that it has no ordinary hit."
+            );
         var ordinary =
-            attacks == false ? CreatureOrdinaryHit.None
+            opensHitbox ? CreatureOrdinaryHit.Damage
+            : verified?.Hitbox == true && KeepsHitboxOpen(type) ? CreatureOrdinaryHit.Touch
+            : attacks == false ? CreatureOrdinaryHit.None
             : moves is { OrdinaryHit: not CreatureOrdinaryHit.Unknown } ? moves.OrdinaryHit
-            : opensHitbox ? CreatureOrdinaryHit.Damage
             : verified?.MountedHit == true && Riders.Contains(type.Path)
                 ? CreatureOrdinaryHit.Damage
+            // Every animation that would open its hitbox is made for another body.
+            : verified?.Hitbox == true && SwitchesHitboxOn(type, fitting: false)
+                ? CreatureOrdinaryHit.None
             : CreatureOrdinaryHit.Unknown;
         var movement = verified?.Moves == true ? ReadMovement(type) : null;
         return new CreatureVariant(
             1,
             [],
             [],
-            verified?.Levels == true ? ReadLevels(type, ordinary) : null,
+            verified?.Levels == true
+                ? ReadLevels(
+                    type,
+                    ordinary is CreatureOrdinaryHit.Damage or CreatureOrdinaryHit.Touch
+                        || moves?.Attacks.Any(attack => attack.TakesDamage) == true
+                )
+                : null,
             stamina == false && verified!.Armor ? RecordValues.Number(p["Armor"]) : null,
             stamina == true ? RecordValues.Number(p["Max Stamina"]) : null,
             new CreatureDefences(
@@ -614,7 +636,9 @@ internal sealed class CreatureFightReader
                         attack.Name,
                         attack.Damage,
                         attack.Reach,
-                        attack.Notes
+                        attack.Notes,
+                        attack.TakesDamage,
+                        attack.IgnoresArmor
                     )),
                 ],
             ReadQuests(type, verified?.Quests == true, moves),
@@ -658,35 +682,24 @@ internal sealed class CreatureFightReader
 
     /// <summary>
     /// Whether one of the class's melee animations, or one that its own code plays, raises an event that switches the
-    /// shared hitbox on in the class's animation Blueprint. A class with a touch handler of its own decides itself what
-    /// a touch does, and a hitbox that generates no overlap events never reports one, as on some archers. The base class
-    /// loads animations that not every creature plays, so its own do not count.
+    /// shared hitbox on in the class's animation Blueprint. With <paramref name="fitting"/>, only animations its body
+    /// can play count.
     /// </summary>
-    private bool SwitchesHitboxOn(ClassRecord type)
+    private bool SwitchesHitboxOn(ClassRecord type, bool fitting)
     {
-        if (
-            code.Inherited([type.Path, .. type.Ancestors], HitboxTouch)?.Package != Creature
-            || RecordValues.Boolean(Component(type, "Box", "bGenerateOverlapEvents")) == false
-            || (string?)Component(type, "CharacterMesh0", "AnimClass")?["$ref"] is not { } blueprint
-        )
+        if (!ReportsTouches(type) || AnimationBlueprint(type) is not { } blueprint)
             return false;
         string[] chain =
         [
             blueprint,
             .. context.Classes.GetValueOrDefault(blueprint)?.Ancestors ?? [],
         ];
-        return RecordValues
-            .Elements(
-                Component(type, "BehaviorComponent", "AttackMeleeBehaviorConfig")?["Animations"]
-            )
-            .Select(animation => (string?)animation?["$ref"])
-            .OfType<string>()
-            .Concat(
-                type.Ancestors.Append(type.Path)
-                    .Where(path => !path.Equals(BaseClass, StringComparison.OrdinalIgnoreCase))
-                    .SelectMany(path => ownAnimations[path])
-            )
-            .SelectMany(path => animationEvents.GetValueOrDefault(path) ?? [])
+        return MeleeAnimations(type)
+            .Concat(OwnAnimations(type))
+            .Select(path => animations.GetValueOrDefault(path))
+            .OfType<AnimationRecord>()
+            .Where(animation => !fitting || Fits(animation.Skeleton, type))
+            .SelectMany(animation => animation.Events)
             .Where(name =>
                 name.StartsWith("Enable", StringComparison.OrdinalIgnoreCase)
                 || name.StartsWith("Activate", StringComparison.OrdinalIgnoreCase)
@@ -705,6 +718,72 @@ internal sealed class CreatureFightReader
             );
     }
 
+    /// <summary>
+    /// Whether the class's hitbox never shuts. It spawns open, and the base class shuts it in its tick, so a class that
+    /// replaces the tick without calling the base one hurts whoever touches it, attacking or not.
+    /// </summary>
+    private bool KeepsHitboxOpen(ClassRecord type) =>
+        ReportsTouches(type)
+        && code.Inherited([type.Path, .. type.Ancestors], "ReceiveTick") is { } tick
+        && tick.Package != Creature
+        && !tick.Calls.Contains(Creature + ":ReceiveTick", StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether a touch of the hitbox reaches the base class's handler. A class with a handler of its own decides itself
+    /// what a touch does, and a hitbox that generates no overlap events, as on some archers, never reports one.
+    /// </summary>
+    private bool ReportsTouches(ClassRecord type) =>
+        code.Inherited([type.Path, .. type.Ancestors], HitboxTouch)?.Package == Creature
+        && RecordValues.Boolean(Component(type, "Box", "bGenerateOverlapEvents")) != false;
+
+    /// <summary>
+    /// Whether the game can animate the class's body and any of its attacks. The game plays an animation only on a body
+    /// with the same skeleton, so a creature with another animation Blueprint, or only with attack animations made for
+    /// another body, never attacks. A body the class only gets from its code counts as fitting.
+    /// </summary>
+    private bool CanAttack(ClassRecord type, CreatureMoveEntry? moves)
+    {
+        if (AnimationBlueprint(type) is not { } blueprint || !Fits(SkeletonOf(blueprint), type))
+            return false;
+        var melee = MeleeAnimations(type).ToArray();
+        return melee.Length == 0
+            || moves is { Attacks.Count: > 0 }
+            || melee
+                .Concat(OwnAnimations(type))
+                .Any(path =>
+                    animations.GetValueOrDefault(path) is not { } animation
+                    || Fits(animation.Skeleton, type)
+                );
+    }
+
+    private bool Fits(string? skeleton, ClassRecord type) =>
+        RecordValues.AnyReference(Component(type, "CharacterMesh0", "SkeletalMesh")) is not { } body
+        || !skeletons.TryGetValue(body, out var own)
+        || skeleton is not null && string.Equals(own, skeleton, StringComparison.OrdinalIgnoreCase);
+
+    private string? SkeletonOf(string path) => skeletons.GetValueOrDefault(path);
+
+    private string? AnimationBlueprint(ClassRecord type) =>
+        RecordValues.AnyReference(Component(type, "CharacterMesh0", "AnimClass"));
+
+    private IEnumerable<string> MeleeAnimations(ClassRecord type) =>
+        RecordValues
+            .Elements(
+                Component(type, "BehaviorComponent", "AttackMeleeBehaviorConfig")?["Animations"]
+            )
+            .Select(RecordValues.AnyReference)
+            .OfType<string>();
+
+    /// <summary>
+    /// The animations the class's own code loads. The base class loads animations that not every creature plays, so
+    /// its own do not count.
+    /// </summary>
+    private IEnumerable<string> OwnAnimations(ClassRecord type) =>
+        type
+            .Ancestors.Append(type.Path)
+            .Where(path => !path.Equals(BaseClass, StringComparison.OrdinalIgnoreCase))
+            .SelectMany(path => ownAnimations[path]);
+
     private JsonNode? Component(ClassRecord type, string component, string field)
     {
         if (type.Components?.GetValueOrDefault(component) is not { } template)
@@ -714,7 +793,7 @@ internal sealed class CreatureFightReader
             : context.Classes.GetValueOrDefault(template.Class)?.Properties[field];
     }
 
-    private CreatureLevels? ReadLevels(ClassRecord type, CreatureOrdinaryHit ordinary)
+    private CreatureLevels? ReadLevels(ClassRecord type, bool takesDamage)
     {
         if (
             WorldSourceData.Integer(Component(type, "EnemyLevelManager", "Base Level"))
@@ -725,10 +804,7 @@ internal sealed class CreatureFightReader
             || RecordValues.Number(type.Properties["EXP on kill"]) is not { } experience
         )
             return null;
-        var damage =
-            ordinary == CreatureOrdinaryHit.Damage
-                ? RecordValues.Number(type.Properties["Damage"])
-                : null;
+        var damage = takesDamage ? RecordValues.Number(type.Properties["Damage"]) : null;
         var first = Math.Min(minimum + 1, maximum);
         var rows = new CreatureLevel[maximum - first + 1];
         for (var i = 0; i < rows.Length; i++)

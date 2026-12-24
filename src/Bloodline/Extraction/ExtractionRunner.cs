@@ -11,6 +11,7 @@ using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Engine;
+using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
@@ -115,6 +116,9 @@ internal sealed class ExtractionRunner
         var animations = runner.AttackAnimations(assets, packages);
         CanonicalJson.Write(Path.Combine(root, "animations.json"), animations);
         counts["animations"] = animations.Count;
+        var skeletons = runner.Skeletons();
+        CanonicalJson.Write(Path.Combine(root, "skeletons.json"), skeletons);
+        counts["skeletons"] = skeletons.Count;
         CanonicalJson.Write(Path.Combine(root, "build.json"), build);
         CanonicalJson.Write(Path.Combine(root, "gaps.json"), gaps.Records);
         snapshot.AssertUnchanged();
@@ -274,16 +278,58 @@ internal sealed class ExtractionRunner
                     path.Split('.')[0],
                     path,
                     () =>
-                        new AnimationRecord(
+                    {
+                        var animation = provider.LoadPackageObject<UAnimSequenceBase>(path);
+                        return new AnimationRecord(
                             path,
-                            Events(provider.LoadPackageObject<UAnimSequenceBase>(path)),
-                            [.. players[path].Order(StringComparer.Ordinal)]
-                        ),
+                            Events(animation),
+                            [.. players[path].Order(StringComparer.Ordinal)],
+                            animation.Skeleton?.ResolvedObject?.GetPathName()
+                        );
+                    },
                     out var record
                 )
             )
                 records.Add(record!);
         return records;
+    }
+
+    /// <summary>The body meshes and animation Blueprints that creatures use, with their skeletons.</summary>
+    private IReadOnlyList<SkeletonRecord> Skeletons()
+    {
+        var bodies = merged
+            .Values.Where(record =>
+                record.Path == CreatureClass
+                || record.Ancestors.Contains(CreatureClass, StringComparer.Ordinal)
+            )
+            .Select(record => record.Components?.GetValueOrDefault("CharacterMesh0")?.Properties)
+            .OfType<JsonObject>()
+            .ToArray();
+        return
+        [
+            .. Paths("SkeletalMesh")
+                .Select(path => new SkeletonRecord(
+                    path,
+                    Skeleton(path, asset => (asset as USkeletalMesh)?.Skeleton)
+                )),
+            .. Paths("AnimClass")
+                .Select(path => new SkeletonRecord(
+                    path,
+                    Skeleton(path, asset => asset.GetOrDefault<FPackageIndex>("TargetSkeleton"))
+                )),
+        ];
+
+        IEnumerable<string> Paths(string property) =>
+            bodies
+                .Select(body => (string?)body[property]?["$ref"])
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal);
+
+        string? Skeleton(string path, Func<UObject, FPackageIndex?> read) =>
+            provider.TryLoadPackageObject(path, out var asset)
+                ? read(asset)?.ResolvedObject?.GetPathName()
+                : null;
     }
 
     /// <summary>
