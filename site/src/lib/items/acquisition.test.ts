@@ -121,6 +121,19 @@ it('orders sources by their highest chance without mutating the input', () => {
 	expect(sources).toEqual([unknown, nullable, fixed, zero, ranged]);
 });
 
+it('puts the source that asks for less first when chances are equal', () => {
+	const gated = {
+		...withChance(0.5),
+		name: 'A',
+		conditions: [
+			{ entity: null, kind: 'gameState' as const, label: 'Requires a Magma Rod', value: null }
+		]
+	};
+	const open = { ...withChance(0.5), name: 'B', conditions: [] };
+	const best = { ...gated, odds: { ...gated.odds, chance: 0.6 } };
+	expect(sortSources([gated, open, best])).toEqual([best, open, gated]);
+});
+
 it('states the range of levels when the summarized recipes need different levels of one skill', () => {
 	const level = (value: number) => ({
 		...container,

@@ -123,6 +123,7 @@ export function sortSources(sources: Source[]): Source[] {
 				source.price.currency?.name === firstPrice.currency?.name
 		);
 	// The cheapest price leads when prices compare, and otherwise the best chance, so the likeliest source is first.
+	// Between equal chances, the source that asks for less leads.
 	return [...sources].sort((a, b) => {
 		if (comparablePrices && a.price && b.price) {
 			const difference = payPrice(a.price) - payPrice(b.price);
@@ -132,6 +133,8 @@ export function sortSources(sources: Source[]): Source[] {
 			(b.odds?.highestChance ?? b.odds?.chance ?? -1) -
 			(a.odds?.highestChance ?? a.odds?.chance ?? -1);
 		if (chance) return chance;
+		const conditions = a.conditions.length - b.conditions.length;
+		if (conditions) return conditions;
 		return a.name.localeCompare(b.name, 'en');
 	});
 }
