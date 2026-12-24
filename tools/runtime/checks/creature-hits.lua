@@ -3,6 +3,8 @@
 -- Records what the creature's hits take from an unarmored player who does not block, with the creature's Damage and
 -- DamageMelee at that moment, and the montage it plays, which tells an ordinary attack from a special one. A loss that
 -- comes with a landing is marked, because the player also takes damage from falls after a throw or a teleport.
+-- Each loss names the player's damage functions that ran since the last one, and what the engine names as the cause of
+-- its general damage event, such as an object that struck the player.
 -- The creature spawns out of its hitbox's reach, because the hitbox is open until the creature's first tick.
 -- It ends after args.hits hits of which one took the creature's Damage, or after args.seconds.
 -- Arguments: {"creature": "<class path>", "hits": 3, "seconds": 40, "distance": 600}. Run it in an open level on a new save.
@@ -40,6 +42,24 @@ local function montage()
   local anim = valid(mesh) and mesh:GetAnimInstance()
   return valid(anim) and name(anim:GetCurrentActiveMontage()) or 'none'
 end
+local player = '/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2.FirstPersonCharacter2_C:'
+local causes, hooks = {}, {}
+local function watch(fn, describe)
+  local path = player .. fn
+  hooks[path] = { RegisterHook(path, function(_, ...)
+    local ok, text = pcall(describe, ...)
+    causes[#causes + 1] = fn .. ' ' .. (ok and text or tostring(text))
+  end) }
+end
+watch('TakeDamage', function(damage) return tostring(damage:get()) end)
+watch('Fall Damage', function() return '' end)
+watch('ReceiveAnyDamage', function(damage, _, _, causer)
+  local by = causer:get()
+  return damage:get() .. ' by ' .. (valid(by) and name(by:GetClass()) or 'nothing')
+end)
+local function unwatch()
+  for path, ids in pairs(hooks) do UnregisterHook(path, ids[1], ids[2]) end
+end
 local previous = p.Health
 -- 3 is MOVE_Falling.
 local function falling() return p.CharacterMovement.MovementMode == 3 end
@@ -56,8 +76,10 @@ local function measure(t)
       montage = montage(),
       blocking = p.IsBlocking,
       landing = fell and not falling(),
+      causes = causes,
     }
   end
+  if p.Health < previous then causes = {} end
   heal()
   previous, fell = p.Health, falling()
 end
@@ -90,6 +112,7 @@ handle = LoopInGameThreadAfterFrames(1, function()
     local enough = #out.hits >= (args.hits or 3) and ordinary
     if not enough and t < (args.seconds or 40) and valid(enemy) then return end
     CancelDelayedAction(handle)
+    unwatch()
     out.seconds, out.alive = t, valid(enemy)
     if valid(enemy) then enemy:K2_DestroyActor() end
     p:K2_TeleportTo(home, p:K2_GetActorRotation())
@@ -98,6 +121,7 @@ handle = LoopInGameThreadAfterFrames(1, function()
   end)
   if not ok then
     CancelDelayedAction(handle)
+    unwatch()
     if valid(enemy) then enemy:K2_DestroyActor() end
     out.error = tostring(problem)
     finish(out)
