@@ -325,6 +325,61 @@ const cases = [
       times: 20,
     },
   ],
+  // Several of these drops depend on chance, so each script runs 20 times.
+  ...[
+    ["Bandit_HeavySwordsman", "Drop Loot"],
+    ["Bandit_Cutter", "Drop Loot"],
+    ["Highwayman_Offensive", "Drop Loot"],
+    ["Raider_Arakh", "Drop Loot"],
+    ["Raider_Geomancer", "Drop Loot"],
+    ["Herald_Emberbound", "Drop Loot"],
+    ["LobGob", "Custom Death Event"],
+    ["Goblin_StitchSnitch", "Custom Death Event"],
+    ["Undead_CryptTarge", "Custom Death Event"],
+    ["Undead_Neckslasher", "Custom Death Event"],
+    ["Fieldscourge", "Turn into Scarecrow"],
+    ["Raven_NPC", "Spawn Feathers"],
+  ].map(([name, event]) => [
+    `Death of ${name}`,
+    `${areas}ParfordLake`,
+    { spawn: `${creatures}${name}.${name}_C`, call: event, times: 20, wait: 5 },
+  ]),
+  ...[
+    ["Destroyable_Structures/Destroyable_Coffin", "Spawn Loot"],
+    ["GenericDungeon_StructuresAndEvents/Lootables/Sarcophagus_Human", "Open"],
+    [
+      "Necropolis_Structures/Necropolis_Events/Scriptkeeper_EventRadius",
+      "Complete",
+    ],
+    ["Necropolis_Structures/Necropolis_Events/Closable_Coffin", "Completed"],
+  ].map(([path, event]) => {
+    const name = path.split("/").at(-1);
+    return [
+      `Loot of ${name}`,
+      `${areas}ParfordLake`,
+      {
+        spawn: `/Game/Overworld/Villages/VillageBuildings/${path}.${name}_C`,
+        call: event,
+        wait: 10,
+      },
+    ];
+  }),
+  [
+    "Loot of LostWhisp_Destination",
+    `${areas}TheNecropolis`,
+    {
+      owner: "LostWhisp_Destination_C",
+      call: "Complete Event",
+      player: true,
+      wait: 10,
+    },
+  ],
+  // A third of the cages have no skeleton and drop nothing, so the check breaks every cage of the level.
+  [
+    "Loot of Hanging_Cage",
+    `${areas}TheNecropolis_StreetsOfDornhurst`,
+    { owner: "Hanging_Cage_C", call: "Hit", each: true, wait: 10 },
+  ],
   [
     "Death Seal",
     `${areas}TheNecropolis`,

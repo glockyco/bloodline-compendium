@@ -154,9 +154,8 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
 
     // Goblin_Base:Die picks once from the normal pool for every enemy. The rare pool drops only where a death
     // event spawns a Loot_Dropped with it, which then picks once, and these are the classes whose Drop Loot does
-    // so with the authored pool, with the chance it gates the drop by. Bandit_Cutter, LobGob, Goblin_Archer,
-    // Undead_Lancer and Herald_Emberbound also drop a rare pool, but replace it with their own weapon on
-    // construction, and Fenraen's pool is what it digs up. Items that can be dropped is read only by
+    // so with the authored pool, with the chance it gates the drop by. Bandit_Cutter, LobGob and Herald_Emberbound
+    // replace the pool in their script, so ScriptedDrops lists them, and Fenraen's pool is what it digs up. Items that can be dropped is read only by
     // Goblin_Soldier:Die, which adds one of them on a 1 in 10 roll, and no level or spawner places a Goblin Soldier.
     private static readonly Dictionary<string, double> RareDrops = new(
         StringComparer.OrdinalIgnoreCase
@@ -191,7 +190,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
 
     /// <summary>
     /// What a creature's own script drops from a pool that the code builds, besides its Loot Table. Drop Loot runs
-    /// when a serpent or a Gloomkin dies and when a Geodite explodes.
+    /// when a creature dies and when a Geodite explodes.
     /// </summary>
     private static readonly ScriptedDrop[] ScriptedDrops =
     [
@@ -257,7 +256,109 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             (Items + "Weapons/Daggers/ThreeSisters_Dagger.ThreeSisters_Dagger_C", 1),
             (Items + "Weapons/Daggers/CopperDaggers.CopperDaggers_C", 1)
         ),
+        new(
+            "Bandit_HeavySwordsman",
+            "Drop Loot",
+            "634075830f23",
+            PickCount.Fixed(1),
+            (Items + "Weapons/2H_Weapons/2HWeapon_KnightlyClaymore.2HWeapon_KnightlyClaymore_C", 1)
+        ),
+        new(
+            "StormwardFaithful",
+            "Drop Loot",
+            "823c43e7a88f",
+            PickCount.Fixed(1),
+            (Items + "Weapons/2H_Weapons/2HWeapon_KnightlyClaymore.2HWeapon_KnightlyClaymore_C", 1)
+        ),
+        // The script gives the Goblin Mace to every weapon mesh but the Goblin Club's, which construction replaces.
+        new(
+            "Bandit_Cutter",
+            "Drop Loot",
+            "5197ebf261fb",
+            PickCount.Fixed(1),
+            (Items + "Weapons/1HandedWeapons/GoblinMace.GoblinMace_C", 1)
+        ),
+        new(
+            "LobGob",
+            "Custom Death Event",
+            "ea8d14be4812",
+            PickCount.Fixed(1),
+            (Items + "Weapons/1HandedWeapons/GoblinMace.GoblinMace_C", 1)
+        ),
+        new(
+            "Highwayman_Offensive",
+            "Drop Loot",
+            "42feaed34d82",
+            PickCount.Sometimes(0.35),
+            (Items + "Weapons/Daggers/Bandit_Dagger.Bandit_Dagger_C", 1)
+        ),
+        new(
+            "Raider_Arakh",
+            "Drop Loot",
+            "fea80a40b5ed",
+            PickCount.Fixed(1),
+            (Items + "Weapons/1HandedWeapons/Iron_Khopesh.Iron_Khopesh_C", 0.5),
+            (Items + "Weapons/1HandedWeapons/Bronze_Khopesh.Bronze_Khopesh_C", 1)
+        ),
+        new(
+            "Raider_Geomancer",
+            "Drop Loot",
+            "ed4d6a633b05",
+            PickCount.Sometimes(0.1),
+            (Items + "Weapons/Staves/AcolyteGeomancerStaff.AcolyteGeomancerStaff_C", 1)
+        ),
+        new(
+            "Herald_Emberbound",
+            "Drop Loot",
+            "6582b6f0b0c9",
+            PickCount.Sometimes(0.25),
+            (Items + "Weapons/Copper1HWeapons/GoblinClub.GoblinClub_C", 1)
+        ),
+        new(
+            "Goblin_StitchSnitch",
+            "Custom Death Event",
+            "21c1fdb7da6c",
+            PickCount.Sometimes(0.5),
+            (Items + "Weapons/Daggers/GoblinShivs.GoblinShivs_C", 1)
+        ),
+        new(
+            "Undead_Neckslasher",
+            "Custom Death Event",
+            "735e49de2ae0",
+            PickCount.Fixed(1),
+            (Items + "Weapons/Daggers/Undead_Daggers.Undead_Daggers_C", 1)
+        ),
+        new(
+            "Undead_CryptTarge",
+            "Custom Death Event",
+            "092fefaf6505",
+            PickCount.Sometimes(0.35),
+            ("/Game/GraveShield.GraveShield_C", 0.15),
+            (Items + "Weapons/1HandedWeapons/Undead_Sword.Undead_Sword_C", 0.5)
+        ),
+        new(
+            "Fieldscourge",
+            "Turn into Scarecrow",
+            "b8ef88609fa1",
+            PickCount.Sometimes(0.25),
+            (Items + "Weapons/Spears/Barbthresher.Barbthresher_C", 1),
+            (Items + "Weapons/Shields/Baleshield.Baleshield_C", 1)
+        ),
+        new(
+            "Raven_NPC",
+            "Spawn Feathers",
+            "44d3c799aad7",
+            PickCount.Fixed(1),
+            (Items + "Crafting_Items/Generic_Loot/Feather_Loot.Feather_Loot_C", 1)
+        )
+        {
+            Amount = new Amount(5, 5),
+        },
     ];
+
+    /// <summary>The creatures whose scripts leave a drop that this mechanism covers.</summary>
+    internal static IEnumerable<string> ScriptsRead =>
+        RareDrops.Keys.Concat(ScriptedDrops.Select(drop => drop.Creature));
 
     private static IEnumerable<(
         JsonNode? Pool,

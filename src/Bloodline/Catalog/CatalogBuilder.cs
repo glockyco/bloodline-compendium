@@ -84,6 +84,7 @@ internal static class CatalogBuilder
             new SettlementDeliveryMechanism(),
             new PickupObjectMechanism(),
             new ScriptedRewardMechanism(),
+            new ScriptedLootMechanism(),
             new ContainerLootMechanism(),
             new RandomLootMechanism(),
             new EnemyDropMechanism(),

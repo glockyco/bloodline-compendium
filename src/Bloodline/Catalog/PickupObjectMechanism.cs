@@ -171,7 +171,7 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                     scarecrow
                         ?
                         [
-                            "Fieldscourges disguise themselves as scarecrows. Interact with the scarecrow to take the straw.",
+                            "A Fieldscourge turns into a scarecrow when it dies. Interact with the scarecrow to take the straw.",
                         ]
                         : null
                 );

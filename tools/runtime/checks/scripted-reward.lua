@@ -7,6 +7,8 @@
 --   spawn    the class path of an owner to put into the level next to the player instead of looking for one
 --   as       the field of the level's script that holds the owner, for an event the level runs about it
 --   stand    part of the name of the actor the player stands at, or "owner"
+--   each     true to call the function on every object of the owner's class in the level, once each
+--   player   true to pass the player to the function
 --   form     the class path of a form to put beside the owner, such as the player's wolf form
 --   prompt   the owner's field that holds its interaction prompt, which hands the item to the player standing near it
 --   touch    "actor" or "component" to pass the player as the thing that touched the object
@@ -113,15 +115,21 @@ end
 local function trigger()
   if args.prompt then owner[args.prompt]['Player Ref'] = p end
   if not args.call then return end
+  if args.each then
+    for _, object in ipairs(liveAll(args.owner)) do object[args.call](object) end
+    return
+  end
   local event = (args.as and level or owner)[args.call]
   if args.touch == 'actor' then event(owner, owner, p)
   elseif args.touch == 'component' then
     local body = p:K2_GetRootComponent()
     event(owner, body, p, body, 0, false, {})
+  elseif args.player then event(owner, p)
   else event(owner) end
 end
 
 local out = { level = levelClass, owner = owner:GetFullName(), call = args.call, runs = {} }
+if args.each then out.objects = #liveAll(args.owner) end
 local steps = {}
 if args.require then steps[1] = { name = 'without the requirement' } end
 steps[#steps + 1] = { name = args.require and 'with the requirement' or 'called', needs = args.require }
