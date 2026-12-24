@@ -175,7 +175,9 @@
 								{/each}
 							</div>
 						</details>
-					{:else if !drops.allAnywhere}<p class="muted note">Location unknown</p>{/if}
+					{:else if destinations && !drops.allAnywhere}<p class="muted note">
+							Location unknown
+						</p>{/if}
 					{#if drop.amount && (drop.amount.min !== 1 || drop.amount.max !== 1)}
 						<p class="muted note">{formatAmount(drop.amount)} items per drop</p>
 					{/if}

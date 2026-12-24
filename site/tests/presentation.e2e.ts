@@ -86,7 +86,7 @@ test.describe('planted defects on the fixture page', () => {
 		await page.goto('/items/lanternedge/');
 		// Hydration can rebuild server-rendered nodes, so plant text only after enhancement is visible.
 		await expect(
-			page.getByRole('button', { name: 'Show 5 more in Sold by', exact: true })
+			page.getByRole('button', { name: 'Show 5 More in Sold by', exact: true })
 		).toBeVisible();
 		await page.addStyleTag({ content: '.relation-panel td { padding-left: 2px !important; }' });
 		const places = page.locator('.source-places').first();

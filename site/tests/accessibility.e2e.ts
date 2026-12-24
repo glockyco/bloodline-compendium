@@ -38,10 +38,10 @@ for (const width of [1280, 390]) {
 				await page.goto(route);
 				if (route === '/items/lanternedge/') {
 					// Hydration replaces the static disclosure. Expand the table through its live control before scanning.
-					const more = page.getByRole('button', { name: 'Show 5 more in Sold by', exact: true });
+					const more = page.getByRole('button', { name: 'Show 5 More in Sold by', exact: true });
 					await more.click();
 					await expect(
-						page.getByRole('button', { name: 'Show fewer in Sold by', exact: true })
+						page.getByRole('button', { name: 'Show Fewer in Sold by', exact: true })
 					).toHaveAttribute('aria-expanded', 'true');
 					// The revealed rows continue the same table, under its one header row.
 					const table = page.getByRole('table', { name: 'Sold by', exact: true });

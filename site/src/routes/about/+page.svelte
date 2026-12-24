@@ -47,7 +47,6 @@
 				The Compendium is updated after each patch. This version covers the {data.release.title} from
 				<time datetime={data.release.patchDate}>{date(data.release.patchDate)}</time>, and its data
 				was read on <time datetime={data.release.dataDate}>{date(data.release.dataDate)}</time>.
-				Quest and event rewards are not listed yet.
 			</p>
 			<p>
 				<a href="https://github.com/glockyco/bloodline-compendium" rel="external">Code on GitHub</a>

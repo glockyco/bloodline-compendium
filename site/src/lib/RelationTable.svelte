@@ -95,8 +95,8 @@
 			</tbody>{/if}
 	</table>
 	{#if !embeddedPreview && items.length > preview}<MoreToggle
-			more={`Show ${items.length - preview} more`}
-			less="Show fewer"
+			more={`Show ${items.length - preview} More`}
+			less="Show Fewer"
 			{reveal}
 			{label}
 			onshow={(value) => (shown = value)}

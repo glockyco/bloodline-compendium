@@ -551,11 +551,11 @@ test('renders rows past the preview only when asked', async ({ page }) => {
 		has: page.getByRole('heading', { name: /^Sold by/ })
 	});
 	await expect(shops.locator('.source-row')).toHaveCount(8);
-	const toggle = shops.getByRole('button', { name: /^Show 5 more/ });
+	const toggle = shops.getByRole('button', { name: /^Show 5 More/ });
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	await toggle.click();
 	await expect(shops.locator('.source-row')).toHaveCount(13);
-	await shops.getByRole('button', { name: /^Show fewer/ }).click();
+	await shops.getByRole('button', { name: /^Show Fewer/ }).click();
 	await expect(shops.locator('.source-row')).toHaveCount(8);
 });
 test('source disclosures work without JavaScript', async ({ browser, baseURL }) => {

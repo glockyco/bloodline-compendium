@@ -46,7 +46,7 @@
 				// A mount is never carried, so no merchant buys it.
 				text: (item: ItemSummary) =>
 					item.category === 'mount'
-						? ''
+						? 'None'
 						: item.value === null
 							? 'Unknown'
 							: formatNumber(neutralSale(item.value)) + ' gold'

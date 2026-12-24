@@ -7,6 +7,7 @@
 	import Chance from '#lib/ui/Chance.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Hint from '#lib/ui/Hint.svelte';
+	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 
 	let {
@@ -49,7 +50,9 @@
 						{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
 								Level unknown
 							</span>{/if}
-						{#if locations}
+						{#if !locations}<span aria-hidden="true">&nbsp;·&nbsp;</span><span>
+								Location unknown
+							</span>{:else}
 							<span aria-hidden="true">&nbsp;·&nbsp;</span>
 							<details>
 								<summary>in {locations}</summary>
@@ -62,6 +65,9 @@
 							</details>
 						{/if}
 					</div>
+					{#each source.triggers ?? [] as trigger (trigger)}<p class="trigger">
+							<LinkedText text={trigger} />
+						</p>{/each}
 					{#if source.conditions.length || source.notes.length || reasons?.length}
 						<details class="extra">
 							<summary>Details <span class="sr-only">for {source.entity.name}</span></summary>
@@ -127,6 +133,13 @@
 	.metadata,
 	.extra,
 	.chance small {
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+		line-height: var(--leading-meta);
+	}
+	.trigger {
+		flex-basis: 100%;
+		margin: 0;
 		color: var(--text-muted);
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
