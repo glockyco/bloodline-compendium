@@ -9,6 +9,7 @@ using CUE4Parse.UE4.AssetRegistry;
 using CUE4Parse.UE4.AssetRegistry.Objects;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Engine;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Objects.Engine;
@@ -106,6 +107,12 @@ internal sealed class ExtractionRunner
         foreach (var gap in icons.Gaps)
             gaps.Add(gap.Package, gap.Object, gap.Error);
         counts["textures"] = icons.Textures.Count;
+        var packages = PackageIndex.Read(snapshot.MainContainerPath);
+        CanonicalJson.Write(Path.Combine(root, "packages.json"), packages);
+        counts["packages"] = packages.Count;
+        var animations = runner.AttackAnimations();
+        CanonicalJson.Write(Path.Combine(root, "animations.json"), animations);
+        counts["animations"] = animations.Count;
         CanonicalJson.Write(Path.Combine(root, "build.json"), build);
         CanonicalJson.Write(Path.Combine(root, "gaps.json"), gaps.Records);
         snapshot.AssertUnchanged();
@@ -213,6 +220,63 @@ internal sealed class ExtractionRunner
         }
     }
 
+    /// <summary>The animations that a class's behaviour component plays to attack, with the events they raise.</summary>
+    private IReadOnlyList<AnimationRecord> AttackAnimations()
+    {
+        var records = new List<AnimationRecord>();
+        foreach (
+            var path in merged
+                .Values.SelectMany(record => record.Components?.Values ?? [])
+                .SelectMany(component => component.Properties)
+                .Where(pair =>
+                    pair.Key is "AttackMeleeBehaviorConfig" or "AttackRangedBehaviorConfig"
+                )
+                .SelectMany(pair => pair.Value?["Animations"] as JsonArray ?? [])
+                .Select(animation => (string?)animation?["$ref"])
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)
+        )
+            if (
+                gaps.TryRead(
+                    path.Split('.')[0],
+                    path,
+                    () =>
+                        new AnimationRecord(
+                            path,
+                            Events(provider.LoadPackageObject<UAnimSequenceBase>(path))
+                        ),
+                    out var record
+                )
+            )
+                records.Add(record!);
+        return records;
+    }
+
+    /// <summary>
+    /// The named events an animation raises, with those of the sequences a montage plays. An event with an object of
+    /// its own, such as a sound, runs that object instead of the animation Blueprint.
+    /// </summary>
+    private static string[] Events(UAnimSequenceBase animation) =>
+        [
+            .. Named(animation),
+            .. (animation as UAnimMontage)
+                ?.SlotAnimTracks.SelectMany(slot => slot.AnimTrack.AnimSegments)
+                .Select(segment => segment.AnimReference.ResolvedObject?.Load())
+                .OfType<UAnimSequenceBase>()
+                .SelectMany(Named)
+                ?? [],
+        ];
+
+    private static IEnumerable<string> Named(UAnimSequenceBase animation) =>
+        (animation.Notifies ?? [])
+            .Where(notify =>
+                notify.Notify?.IsNull != false && notify.NotifyStateClass?.IsNull != false
+            )
+            .OrderBy(notify => notify.LinkValue)
+            .Select(notify => notify.NotifyName?.Text)
+            .OfType<string>();
+
     private ClassRecord Class(string path)
     {
         if (merged.TryGetValue(path, out var found))
@@ -302,7 +366,8 @@ internal sealed class ExtractionRunner
     /// <summary>
     /// The component templates of a Blueprint class merged over its parent's: those its construction script adds and
     /// those it overrides of a parent's, which the editor names <c>&lt;component&gt;_GEN_VARIABLE</c> below the
-    /// generated class. Each holds only the values the templates set, as a placed actor does.
+    /// generated class. Components that a native parent creates lie below the class's default object under their own
+    /// names. Each holds only the values the templates set, as a placed actor does.
     /// </summary>
     private IReadOnlyDictionary<string, ComponentRecord>? Components(
         IPackage package,
@@ -320,15 +385,18 @@ internal sealed class ExtractionRunner
         for (var i = 0; i < package.ExportsLazy.Length; i++)
         {
             var info = package.ResolvePackageIndex(new FPackageIndex(package, i + 1));
-            if (info == null || !info.Name.Text.EndsWith(Suffix, StringComparison.Ordinal))
+            if (info == null)
+                continue;
+            var native = info.Outer?.Name.Text == "Default__" + generatedName;
+            if (!native && !info.Name.Text.EndsWith(Suffix, StringComparison.Ordinal))
                 continue;
             var owner = info.Outer;
-            while (owner != null && owner.Name.Text != generatedName)
+            while (!native && owner != null && owner.Name.Text != generatedName)
                 owner = owner.Outer;
             var classPath = info.Class?.GetPathName();
             if (owner == null || classPath == null)
                 continue;
-            var name = info.Name.Text[..^Suffix.Length];
+            var name = native ? info.Name.Text : info.Name.Text[..^Suffix.Length];
             if (
                 gaps.TryRead(
                     path,
