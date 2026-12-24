@@ -13,8 +13,8 @@
 	description="Discipline levels, skill and proficiency points, Blood Levels, and world map and calendar events in The Bloodline."
 />
 <ListHeader title="Mechanics" picture={data.picture}>
-	How disciplines level up, what points buy, what Blood Levels change, and where to find events on
-	the world map and calendar.
+	How disciplines level up, what points buy, what armor does, what Blood Levels change, and where to
+	find events on the world map and calendar.
 </ListHeader>
 <CardGrid
 	rows={data.pictures.some(Boolean) ? 3 : 2}

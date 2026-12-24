@@ -27,6 +27,7 @@ const mechanics: Record<string, string> = {
 	'discipline-levels': 'places/the-mage-s-college',
 	'skill-points': 'guides/focus-fundamentals',
 	'proficiency-points': 'guides/basic-theory',
+	armor: 'places/harbingers-arena',
 	'blood-levels': 'events/lionsmane-battle-small',
 	'world-map-events': 'events/merchant-caravan',
 	'calendar-events': 'events/hallowed-bellkeeper'
