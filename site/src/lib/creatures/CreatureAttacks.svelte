@@ -13,6 +13,8 @@
 	 */
 	let { variant, level, name }: { variant: CreatureVariant; level?: LevelOutcome; name: string } =
 		$props();
+	/** The page's first render has no chosen level yet, so it shows the lowest one. */
+	const shown = $derived(level ?? variant.levels?.rows[0]);
 	type Row = CreatureAttack & { ordinary?: boolean };
 	const rows = $derived<Row[]>([
 		...(variant.ordinaryHit === 'none'
@@ -22,8 +24,8 @@
 	]);
 	const damage = (row: Row) =>
 		row.ordinary
-			? variant.ordinaryHit === 'damage' && level?.damage != null
-				? `${formatNumber(level.damage)} at level ${formatNumber(level.level)}`
+			? variant.ordinaryHit === 'damage' && shown?.damage != null
+				? `${formatNumber(shown.damage)} at level ${formatNumber(shown.level)}`
 				: 'Unknown'
 			: (row.damage ?? '');
 	const columns = $derived(
