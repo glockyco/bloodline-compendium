@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Bloodline.Records;
 using Bloodline.SiteData;
 
@@ -100,6 +101,17 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                         .. type.Path == FetchQuestItem
                             ? [WorldSourceData.QuestCondition(context, properties, "active")]
                             : Array.Empty<RelationCondition>(),
+                        .. RequiresActiveQuest(context, type, properties)
+                            ?
+                            [
+                                WorldSourceData.QuestCondition(
+                                    context,
+                                    properties,
+                                    "active",
+                                    "Required Quest"
+                                ),
+                            ]
+                            : Array.Empty<RelationCondition>(),
                     ],
                     notes,
                     AlwaysPresent.Contains(path)
@@ -151,6 +163,30 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
 
     private const string FetchQuestItem =
         "/Game/BloodlinesAlpha/Interactables/BP_QuestItem_FetchQuest.BP_QuestItem_FetchQuest_C";
+
+    /// <summary>
+    /// A QuestBasedInteractionObject takes no interaction unless its Required Quest is active. Whether it also hides
+    /// then is a setting of its own.
+    /// </summary>
+    private static bool RequiresActiveQuest(
+        CatalogContext context,
+        ClassRecord type,
+        JsonObject properties
+    )
+    {
+        const string Package = "/Game/BloodlinesAlpha/Interactables/QuestBasedInteractionObject";
+        const string Class = Package + ".QuestBasedInteractionObject_C";
+        return (type.Path == Class || type.Ancestors.Contains(Class))
+            && RecordValues.String(properties["Required Quest"]) is { } quest
+            && quest != "None"
+            && ReadFunction.Find(
+                context,
+                Package + ":ExecuteUbergraph_QuestBasedInteractionObject",
+                "d9ae737fb7a2",
+                nameof(PickupObjectMechanism)
+            )
+                is not null;
+    }
 
     private static bool IsPickupObject(ClassRecord type) =>
         type.Path == ItemIdentity.Interactable

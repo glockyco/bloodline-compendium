@@ -471,14 +471,15 @@ internal static class WorldSourceData
     internal static RelationCondition QuestCondition(
         CatalogContext context,
         JsonObject properties,
-        string state
+        string state,
+        string field = "Quest Needed"
     )
     {
         var quest = TableEntity(
             context,
             EntityKind.Quest,
             "DT_UQC_Quests",
-            RecordValues.String(properties["Quest Needed"])
+            RecordValues.String(properties[field])
         );
         return new(
             ConditionKind.Quest,
