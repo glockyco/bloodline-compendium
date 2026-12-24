@@ -31,7 +31,7 @@
 		shared: boolean;
 		onlevel: (level: LevelOutcome, playerLevel?: number) => void;
 	} = $props();
-	const picker = variant?.levels ? new LevelPicker(() => variant!.levels!) : null;
+	const picker = $derived(variant?.levels ? new LevelPicker(() => variant!.levels!) : null);
 	$effect(() => {
 		if (picker) onlevel(picker.selected, picker.invalid ? undefined : (picker.playerLevel ?? 1));
 	});
