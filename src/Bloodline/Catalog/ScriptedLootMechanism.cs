@@ -54,6 +54,19 @@ internal sealed class ScriptedLootMechanism : ISourceMechanism
     private static PickCount Between(int minimum, int maximum) =>
         PickCount.Container(minimum - 1, maximum - 1);
 
+    /// <summary>What the coffin puzzle and the Scriptkeepers share.</summary>
+    private static readonly (string Item, double Weight)[] Remains =
+    [
+        (EtherealOil, 5),
+        (DeathSeal, 2),
+        (Bones, 25),
+        (Skull, 25),
+        (DivineFavor, 5),
+        (SpiritEssence, 15),
+        (Undead + "HumanTooth.HumanTooth_C", 25),
+        (PreachersGem, 5),
+    ];
+
     private static readonly Loot[] Objects =
     [
         new(
@@ -111,17 +124,23 @@ internal sealed class ScriptedLootMechanism : ISourceMechanism
             "Coffin Puzzle",
             "Close the 4 coffins in the right order. Each of them then drops loot.",
             Between(1, 3),
-            (EtherealOil, 5),
-            (DeathSeal, 2),
-            (Bones, 25),
-            (Skull, 25),
-            (DivineFavor, 5),
-            (SpiritEssence, 15),
-            (Undead + "HumanTooth.HumanTooth_C", 25),
-            (PreachersGem, 5)
+            Remains
         )
         {
             PlacedAs = Events + "Coffin_Puzzle_Spawner",
+        },
+        // A Scriptkeeper spawns the circle around itself, and its symbols lie only where Scriptkeepers patrol.
+        new(
+            Events + "Scriptkeeper_EventRadius",
+            "Complete",
+            "f617cab31c06",
+            "Scriptkeeper's Symbol",
+            "Pick up a symbol that matches the one a Scriptkeeper shows and bring it to them.",
+            PickCount.Fixed(5),
+            Remains
+        )
+        {
+            PlacedAs = Events + "ScriptkeeperSymbol_Script",
         },
         new(
             Events + "LostWhisp_Destination",
@@ -151,15 +170,14 @@ internal sealed class ScriptedLootMechanism : ISourceMechanism
         "FarmingPlot_Base",
         "ThePillarsOfMisrafal",
         "TheScorchedCoast",
-        // They hand back what the player ordered or a part of a device the player built.
+        // It brings an Askillian Cloth Headwrap with the invitation to a quest. The item's page does not say so yet.
         "DeliveryBird",
+        // Parts of a device the player built, left when it breaks.
         "Engineers_AutoFlintlockTurret",
         "Engineers_Springboard",
         "CopperPistolDrone",
-        // Its special item comes from the event that starts the ambush, and no event in play sets one.
+        // Only Greg Hammond's conversation sets its item, his family's pickaxe, and DialogueGrantMechanism names him.
         "BeginAmbush_Highwayman",
-        // Its Scriptkeeper stands in no level and no spawner lists it.
-        "Scriptkeeper_EventRadius",
     };
 
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
