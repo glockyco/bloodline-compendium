@@ -11,8 +11,8 @@ export function footprintGb(pid) {
 }
 
 if (import.meta.main) {
-  const CHECK_MS = 5000;
-  const PRESSURE_CHECKS = 12;
+  const CHECK_MS = 1000;
+  const PRESSURE_CHECKS = 60;
   let pressured = 0;
   const [pid, limit] = process.argv.slice(2).map(Number);
   if (!pid || !limit)

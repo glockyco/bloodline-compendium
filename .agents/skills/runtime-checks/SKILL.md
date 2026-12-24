@@ -97,6 +97,9 @@ On a fresh headless character, use `eval tools/runtime/checks/placed-pickups.lua
 - [Crop yield](../../../tools/runtime/checks/crop-yield.lua): how many items a crop gives at each Farming level.
 - [Gold payout](../../../tools/runtime/checks/gold-payout.lua): which ways of collecting a Bag of Gold or Gold Coin pay into the wallet, and what a pickpocketed and a killed civilian give.
 - [Fishing pool](../../../tools/runtime/checks/fishing-pool.lua): which catch table a cast uses at normal, special, sand and lava spots.
+- [Scripted rewards](../../../tools/runtime/scripted-reward-sweep.mjs): what each puzzle, challenge, scene and creature script hands out, and that a reward with a requirement needs it. The sweep calls the event in its own level. Run it when the catalog says that a function it holds as read changed.
+- [Lever handles](../../../tools/runtime/checks/lever-handles.lua): how far from its gate each handle lands in the Tomb of the Betrayer.
+- [Creature animation](../../../tools/runtime/checks/creature-animation.lua): which creatures the game creates no animation for.
 - [Outcrops](../../../tools/runtime/checks/outcrops.lua) and [populators](../../../tools/runtime/checks/populators.lua): which resources a dungeon spawns and which spawn settings are live.
 - [World map events](../../../tools/runtime/checks/world-map-events.lua), [camp map events](../../../tools/runtime/checks/camp-map-events.lua) and [calendar events](../../../tools/runtime/checks/calendar-events.lua): events that appear, what camps spawn and where the calendar schedules events.
 

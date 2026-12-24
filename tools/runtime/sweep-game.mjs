@@ -11,34 +11,34 @@ export const check = (name, args) =>
     JSON.stringify(args),
   );
 
-const END_ABOVE_GB = 17;
+const RENDER_END_ABOVE_GB = 17;
 let saves = 0;
 
 /**
- * Starts the render game on a new save, after ending one that runs. Render mode takes about 13 GB from the start, 10 of
- * them graphics memory, and gains about 2 GB over six levels, so a sweep starts it again after every few.
+ * Starts the game on a new save, after ending one that runs. A guard ends it when it uses more than endAboveGb. Render
+ * mode takes about 13 GB from the start, 10 of them graphics memory, and gains about 2 GB over six levels, so a sweep
+ * starts it again after every few. Headless mode stays below 5 GB.
  */
-export function startRenderGame() {
+export function startGame(mode, endAboveGb) {
   const { running, session } = call("status");
   if (running) {
     lab("quit");
     // Two games at once would not fit in memory.
     while (footprintGb(session.pid) !== undefined) Bun.sleepSync(500);
   }
-  const { pid } = call("launch", "render");
+  const { pid } = call("launch", mode);
   Bun.spawn(
-    [
-      "bun",
-      join(import.meta.dirname, "memory-guard.mjs"),
-      pid,
-      END_ABOVE_GB,
-    ].map(String),
+    ["bun", join(import.meta.dirname, "memory-guard.mjs"), pid, endAboveGb].map(
+      String,
+    ),
     { stdout: "inherit", stderr: "inherit" },
     // The guard ends with the game. It must not keep a finished script waiting for that.
   ).unref();
   lab("new-save", `sweep${Date.now().toString(36).slice(-6)}${saves++}`);
   lab("close-tutorials");
 }
+
+export const startRenderGame = () => startGame("render", RENDER_END_ABOVE_GB);
 
 export async function travel(level) {
   check("placed-pickups", { open: level });
