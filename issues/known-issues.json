@@ -29,7 +29,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/AchievementAssignmentSelectionWindow:BndEvt__AchievementAssignmentSelectionWindow_Upgrade1_K2Node_ComponentBoundEvent_1_OnButtonClickedEvent__DelegateSignature"
       ],
       "builds": [
-        24464547
+        24464547, 27245304
       ],
       "report": "notReported",
       "reportUrl": null
@@ -53,7 +53,7 @@
         "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:TakeDamage",
         "/Game/BloodlinesAlpha/UI/Inventory/UI_InventoryItem_2:OnMouseEnter"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -74,7 +74,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Retrieve Player Armor",
         "/Game/BloodlinesAlpha/UI/Inventory/UI_InventoryItem_2:OnMouseEnter"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -112,7 +112,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/UI_EquipmentSlot:Convert Custom Weapon Description to Stats",
         "/Game/BloodlinesAlpha/Interactables/Weapons/1HandedWeapons/CustomWeapon_Base:Convert Quality to Stat Multiplier"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -145,7 +145,7 @@
         "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:Set player Speed based on Armor",
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Retrieve Player Armor"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -172,7 +172,7 @@
         "/Game/BloodlinesAlpha/UI/CookingWindow:Translate Data Table Row to Item Class",
         "/Game/BloodlinesAlpha/UI/CookingWindow:Begin Cooking"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -203,7 +203,7 @@
       "citations": [
         "/Game/BloodlinesAlpha/UI/CharacterSheet/FoodManager:Get Item"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -227,7 +227,7 @@
       "citations": [
         "/Game/BloodlinesAlpha/UI/CharacterSheet/FoodManager:Get Item"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -260,7 +260,7 @@
       "citations": [
         "/Game/BloodlinesAlpha/UI/CharacterSheet/FoodManager:Get Item"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -295,7 +295,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/FoodManager:Drink Potion",
         "/Game/BloodlinesAlpha/UI/CharacterSheet/FoodManager:Find Any Apply Potion Effects"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -335,7 +335,7 @@
         "/Game/BloodlinesAlpha/Interactables/Weapons/Halberds/DeathsGrasp_Soulstaff:Swing Event",
         "/Game/BloodlinesAlpha/Interactables/Weapons/Halberds/PriestsSoulStaff:Swing Event"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -433,7 +433,7 @@
         "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:Damage From Player Melee",
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Add Proper Weapon EXP"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -481,14 +481,14 @@
       "citations": [
         "/Game/BloodlinesAlpha/UI/Inventory/UI_InventoryItem_2:OnMouseEnter"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
     {
       "id": "shared-save-tags",
       "title": "Some Items Disappear After You Take One of Them",
-      "effect": "Some items lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+      "effect": "Some items lie in pairs. Taking one can make the other disappear when the area next loads.",
       "effectDetails": [
         { "label": "Glennheim Hills", "text": "Some Mining Picks lie in pairs, and so do some Bags of Gold." },
         {
@@ -503,94 +503,94 @@
       ],
       "notes": {
         "/Game/BloodlinesAlpha/Interactables/Weapons/2H_Weapons/TwoHanded_Tool_Weapons/MiningPickaxe.MiningPickaxe_C": {
-          "effect": "Some Mining Picks in the Glennheim Hills lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Mining Picks in the Glennheim Hills lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both Mining Picks of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/BagOfGold100gp.BagOfGold100gp_C": {
-          "effect": "Some Bags of Gold in the Glennheim Hills lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Bags of Gold in the Glennheim Hills lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both bags of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/Emberglass.Emberglass_C": {
-          "effect": "Some Emberglass in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Emberglass in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both pieces of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/CryoliteBloom.CryoliteBloom_C": {
-          "effect": "Some Cryolite Blooms in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Cryolite Blooms in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both blooms of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/EarthshardHeart.EarthshardHeart_C": {
-          "effect": "Some Earthshard Hearts that shift in your palm lie in pairs in the Hills of Delvenaugh. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Earthshard Hearts that shift in your palm lie in pairs in the Hills of Delvenaugh. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both stones of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/Whisperquartz.Whisperquartz_C": {
-          "effect": "Some Earthshard Hearts that emit a soft breeze lie in pairs in the Hills of Delvenaugh. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Earthshard Hearts that emit a soft breeze lie in pairs in the Hills of Delvenaugh. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both stones of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/StonegemCore.StonegemCore_C": {
-          "effect": "Some Shockgem Cores in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Shockgem Cores in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both cores of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/SilverIngot.SilverIngot_C": {
-          "effect": "Some Silver Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Silver Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both ingots of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/MystcopperIngot.MystcopperIngot_C": {
-          "effect": "Some Mystcopper Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Mystcopper Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both ingots of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/GoldIngot.GoldIngot_C": {
-          "effect": "Some Gold Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Gold Ingots in the Hills of Delvenaugh lie in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both ingots of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/IronIngot.IronIngot_C": {
-          "effect": "Some Iron Ingots in the Hills of Delvenaugh lie in pairs, and taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Iron Ingots in the Hills of Delvenaugh lie in pairs, and taking one can make the other disappear when the area next loads.",
           "workaround": "Take both ingots of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/BoneDust_Item.BoneDust_Item_C": {
-          "effect": "Some Bone Dust in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Bone Dust in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both items of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/FineCloth.FineCloth_C": {
-          "effect": "Some Fine Cloth in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "Some Fine Cloth in the Hills of Delvenaugh lies in pairs. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both pieces of a pair before you leave the area."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/GenericPotions/MediumStaminaPotion.MediumStaminaPotion_C": {
-          "effect": "In Harbinger Stronghold, the Medium Stamina Potion and Medium Health Potion form a pair. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "In Harbinger Stronghold, the Medium Stamina Potion and Medium Health Potion form a pair. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both potions before you leave the Stronghold."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/GenericPotions/MediumHealthPotion.MediumHealthPotion_C": {
-          "effect": "In Harbinger Stronghold, the Medium Stamina Potion and Medium Health Potion form a pair. Taking one can make the other disappear about a minute after the area next loads.",
+          "effect": "In Harbinger Stronghold, the Medium Stamina Potion and Medium Health Potion form a pair. Taking one can make the other disappear when the area next loads.",
           "workaround": "Take both potions before you leave the Stronghold."
         },
         "/Game/BloodlinesAlpha/Interactables/Crafting_Items/Ore_And_Ingots/Stone.Stone_C": {
-          "effect": "The Stone lying in Whitebrook Haven is in a group with Ulfberht Blade there, Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear about a minute after their areas next load."
+          "effect": "The Stone lying in Whitebrook Haven is in a group with Ulfberht Blade there, Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear when their areas next load."
         },
         "/Game/BloodlinesAlpha/Interactables/Weapons/1HandedWeapons/1HSWORD_LonlandSword.1HSWORD_LonlandSword_C": {
-          "effect": "This Ulfberht Blade lying in Whitebrook Haven is in a group with Stone there, Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear about a minute after their areas next load."
+          "effect": "This Ulfberht Blade lying in Whitebrook Haven is in a group with Stone there, Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear when their areas next load."
         },
         "/Game/BloodlinesAlpha/Interactables/Armor/ETC/LifebinderRing.LifebinderRing_C": {
-          "effect": "The Lifebinder Ring lying in Drakthul Fjord is in a group with Webspinner Gauntlets there, Stone and Ulfberht Blade in Whitebrook Haven, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear about a minute after their areas next load."
+          "effect": "The Lifebinder Ring lying in Drakthul Fjord is in a group with Webspinner Gauntlets there, Stone and Ulfberht Blade in Whitebrook Haven, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear when their areas next load."
         },
         "/Game/BloodlinesAlpha/Interactables/Armor/Arms/WebspinnerGauntlets.WebspinnerGauntlets_C": {
-          "effect": "The Webspinner Gauntlets lying in Drakthul Fjord are in a group with Lifebinder Ring there, Stone and Ulfberht Blade in Whitebrook Haven, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear about a minute after their areas next load."
+          "effect": "The Webspinner Gauntlets lying in Drakthul Fjord are in a group with Lifebinder Ring there, Stone and Ulfberht Blade in Whitebrook Haven, and Spark Bottoms in the Glennheim Hills. Taking any one can make the others disappear when their areas next load."
         },
         "/Game/BloodlinesAlpha/Interactables/Armor/Legs/LegArmor_Sparkbottoms.LegArmor_Sparkbottoms_C": {
-          "effect": "The Spark Bottoms lying in the Glennheim Hills are in a group with Stone and Ulfberht Blade in Whitebrook Haven and Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord. Taking any one can make the others disappear about a minute after their areas next load."
+          "effect": "The Spark Bottoms lying in the Glennheim Hills are in a group with Stone and Ulfberht Blade in Whitebrook Haven and Lifebinder Ring and Webspinner Gauntlets in Drakthul Fjord. Taking any one can make the others disappear when their areas next load."
         }
       },
       "workaround": "Take both items of a pair before you leave the area.",
       "steps": [
         { "action": "In Harbinger Stronghold, take the Medium Stamina Potion and leave the Medium Health Potion.", "result": "The Medium Health Potion is still there." },
-        { "action": "Save, leave the Stronghold and return.", "result": "About a minute after the Stronghold loads, the Medium Health Potion disappears." }
+        { "action": "Save, leave the Stronghold and return.", "result": "The Medium Health Potion is gone." }
       ],
       "expected": "The Medium Health Potion stays until you take it.",
-      "observed": "In 29 of 31 groups of placed items that share a save tag, taking one made the others disappear about a minute after the area loaded again, as did taking one of the five items without a tag. Taking both items of a pair in one visit kept both.",
+      "observed": "In 29 of 31 groups of placed items that share a save tag, taking one made the others disappear when the area loaded again, as did taking one of the five items without a tag. Taking both items of a pair in one visit kept both.",
       "cause": "Taking an item adds its Tag to the game instance's Completed Achievements, and an item whose Tag is listed destroys itself when its area loads. Each pair shares one Tag, and the five items carry none, so they share the Tag None.",
       "citations": [
         "/Game/BloodlinesAlpha/Interactables/TagBasedInteractionObject:Take Item",
         "/Game/BloodlinesAlpha/Interactables/TagBasedInteractionObject:ReceiveBeginPlay"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -625,7 +625,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Blood Magic Level Tracking",
         "/Game/fantasy_gui_4/widgets/templates/popup/SettingsWindow1:BndEvt__Blood_K2Node_ComponentBoundEvent_0_OnSelectionChangedEvent__DelegateSignature"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -700,7 +700,7 @@
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Get Pyromancy Damage Bonuses",
         "/Game/BloodlinesAlpha/UI/CharacterSheet/PlayerPassiveLevelStatComponent:Get Electromancy Damage Bonuses"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -732,7 +732,7 @@
         "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base:Apply Projectile Debuff",
         "/Game/AIBehaviorToolkit/Blueprints/EnemyStatusEffectManager:Apply Debuff to Enemy"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -791,7 +791,7 @@
       "citations": [
         "/Game/Overworld/OverworldInteractables/TakeMoneyBasedOnitemValue:RecieveEventTriggered"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -824,7 +824,7 @@
       "citations": [
         "/Game/Overworld/OverworldInteractables/AddItemDialogue:RecieveEventTriggered"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },

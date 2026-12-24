@@ -216,7 +216,7 @@ lab place-tooltips
 lab capture-screen copied-names
 lab clear-tooltips
 # shared-save-tags: one Emberglass of a pair in the Hills of Delvenaugh is taken, the game saves and the area loads
-# again. The area removes taken objects about a minute after it loads, and then the untaken Emberglass is gone too.
+# again. The area removes taken objects as it loads, and then the untaken Emberglass is gone too.
 pickups=$(dirname "$0")/placed-pickups.lua
 delvenaugh=/Game/Overworld/OpenWorldAreas/HillsOfDelvenaugh
 lab eval "$pickups" "{\"open\":\"$delvenaugh\"}"
