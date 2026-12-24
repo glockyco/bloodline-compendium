@@ -48,6 +48,9 @@ internal sealed record CatalogRecords(
     /// <summary>What each harvestable preset gives and the gathering level it requires, which lab runs measured.</summary>
     public HarvestPresets HarvestPresets { get; init; } = new([], []);
 
+    /// <summary>The evidence each quest guide was checked against, by its slug, or null for data without guides.</summary>
+    public IReadOnlyDictionary<string, string>? GuideReviews { get; init; }
+
     public static CatalogRecords Load(RecordLayout layout) =>
         new(
             CanonicalJson.Read<BuildRecord>(layout.BuildFile),
@@ -78,6 +81,9 @@ internal sealed record CatalogRecords(
             ),
             HarvestPresets = CanonicalJson.Read<HarvestPresets>(
                 Path.Combine(AppContext.BaseDirectory, "harvest-presets.json")
+            ),
+            GuideReviews = CanonicalJson.Read<Dictionary<string, string>>(
+                Path.Combine(AppContext.BaseDirectory, "guide-reviews.json")
             ),
         };
 

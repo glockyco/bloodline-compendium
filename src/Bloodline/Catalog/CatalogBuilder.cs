@@ -138,7 +138,7 @@ internal static class CatalogBuilder
                 ClaimCitations.Resolve("Known issue " + issue.Id, issue.Citations, code);
         }
         var peopleQuests = PeopleQuestIndex.Build(context);
-        var guides = GuideProducer.Review(peopleQuests);
+        var guides = GuideProducer.Review(peopleQuests, records.GuideReviews);
         var graphResult = CatalogGraph.Build(
             prepared.Grouped.Entities,
             // Mechanic pages are written by hand, so the graph learns them from their content. Places enter the graph

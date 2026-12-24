@@ -8,8 +8,46 @@ namespace Bloodline.Tests.Catalog;
 public sealed class PeopleQuestIndexTests
 {
     [Fact]
-    public void UnreviewedBuildKeepsCandidatesPrivate() =>
-        Assert.Empty(GuideProducer.Review(Read()).References);
+    public void DataWithoutReviewsKeepsCandidatesPrivate() =>
+        Assert.Empty(GuideProducer.Review(Read(), null).References);
+
+    [Fact]
+    public void EvidenceFollowsTheQuestItsPredecessorsAndItsDialogues()
+    {
+        var index = Read();
+        var two = new[] { index.Stages.Single(s => s.Row == "Two") };
+        var before = index.Evidence(two);
+        string After(string source) =>
+            (
+                index with
+                {
+                    Fingerprints = new Dictionary<string, string>(index.Fingerprints)
+                    {
+                        [source] = "changed",
+                    },
+                }
+            ).Evidence(two);
+        Assert.NotEqual(before, After("/Game/DT_UQC_Quests.DT_UQC_Quests:Two"));
+        Assert.NotEqual(before, After("/Game/DT_UQC_Quests.DT_UQC_Quests:One"));
+        Assert.NotEqual(before, After("/Game/Talk.Talk"));
+        Assert.Equal(before, After("/Game/Unrelated.Unrelated"));
+    }
+
+    [Fact]
+    public void ChangedAndRemovedGuidesStopTheCatalog()
+    {
+        var reviews = new Dictionary<string, string> { ["kept"] = "a", ["changed"] = "b" };
+        GuideProducer.CheckReviews(reviews, reviews);
+        var error = Assert.Throws<InvalidDataException>(() =>
+            GuideProducer.CheckReviews(
+                new Dictionary<string, string> { ["kept"] = "a", ["changed"] = "c" },
+                new Dictionary<string, string>(reviews) { ["gone"] = "d" }
+            )
+        );
+        Assert.Contains("\"changed\": \"c\"", error.Message);
+        Assert.Contains("\"gone\" has no guide", error.Message);
+        Assert.DoesNotContain("kept", error.Message);
+    }
 
     [Theory]
     [InlineData("BasicTheory1", "ReturnToCrikhael", false)]

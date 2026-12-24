@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+using Bloodline.Output;
 using Bloodline.Records;
 using Bloodline.SiteData;
 
@@ -12,6 +15,34 @@ internal sealed record PeopleQuestIndex(
     IReadOnlyList<QuestConversation> Events
 )
 {
+    /// <summary>The fingerprint of each quest row and dialogue as extracted, by its key or path.</summary>
+    public IReadOnlyDictionary<string, string> Fingerprints { get; init; } =
+        new Dictionary<string, string>();
+
+    /// <summary>
+    /// What a guide for these stages was checked against: their rows, the rows that lead into them, and every
+    /// dialogue that starts or finishes one of them.
+    /// </summary>
+    public string Evidence(IReadOnlyCollection<QuestStage> stages)
+    {
+        var rows = stages.Select(stage => stage.Row).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var keys = Stages
+            .Where(stage => rows.Contains(stage.Row) || stage.AcceptedOnFinish.Any(rows.Contains))
+            .Select(stage => stage.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var parts = Events
+            .Where(entry => entry.QuestKey is { } key && keys.Contains(key))
+            .Select(entry => entry.Dialogue)
+            .Concat(keys)
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .Select(source => source + "=" + Fingerprints[source]);
+        return Fingerprint(string.Join('\n', parts))[..12];
+    }
+
+    private static string Fingerprint(string text) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
     public static PeopleQuestIndex Build(CatalogContext context)
     {
         var speakers = new List<PlacedSpeaker>();
@@ -36,6 +67,11 @@ internal sealed record PeopleQuestIndex(
             );
         }
         var stages = new List<QuestStage>();
+        var fingerprints = context.Records.Dialogues.ToDictionary(
+            dialogue => dialogue.Path,
+            dialogue => Fingerprint(CanonicalJson.Serialize(dialogue)),
+            StringComparer.Ordinal
+        );
         foreach (
             var table in context.Records.Tables.Where(t =>
                 WorldSourceData.IsTable(t, "DT_UQC_Quests")
@@ -44,6 +80,10 @@ internal sealed record PeopleQuestIndex(
         foreach (var row in table.Rows)
         {
             var values = row.Values;
+            fingerprints.Add(
+                table.Path + ":" + row.Name,
+                Fingerprint(CanonicalJson.Serialize(values))
+            );
             var objectives = RecordValues
                 .MapEntries(values["Objectives"])
                 .Select(entry => new QuestTarget(
@@ -75,7 +115,10 @@ internal sealed record PeopleQuestIndex(
         var events = context
             .Records.Dialogues.SelectMany(dialogue => ReadEvents(context, dialogue, byId))
             .ToArray();
-        return new(context.Records.Build.BuildId, speakers, stages, events);
+        return new(context.Records.Build.BuildId, speakers, stages, events)
+        {
+            Fingerprints = fingerprints,
+        };
     }
 
     public PlacedSpeaker ReviewedSpeaker(string actor, string town)

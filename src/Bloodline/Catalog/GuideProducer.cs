@@ -27,17 +27,48 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
     public IEnumerable<EntityReference> References =>
         people.Select(p => p.Entity).Concat(quests.Select(q => q.Entity));
 
-    public static GuideProducer Review(PeopleQuestIndex index)
+    /// <summary>
+    /// The guides whose quests are as they were when someone followed them in the game. <paramref name="reviews"/>
+    /// holds the evidence each guide was checked against, by its slug, and is null for data without guides. An update
+    /// that changes a quest or its dialogue fails the catalog until the guide has been followed again.
+    /// </summary>
+    public static GuideProducer Review(
+        PeopleQuestIndex index,
+        IReadOnlyDictionary<string, string>? reviews
+    )
     {
         var result = new GuideProducer(index);
-        if (index.BuildId != 24464547)
+        if (reviews is null)
             return result;
         var registry = new GuideRegistry(index, result);
         registry.Brittlebean();
         registry.Elderglen();
         registry.College();
         registry.Stronghold();
+        CheckReviews(
+            result.quests.ToDictionary(q => q.Entity.Slug!, q => index.Evidence(q.Stages)),
+            reviews
+        );
         return result;
+    }
+
+    internal static void CheckReviews(
+        IReadOnlyDictionary<string, string> evidence,
+        IReadOnlyDictionary<string, string> reviews
+    )
+    {
+        var changed = evidence
+            .Where(entry => reviews.GetValueOrDefault(entry.Key) != entry.Value)
+            .Select(entry => $"\"{entry.Key}\": \"{entry.Value}\"")
+            .Concat(reviews.Keys.Except(evidence.Keys).Select(slug => $"\"{slug}\" has no guide"))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        if (changed.Length > 0)
+            throw new InvalidDataException(
+                "Quests or dialogues behind these guides differ from what was checked. Follow each guide in the "
+                    + "game again, correct it, then record its evidence in guide-reviews.json: "
+                    + string.Join(", ", changed)
+            );
     }
 
     public GuideIndex Publish(EntityGraph graph)
