@@ -79,6 +79,24 @@ public sealed class PeopleQuestIndexTests
     }
 
     [Fact]
+    public void AQuestCanStartOnlyThroughAPlacedSpeakerOrAnotherQuest()
+    {
+        var index = Read();
+        Assert.Equal(["ONE", "TWO"], index.Startable().Order());
+        Assert.Empty((index with { Speakers = [] }).Startable());
+        Assert.Equal(
+            ["Two"],
+            (
+                index with
+                {
+                    Speakers = [],
+                    Stages = [index.Stages[0], index.Stages[1] with { HasBountyNote = true }],
+                }
+            ).Startable()
+        );
+    }
+
+    [Fact]
     public void SpeakerReviewRequiresUniquePlacementInTheNamedTown()
     {
         var index = Read();

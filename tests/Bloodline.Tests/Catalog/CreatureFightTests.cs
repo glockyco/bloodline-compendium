@@ -281,6 +281,24 @@ public sealed class CreatureFightTests
     }
 
     [Fact]
+    public void AQuestThatNobodyStartsIsReportedInsteadOfShown()
+    {
+        var enemy = Enemy("Wolf");
+        var coverage = new Coverage();
+        var variant = Read(
+            Context([enemy], moves: [Moves(enemy, "111111111111")]),
+            enemy,
+            coverage,
+            "Special"
+        );
+        Assert.Equal("PounceQuest", Assert.Single(variant.Quests).Objective);
+        var entry = Assert.Single(coverage.Report([]).Gaps.SelectMany(gap => gap.Entries), entry =>
+            entry.Label == "Creature quest without a start"
+        );
+        Assert.Equal("Field quest", entry.Entity!.Name);
+    }
+
+    [Fact]
     public void EmptyAttackAnimationListsWithNoOtherAttackMeansPassive()
     {
         var enemy = Enemy("Chicken");
@@ -789,13 +807,16 @@ public sealed class CreatureFightTests
     private static CreatureVariant Read(
         CatalogContext context,
         ClassRecord enemy,
-        Coverage? coverage = null
+        Coverage? coverage = null,
+        params string[] startableQuests
     )
     {
-        var fight = new CreatureFightReader(context, coverage ?? new(), KnockdownReference).Read(
-            "Wolf",
-            [enemy.Path]
-        );
+        var fight = new CreatureFightReader(
+            context,
+            coverage ?? new(),
+            KnockdownReference,
+            (startableQuests is [] ? ["Field", "Special"] : startableQuests).ToHashSet()
+        ).Read("Wolf", [enemy.Path]);
         Assert.NotNull(fight);
         return Assert.Single(fight.Variants);
     }

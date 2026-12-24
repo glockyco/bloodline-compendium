@@ -24,6 +24,7 @@ internal static class CreatureProducer
         ILookup<string, string> classes,
         Coverage coverage,
         Func<string, EntityReference?> publishedReference,
+        IReadOnlySet<string> startableQuests,
         IReadOnlyDictionary<string, Dictionary<string, CreaturePortraitSet>>? portraits
     )
     {
@@ -38,7 +39,12 @@ internal static class CreatureProducer
             .GroupBy(entry => entry.Source.Entity.Key!, StringComparer.Ordinal);
         var pages = new List<CreaturePage>();
         var portraitClasses = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        var fights = new CreatureFightReader(context, coverage, publishedReference);
+        var fights = new CreatureFightReader(
+            context,
+            coverage,
+            publishedReference,
+            startableQuests
+        );
         foreach (var group in drops)
         {
             var creature = group.First().Source.Entity;

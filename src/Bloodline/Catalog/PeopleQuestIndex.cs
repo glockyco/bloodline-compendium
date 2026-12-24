@@ -109,6 +109,10 @@ internal sealed record PeopleQuestIndex(
                         .OfType<string>()
                         .ToArray()
                 )
+                {
+                    HasBountyNote =
+                        RecordValues.AnyReference(values["ItemBountyNoteClass"]) is not null,
+                }
             );
         }
         var byId = stages.ToDictionary(stage => stage.Row, StringComparer.OrdinalIgnoreCase);
@@ -134,6 +138,34 @@ internal sealed record PeopleQuestIndex(
                 $"Expected one identified {actor} in {town}, found {matches.Length}."
             );
         return matches[0];
+    }
+
+    /// <summary>
+    /// The rows a player can get: a person in the world starts them in a conversation, a bounty note asks for them
+    /// or finishing another such quest adds them.
+    /// </summary>
+    public IReadOnlySet<string> Startable()
+    {
+        var spoken = Speakers
+            .Select(speaker => speaker.Dialogue)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var startable = Events
+            .Where(entry =>
+                entry.Role == "start"
+                && entry.QuestKey is not null
+                && spoken.Contains(entry.Dialogue)
+            )
+            .Select(entry => entry.Row)
+            .OfType<string>()
+            .Concat(Stages.Where(stage => stage.HasBountyNote).Select(stage => stage.Row))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var next = Stages.ToLookup(stage => stage.Row, StringComparer.OrdinalIgnoreCase);
+        var pending = new Queue<string>(startable);
+        while (pending.TryDequeue(out var row))
+            foreach (var added in next[row].SelectMany(stage => stage.AcceptedOnFinish))
+                if (startable.Add(added))
+                    pending.Enqueue(added);
+        return startable;
     }
 
     // A continuation may have no start event of its own. Never infer one from a shared title or numeric suffix.
@@ -241,7 +273,12 @@ internal sealed record QuestStage(
     long? ConfiguredGold,
     long? ConfiguredXp,
     IReadOnlyList<string> AcceptedOnFinish
-);
+)
+{
+    /// <summary>An item asks for the quest, such as a note from a bounty board.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasBountyNote { get; init; }
+}
 
 internal sealed record QuestTarget(string? Id, string? Text, long? Required);
 

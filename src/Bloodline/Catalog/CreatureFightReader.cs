@@ -347,6 +347,8 @@ internal sealed class CreatureFightReader
     private readonly ILookup<string, string> ownAnimations;
     private readonly ILookup<string, Placement> placements;
     private readonly ILookup<string, CreatureQuest> quests;
+    private readonly IReadOnlySet<string> startableQuests;
+    private readonly HashSet<string> unstartable = new(StringComparer.OrdinalIgnoreCase);
     private readonly string[] humanSockets;
     private readonly (EntityReference Reference, double Limit, bool Inclusive)[] knockdownMoves;
     private readonly Dictionary<(double Force, bool Ragdoll), CreatureKnockdown> knockdowns = [];
@@ -356,10 +358,12 @@ internal sealed class CreatureFightReader
     public CreatureFightReader(
         CatalogContext context,
         Coverage coverage,
-        Func<string, EntityReference?> publishedReference
+        Func<string, EntityReference?> publishedReference,
+        IReadOnlySet<string> startableQuests
     )
     {
         this.context = context;
+        this.startableQuests = startableQuests;
         this.coverage = coverage;
         code = new CreatureCode(context, coverage);
         knockdownMoves = ReadKnockdownMoves(publishedReference);
@@ -1169,7 +1173,21 @@ internal sealed class CreatureFightReader
                             null,
                             $"{type.Path}: {id} is not an objective in DT_UQC_Quests."
                         );
-                    return quests[id];
+                    return quests[id]
+                        .Where(quest =>
+                        {
+                            var row = quest.Quest.Key!.Split(':')[^1];
+                            if (startableQuests.Contains(row))
+                                return true;
+                            if (unstartable.Add(row))
+                                coverage.Add(
+                                    GapKind.UnresolvedReference,
+                                    "Creature quest without a start",
+                                    quest.Quest,
+                                    $"Killing {type.Path} counts for {row}, which no conversation, note or quest starts."
+                                );
+                            return false;
+                        });
                 })
                 .OrderBy(quest => quest.Quest.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(quest => quest.Objective, StringComparer.OrdinalIgnoreCase)

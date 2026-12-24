@@ -183,6 +183,7 @@ internal static class CatalogBuilder
             path =>
                 skills.References.GetValueOrDefault(path)
                 ?? prepared.Grouped.References.GetValueOrDefault(path),
+            peopleQuests.Startable(),
             creaturePortraits
         );
         var placePages = PlaceProducer.Produce(
