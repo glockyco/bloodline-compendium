@@ -1,4 +1,4 @@
-// Reads the tooltip of every published item in the lab game and, with --capture, takes a screenshot of every batch
+// Reads the tooltip of every cataloged item in the lab game and, with --capture, takes a screenshot of every batch
 // of eight tooltips as the game draws them. Start a lab run on a fresh save with an empty inventory. Use
 // launch render if capturing screenshots.
 // Usage: bun tools/runtime/tooltip-sweep.mjs <build-id> [--capture]. Items that earlier sweeps of the build already
@@ -17,18 +17,19 @@ if (!build)
 const capture = process.argv.includes("--capture");
 const root = resolve(import.meta.dirname, "../..");
 const runtime = join(root, "artifacts", build, "runtime");
-const site = join(root, "artifacts", build, "site");
 const lab = (...args) =>
   execFileSync("bun", [join(import.meta.dirname, "lab.mjs"), ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
 
+/** Every item class the catalog reads, because a page can stand for several classes that read alike in the game. */
 async function readItems() {
-  const ids = [];
-  for (const file of (await readdir(join(site, "items"))).sort())
-    ids.push(JSON.parse(await readFile(join(site, "items", file), "utf8")).key);
-  return ids;
+  const claims = JSON.parse(
+    await readFile(join(root, "artifacts", build, "claims.json"), "utf8"),
+  );
+  const items = claims.facts.filter((fact) => fact.kind === "item");
+  return [...new Set(items.map((fact) => fact.key))].sort();
 }
 
 /** The bridge encodes an empty Lua table as an object, so lists may arrive as {}. */
