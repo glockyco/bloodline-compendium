@@ -74,8 +74,15 @@ dotnet run --project src/Bloodline -- catalog
 
 1. Add a reviewed entry for the build in [releases.json](releases.json).
 2. Extract the new build and [compare it with the previous build](#read-the-games-code). Review the facts the comparison flags.
-3. Run the sweeps above. Recheck [known issues](.agents/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md). Catalog again after the checks.
-4. Run `bun run rules:check "$build"` and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
+3. Catalog the new build, then carry over the evidence that the update left alone:
+
+   ```sh
+   bun tools/runtime/carry-evidence.mjs "$previous_build" "$build"
+   ```
+
+   It keeps the pictures and harvest counts whose game files are unchanged and lists the rest. The sweeps then do only what is missing. For the levels it lists, follow the advice on `--same-looks` in the [tool's header](tools/runtime/carry-evidence.mjs).
+4. Run the sweeps above. Recheck [known issues](.agents/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md). Catalog again after the checks.
+5. Run `bun run rules:check "$build"` and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
 
 ## Review real data locally
 
