@@ -188,7 +188,8 @@ await writeFile(
     .map((entry) => JSON.stringify({ ...entry, carriedFrom: earlier }) + "\n")
     .join(""),
 );
-// The reviews name kept images by their hash and the failures by their item, so both stay true for carried captures.
+// A review names a kept image by its hash, so it stays true. A failure stays true only while its subject is unchanged,
+// because an update can give an item the model it lacked.
 for (const name of [
   "render-failures.json",
   "creature-render-failures.json",
@@ -197,15 +198,29 @@ for (const name of [
   const old = await read(join(from, "runtime", name), "null");
   if (old === null) continue;
   const now = await read(join(to, "runtime", name), "null");
-  const merged = Array.isArray(old)
-    ? [
-        ...old.filter(({ item }) => items.has(item) && !left.items.has(item)),
-        ...(now ?? []).filter(
-          ({ item, body }) =>
-            !old.some((entry) => entry.item === item && entry.body === body),
-        ),
-      ]
-    : { ...old, ...now };
+  let merged;
+  if (Array.isArray(old)) {
+    const kept = [];
+    for (const failure of old)
+      if (items.has(failure.item) && (await sameClass(failure.item)))
+        kept.push(failure);
+    merged = [
+      ...kept,
+      ...(now ?? []).filter(
+        ({ item, body }) =>
+          !old.some((entry) => entry.item === item && entry.body === body),
+      ),
+    ];
+  } else {
+    merged = {};
+    for (const [key, entry] of Object.entries(old))
+      if (
+        !entry.path ||
+        (creatures.has(entry.path) && (await sameClass(entry.path)))
+      )
+        merged[key] = entry;
+    Object.assign(merged, now);
+  }
   await writeFile(
     join(to, "runtime", name),
     JSON.stringify(merged, null, 2) + "\n",
