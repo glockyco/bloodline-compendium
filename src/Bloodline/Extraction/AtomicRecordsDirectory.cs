@@ -59,12 +59,23 @@ internal sealed class AtomicRecordsDirectory : IDisposable
         }
         if (Directory.Exists(DirectoryPath))
         {
-            Directory.Delete(DirectoryPath, recursive: true);
+            Delete(DirectoryPath);
         }
         if (committed && Directory.Exists(backupDirectory))
         {
-            Directory.Delete(backupDirectory, recursive: true);
+            Delete(backupDirectory);
         }
         disposed = true;
+    }
+
+    /// <summary>
+    /// Deletes a directory whose files are listed first. A listing that runs while its files are deleted can skip some
+    /// on macOS, and the directory then counts as not empty.
+    /// </summary>
+    private static void Delete(string directory)
+    {
+        foreach (var file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+            File.Delete(file);
+        Directory.Delete(directory, recursive: true);
     }
 }
