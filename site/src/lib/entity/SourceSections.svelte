@@ -13,6 +13,7 @@
 		sourceLevels
 	} from '#lib/labels.js';
 	import {
+		creatureKinds,
 		headingCase,
 		oddsLabel,
 		placedKinds,
@@ -165,7 +166,7 @@
 {#each groups as group (group.kind)}
 	{@const useCreatureLayout =
 		itemPage &&
-		group.kind === 'enemyDrop' &&
+		creatureKinds.has(group.kind) &&
 		group.sources.every((source) => source.entity?.kind === 'creature')}
 	<Section
 		class="source-group"
@@ -177,7 +178,7 @@
 		<SourcePreview
 			label={sourceHeadings[group.kind]}
 			count={group.sources.length}
-			enabled={itemPage && group.kind === 'enemyDrop'}
+			enabled={itemPage && creatureKinds.has(group.kind)}
 		>
 			{#snippet children(preview)}
 				{#if useCreatureLayout}

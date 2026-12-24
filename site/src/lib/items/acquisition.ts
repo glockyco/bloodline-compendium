@@ -69,6 +69,7 @@ const oddsLabels: Record<OddsEvent, string> = {
 	container: 'per container',
 	lootSpot: 'per spawn point',
 	kill: 'per kill',
+	pickpocket: 'per person',
 	delivery: 'per delivery',
 	use: 'per use',
 	chiselstone: 'per Chiselstone',
@@ -160,6 +161,7 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	containerLoot: 'Found in',
 	randomLoot: 'Found in random container loot',
 	enemyDrop: 'Dropped by',
+	pickpocketing: 'Pickpocketed from',
 	debuffKill: 'Harvested from creatures debuffed by',
 	pickup: 'Picked up',
 	dialogue: 'Obtained in dialogue from',
@@ -178,6 +180,9 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	noteSheet: 'Learned from a note sheet',
 	event: 'Unlocked by'
 };
+
+/** The ways a creature or civilian gives an item, which list it as a creature. */
+export const creatureKinds: ReadonlySet<SourceKind> = new Set(['enemyDrop', 'pickpocketing']);
 
 /** The ways of getting an item that a recipe line shows in full instead of a source table. */
 export const recipeKinds: ReadonlySet<SourceKind> = new Set(['smithing', 'crafting', 'cooking']);
@@ -243,7 +248,7 @@ export function giverPhrase(source: Source, shared: ReadonlySet<string> = new Se
 		if (name.endsWith('Barrels')) return name;
 		return indefinite(containerContents.test(name) ? `${name} container` : name);
 	}
-	if (kind === 'enemyDrop') return hasArticle.test(name) ? name : pluralName(name);
+	if (creatureKinds.has(kind)) return hasArticle.test(name) ? name : pluralName(name);
 	if (kind === 'event')
 		return name.replace(/^(?:A\b|[A-Z](?=[a-z]))/, (word) => word.toLowerCase());
 	if (kind === 'skillTree') return `the ${name} tree`;
@@ -341,6 +346,7 @@ export const placedKinds: ReadonlySet<SourceKind> = new Set([
 	'stable',
 	'containerLoot',
 	'enemyDrop',
+	'pickpocketing',
 	'dialogue',
 	'gathering'
 ]);

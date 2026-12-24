@@ -31,8 +31,12 @@ export function dropPresentation(creature: CreaturePage) {
 	// An item can have more than one drop entry. Keep those chances separate but count the item once.
 	const count = new Set(rows.map(({ drop: { item } }) => item.key ?? item.slug ?? item.name)).size;
 	const allAnywhere = rows.length > 1 && rows.every(({ anywhere }) => anywhere);
+	// A civilian's loot is its pocket, which only pickpocketing gives.
+	const pocket = rows.length > 0 && rows.every(({ drop }) => drop.odds?.event === 'pickpocket');
 	const line = [
-		allAnywhere && 'Each item can drop wherever this creature lives.',
+		pocket
+			? 'You can pickpocket each person once. A success also gives you 5 to 25 gold.'
+			: allAnywhere && 'Each item can drop wherever this creature lives.',
 		separateRollCount > 1 &&
 			(separateRollCount === rows.length
 				? 'These items come from a separate roll, in addition to the normal drop.'
@@ -40,5 +44,5 @@ export function dropPresentation(creature: CreaturePage) {
 	]
 		.filter(Boolean)
 		.join(' ');
-	return { line: line || undefined, allAnywhere, count, rows };
+	return { line: line || undefined, allAnywhere, count, rows, pocket };
 }

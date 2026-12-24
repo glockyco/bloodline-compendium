@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creatureKinds } from '#lib/items/acquisition.js';
 	import RelationTable from '#lib/RelationTable.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import Ingredients from '#lib/items/Ingredients.svelte';
@@ -59,7 +60,7 @@
 				needsHeading = true;
 			}
 			const { source, relationIds } = entry.row;
-			if (source.kind === 'enemyDrop' && source.entity?.kind === 'creature') {
+			if (creatureKinds.has(source.kind) && source.entity?.kind === 'creature') {
 				creatures.push({
 					source,
 					id,

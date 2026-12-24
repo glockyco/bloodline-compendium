@@ -12,6 +12,7 @@ internal static class SourceCoverage
         SourceKind.CurrencyShop,
         SourceKind.ContainerLoot,
         SourceKind.EnemyDrop,
+        SourceKind.Pickpocketing,
         SourceKind.Pickup,
         SourceKind.Dialogue,
         SourceKind.Fishing,

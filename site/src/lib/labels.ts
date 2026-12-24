@@ -32,6 +32,7 @@ export const sourceHeadings: Record<SourceKind, string> = {
 	farming: 'Grown',
 	containerLoot: 'Found in Containers',
 	enemyDrop: 'Dropped by',
+	pickpocketing: 'Pickpocketed from',
 	debuffKill: 'Harvested from Kills',
 	pickup: 'Picked Up',
 	dialogue: 'Obtained in Dialogue',
@@ -52,12 +53,14 @@ export const sourceIntros: Partial<Record<SourceKind, string>> = {
 		'Completed buildings in your settlement add resources every game week. Collect them under Resources Ready in the settlement overview.',
 	skillTree:
 		'A skill costs 1 [skill point](mechanic:skill-points) once its discipline reaches the required level. Clicking it again refunds the point.',
+	pickpocketing: 'You can pickpocket each person once. A success also gives you 5 to 25 gold.',
 	debuffKill:
 		'Each of these applies a debuff. A creature that dies while the debuff lasts gives you 1 of this item.'
 };
 /** What is known of a way that stands somewhere but that no area places, for one row and for several alike. */
 export const placeUnknownReasons: Partial<Record<SourceKind, string>> = {
 	enemyDrop: 'No fixed spawn in any area.',
+	pickpocketing: 'No fixed spawn in any area.',
 	containerLoot: 'No fixed spot in any area.',
 	dialogue: 'Not placed in any area.'
 };
@@ -82,6 +85,7 @@ export const sourceColumns: Record<SourceKind, string> = {
 	containerLoot: 'Container',
 	randomLoot: 'Loot',
 	enemyDrop: 'Creature',
+	pickpocketing: 'Person',
 	debuffKill: 'Applied by',
 	pickup: 'Location',
 	dialogue: 'Person',
@@ -139,6 +143,7 @@ export const placeRoles: Partial<Record<SourceKind, (count: number) => string>> 
 	stable: (count) => `Sells ${plural(count, 'mount', 'mounts')}`,
 	dialogue: (count) => `Offers ${plural(count, 'item', 'items')} in dialogue`,
 	enemyDrop: (count) => `Can drop ${plural(count, 'item', 'items')}`,
+	pickpocketing: (count) => `Can carry ${differentItems(count)}`,
 	gathering: (count) => `Can give ${differentItems(count)}`,
 	fishing: (count) => `Can give ${differentItems(count)}`,
 	containerLoot: (count) => `Can hold ${differentItems(count)}`,

@@ -12,7 +12,7 @@ internal sealed record CreatureOutput(CreatureIndex Index, IReadOnlyList<Creatur
 }
 
 /// <summary>
-/// Produces a page per creature name from the item pages' Dropped by sources: every item it drops, by the same
+/// Produces a page per creature name from the item pages' Dropped by and Pickpocketed from sources: every item it gives, by the same
 /// relation the item page shows, the areas and events those sources name, and the fight variants of the classes
 /// that carry the name.
 /// </summary>
@@ -30,7 +30,8 @@ internal static class CreatureProducer
         var drops = items
             .SelectMany(item =>
                 item.Sources.Where(source =>
-                        source.Kind == SourceKind.EnemyDrop && source.Entity.Key is not null
+                        source.Kind is SourceKind.EnemyDrop or SourceKind.Pickpocketing
+                        && source.Entity.Key is not null
                     )
                     .Select(source => (Item: CatalogGraph.Reference(item), Source: source))
             )
@@ -149,7 +150,10 @@ internal static class CreatureProducer
                     page.Key,
                     page.Slug,
                     page.Name,
-                    page.Drops.Select(drop => drop.Item.Key).Distinct().Count(),
+                    page.Drops.Where(drop => drop.Odds?.Event != OddsEvent.Pickpocket)
+                        .Select(drop => drop.Item.Key)
+                        .Distinct()
+                        .Count(),
                     page.Places.Count
                 )
                 {

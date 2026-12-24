@@ -20,7 +20,7 @@
 	const visible = $derived(preview && !preview.shown ? rows.slice(0, preview.limit) : rows);
 </script>
 
-<ul class="sources" aria-label="Creature sources and chances per kill">
+<ul class="sources" aria-label="Creature sources and chances">
 	{#each visible as { source, id, relationIds, reasons }, index (id)}
 		{@const places = [...new Map(source.places.map((place) => [place.name, place])).values()]}
 		{@const events = source.events ?? []}
@@ -47,13 +47,14 @@
 				<div class="identity">
 					<EntityLink entity={source.entity} />
 					<div class="metadata">
-						{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
-								Level unknown
-							</span>{/if}
-						{#if !locations}<span aria-hidden="true">&nbsp;·&nbsp;</span><span>
-								Location unknown
-							</span>{:else}
+						<!-- A civilian's level changes nothing about its pocket. -->
+						{#if source.kind !== 'pickpocketing'}
+							{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
+									Level unknown
+								</span>{/if}
 							<span aria-hidden="true">&nbsp;·&nbsp;</span>
+						{/if}
+						{#if !locations}<span>Location unknown</span>{:else}
 							<details>
 								<summary>in {locations}</summary>
 								<div class="place-links">

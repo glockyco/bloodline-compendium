@@ -1183,6 +1183,51 @@ public sealed class WorldMechanismTests
         Assert.Empty(new BountyNoteMechanism().FindSources(Context(tables: [table])));
     }
 
+    [Theory]
+    [InlineData("Civilian", nameof(SourceKind.Pickpocketing), nameof(OddsEvent.Pickpocket))]
+    [InlineData("Guard", nameof(SourceKind.Pickpocketing), nameof(OddsEvent.Pickpocket))]
+    [InlineData("Goblin", nameof(SourceKind.EnemyDrop), nameof(OddsEvent.Kill))]
+    public void CivilianLootIsPickpocketedAndNeverDropped(string who, string kind, string odds)
+    {
+        const string Package = "/Game/FriendlyUnits/Civilians_Shopkeepers_Criers/Civilian";
+        const string Pocket =
+            """{"Enemy Name":"Invented Name","Loot Table":{"$map":[[{"$ref":"/Invented/Apple.Apple_C"},1]]}}""";
+        var civilian = new ClassRecord(Package + ".Civilian_C", [], Parse(Pocket));
+        ClassRecord[] others =
+        [
+            new("/Invented/Guard.Guard_C", [civilian.Path], Parse(Pocket)),
+            new("/Invented/Goblin.Goblin_C", [], Parse(Pocket)),
+        ];
+        var placed = others
+            .Append(civilian)
+            .Single(type => type.Path.EndsWith($".{who}_C", StringComparison.Ordinal));
+        var context = Context(
+            [civilian, .. others],
+            levels: [Level(placed)],
+            functions:
+            [
+                new CodeFunction(
+                    Package,
+                    civilian.Path,
+                    "ExecuteUbergraph_Civilian",
+                    false,
+                    "a730b8e88bd8",
+                    CodeParseStatus.Complete,
+                    [],
+                    [],
+                    [],
+                    []
+                ),
+            ]
+        );
+        var source = Assert.Single(new EnemyDropMechanism().FindSources(context), source =>
+            source.Source.Places.Count > 0
+        );
+        Assert.Equal(placed.Path, source.Source.Entity.Key);
+        Assert.Equal(kind, source.Source.Kind.ToString());
+        Assert.Equal(odds, source.Source.Odds?.Event.ToString());
+    }
+
     [Fact]
     public void ExplicitEmptyPlacedFishingPoolDoesNotFallBackToMinigameLoot()
     {

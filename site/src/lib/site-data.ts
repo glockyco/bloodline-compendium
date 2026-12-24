@@ -55,7 +55,8 @@ export type SourceEventKind = "worldMap" | "calendar";
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "OddsEvent".
  */
-export type OddsEvent = "container" | "lootSpot" | "kill" | "delivery" | "use" | "catch" | "pick" | "chiselstone";
+export type OddsEvent =
+  "container" | "lootSpot" | "kill" | "pickpocket" | "delivery" | "use" | "catch" | "pick" | "chiselstone";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureOrdinaryHit".
@@ -84,6 +85,7 @@ export type SourceKind =
   | "containerLoot"
   | "randomLoot"
   | "enemyDrop"
+  | "pickpocketing"
   | "pickup"
   | "dialogue"
   | "fishing"

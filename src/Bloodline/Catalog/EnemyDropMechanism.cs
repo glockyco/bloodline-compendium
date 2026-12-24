@@ -27,17 +27,18 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             var sourcePlaces = places;
             // A creature that no level holds, no spawner lists and nothing in play leads to cannot be met.
             var absent = sourcePlaces.Count == 0 && !context.CanAppear(path);
+            var (kind, oddsEvent) = Way(context, path);
             foreach (var (field, picks) in Pools(context, path))
             foreach (
                 var source in LootRecords.Pool(
                     context,
                     properties[field],
-                    SourceKind.EnemyDrop,
+                    kind,
                     name,
                     sourcePlaces,
                     RollNotes(field),
                     WorldSourceData.Reference(EntityKind.Creature, path, name),
-                    OddsEvent.Kill,
+                    oddsEvent,
                     picks,
                     conditions: WorldSourceData.Conditions(
                         context,
@@ -72,17 +73,18 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             )
                 continue;
             var name = LootRecords.Name(type.Properties, "Enemy Name", path);
+            var (kind, oddsEvent) = Way(context, path);
             foreach (var (field, picks) in Pools(context, path))
             foreach (
                 var source in LootRecords.Pool(
                     context,
                     type.Properties[field],
-                    SourceKind.EnemyDrop,
+                    kind,
                     name,
                     places,
                     RollNotes(field),
                     WorldSourceData.Reference(EntityKind.Creature, path, name),
-                    OddsEvent.Kill,
+                    oddsEvent,
                     picks,
                     conditions: WorldSourceData.Conditions(
                         context,
@@ -98,6 +100,28 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                         Unresolved = [SpawnerUnread],
                     };
         }
+    }
+
+    private const string Civilian =
+        "/Game/FriendlyUnits/Civilians_Shopkeepers_Criers/Civilian.Civilian_C";
+
+    // A civilian's Loot Table is its pocket. Its script picks from the table and hands over the item only while the
+    // player pickpockets it, once per person, with 5 to 25 gold. Dying gives nothing.
+    private static (SourceKind Kind, OddsEvent Event) Way(CatalogContext context, string path)
+    {
+        var isCivilian =
+            path.Equals(Civilian, StringComparison.OrdinalIgnoreCase)
+            || context.Classes.TryGetValue(path, out var type)
+                && type.Ancestors.Contains(Civilian, StringComparer.OrdinalIgnoreCase);
+        if (!isCivilian)
+            return (SourceKind.EnemyDrop, OddsEvent.Kill);
+        _ = ReadFunction.Find(
+            context,
+            "/Game/FriendlyUnits/Civilians_Shopkeepers_Criers/Civilian:ExecuteUbergraph_Civilian",
+            "a730b8e88bd8",
+            nameof(EnemyDropMechanism)
+        );
+        return (SourceKind.Pickpocketing, OddsEvent.Pickpocket);
     }
 
     // These are shared damage helpers, not enemies that use their default loot tables.

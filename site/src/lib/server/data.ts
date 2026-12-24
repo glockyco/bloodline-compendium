@@ -1,6 +1,7 @@
 import type { GuideIndex } from '#lib/site-data.js';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { creatureKinds } from '#lib/items/acquisition.js';
 import { lowestLevel } from '#lib/creatures/levels.js';
 import { bustPortrait, firstPortrait, type CreatureReferences } from '#lib/creatures/portrait.js';
 import type {
@@ -140,7 +141,7 @@ export function readCreatureSourceReferences(
 	for (const { sources } of versions)
 		for (const { kind, entity, unconfirmed } of sources)
 			if (
-				kind === 'enemyDrop' &&
+				creatureKinds.has(kind) &&
 				entity.kind === 'creature' &&
 				entity.slug &&
 				(!onlyUnconfirmed || unconfirmed)

@@ -130,7 +130,12 @@
 	{/if}
 {/if}
 {#if drops.count}
-	<Section id="drops" title="Drops" count={drops.count} line={drops.line}>
+	<Section
+		id="drops"
+		title={drops.pocket ? 'Pickpocket' : 'Drops'}
+		count={drops.count}
+		line={drops.line}
+	>
 		<ul class="drops">
 			{#each drops.rows as { drop, anywhere, separateRoll, notes }, index (drop.relationIds[0])}
 				{@const location = drops.allAnywhere ? null : locationLine(drop, anywhere)}
@@ -161,7 +166,7 @@
 									/>
 								{:else}Unknown{/if}
 							</span>
-							<span class="muted note">per kill</span>
+							<span class="muted note">{drops.pocket ? 'per person' : 'per kill'}</span>
 						</div>
 					</div>
 					<Conditions conditions={drop.conditions} />
