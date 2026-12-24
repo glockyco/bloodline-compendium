@@ -728,7 +728,7 @@
 			{
 				"name": "Poison Ball",
 				"damage": "50",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Poisons you"
 				],
@@ -794,7 +794,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -1327,7 +1327,7 @@
 			{
 				"name": "Cannonball",
 				"damage": "50 on contact",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"The cannonball also bursts within 3.5 m"
 				],
@@ -1338,7 +1338,7 @@
 			{
 				"name": "Rifle Shot",
 				"damage": "30",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"The shot can curve toward its target"
 				],
@@ -1621,7 +1621,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -1673,7 +1673,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -1725,7 +1725,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -1777,7 +1777,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -2420,7 +2420,7 @@
 			{
 				"name": "Arcing Arrow",
 				"damage": "Scales with level",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
 				],
@@ -2522,7 +2522,7 @@
 			{
 				"name": "Deadeye Arrow",
 				"damage": "100",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Its arrows can veer off course"
 				],
@@ -3117,7 +3117,7 @@
 			{
 				"name": "Arcing Arrow",
 				"damage": "Scales with level",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
 				],
@@ -3463,12 +3463,12 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Highwayman_Archer.Highwayman_Archer_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
 				"damage": "Scales with level",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
 				],
@@ -3997,7 +3997,7 @@
 			{
 				"name": "Rifle Shot",
 				"damage": "30",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"The shot can curve toward its target"
 				],
@@ -4263,7 +4263,7 @@
 			{
 				"name": "Poison Spit",
 				"damage": "50",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Lobs a shot that poisons you"
 				],
@@ -4401,12 +4401,12 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/MountedGoblin_Boar_Ranged.MountedGoblin_Boar_Ranged_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
 				"damage": "Scales with level",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
 				],
@@ -4594,7 +4594,7 @@
 			{
 				"name": "Homing Bolt",
 				"damage": "15",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can curve toward its target"
 				],
@@ -5833,7 +5833,7 @@
 			{
 				"name": "Arcing Arrow",
 				"damage": "Scales with level",
-				"reach": null,
+				"reach": "At range",
 				"notes": [
 					"Can knock you off your mount"
 				],
@@ -6370,7 +6370,7 @@
 			{
 				"name": "Boulder Throw",
 				"damage": "150",
-				"reach": null,
+				"reach": "At range",
 				"notes": [],
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",
@@ -6440,7 +6440,7 @@
 			{
 				"name": "Boulder Throw",
 				"damage": "150",
-				"reach": null,
+				"reach": "At range",
 				"notes": [],
 				"evidence": [
 					"Code: BP_NPC_Base:PerformRangedAttack 805, 2233",

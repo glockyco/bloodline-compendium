@@ -33,7 +33,12 @@
 		].filter((column) => rows.some((row) => column.value(row)))
 	);
 	const none = (value: string) => value || 'None';
-	const rises = $derived(variant.ordinaryHit === 'damage');
+	const scales = $derived(variant.attacks.some((attack) => attack.damage?.includes('level')));
+	const rises = $derived(
+		variant.ordinaryHit === 'damage' &&
+			!scales &&
+			new Set(variant.levels?.rows.map((row) => row.damage)).size > 1
+	);
 </script>
 
 {#if rows.length}<Section
@@ -42,7 +47,7 @@
 		count={rows.length}
 		line={rises
 			? 'Damage before your armor reduces it. Only its ordinary hit grows with its level.'
-			: variant.ordinaryHit === 'none'
+			: variant.ordinaryHit === 'none' && !scales
 				? 'Damage before your armor reduces it. It is the same at every level.'
 				: 'Damage before your armor reduces it.'}
 	>
