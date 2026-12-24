@@ -27,6 +27,8 @@ internal sealed class ExtractionRunner
     private readonly PropertyEncoder encoder;
     private readonly MapDeltas deltas;
     private readonly CodeExtractor code;
+    private const string CreatureClass =
+        "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base.Goblin_Base_C";
     private readonly Dictionary<string, FAssetData> classes;
     private readonly Dictionary<string, FAssetData[]> types;
     private readonly Dictionary<string, UObject> typeCache = new(StringComparer.Ordinal);
@@ -110,7 +112,7 @@ internal sealed class ExtractionRunner
         var packages = PackageIndex.Read(snapshot.MainContainerPath);
         CanonicalJson.Write(Path.Combine(root, "packages.json"), packages);
         counts["packages"] = packages.Count;
-        var animations = runner.AttackAnimations();
+        var animations = runner.AttackAnimations(assets, packages);
         CanonicalJson.Write(Path.Combine(root, "animations.json"), animations);
         counts["animations"] = animations.Count;
         CanonicalJson.Write(Path.Combine(root, "build.json"), build);
@@ -220,9 +222,38 @@ internal sealed class ExtractionRunner
         }
     }
 
-    /// <summary>The animations that a class's behaviour component plays to attack, with the events they raise.</summary>
-    private IReadOnlyList<AnimationRecord> AttackAnimations()
+    /// <summary>
+    /// The animations that a class's behaviour component plays to attack and the montages that a creature's own package
+    /// loads, with the events they raise.
+    /// </summary>
+    private IReadOnlyList<AnimationRecord> AttackAnimations(
+        FAssetData[] assets,
+        IReadOnlyList<PackageRecord> packages
+    )
     {
+        var montages = assets
+            .Where(asset => asset.AssetClass.Text == "AnimMontage")
+            .ToDictionary(
+                asset => asset.PackageName.Text,
+                asset => $"{asset.PackageName.Text}.{asset.AssetName.Text}",
+                StringComparer.OrdinalIgnoreCase
+            );
+        var loaded = packages.ToDictionary(
+            package => package.Path,
+            package => package.Imports,
+            StringComparer.OrdinalIgnoreCase
+        );
+        var players = merged
+            .Values.Where(record =>
+                record.Ancestors.Contains(CreatureClass, StringComparer.Ordinal)
+            )
+            .SelectMany(record =>
+                (loaded.GetValueOrDefault(record.Path.Split('.')[0]) ?? [])
+                    .Select(position => montages.GetValueOrDefault(packages[position].Path))
+                    .OfType<string>()
+                    .Select(montage => (Montage: montage, Player: record.Path))
+            )
+            .ToLookup(pair => pair.Montage, pair => pair.Player, StringComparer.Ordinal);
         var records = new List<AnimationRecord>();
         foreach (
             var path in merged
@@ -234,6 +265,7 @@ internal sealed class ExtractionRunner
                 .SelectMany(pair => pair.Value?["Animations"] as JsonArray ?? [])
                 .Select(animation => (string?)animation?["$ref"])
                 .OfType<string>()
+                .Concat(players.Select(group => group.Key))
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal)
         )
@@ -244,7 +276,8 @@ internal sealed class ExtractionRunner
                     () =>
                         new AnimationRecord(
                             path,
-                            Events(provider.LoadPackageObject<UAnimSequenceBase>(path))
+                            Events(provider.LoadPackageObject<UAnimSequenceBase>(path)),
+                            [.. players[path].Order(StringComparer.Ordinal)]
                         ),
                     out var record
                 )

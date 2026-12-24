@@ -223,7 +223,12 @@ internal sealed class CreatureFightReader
 
         // Every creature inherits one hitbox, Box. While it is on, touching a player who does not block takes the
         // creature's Damage. An animation switches it on directly or through Hitbox Enabled, which the tick applies.
+        // The player's TakeDamage lets Total Armor remove that many percent and takes at least 1.
         public readonly bool Hitbox = code.Holds(
+            (
+                "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2:TakeDamage",
+                "7f4476165959"
+            ),
             (Creature + ":" + HitboxTouch, "87c13d6f9b06"),
             (Creature + ":ReceiveTick", "82a621aae347"),
             CreatureGraph
@@ -338,6 +343,7 @@ internal sealed class CreatureFightReader
     private readonly IReadOnlyDictionary<string, CreatureMoveEntry> content;
     private readonly HashSet<string> staleAttacks;
     private readonly Dictionary<string, IReadOnlyList<string>> animationEvents;
+    private readonly ILookup<string, string> ownAnimations;
     private readonly ILookup<string, Placement> placements;
     private readonly ILookup<string, CreatureQuest> quests;
     private readonly string[] humanSockets;
@@ -369,6 +375,11 @@ internal sealed class CreatureFightReader
             animation => animation.Events,
             StringComparer.Ordinal
         );
+        ownAnimations = context
+            .Records.Animations.SelectMany(animation =>
+                animation.Players.Select(player => (Player: player, animation.Path))
+            )
+            .ToLookup(pair => pair.Player, pair => pair.Path, StringComparer.OrdinalIgnoreCase);
         placements = context
             .Placements.Where(placement => placement.Properties.ContainsKey("Enemy Name"))
             .ToLookup(placement => placement.Actor.Class, StringComparer.OrdinalIgnoreCase);
@@ -533,11 +544,12 @@ internal sealed class CreatureFightReader
             verified?.ArmorBar == true
                 ? RecordValues.Boolean(p["Use Stamina Instead of Armor"])
                 : null;
-        var attacks = ReadAttacks(type, moves, verified?.Attacks == true);
+        var opensHitbox = verified?.Hitbox == true && SwitchesHitboxOn(type);
+        var attacks = opensHitbox ? true : ReadAttacks(type, moves, verified?.Attacks == true);
         var ordinary =
             attacks == false ? CreatureOrdinaryHit.None
             : moves is { OrdinaryHit: not CreatureOrdinaryHit.Unknown } ? moves.OrdinaryHit
-            : verified?.Hitbox == true && SwitchesHitboxOn(type) ? CreatureOrdinaryHit.Damage
+            : opensHitbox ? CreatureOrdinaryHit.Damage
             : verified?.MountedHit == true && Riders.Contains(type.Path)
                 ? CreatureOrdinaryHit.Damage
             : CreatureOrdinaryHit.Unknown;
@@ -640,13 +652,16 @@ internal sealed class CreatureFightReader
     }
 
     /// <summary>
-    /// Whether one of the class's melee animations raises an event that switches the shared hitbox on in the class's
-    /// animation Blueprint. A class with a touch handler of its own decides itself what a touch does.
+    /// Whether one of the class's melee animations, or one that its own code plays, raises an event that switches the
+    /// shared hitbox on in the class's animation Blueprint. A class with a touch handler of its own decides itself what
+    /// a touch does, and a hitbox that generates no overlap events never reports one, as on some archers. The base class
+    /// loads animations that not every creature plays, so its own do not count.
     /// </summary>
     private bool SwitchesHitboxOn(ClassRecord type)
     {
         if (
             code.Inherited([type.Path, .. type.Ancestors], HitboxTouch)?.Package != Creature
+            || RecordValues.Boolean(Component(type, "Box", "bGenerateOverlapEvents")) == false
             || (string?)Component(type, "CharacterMesh0", "AnimClass")?["$ref"] is not { } blueprint
         )
             return false;
@@ -661,6 +676,11 @@ internal sealed class CreatureFightReader
             )
             .Select(animation => (string?)animation?["$ref"])
             .OfType<string>()
+            .Concat(
+                type.Ancestors.Append(type.Path)
+                    .Where(path => !path.Equals(BaseClass, StringComparison.OrdinalIgnoreCase))
+                    .SelectMany(path => ownAnimations[path])
+            )
             .SelectMany(path => animationEvents.GetValueOrDefault(path) ?? [])
             .Where(name =>
                 name.StartsWith("Enable", StringComparison.OrdinalIgnoreCase)
@@ -719,7 +739,10 @@ internal sealed class CreatureFightReader
                 (float)(health + extraHealth),
                 xp,
                 Round(xp / 2),
-                damage * scale
+                // The player loses at least 1 health to a hit, even from a creature without Damage.
+                damage is { } hit
+                    ? Math.Max(1, hit * scale)
+                    : null
             );
         }
         return new CreatureLevels(minimum, Weights, rows);

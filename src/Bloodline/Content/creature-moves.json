@@ -832,7 +832,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/DemonOfGrief.DemonOfGrief_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Staggering Kick",
@@ -894,7 +894,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Hotshot.DesertRaider_Hotshot_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Rifle Shot",
@@ -930,7 +930,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/DesertRaider_Sandclaw.DesertRaider_Sandclaw_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Claw Combo",
@@ -1388,7 +1388,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Fairy.Fairy_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Screen Flash",
@@ -2415,7 +2415,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinArcher.GoblinArcher_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
@@ -2517,7 +2517,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinDeadeye.GoblinDeadeye_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Deadeye Arrow",
@@ -2552,7 +2552,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GoblinGrenedier.GoblinGrenedier_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Lobbed Grenade",
@@ -2935,7 +2935,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/GreaterIceElemental.GreaterIceElemental_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Ice Slam",
@@ -3619,7 +3619,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/HillTroll_Green.HillTroll_Green_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Three-Swing Combo",
@@ -3676,7 +3676,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/HillTroll.HillTroll_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Three-Swing Combo",
@@ -4046,7 +4046,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/LesserSandSerpent.LesserSandSerpent_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Poison Bite",
@@ -4708,7 +4708,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Raider_Geomancer.Raider_Geomancer_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Magic Bolt",
@@ -4854,7 +4854,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Sandscourge.Sandscourge_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Tail Flick",
@@ -4890,7 +4890,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/SandSerpent.SandSerpent_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Bite",
@@ -5224,7 +5224,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Sungrub.Sungrub_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Close Strike",
@@ -5640,7 +5640,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Undead_Neckslasher.Undead_Neckslasher_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Staggering Kick",
@@ -5828,7 +5828,7 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/UndeadArcher.UndeadArcher_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
 			{
 				"name": "Arcing Arrow",
@@ -6155,8 +6155,18 @@
 	},
 	{
 		"class": "/Game/AIBehaviorToolkit/Blueprints/Warp_Husk.Warp_Husk_C",
-		"ordinaryHit": "unknown",
+		"ordinaryHit": "none",
 		"attacks": [
+			{
+				"name": "Claw Swipe",
+				"damage": "15",
+				"reach": "Melee",
+				"notes": [],
+				"evidence": [
+					"Code: WarpHuskAnimBP:ExecuteUbergraph_WarpHuskAnimBP 5318-5417 (AnimNotify_Enable Collision)",
+					"Run 2026-12-24T11-46-35-421Z-creature-hits: 16 swipes each took 15 health at Damage 142.5."
+				]
+			},
 			{
 				"name": "Scream",
 				"damage": null,
@@ -6173,6 +6183,10 @@
 			[
 				"/Game/AIBehaviorToolkit/Blueprints/Warp_Husk:ExecuteUbergraph_Warp_Husk",
 				"5f391c2ff567"
+			],
+			[
+				"/Game/WarpHuskAnimBP:ExecuteUbergraph_WarpHuskAnimBP",
+				"7c275e5e4241"
 			]
 		]
 	},
@@ -6453,6 +6467,65 @@
 			[
 				"/Game/RockElemental:ExecuteUbergraph_RockElemental",
 				"3ef4eb6bc7ed"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/Steclops.Steclops_C",
+		"ordinaryHit": "none",
+		"attacks": [
+			{
+				"name": "Melee Swing",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"It swings at you, but its hits take no health"
+				],
+				"evidence": [
+					"Code: BossAnimBP:AnimNotify_Enable Collision enters BossAnimBP:ExecuteUbergraph_BossAnimBP at 20, which returns at once."
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP:ExecuteUbergraph_BossAnimBP",
+				"8711d8f55c5e"
+			],
+			[
+				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP:AnimNotify_Enable Collision",
+				"8f534db5e0df"
+			]
+		]
+	},
+	{
+		"class": "/Game/AIBehaviorToolkit/Blueprints/CorruptedElf.CorruptedElf_C",
+		"ordinaryHit": "none",
+		"attacks": [
+			{
+				"name": "Melee Swing",
+				"damage": null,
+				"reach": "Melee",
+				"notes": [
+					"It swings at you, but its hits take no health"
+				],
+				"evidence": [
+					"Code: BossAnimBP1:AnimNotify_Enable Collision enters BossAnimBP1:ExecuteUbergraph_BossAnimBP1 at 20, which returns at once.",
+					"Seven creature-hits runs of build 27245304 on 2026-12-24 played its sword attacks beside the player and took no health."
+				]
+			}
+		],
+		"defences": [],
+		"quests": [],
+		"code": [
+			[
+				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP1:ExecuteUbergraph_BossAnimBP1",
+				"a51960518042"
+			],
+			[
+				"/Game/BossyEnemyAnimPack/Animations/InPlace/Attacks/BossAnimBP1:AnimNotify_Enable Collision",
+				"1642bc5cac34"
 			]
 		]
 	}

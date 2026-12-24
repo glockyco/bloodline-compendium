@@ -61,6 +61,15 @@ public sealed class CreatureFightTests
     }
 
     [Fact]
+    public void AHitOfACreatureWithoutDamageStillTakesOneHealth()
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["Damage"] = 0;
+        var context = Context([enemy], moves: [Moves(enemy, "111111111111")]);
+        Assert.All(Read(context, enemy).Levels!.Rows, row => Assert.Equal(1, row.Damage));
+    }
+
+    [Fact]
     public void StaminaUserHasGuardInsteadOfArmor()
     {
         var enemy = Enemy("Undead_CryptTarge", armor: 500);
@@ -311,15 +320,20 @@ public sealed class CreatureFightTests
     }
 
     [Theory]
-    [InlineData("Hitbox Enabled", null, false, true)]
-    [InlineData(null, "Box", false, true)]
-    [InlineData(null, "MeleeCollision", false, false)]
-    [InlineData("Hitbox Enabled", null, true, false)]
+    [InlineData("Hitbox Enabled", null, false, "", true)]
+    [InlineData(null, "Box", false, "", true)]
+    [InlineData(null, "MeleeCollision", false, "", false)]
+    [InlineData("Hitbox Enabled", null, true, "", false)]
+    [InlineData("Hitbox Enabled", null, false, "Wolf", true)]
+    [InlineData("Hitbox Enabled", null, false, "Bear", false)]
+    [InlineData("Hitbox Enabled", null, false, "", false, false)]
     public void AnAnimationThatSwitchesTheSharedHitboxOnMakesTheOrdinaryHitTakeDamage(
         string? writes,
         string? reads,
         bool ownTouch,
-        bool damages
+        string player,
+        bool damages,
+        bool reportsTouches = true
     )
     {
         const string Touch =
@@ -330,11 +344,15 @@ public sealed class CreatureFightTests
             field is null ? [] : [new(CodeTargetKind.Property, Base + ".Goblin_Base_C:" + field)];
         var enemy = Enemy("Wolf");
         enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
-            $$"""{"Animations":[{"$ref":"{{Montage}}"}]}"""
+            player == "" ? $$"""{"Animations":[{"$ref":"{{Montage}}"}]}""" : """{"Animations":[]}"""
         );
         ((Dictionary<string, ComponentRecord>)enemy.Components)["CharacterMesh0"] = new(
             "/Script/Engine.SkeletalMeshComponent",
             Parse($$$"""{"AnimClass":{"$ref":"{{{Blueprint}}}.Wolf_AnimBP_C"}}""")
+        );
+        ((Dictionary<string, ComponentRecord>)enemy.Components)["Box"] = new(
+            "/Script/Engine.BoxComponent",
+            Parse($$"""{"bGenerateOverlapEvents":{{(reportsTouches ? "true" : "false")}}}""")
         );
         CodeFunction[] functions =
         [
@@ -353,12 +371,21 @@ public sealed class CreatureFightTests
             Context(
                 [enemy],
                 functions: functions,
-                animations: [new(Montage, ["Parryable", "Enable Collision"])]
+                animations:
+                [
+                    new(
+                        Montage,
+                        ["Parryable", "Enable Collision"],
+                        player == "" ? [] : [$"{Directory}{player}.{player}_C"]
+                    ),
+                ]
             ),
             enemy
         );
         Assert.Equal(
-            damages ? CreatureOrdinaryHit.Damage : CreatureOrdinaryHit.Unknown,
+            damages ? CreatureOrdinaryHit.Damage
+                : player == "" ? CreatureOrdinaryHit.Unknown
+                : CreatureOrdinaryHit.None,
             variant.OrdinaryHit
         );
         Assert.Equal(damages, variant.Levels!.Rows.All(row => row.Damage is not null));
@@ -827,6 +854,11 @@ public sealed class CreatureFightTests
                     Function(Behaviour, "ChangeBehavior", "435071dbb340"),
                     Function(Base, "Damage From Player Arrow", "27ed23f553dc"),
                     Function(Base, "ReceiveTick", "82a621aae347"),
+                    Function(
+                        "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2",
+                        "TakeDamage",
+                        "7f4476165959"
+                    ),
                     Function(Base, "Check area around self for physics objects", "cae79665fdea"),
                     Function(
                         "/Game/BloodlinesAlpha/Weapons/Arrow",

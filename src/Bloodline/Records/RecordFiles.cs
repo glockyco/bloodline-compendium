@@ -103,9 +103,15 @@ internal sealed record PackageRecord(string Path, string Hash, IReadOnlyList<int
 
 /// <summary>
 /// An attack animation with the names of the events it raises in its creature's animation Blueprint, in time order.
-/// A name <c>Enable Collision</c> runs the Blueprint's <c>AnimNotify_Enable Collision</c>.
+/// A name <c>Enable Collision</c> runs the Blueprint's <c>AnimNotify_Enable Collision</c>. <see cref="Players"/> lists
+/// the creature classes whose own package loads the animation, because many attacks are played from a class's own code
+/// and never appear in its behaviour component.
 /// </summary>
-internal sealed record AnimationRecord(string Path, IReadOnlyList<string> Events);
+internal sealed record AnimationRecord(
+    string Path,
+    IReadOnlyList<string> Events,
+    IReadOnlyList<string> Players
+);
 
 /// <summary>A decoded texture, stored as <c>icons/&lt;Hash&gt;.png</c>, where the hash covers the decoded pixels.</summary>
 internal sealed record TextureRecord(
