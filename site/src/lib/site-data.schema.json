@@ -674,6 +674,15 @@
         "name": {
           "type": "string"
         },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/IssueNote"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "places": {
           "items": {
             "$ref": "#/$defs/EntityReference"

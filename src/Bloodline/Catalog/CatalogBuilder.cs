@@ -210,6 +210,9 @@ internal static class CatalogBuilder
                 .. skills.Skills.Select(skill =>
                     (EntityVersions.Reference(skill, EntityKind.Skill), skill.Notes)
                 ),
+                .. creatures
+                    .Pages.Where(page => page.Notes is not null)
+                    .Select(page => (WorldSourceData.Creature(page.Name), page.Notes!)),
             ],
             prepared
                 .Grouped.References.Concat(skills.References)

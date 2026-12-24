@@ -318,6 +318,7 @@ export interface CreaturePage {
   key: string;
   kind: EntityKind;
   name: string;
+  notes?: IssueNote[] | null;
   places: EntityReference[];
   portraits?: CreaturePortraitSet[] | null;
   slug: string;
@@ -517,6 +518,19 @@ export interface CreatureQuest {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "IssueNote".
+ */
+export interface IssueNote {
+  effect: string;
+  issue: string;
+  tooltipValues?: {
+    [k: string]: string;
+  } | null;
+  workaround?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreaturePortraitSet".
  */
 export interface CreaturePortraitSet {
@@ -618,19 +632,6 @@ export interface DisciplinePage {
 export interface CategoryLink {
   name: string;
   slug: string;
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "IssueNote".
- */
-export interface IssueNote {
-  effect: string;
-  issue: string;
-  tooltipValues?: {
-    [k: string]: string;
-  } | null;
-  workaround?: string | null;
   [k: string]: unknown;
 }
 /**

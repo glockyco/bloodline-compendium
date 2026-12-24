@@ -1195,6 +1195,10 @@ internal sealed record CreaturePage(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<CreaturePortraitSet>? Portraits { get; init; }
+
+    /// <summary>The known issues that concern the creature, absent without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<IssueNote>? Notes { get; init; }
 }
 
 /// <summary>

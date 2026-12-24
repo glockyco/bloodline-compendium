@@ -6,6 +6,7 @@
 	import type { CreaturePage, EntityKindDefinition } from '#lib/site-data.js';
 	import CreatureHero from './CreatureHero.svelte';
 	import CreatureTail from './CreatureTail.svelte';
+	import BugsSection from '#lib/entity/BugsSection.svelte';
 	import type { LevelOutcome } from './fight.js';
 	import { defenceRows, ownRows } from './hero.svelte.js';
 
@@ -59,5 +60,6 @@
 	{/key}<Related links={related} />
 	<div class="item-relations" data-pagefind-ignore="all">
 		{#key creature.slug}<CreatureTail {creature} {variant} {level} {own} />{/key}
+		<BugsSection notes={creature.notes ?? []} name={creature.name} />
 	</div>
 </EntityPage>

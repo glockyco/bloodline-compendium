@@ -128,6 +128,10 @@ internal static class CreatureProducer
                 )
                 {
                     Unconfirmed = sources.All(source => source.Unconfirmed),
+                    Notes = KnownIssues.RegistryNotes(context.Records.Issues, creature.Key!)
+                        is { Count: > 0 } notes
+                        ? notes
+                        : null,
                     Fight = fights.Read(creature.Name, paths, portraitsByClass),
                     Portraits = portraitsByClass
                         ?.Values.DistinctBy(set =>

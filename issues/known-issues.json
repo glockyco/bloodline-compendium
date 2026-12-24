@@ -827,6 +827,73 @@
       "builds": [24464547],
       "report": "notReported",
       "reportUrl": null
+    },
+    {
+      "id": "lever-handle-out-of-reach",
+      "title": "A Lever Handle Can Be Missing in the Tomb of the Betrayer",
+      "effect": "A gate in the Tomb of the Betrayer can have a broken lever whose handle is nowhere near it. About 1 in 8 handles ends up far outside the tomb.",
+      "notes": {
+        "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/LeverHandle.LeverHandle_C": {
+          "effect": "About 1 in 8 handles in the Tomb of the Betrayer ends up far outside the tomb instead of near its gate.",
+          "workaround": "If you find no handle within 75 m of the gate, leave the area and come back. The gate then gets a new lock at random."
+        }
+      },
+      "workaround": "Leave the area and come back. The gate then gets a new lock at random.",
+      "steps": [
+        {
+          "action": "Enter the Tomb of the Betrayer until one of its two randomly locked gates has a broken lever.",
+          "result": "A handle appears somewhere within 75 m of the gate."
+        },
+        {
+          "action": "Repeat this until no handle can be found.",
+          "result": "The handle lies at the origin of the area, about 640 m from the gate."
+        }
+      ],
+      "expected": "The handle lies within 75 m of the gate.",
+      "observed": "Each of the two gates placed its handle 40 times. 70 handles lay 5 to 76 m from their gate and 10 lay at the origin of the area.",
+      "cause": "Spawn Lever Piece picks a reachable point near the gate and traces from 50 units above it to 50 units below it to find the floor. It does not check whether the trace hit something. A trace that hits nothing returns the position 0, 0, 0, and the handle spawns there.",
+      "citations": [
+        "/Game/Overworld/Villages/VillageBuildings/GenericDungeon_StructuresAndEvents/DoorsAndGates/Generic_Gate:Spawn Lever Piece"
+      ],
+      "builds": [
+        27245304
+      ],
+      "report": "notReported",
+      "reportUrl": null
+    },
+    {
+      "id": "defenders-without-animation",
+      "title": "Some Defending Enemies Have No Animations",
+      "effect": "Bandit Defending, Goblin Heavy Soldier Defending and Highwayman Defending have no animations. They keep a stiff pose and never hit you.",
+      "notes": {
+        "Creature:Bandit Defending": {
+          "effect": "Bandit Defending has no animations. It keeps a stiff pose and never hits you."
+        },
+        "Creature:Goblin Heavy Soldier Defending": {
+          "effect": "Goblin Heavy Soldier Defending has no animations. It keeps a stiff pose and never hits you."
+        },
+        "Creature:Highwayman Defending": {
+          "effect": "Highwayman Defending has no animations. It keeps a stiff pose and never hits you."
+        }
+      },
+      "workaround": null,
+      "steps": [
+        {
+          "action": "Find a Bandit Defending in Elderglen Woods or The Molten Crag, a Goblin Heavy Soldier Defending in Elderglen Woods or a Highwayman Defending in Khenmoore Flatlands.",
+          "result": "Its body keeps one pose and it does not swing its weapon."
+        }
+      ],
+      "expected": "The enemy moves its body and attacks like the others of its kind.",
+      "observed": "Each of the three was spawned once. The game created no animation instance for its body. It created one for all 13 other creatures of the same check.",
+      "cause": "Each of these enemies combines a body with an animation Blueprint made for another skeleton. The game does not run an animation Blueprint on a different skeleton, so nothing animates the body. PlayAnimation starts an attack as an animation of that body, which then does nothing.",
+      "citations": [
+        "/Game/AIBehaviorToolkit/Blueprints/BP_BehaviorComponent:PlayAnimation"
+      ],
+      "builds": [
+        27245304
+      ],
+      "report": "notReported",
+      "reportUrl": null
     }
   ]
 }
