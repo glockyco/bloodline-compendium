@@ -346,6 +346,16 @@
 		.bar {
 			gap: var(--gap-line) var(--gap-inline);
 		}
+		/* The brand gives way first, so the row holds on a 360 px phone. */
+		.brand {
+			gap: var(--gap-inline);
+		}
+		.game {
+			font-size: var(--type-1);
+		}
+		.kind {
+			font-size: var(--type-meta);
+		}
 		.tools,
 		.header-search + .tools {
 			order: 2;

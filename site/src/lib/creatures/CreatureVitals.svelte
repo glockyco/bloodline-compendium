@@ -74,8 +74,12 @@
 		min-height: 0;
 		padding-inline: var(--inset-line);
 	}
+	.compact .bar {
+		gap: 0;
+	}
 	.compact .bar dd {
 		font-size: var(--type-meta);
+		overflow-wrap: normal;
 	}
 	.badge {
 		display: grid;

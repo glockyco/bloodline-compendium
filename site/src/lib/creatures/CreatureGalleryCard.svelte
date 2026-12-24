@@ -49,6 +49,8 @@
 	}
 	.art {
 		aspect-ratio: 5 / 4;
+		/* The square figure would otherwise ask for a taller row than the art takes, and leave a gap under the name. */
+		contain: size;
 		min-width: 0;
 		padding: var(--inset);
 		background: var(--surface-portrait);
@@ -70,7 +72,6 @@
 	.name {
 		display: grid;
 		align-items: center;
-		min-block-size: calc(2 * var(--type-1) * var(--leading-data));
 		text-wrap: balance;
 		overflow-wrap: anywhere;
 		font-size: var(--type-1);

@@ -28,7 +28,8 @@
 	import IconSlot from '#lib/ui/IconSlot.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
-	import CardGrid from '#lib/ui/CardGrid.svelte';
+	import { PawPrint, User, Users } from '@lucide/svelte';
+	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
 	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import ItemFinder from './ItemFinder.svelte';
 	import { placeRoles, placeSections } from '#lib/labels.js';
@@ -161,6 +162,16 @@
 			}).values()
 		].map((group) => ({ thing: group[0], count: group.length }));
 	}
+	const standIn = (thing: PlaceThing, count: number) =>
+		count > 1 ? Users : thing.roles.some(({ kind }) => kind === 'stable') ? PawPrint : User;
+	// People with goods have a row of them, so they stand apart from those with a portrait and a role alone.
+	const peopleGroups = (shown: PlaceThing[]) => {
+		const cards = peopleCards(shown);
+		return [
+			cards.filter(({ thing }) => thing.items.length),
+			cards.filter(({ thing }) => !thing.items.length)
+		];
+	};
 	const items = $derived([
 		...new Map(
 			things.flatMap((thing) => thing.items.map((entry) => [entry.item.key, entry] as const))
@@ -234,12 +245,12 @@
 		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
 		{#if tiles.length}<CardGrid
 				rows={1}
-				columns={tiles.length === 5 ? 5 : 4}
+				columns={tiles.length > 4 && tiles.length < 8 ? tiles.length : 4}
 				small
 				label="What is in {place.name}"
 			>
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
-						<span class="tile">
+						<span class="tile" class:dense={tiles.length > 5}>
 							<span class="tile-icon">
 								{#if tile.id === 'people' && face}<img
 										class="face"
@@ -334,13 +345,21 @@
 								title={section.title}
 							/>
 						{:else if section.id === 'people'}
-							<CardGrid rows={1} columns={3} label="People in {place.name}">
-								{#each peopleCards(section.shown) as { thing, count } (thing.entity.key)}
-									{@const profile = profiles.get(thing.entity.key)}
-									<Card>
-										<div class="person">
+							{@const [traders, others] = peopleGroups(section.shown)}
+							{#snippet people(cards: typeof traders, label: string)}<CardGrid
+									rows={2}
+									columns={balancedColumns(cards.length, 4)}
+									{label}
+								>
+									{#each cards as { thing, count } (thing.entity.key)}
+										{@const profile = profiles.get(thing.entity.key)}
+										<Card>
 											<div class="identity">
-												<Portrait slug={profile?.portrait ?? null} small />
+												<Portrait
+													slug={profile?.portrait ?? null}
+													symbol={standIn(thing, count)}
+													small
+												/>
 												<div>
 													<p class="name">
 														{#if count > 1}{count} civilians{:else}<EntityLink
@@ -350,22 +369,26 @@
 													{#if profile}<p class="roles"><GuideRole role={profile.role} /></p>{/if}
 													{#if count > 1}<p class="roles">
 															Each offers {plural(thing.items.length, 'item', 'items')} in dialogue
-														</p>{:else if thing.roles.length}<p class="roles">
-															{thing.roles
-																.map((role) => placeRoles[role.kind]?.(role.items.length))
-																.filter(Boolean)
-																.join(' · ')}
-														</p>{/if}
+														</p>{:else}{#each thing.roles as role (role.kind)}<p class="roles">
+																{placeRoles[role.kind]?.(role.items.length)}
+															</p>{/each}{/if}
 												</div>
 											</div>
 											{#if thing.items.length}<ItemStrip
 													items={thing.items.map((entry) => entry.item)}
+													shown={5}
 													label="Items from {thing.entity.name}"
 												/>{/if}
-										</div>
-									</Card>
-								{/each}
-							</CardGrid>
+										</Card>
+									{/each}
+								</CardGrid>{/snippet}
+							<div class="people">
+								{#if traders.length}{@render people(
+										traders,
+										`People with items in ${place.name}`
+									)}{/if}
+								{#if others.length}{@render people(others, `Other people in ${place.name}`)}{/if}
+							</div>
 						{:else}{@render cards(section.shown, section.title)}{/if}
 					{/if}
 				</Section>{/if}{/each}
@@ -428,9 +451,8 @@
 		gap: var(--gap-block);
 		overflow-wrap: anywhere;
 	}
-	.person {
+	.people {
 		display: grid;
-		align-content: start;
 		gap: var(--gap-block);
 	}
 	.face,
@@ -471,6 +493,10 @@
 		flex: none;
 		width: var(--size-icon-pair);
 		height: var(--size-icon-pair);
+	}
+	.dense .tile-icon {
+		width: var(--size-icon-row);
+		height: var(--size-icon-row);
 	}
 	.tile-icon > :global([data-ui='slot']) {
 		width: 100%;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PawPrint } from '@lucide/svelte';
 	import { cropBox, type BustPortrait } from './portrait.js';
 
 	let {
@@ -35,7 +36,7 @@
 			style:left={`${(-100 * box.x) / box.width}%`}
 			style:top={`${(-100 * box.y) / box.height}%`}
 		/>
-	{/if}
+	{:else}<PawPrint aria-hidden="true" />{/if}
 </span>
 
 <style>
@@ -47,6 +48,13 @@
 		border: var(--border-width) solid var(--tooltip-frame);
 		border-radius: var(--radius-round);
 		background: radial-gradient(ellipse at 50% 43%, var(--text-soft), var(--tooltip-muted));
+	}
+	.bestiary-bust > :global(svg) {
+		display: block;
+		width: 50%;
+		height: 100%;
+		margin-inline: auto;
+		color: var(--surface-panel);
 	}
 	img {
 		position: absolute;

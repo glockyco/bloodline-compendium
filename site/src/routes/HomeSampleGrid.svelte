@@ -52,6 +52,12 @@
 			grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr));
 		}
 	}
+	@media (width < 40rem) {
+		/* A lone last card takes the whole line. */
+		li:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
 	@media (40rem <= width < 64rem) {
 		ul {
 			grid-template-columns: repeat(var(--tablet-columns), minmax(0, 1fr));

@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { guideDestinations } from '#lib/guides/navigation.js';
-	const guides = ['character', 'questGuide'] as const;
-	import { kindPath } from '#lib/entities.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Search from '#lib/Search.svelte';
 	import ReleaseInfo from '#lib/ReleaseInfo.svelte';
@@ -62,7 +59,7 @@
 			<HomeSampleGrid
 				items={section.tiles}
 				key={(tile) => tile.href}
-				columns={section.kind === 'item' ? [2, 3, 4] : [3, 3, 3]}
+				columns={section.kind === 'item' ? [2, 3, 4] : [2, 3, 3]}
 			>
 				{#snippet card(tile)}
 					<IconTile
@@ -75,22 +72,7 @@
 				{/snippet}
 			</HomeSampleGrid>
 		</Section>
-		{#if section.kind === 'item'}<HomeWorld {...data.world} /><Section
-				id="guides"
-				title="People and Quests"
-			>
-				<HomeSampleGrid items={[...guides]} key={(kind) => kind} columns={[1, 2, 2]}>
-					{#snippet card(kind)}
-						<IconTile
-							href={kindPath(kind, data.kinds)!}
-							name={data.kinds.find((k) => k.kind === kind)!.searchFilter}
-							icon={null}
-							symbol={guideDestinations[kind].icon}
-							meta={guideDestinations[kind].line}
-						/>
-					{/snippet}
-				</HomeSampleGrid>
-			</Section>{/if}
+		{#if section.kind === 'item'}<HomeWorld {...data.world} />{/if}
 	{/each}
 </div>
 

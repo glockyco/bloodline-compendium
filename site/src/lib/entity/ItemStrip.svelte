@@ -8,11 +8,13 @@
 	 */
 	let {
 		items,
-		shown = 12,
+		shown = 11,
 		label
 	}: { items: EntityReference[]; shown?: number; label: string } = $props();
 	let open = $state(false);
-	const visible = $derived(open ? items : items.slice(0, shown));
+	// A button for a single hidden item would take the room the item itself needs.
+	const long = $derived(items.length > shown + 1);
+	const visible = $derived(open || !long ? items : items.slice(0, shown));
 </script>
 
 <ul class="strip" aria-label={label}>
@@ -21,7 +23,7 @@
 				<IconSlot icon={item.icon ?? null} size="list" /><span class="sr-only">{item.name}</span>
 			</EntityLink>
 		</li>{/each}
-	{#if items.length > shown}<li>
+	{#if long}<li>
 			<button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}>
 				{open ? 'Less' : `+${items.length - shown}`}
 			</button>

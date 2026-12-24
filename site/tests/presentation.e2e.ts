@@ -135,7 +135,7 @@ for (const width of [1440, 390]) {
 		await page.waitForLoadState('networkidle');
 		const strip = page.getByRole('list', { name: 'Test items', exact: true });
 		const toggle = strip.getByRole('button');
-		for (const label of ['+12', 'Less']) {
+		for (const label of ['+13', 'Less']) {
 			await expect(toggle).toHaveText(label);
 			const geometry = await strip.evaluate((list) => {
 				const tiles = [...list.querySelectorAll('[data-ui="slot"], button')].map((tile) =>
