@@ -15,14 +15,14 @@ internal static class PackageIndex
 {
     public static IReadOnlyList<PackageRecord> Read(string container)
     {
-        // The provider's own reader skips the hashes, which only this option reads.
         using var reader = new IoStoreReader(
             container,
-            EIoStoreTocReadOptions.ReadAll,
+            EIoStoreTocReadOptions.ReadDirectoryIndex,
             new VersionContainer(EGame.GAME_UE4_27)
         );
         reader.Mount(StringComparer.OrdinalIgnoreCase);
         var toc = reader.TocResource;
+        var hashes = ChunkHashes(container, toc);
         var chunks = toc
             .ChunkIds.Select((id, index) => (id, index))
             .ToDictionary(pair => pair.id, pair => pair.index);
@@ -68,11 +68,33 @@ internal static class PackageIndex
                         string.Concat(
                             files
                                 .OrderBy(file => file.File.Path, StringComparer.Ordinal)
-                                .Select(file => toc.ChunkMetas![file.Chunk].ChunkHash.ToString())
+                                .Select(file => hashes[file.Chunk])
                         )
                     )
                 )
             )[..16];
+    }
+
+    /// <summary>
+    /// The hash of each chunk, from the entries that end the table of contents after the directory index. CUE4Parse
+    /// reads these entries from the start of the directory index, so its hashes are bytes of file names.
+    /// </summary>
+    private static string[] ChunkHashes(string container, FIoStoreTocResource toc)
+    {
+        const int EntrySize = 33;
+        const int HashSize = 20;
+        var bytes = File.ReadAllBytes(container);
+        var start = toc.DirectoryIndexBufferOffset + toc.Header.DirectoryIndexSize;
+        if (bytes.Length - start != (long)toc.ChunkIds.Length * EntrySize)
+            throw new InvalidDataException(
+                $"{container} does not end with one {EntrySize}-byte entry for each of its {toc.ChunkIds.Length} chunks."
+            );
+        var hashes = new string[toc.ChunkIds.Length];
+        for (var i = 0; i < hashes.Length; i++)
+            hashes[i] = Convert.ToHexStringLower(
+                bytes.AsSpan((int)start + i * EntrySize, HashSize)
+            );
+        return hashes;
     }
 
     /// <summary>The name the game loads a file's package by, such as <c>/Game/Folder/Package</c>.</summary>
