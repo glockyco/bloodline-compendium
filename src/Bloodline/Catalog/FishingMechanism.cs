@@ -6,26 +6,26 @@ namespace Bloodline.Catalog;
 
 internal sealed class FishingMechanism : ISourceMechanism
 {
-    private static readonly string[] DifficultyPools =
-    [
-        "Beginner Loot Table",
-        "Easy Loot Table",
-        "Medium Loot Table",
-        "Hard Loot Table",
-        "Expert Loot Table",
-    ];
-
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
         var defaults = context.Classes.Values.FirstOrDefault(type =>
             ItemIdentity.ClassName(type.Path) == "Fishing_Minigame"
         );
+        // Every cast opens with this table, whatever the spot's difficulty and also in sand and lava. A spot with its
+        // own table replaces it right after the window opens. The minigame also holds a table for each difficulty and
+        // one for lava, but nothing calls Choose Proper Loot Table, which would pick them.
+        _ = ReadFunction.Find(
+            context,
+            "/Game/BloodlinesAlpha/Fishing_Minigame:ExecuteUbergraph_Fishing_Minigame",
+            "57e29bbf800f",
+            nameof(FishingMechanism)
+        );
+        var sharedPool = defaults?.Properties["Beginner Loot Table"];
         var spots = context
             .Placements.Where(placement =>
                 WorldSourceData.IsClass(context, placement.Actor.Class, "FishingSpot_C")
             )
             .ToArray();
-        var placedPools = new HashSet<string>(StringComparer.Ordinal);
         // A spawner with Spawn Special Loot Spot? spawns one spot that fishes from its Specific Loot Table, as
         // FishingSpotSpawner's script sets Use Specific Loot table? and the table on that spot.
         if (
@@ -47,9 +47,7 @@ internal sealed class FishingMechanism : ISourceMechanism
             foreach (
                 var source in Sources(
                     spawner.Properties["Specific Loot Table"],
-                    "Fishing spot",
                     [context.Places.Get(spawner.Level)],
-                    [],
                     WorldSourceData.Reference(
                         EntityKind.Activity,
                         "/Game/BloodlinesAlpha/Interactables/FishingSpot.FishingSpot_C",
@@ -73,126 +71,18 @@ internal sealed class FishingMechanism : ISourceMechanism
                     ? [rod]
                     : Array.Empty<RelationCondition>(),
             ];
-            var notes = new List<string>();
-            var minimum = RecordValues.Number(properties["Min Difficulty"]);
-            var maximum = RecordValues.Number(properties["Max Difficulty"]);
-            if (minimum is { } low && maximum is { } high)
-            {
-                notes.Add(
-                    low == high
-                        ? FormattableString.Invariant($"Fishing difficulty {low}.")
-                        : FormattableString.Invariant($"Fishing difficulty {low} to {high}.")
-                );
-            }
-            if (RecordValues.Number(properties["Remaining Fish"]) is { } remaining)
-            {
-                notes.Add(FormattableString.Invariant($"Holds {remaining} fish."));
-            }
-            if (RecordValues.Boolean(properties["Use Specific Loot table?"]) == true)
-            {
-                foreach (
-                    var source in Sources(
-                        properties["Specific Loot Table"],
-                        "Fishing spot",
-                        [context.Places.Get(spot.Level)],
-                        notes,
-                        WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
-                        conditions
-                    )
+            foreach (
+                var source in Sources(
+                    RecordValues.Boolean(properties["Use Specific Loot table?"]) == true
+                        ? properties["Specific Loot Table"]
+                        : sharedPool,
+                    [context.Places.Get(spot.Level)],
+                    WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
+                    conditions
                 )
-                {
-                    yield return source;
-                }
-                continue;
-            }
-            if (defaults is null)
+            )
             {
-                continue;
-            }
-            if (RecordValues.Boolean(properties["Lava Fish"]) == true)
-            {
-                placedPools.Add("Standard Lava Loot");
-                foreach (
-                    var source in Sources(
-                        defaults.Properties["Standard Lava Loot"],
-                        "Lava fishing",
-                        [context.Places.Get(spot.Level)],
-                        notes,
-                        WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
-                        [
-                            .. conditions,
-                            new RelationCondition(
-                                ConditionKind.Unknown,
-                                null,
-                                null,
-                                "Lava catch availability is unknown"
-                            ),
-                        ],
-                        confirmedChoice: false
-                    )
-                )
-                {
-                    yield return source;
-                }
-                continue;
-            }
-            var min = WorldSourceData.Integer(properties["Min Difficulty"]);
-            var max = WorldSourceData.Integer(properties["Max Difficulty"]);
-            for (var difficulty = 1; difficulty <= DifficultyPools.Length; difficulty++)
-            {
-                if (difficulty < min || difficulty > max)
-                {
-                    continue;
-                }
-                var pool = DifficultyPools[difficulty - 1];
-                placedPools.Add(pool);
-                foreach (
-                    var source in Sources(
-                        defaults.Properties[pool],
-                        SourceName(pool),
-                        [context.Places.Get(spot.Level)],
-                        notes,
-                        WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
-                        conditions
-                    )
-                )
-                {
-                    yield return source;
-                }
-            }
-        }
-        if (defaults is not null)
-        {
-            // Unplaced authored pools remain visible without inventing a location.
-            foreach (var pool in DifficultyPools.Append("Standard Lava Loot"))
-            {
-                if (placedPools.Contains(pool))
-                {
-                    continue;
-                }
-                foreach (
-                    var source in Sources(
-                        defaults.Properties[pool],
-                        SourceName(pool),
-                        [],
-                        [
-                            "Possible fishing catches. Availability depends on the spot being active and its difficulty.",
-                        ],
-                        WorldSourceData.Reference(EntityKind.Activity, defaults.Path, "Fishing"),
-                        [
-                            new RelationCondition(
-                                ConditionKind.GameState,
-                                null,
-                                null,
-                                "Requires an active fishing spot with the matching difficulty"
-                            ),
-                        ],
-                        confirmedChoice: pool != "Standard Lava Loot"
-                    )
-                )
-                {
-                    yield return source;
-                }
+                yield return source;
             }
         }
     }
@@ -225,44 +115,25 @@ internal sealed class FishingMechanism : ISourceMechanism
         );
     }
 
-    private static string SourceName(string difficulty) =>
-        difficulty switch
-        {
-            "Beginner Loot Table" => "Fishing, beginner difficulty",
-            "Easy Loot Table" => "Fishing, easy difficulty",
-            "Medium Loot Table" => "Fishing, medium difficulty",
-            "Hard Loot Table" => "Fishing, hard difficulty",
-            "Expert Loot Table" => "Fishing, expert difficulty",
-            _ => "Lava fishing",
-        };
-
     private static IEnumerable<EntitySource> Sources(
         JsonNode? pool,
-        string name,
         IReadOnlyList<EntityReference> places,
-        IReadOnlyList<string> notes,
         EntityReference entity,
-        IReadOnlyList<RelationCondition> conditions,
-        bool confirmedChoice = true
+        IReadOnlyList<RelationCondition> conditions
     )
     {
         foreach (var (item, weight) in WorldSourceData.Pool(pool))
         {
-            var chance = WeightTotals.Chance(weight);
             yield return new EntitySource(
                 item,
-                new Source(SourceKind.Fishing, name, places, null, null, [], notes)
+                new Source(SourceKind.Fishing, "Fishing spot", places, null, null, [], [])
                 {
                     Entity = entity,
                     Conditions = conditions,
                     // Fishing_Minigame:Catch Fish picks once from the pool for each fish caught.
-                    Odds =
-                        confirmedChoice && chance is { } perCatch
-                            ? LootOdds.Of(OddsEvent.Catch, perCatch, PickCount.Fixed(1))
-                            : LootOdds.Unknown(
-                                OddsEvent.Catch,
-                                "How lava fishing chooses its catch is unknown."
-                            ),
+                    Odds = WeightTotals.Chance(weight) is { } chance
+                        ? LootOdds.Of(OddsEvent.Catch, chance, PickCount.Fixed(1))
+                        : null,
                 }
             );
         }

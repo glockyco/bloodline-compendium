@@ -700,7 +700,7 @@ public sealed class WorldMechanismTests
     }
 
     [Fact]
-    public void FishingSpecificPoolOverridesDifficultyPoolsAndPreservesSpotNotes()
+    public void FishingSpecificPoolReplacesTheSharedPool()
     {
         var minigame = Type(
             "Fishing_Minigame",
@@ -720,7 +720,6 @@ public sealed class WorldMechanismTests
         var result = Assert.Single(sources, source => source.Source.Places.Count > 0);
         Assert.Equal("/Invented/Fish.Fish_C", result.Key);
         Assert.Equal(new Odds(OddsEvent.Catch, 0.8, 0.8, null), result.Source.Odds);
-        Assert.Equal(new[] { 1d, 5d }, NoteNumbers(result.Source));
         Assert.DoesNotContain(sources, source =>
             source.Key.Contains("Dud", StringComparison.Ordinal)
         );
@@ -735,7 +734,7 @@ public sealed class WorldMechanismTests
         const string Package = "/Game/BloodlinesAlpha/Interactables/FishingSpot";
         var minigame = Type(
             "Fishing_Minigame",
-            """{"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]}}"""
+            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]}}"""
         );
         var spot = new ClassRecord(
             Package + ".FishingSpot_C",
@@ -776,34 +775,28 @@ public sealed class WorldMechanismTests
             Assert.Contains(rod, Assert.Single(rods).Label);
     }
 
-    [Fact]
-    public void FishingDifficultyBoundsUseMergedSpotDefaults()
+    [Theory]
+    [InlineData("""{"Min Difficulty":1,"Max Difficulty":1}""")]
+    [InlineData("""{"Min Difficulty":2,"Max Difficulty":5}""")]
+    [InlineData("""{"Sand Fish":true}""")]
+    [InlineData("""{"Lava Fish":true}""")]
+    public void EverySpotWithoutItsOwnPoolFishesFromTheBeginnerPool(string placed)
     {
         var minigame = Type(
             "Fishing_Minigame",
-            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Small.Small_C"},1]]},"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Medium.Medium_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Lava.Lava_C"},1]]}}"""
+            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Small.Small_C"},3],[null,1]]},"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Medium.Medium_C"},1]]},"Expert Loot Table":{"$map":[[{"$ref":"/Invented/Large.Large_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Lava.Lava_C"},1]]}}"""
         );
         var spot = Type(
             "FishingSpot",
             """{"Min Difficulty":2,"Max Difficulty":2,"Remaining Fish":5}"""
         );
         var result = Assert.Single(
-            new FishingMechanism().FindSources(Context([spot, minigame], levels: [Level(spot)])),
-            source => source.Source.Places.Count > 0
-        );
-        Assert.Equal("/Invented/Medium.Medium_C", result.Key);
-        Assert.Equal(new Odds(OddsEvent.Catch, 1, 1, null), result.Source.Odds);
-        var lava = Assert.Single(
             new FishingMechanism().FindSources(
-                Context([spot, minigame], levels: [Level(spot, """{"Lava Fish":true}""")])
-            ),
-            source => source.Source.Places.Count > 0
+                Context([spot, minigame], levels: [Level(spot, placed)])
+            )
         );
-        Assert.Equal("/Invented/Lava.Lava_C", lava.Key);
-        Assert.Equal(
-            new Odds(OddsEvent.Catch, null, null, "How lava fishing chooses its catch is unknown."),
-            lava.Source.Odds
-        );
+        Assert.Equal("/Invented/Small.Small_C", result.Key);
+        Assert.Equal(new Odds(OddsEvent.Catch, 0.75, 0.75, null), result.Source.Odds);
     }
 
     [Fact]

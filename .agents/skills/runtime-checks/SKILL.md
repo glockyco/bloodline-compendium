@@ -92,6 +92,7 @@ On a fresh headless character, use `eval tools/runtime/checks/placed-pickups.lua
 - [Creature hitbox](../../../tools/runtime/checks/creature-hitbox.lua) and [creature hitbox sweep](../../../tools/runtime/creature-hitbox-sweep.mjs): what a touch of a creature's open hitbox takes, in about 3 seconds per creature. Use it to test the catalog's hitbox rule on every creature after an update.
 - [Harvest census](../../../tools/runtime/checks/harvest-census.lua) and [harvest sweep](../../../tools/runtime/harvest-sweep.mjs): which harvestables are in play in one level or across the build.
 - [Harvest presets](../../../tools/runtime/checks/harvest-presets.lua) and [harvest yield](../../../tools/runtime/checks/harvest-yield.lua): loot and level requirements, experience and bonus chances.
+- [Fishing pool](../../../tools/runtime/checks/fishing-pool.lua): which catch table a cast uses at normal, special, sand and lava spots.
 - [Outcrops](../../../tools/runtime/checks/outcrops.lua) and [populators](../../../tools/runtime/checks/populators.lua): which resources a dungeon spawns and which spawn settings are live.
 - [World map events](../../../tools/runtime/checks/world-map-events.lua), [camp map events](../../../tools/runtime/checks/camp-map-events.lua) and [calendar events](../../../tools/runtime/checks/calendar-events.lua): events that appear, what camps spawn and where the calendar schedules events.
 
