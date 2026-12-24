@@ -66,6 +66,13 @@ internal sealed class FishingMechanism : ISourceMechanism
             {
                 continue;
             }
+            RelationCondition[] conditions =
+            [
+                .. WorldSourceData.Conditions(context, properties, spot.Level),
+                .. RodCondition(context, properties) is { } rod
+                    ? [rod]
+                    : Array.Empty<RelationCondition>(),
+            ];
             var notes = new List<string>();
             var minimum = RecordValues.Number(properties["Min Difficulty"]);
             var maximum = RecordValues.Number(properties["Max Difficulty"]);
@@ -90,7 +97,7 @@ internal sealed class FishingMechanism : ISourceMechanism
                         [context.Places.Get(spot.Level)],
                         notes,
                         WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
-                        WorldSourceData.Conditions(context, properties, spot.Level)
+                        conditions
                     )
                 )
                 {
@@ -113,7 +120,7 @@ internal sealed class FishingMechanism : ISourceMechanism
                         notes,
                         WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
                         [
-                            .. WorldSourceData.Conditions(context, properties, spot.Level),
+                            .. conditions,
                             new RelationCondition(
                                 ConditionKind.Unknown,
                                 null,
@@ -146,7 +153,7 @@ internal sealed class FishingMechanism : ISourceMechanism
                         [context.Places.Get(spot.Level)],
                         notes,
                         WorldSourceData.Reference(EntityKind.Activity, spot.Actor.Class, "Fishing"),
-                        WorldSourceData.Conditions(context, properties, spot.Level)
+                        conditions
                     )
                 )
                 {
@@ -188,6 +195,34 @@ internal sealed class FishingMechanism : ISourceMechanism
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The rod a sand or lava spot asks for before any fishing starts. Vazorrig Fishbane's dialogue sets the sand
+    /// rod's tag in the reply that leads to the quest. No script that was read ever grants the Magma Rod.
+    /// </summary>
+    private static RelationCondition? RodCondition(CatalogContext context, JsonObject properties)
+    {
+        var lava = RecordValues.Boolean(properties["Lava Fish"]) == true;
+        if (
+            !lava && RecordValues.Boolean(properties["Sand Fish"]) != true
+            || ReadFunction.Find(
+                context,
+                "/Game/BloodlinesAlpha/Interactables/FishingSpot:ExecuteUbergraph_FishingSpot",
+                "276d298c3e04",
+                nameof(FishingMechanism)
+            )
+                is null
+        )
+            return null;
+        return new(
+            ConditionKind.GameState,
+            null,
+            null,
+            lava
+                ? "Requires a Magma Rod, and no way to get one is known"
+                : "Requires the sand fishing rod, which Vazorrig Fishbane in The Flowing Sands gives you when you agree to help him in An Angler's Revenge"
+        );
     }
 
     private static string SourceName(string difficulty) =>

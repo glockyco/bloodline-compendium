@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Bloodline.Catalog;
+using Bloodline.Code;
 using Bloodline.Output;
 using Bloodline.Records;
 using Bloodline.SiteData;
@@ -30,7 +31,8 @@ public sealed class WorldMechanismTests
         LevelRecord[]? levels = null,
         AssetRecord[]? dialogues = null,
         EnumRecord[]? enums = null,
-        HarvestPresets? harvestPresets = null
+        HarvestPresets? harvestPresets = null,
+        CodeFunction[]? functions = null
     ) =>
         new(
             new CatalogRecords(
@@ -45,6 +47,7 @@ public sealed class WorldMechanismTests
             )
             {
                 HarvestPresets = harvestPresets ?? new([], []),
+                Code = new CodeIndex(functions ?? [], [], []),
             },
             new Dictionary<string, ItemPage>(),
             []
@@ -721,6 +724,56 @@ public sealed class WorldMechanismTests
         Assert.DoesNotContain(sources, source =>
             source.Key.Contains("Dud", StringComparison.Ordinal)
         );
+    }
+
+    [Theory]
+    [InlineData("Sand Fish", "sand fishing rod")]
+    [InlineData("Lava Fish", "Magma Rod")]
+    [InlineData("Remaining Bait", null)]
+    public void SandAndLavaSpotsNameTheRodTheyAskFor(string setting, string? rod)
+    {
+        const string Package = "/Game/BloodlinesAlpha/Interactables/FishingSpot";
+        var minigame = Type(
+            "Fishing_Minigame",
+            """{"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]}}"""
+        );
+        var spot = new ClassRecord(
+            Package + ".FishingSpot_C",
+            [],
+            Parse("""{"Min Difficulty":2,"Max Difficulty":2}""")
+        );
+        spot.Properties[setting] = true;
+        var source = Assert.Single(
+            new FishingMechanism().FindSources(
+                Context(
+                    [spot, minigame],
+                    levels: [Level(spot)],
+                    functions:
+                    [
+                        new CodeFunction(
+                            Package,
+                            spot.Path,
+                            "ExecuteUbergraph_FishingSpot",
+                            false,
+                            "276d298c3e04",
+                            CodeParseStatus.Complete,
+                            [],
+                            [],
+                            [],
+                            []
+                        ),
+                    ]
+                )
+            ),
+            source => source.Source.Places.Count > 0
+        );
+        var rods = source.Source.Conditions.Where(condition =>
+            condition.Kind == ConditionKind.GameState
+        );
+        if (rod is null)
+            Assert.Empty(rods);
+        else
+            Assert.Contains(rod, Assert.Single(rods).Label);
     }
 
     [Fact]
