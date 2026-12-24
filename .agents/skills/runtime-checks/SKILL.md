@@ -75,6 +75,7 @@ After each game update, re-run the checks below on the new build and follow the 
 - [Skill trees](../../../tools/runtime/checks/skill-trees.lua), [skill tooltips](../../../tools/runtime/checks/skill-tooltips.lua) and [skill ranks](../../../tools/runtime/checks/skill-ranks.sh): tree contents, tooltip facts and whether damage passives apply.
 - [Input keys](../../../tools/runtime/checks/input-keys.lua): the keys the game maps to actions.
 - [Progression](../../../tools/runtime/checks/progression.lua): levels, points, passive costs, skill unlocks, attributes and the hotbar.
+- [Rule sweep](../../../tools/runtime/rule-sweep.mjs): the experience, price, level and attribute results that `bun run rules:check` compares with the site's rules.
 - [Crafting tiers](../../../tools/runtime/checks/crafting-tiers.lua): what each crafting station offers at each level.
 
 ### Guilds

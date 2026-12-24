@@ -82,7 +82,7 @@ dotnet run --project src/Bloodline -- catalog
 
    It keeps the pictures and harvest counts whose game files are unchanged and lists the rest. The sweeps then do only what is missing. For the levels it lists, follow the advice on `--same-looks` in the [tool's header](tools/runtime/carry-evidence.mjs).
 4. Run the sweeps above. Recheck [known issues](.agents/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md). Catalog again after the checks.
-5. Run `bun run rules:check "$build"` and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
+5. Run `bun tools/runtime/rule-sweep.mjs`, then `bun run rules:check "$build"`, and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
 
 ## Review real data locally
 
