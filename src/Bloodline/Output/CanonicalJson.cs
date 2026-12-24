@@ -9,7 +9,8 @@ namespace Bloodline.Output;
 /// <summary>
 /// Writes records and site data so that the same input gives the same bytes on every platform: object keys
 /// in ordinal order, two-space indentation, LF line endings, UTF-8 without a byte order mark and a final newline.
-/// Arrays keep their order, because order carries meaning in rows, pools and map entries.
+/// Arrays keep their order, because order carries meaning in rows, pools and map entries. Extracting one build twice
+/// must give identical files, so sort a list that comes from a dictionary, a set or the file system before writing it.
 /// </summary>
 internal static class CanonicalJson
 {

@@ -10,7 +10,8 @@
 	import { describeItem } from '#lib/items/describe.js';
 	const offer = $derived(typeof window !== 'undefined' ? page.url.searchParams.get('offer') : null);
 
-	// Version panels follow the fragment. Wait for the selected panel before positioning the row.
+	// Version panels follow the fragment. Wait for the selected panel before positioning the row. Back and Forward restore
+	// the reader's own scroll position, so only a followed link or a reload moves to the offer.
 	afterNavigate(async ({ type }) => {
 		if (!offer || type === 'popstate') return;
 		await tick();

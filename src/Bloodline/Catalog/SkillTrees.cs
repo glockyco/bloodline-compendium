@@ -29,7 +29,8 @@ internal sealed record TreeRow(int Level, IReadOnlyList<WidgetRecord> Entries);
 /// Reads the skill trees a player reaches. The skill window's category buttons open menus, whose buttons open
 /// trees. Each button is followed through the click function the widget binds to it, to the widget class that
 /// function creates, because the functions' names are not reliable. A tree is a widget class that holds skill slots
-/// or passive buttons. Trees that no button opens are older trees the game does not show.
+/// or passive buttons. Trees that no button opens are older trees the game does not show. Do not list them by name:
+/// following the menus lets a game update add or retire a tree without a change here.
 /// </summary>
 internal sealed partial class SkillTrees
 {

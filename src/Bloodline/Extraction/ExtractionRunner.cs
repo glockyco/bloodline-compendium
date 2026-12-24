@@ -61,6 +61,8 @@ internal sealed class ExtractionRunner
     /// <summary>Opens the installed game's files with their scripts, as extraction and script reading need.</summary>
     internal static DefaultFileProvider OpenGameFiles(InstallationSnapshot snapshot)
     {
+        // An object that does not parse completely must fail, so that it is left out of the records and listed as a gap
+        // instead of being written with half of its values.
         CUE4Parse.Globals.FatalObjectSerializationErrors = true;
         var provider = new DefaultFileProvider(
             snapshot.PaksDirectory,

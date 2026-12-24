@@ -15,6 +15,7 @@
 		title: string;
 		description: string;
 		noindex?: boolean;
+		/** The breadcrumbs for search engines. They name the same entries as the breadcrumbs the page shows. */
 		breadcrumbs?: { name: string; path: string }[];
 		website?: boolean;
 		entity?: EntityReference;

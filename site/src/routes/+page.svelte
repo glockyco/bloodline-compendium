@@ -11,6 +11,8 @@
 	let { data } = $props();
 </script>
 
+<!-- Players search for a wiki, so the title and description say it. The name stays The Bloodline Compendium, and no text
+     suggests that this is the official wiki. -->
 <SeoHead
 	title="The Bloodline Compendium | Wiki and Reference"
 	description="Where to get every item and skill in The Bloodline, what they do and their stats. A fan-made wiki generated from the game's files."
