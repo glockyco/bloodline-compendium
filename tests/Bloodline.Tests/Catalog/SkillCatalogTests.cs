@@ -116,7 +116,9 @@ public sealed class SkillCatalogTests
             [
                 Widget("Root", "/Script/UMG.VerticalBox", null, 0),
                 Widget("Row1", "/Script/UMG.HorizontalBox", "Root", 0),
-                Text("Label1", "Row1", 0, "Fire Level 1: "),
+                Widget("LabelSize", "/Script/UMG.SizeBox", "Row1", 0),
+                Widget("LabelScale", "/Script/UMG.ScaleBox", "LabelSize", 0),
+                Text("Label1", "LabelScale", 0, "Fire Level 1: "),
                 Widget("Box1", "/Script/UMG.ScaleBox", "Row1", 2),
                 Widget("Box2", "/Script/UMG.ScaleBox", "Row1", 1),
                 SkillSlot("SlotA", "Box1", Skill("Ember"), 1),

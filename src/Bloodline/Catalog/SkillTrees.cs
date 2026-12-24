@@ -204,7 +204,8 @@ internal sealed partial class SkillTrees
 
     /// <summary>
     /// The rows of a tree's entries of one class. A row is the nearest panel above an entry that holds a text widget,
-    /// its label, such as "Pyromancy Level 10:". Entries in a row follow their positions below it.
+    /// its label, such as "Pyromancy Level 10:". A label can sit in a box that shrinks it to fit a translation.
+    /// Entries in a row follow their positions below it.
     /// </summary>
     private IReadOnlyList<TreeRow> Rows(ClassRecord tree, string entryClass)
     {
@@ -228,7 +229,8 @@ internal sealed partial class SkillTrees
             {
                 order.Insert(0, current.Position ?? 0);
                 label = children[parent]
-                    .Select(child => RecordValues.Text(child.Properties["Text"]))
+                    .Select(child => Unboxed(child, children))
+                    .Select(child => RecordValues.Text(child?.Properties["Text"]))
                     .FirstOrDefault(text => text is not null && LevelNumber().IsMatch(text));
                 if (label is not null)
                 {
@@ -260,6 +262,17 @@ internal sealed partial class SkillTrees
                     .ToArray()
             ))
             .ToArray();
+    }
+
+    /// <summary>A widget, or what it holds when it is a box that only sets the size of its one child.</summary>
+    private static WidgetRecord? Unboxed(
+        WidgetRecord? widget,
+        ILookup<string?, WidgetRecord> children
+    )
+    {
+        while (widget?.Class is "/Script/UMG.SizeBox" or "/Script/UMG.ScaleBox")
+            widget = children[widget.Path].FirstOrDefault();
+        return widget;
     }
 
     /// <summary>
