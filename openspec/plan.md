@@ -31,7 +31,7 @@ Check each rule in the running game before publishing it.
 4. Crime, bounties, stealth, pickpocketing and lockpicking.
 5. The Stronghold.
 6. The arena, guild ranks and town respect.
-7. Death, sleep, storage and travel.
+7. Death, armor and falls, sleep, storage and travel.
 
 [add-game-map](changes/add-game-map/tasks.md) section 6 lists the findings behind these topics.
 
