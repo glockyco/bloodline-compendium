@@ -43,7 +43,7 @@ export const sourceHeadings: Record<SourceKind, string> = {
 	seasonalGift: 'Seasonal Gifts',
 	archaeology: 'Dug Up',
 	chiseling: 'Chiseled',
-	reward: 'Rewarded',
+	reward: 'Rewards',
 	// Random loot names no place or chance, so it follows the ways that do.
 	randomLoot: 'Found as Random Loot'
 };
@@ -55,7 +55,7 @@ export const sourceIntros: Partial<Record<SourceKind, string>> = {
 		'A skill costs 1 [skill point](mechanic:skill-points) once its discipline reaches the required level. Clicking it again refunds the point.',
 	pickpocketing: 'You can pickpocket each person once. A success also gives you 5 to 25 gold.',
 	debuffKill:
-		'Each of these applies a debuff. A creature that dies while the debuff lasts gives you 1 of this item.'
+		'Kill a creature with one of these skills, or while one of these debuffs lasts, to get 1 of this item.'
 };
 /** What is known of a way that stands somewhere but that no area places, for one row and for several alike. */
 export const placeUnknownReasons: Partial<Record<SourceKind, string>> = {
@@ -86,7 +86,7 @@ export const sourceColumns: Record<SourceKind, string> = {
 	randomLoot: 'Loot',
 	enemyDrop: 'Creature',
 	pickpocketing: 'Person',
-	debuffKill: 'Applied by',
+	debuffKill: 'Killed With',
 	pickup: 'Location',
 	dialogue: 'Person',
 	fishing: 'Fishing',
@@ -99,7 +99,7 @@ export const sourceColumns: Record<SourceKind, string> = {
 	seasonalGift: 'Gift',
 	archaeology: 'Find',
 	chiseling: 'Station',
-	reward: 'Reward',
+	reward: 'Given By',
 	skillTree: 'Discipline',
 	skillBook: 'Location',
 	noteSheet: 'Location',
@@ -126,6 +126,12 @@ export const placeSections: {
 		kinds: ['contractBoard'],
 		noun: ['contract board', 'contract boards']
 	},
+	{
+		id: 'challenges',
+		title: 'Puzzles and Challenges',
+		kinds: ['challenge'],
+		noun: ['challenge', 'challenges']
+	},
 	{ id: 'fishing', title: 'Fishing', kinds: ['activity'], noun: ['fishing spot', 'fishing spots'] },
 	{
 		id: 'containers',
@@ -148,6 +154,7 @@ export const placeRoles: Partial<Record<SourceKind, (count: number) => string>> 
 	fishing: (count) => `Can give ${differentItems(count)}`,
 	containerLoot: (count) => `Can hold ${differentItems(count)}`,
 	pickup: (count) => `Holds ${plural(count, 'item', 'items')}`,
+	reward: (count) => `Rewards ${plural(count, 'item', 'items')}`,
 	seasonalGift: (count) => `Gives ${plural(count, 'item', 'items')}`,
 	chiseling: (count) => `Chisels ${plural(count, 'item', 'items')}`
 };

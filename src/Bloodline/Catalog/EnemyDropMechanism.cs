@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Bloodline.Records;
 using Bloodline.SiteData;
 
@@ -28,15 +29,15 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
             // A creature that no level holds, no spawner lists and nothing in play leads to cannot be met.
             var absent = sourcePlaces.Count == 0 && !context.CanAppear(path);
             var (kind, oddsEvent) = Way(context, path);
-            foreach (var (field, picks) in Pools(context, path))
+            foreach (var (pool, picks, notes, trigger) in Pools(context, path, properties))
             foreach (
                 var source in LootRecords.Pool(
                     context,
-                    properties[field],
+                    pool,
                     kind,
                     name,
                     sourcePlaces,
-                    RollNotes(field),
+                    notes,
                     WorldSourceData.Reference(EntityKind.Creature, path, name),
                     oddsEvent,
                     picks,
@@ -48,7 +49,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 )
             )
                 yield return spawned && !sites.IsRead(path)
-                    ? source with
+                    ? Triggered(source, trigger) with
                     {
                         Unresolved = [SpawnerUnread],
                     }
@@ -61,7 +62,7 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                             Notes = [.. source.Source.Notes, Absent],
                         },
                     }
-                : source;
+                : Triggered(source, trigger);
         }
         foreach (var path in sites.Classes)
         {
@@ -74,15 +75,15 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 continue;
             var name = LootRecords.Name(type.Properties, "Enemy Name", path);
             var (kind, oddsEvent) = Way(context, path);
-            foreach (var (field, picks) in Pools(context, path))
+            foreach (var (pool, picks, notes, trigger) in Pools(context, path, type.Properties))
             foreach (
                 var source in LootRecords.Pool(
                     context,
-                    type.Properties[field],
+                    pool,
                     kind,
                     name,
                     places,
-                    RollNotes(field),
+                    notes,
                     WorldSourceData.Reference(EntityKind.Creature, path, name),
                     oddsEvent,
                     picks,
@@ -94,8 +95,8 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
                 )
             )
                 yield return sites.IsRead(path)
-                    ? source
-                    : source with
+                    ? Triggered(source, trigger)
+                    : Triggered(source, trigger) with
                     {
                         Unresolved = [SpawnerUnread],
                     };
@@ -134,10 +135,18 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
     private const string SpawnerUnread =
         "A spawner places this enemy, and when it spawns is not read.";
 
-    private static IReadOnlyList<string> RollNotes(string field) =>
-        field == "Loot Table"
-            ? []
-            : ["Comes from a separate roll, in addition to the normal drop."];
+    private static readonly string[] SeparateRoll =
+    [
+        "Comes from a separate roll, in addition to the normal drop.",
+    ];
+
+    private static EntitySource Triggered(EntitySource source, string? trigger) =>
+        trigger is null
+            ? source
+            : source with
+            {
+                Source = source.Source with { Triggers = [trigger] },
+            };
 
     // Goblin_Base:Die picks once from the normal pool for every enemy. The rare pool drops only where a death
     // event spawns a Loot_Dropped with it, which then picks once, and these are the classes whose Drop Loot does
@@ -155,12 +164,132 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
         ["Herald_Cindersworn"] = 0.25,
     };
 
-    private static IEnumerable<(string Field, PickCount Picks)> Pools(
-        CatalogContext context,
-        string path
+    private const string Blueprints = "/Game/AIBehaviorToolkit/Blueprints/";
+    private const string Items = "/Game/BloodlinesAlpha/Interactables/";
+    private const string Ores = Items + "Crafting_Items/Ore_And_Ingots/";
+    private const string Exploding = "It leaves this when it explodes, not when you kill it first.";
+
+    private sealed record ScriptedDrop(
+        string Creature,
+        string Function,
+        string Fingerprint,
+        PickCount Picks,
+        params (string Item, double Weight)[] Pool
     )
     {
-        yield return ("Loot Table", PickCount.Fixed(1));
+        public string? Trigger { get; init; }
+    }
+
+    /// <summary>
+    /// What a creature's own script drops from a pool that the code builds, besides its Loot Table. Drop Loot runs
+    /// when a serpent or a Gloomkin dies and when a Geodite explodes.
+    /// </summary>
+    private static readonly ScriptedDrop[] ScriptedDrops =
+    [
+        new(
+            "SandSerpent",
+            "Drop Loot",
+            "1702174695c7",
+            PickCount.Fixed(1),
+            (Items + "Crafting_Items/SerpentFang.SerpentFang_C", 1)
+        ),
+        new(
+            "LesserSandSerpent",
+            "Drop Loot",
+            "c5485b1688ab",
+            PickCount.Fixed(1),
+            (Items + "Crafting_Items/SerpentFang.SerpentFang_C", 1)
+        ),
+        new(
+            "Gloomkin",
+            "Drop Loot",
+            "e9666f8ad42f",
+            PickCount.Fixed(1),
+            (Items + "Crafting_Items/Gourdsouls.Gourdsouls_C", 1)
+        ),
+        new(
+            "Gloomkin",
+            "Drop Loot",
+            "e9666f8ad42f",
+            PickCount.Fixed(3),
+            (Items + "Crafting_Items/Pumpkin.Pumpkin_C", 1)
+        ),
+        new(
+            "Geodite_Chilled",
+            "Drop Loot",
+            "b96d5a6f6ec1",
+            PickCount.Fixed(1),
+            (Ores + "Scorchstone.Scorchstone_C", 0.5),
+            (Ores + "ChunkOfCoal.ChunkOfCoal_C", 1)
+        )
+        {
+            Trigger = Exploding,
+        },
+        new(
+            "Geodite_Scorched",
+            "Drop Loot",
+            "43cd83cac8fb",
+            PickCount.Fixed(1),
+            (Ores + "Scorchstone.Scorchstone_C", 0.5),
+            (Ores + "ChunkOfCoal.ChunkOfCoal_C", 1)
+        )
+        {
+            Trigger = Exploding,
+        },
+        new(
+            "ThreeSistersDisciple",
+            "CustomEvent",
+            "d7dcfeba5fea",
+            PickCount.Sometimes(0.35),
+            (Items + "Weapons/1HandedWeapons/ThreeSisters_Shortsword.ThreeSisters_Shortsword_C", 1),
+            (Items + "Weapons/Daggers/ThreeSisters_Dagger.ThreeSisters_Dagger_C", 1),
+            (Items + "Weapons/Daggers/CopperDaggers.CopperDaggers_C", 1)
+        ),
+    ];
+
+    private static IEnumerable<(
+        JsonNode? Pool,
+        PickCount Picks,
+        IReadOnlyList<string> Notes,
+        string? Trigger
+    )> Pools(CatalogContext context, string path, JsonObject properties)
+    {
+        yield return (properties["Loot Table"], PickCount.Fixed(1), [], null);
+        foreach (
+            var drop in ScriptedDrops.Where(drop =>
+                path == $"{Blueprints}{drop.Creature}.{drop.Creature}_C"
+            )
+        )
+        {
+            if (
+                ReadFunction.Find(
+                    context,
+                    $"{Blueprints}{drop.Creature}:{drop.Function}",
+                    drop.Fingerprint,
+                    nameof(EnemyDropMechanism)
+                )
+                is null
+            )
+                continue;
+            foreach (var (item, _) in drop.Pool)
+                if (!context.Items.ContainsKey(item))
+                    throw new InvalidDataException(
+                        $"{item} is gone. Read {drop.Creature} again and update {nameof(EnemyDropMechanism)}."
+                    );
+            var pool = new JsonObject
+            {
+                ["$map"] = new JsonArray([
+                    .. drop.Pool.Select(entry =>
+                        (JsonNode)
+                            new JsonArray(
+                                new JsonObject { ["$ref"] = entry.Item },
+                                JsonValue.Create(entry.Weight)
+                            )
+                    ),
+                ]),
+            };
+            yield return (pool, drop.Picks, SeparateRoll, drop.Trigger);
+        }
         var classes = context.Classes.TryGetValue(path, out var type)
             ? type.Ancestors.Prepend(path)
             : [path];
@@ -168,7 +297,12 @@ internal sealed class EnemyDropMechanism : ISourceMechanism
         {
             if (RareDrops.TryGetValue(name, out var chance))
             {
-                yield return ("Rare Pickup Loot", PickCount.Sometimes(chance));
+                yield return (
+                    properties["Rare Pickup Loot"],
+                    PickCount.Sometimes(chance),
+                    SeparateRoll,
+                    null
+                );
                 yield break;
             }
         }

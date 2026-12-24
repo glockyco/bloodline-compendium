@@ -44,7 +44,44 @@ internal sealed class EventObjectMechanism : ISourceMechanism
         ("DwarvenShortspear_Iron", 0.2),
     ];
 
-    public IEnumerable<EntitySource> FindSources(CatalogContext context)
+    public IEnumerable<EntitySource> FindSources(CatalogContext context) =>
+        AirshipCrash(context).Concat(FallenMeteors(context));
+
+    /// <summary>Where a meteor of a Meteor Storm lands, its script leaves an Astral Ore deposit.</summary>
+    private static IEnumerable<EntitySource> FallenMeteors(CatalogContext context)
+    {
+        const string Meteor = "/Game/UltraDynamicSky/Blueprints/ShootingStar_Meteor";
+        if (
+            ReadFunction.Find(
+                context,
+                Meteor + ":Fall to Ground__FinishedFunc",
+                "0ae097b79b66",
+                List
+            )
+                is null
+            || context.Events.Calendar.All(happening => happening.Name != "Meteor Storm")
+        )
+            yield break;
+        yield return new EntitySource(
+            Path(context, "AstralOre"),
+            new Source(SourceKind.Pickup, "Fallen Meteor", [], null, null, [], [])
+            {
+                Entity = WorldSourceData.Reference(
+                    EntityKind.Pickup,
+                    Meteor + ".ShootingStar_Meteor_C",
+                    "Fallen Meteor"
+                ),
+                Triggers = ["Mine the deposit that a meteor leaves where it lands."],
+                Events = [GameEvents.Reference(SourceEventKind.Calendar, "Meteor Storm")],
+                Odds = new Odds(OddsEvent.LootSpot, 1, 1, null),
+            }
+        )
+        {
+            UseGiverEvents = false,
+        };
+    }
+
+    private static IEnumerable<EntitySource> AirshipCrash(CatalogContext context)
     {
         if (
             ReadFunction.Find(

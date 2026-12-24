@@ -187,7 +187,7 @@
 					</p>{:else}<RelationTable
 						items={shownUses}
 						label="Used for"
-						headings={['Makes', 'Profession', 'Quantity']}
+						headings={['Item', 'Made or Earned By', 'Quantity']}
 						numeric={[false, true]}
 					>
 						{#snippet row(use, index)}<tr

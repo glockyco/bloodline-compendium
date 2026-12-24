@@ -94,6 +94,8 @@ internal sealed class ShopMechanism : ISourceMechanism
                 }
             }
         }
+        foreach (var sale in VisitingDruid(context))
+            yield return sale;
         foreach (var (placement, dialogue, instance, properties) in Events(context))
         {
             var eventClass = ItemIdentity.ClassName(instance.Class);
@@ -137,6 +139,68 @@ internal sealed class ShopMechanism : ISourceMechanism
                     Unresolved = requirements.Unresolved,
                 };
             }
+        }
+    }
+
+    /// <summary>
+    /// The druid that a Merchant Spawn decoration can bring to the settlement. The decoration's script draws 8 offers
+    /// from the 8 that <c>Set Shop Map</c> writes for the Druid theme, so the druid always sells all of them. No
+    /// other theme brings a merchant.
+    /// </summary>
+    private static IEnumerable<EntitySource> VisitingDruid(CatalogContext context)
+    {
+        const string Spawnpoint =
+            "/Game/Cities/HarbingerStronghold/Decorations/Dec_Merchant_Spawnpoint";
+        const string Items = "/Game/BloodlinesAlpha/Interactables/";
+        const string Logs = Items + "Crafting_Items/";
+        string[] offers =
+        [
+            Logs + "Pine_Log.Pine_Log_C",
+            Logs + "Birch_Log.Birch_Log_C",
+            Logs + "Ash_Log.Ash_Log_C",
+            Logs + "Palm_Log.Palm_Log_C",
+            Logs + "Yew_Log.Yew_Log_C",
+            Items + "Weapons/1HandedWeapons/Pine_Wand.Pine_Wand_C",
+            Items
+                + "Weapons/1HandedWeapons/1HSword_TestersInstakiller.1HSword_TestersInstakiller_C",
+            Items + "Weapons/Lutes/AcornLute.AcornLute_C",
+        ];
+        if (
+            ReadFunction.Find(
+                context,
+                Spawnpoint + ":Set Shop Map",
+                "52da4b1b5b4a",
+                nameof(VisitingDruid)
+            )
+                is null
+            || ReadFunction.Find(
+                context,
+                Spawnpoint + ":ExecuteUbergraph_Dec_Merchant_Spawnpoint",
+                "7443d44ea9dc",
+                nameof(VisitingDruid)
+            )
+                is null
+        )
+            yield break;
+        var druid = WorldSourceData.Reference(
+            EntityKind.Merchant,
+            Spawnpoint + ":Druid",
+            "Visiting Druid"
+        );
+        foreach (var item in offers.Where(item => Offered(context, item)))
+        {
+            var sale = Sale(context, item, druid, [], []);
+            yield return sale with
+            {
+                Source = sale.Source with
+                {
+                    Settlement = true,
+                    Triggers =
+                    [
+                        "Place a Merchant Spawn decoration. The more druid decorations you have, the likelier a druid visits, up to 65%.",
+                    ],
+                },
+            };
         }
     }
 

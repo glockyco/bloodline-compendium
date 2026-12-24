@@ -22,6 +22,7 @@ export type EntityKind =
   | "quest"
   | "resource"
   | "activity"
+  | "challenge"
   | "contractBoard"
   | "discipline"
   | "skill"
@@ -56,7 +57,16 @@ export type SourceEventKind = "worldMap" | "calendar";
  * via the `definition` "OddsEvent".
  */
 export type OddsEvent =
-  "container" | "lootSpot" | "kill" | "pickpocket" | "delivery" | "use" | "catch" | "pick" | "chiselstone";
+  | "container"
+  | "lootSpot"
+  | "kill"
+  | "pickpocket"
+  | "delivery"
+  | "use"
+  | "catch"
+  | "pick"
+  | "chiselstone"
+  | "debrisClump";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureOrdinaryHit".
@@ -1250,6 +1260,7 @@ export interface EntityKindDefinition {
     | "quest"
     | "resource"
     | "activity"
+    | "challenge"
     | "contractBoard"
     | "discipline"
     | "skill"

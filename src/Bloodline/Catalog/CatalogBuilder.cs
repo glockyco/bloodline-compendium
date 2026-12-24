@@ -83,6 +83,7 @@ internal static class CatalogBuilder
             new BountyNoteMechanism(),
             new SettlementDeliveryMechanism(),
             new PickupObjectMechanism(),
+            new ScriptedRewardMechanism(),
             new ContainerLootMechanism(),
             new RandomLootMechanism(),
             new EnemyDropMechanism(),

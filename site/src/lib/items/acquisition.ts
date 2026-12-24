@@ -73,6 +73,7 @@ const oddsLabels: Record<OddsEvent, string> = {
 	delivery: 'per delivery',
 	use: 'per use',
 	chiselstone: 'per Chiselstone',
+	debrisClump: 'per clump',
 	catch: 'per catch',
 	pick: 'per item gathered'
 };
@@ -144,7 +145,8 @@ export const useHeadings: Partial<Record<SourceKind, string>> = {
 	crafting: 'Crafting',
 	smithing: 'Smithing',
 	cooking: 'Cooking',
-	farming: 'Farming'
+	farming: 'Farming',
+	reward: 'Reward'
 };
 
 /**
@@ -162,7 +164,7 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	randomLoot: 'Found in random container loot',
 	enemyDrop: 'Dropped by',
 	pickpocketing: 'Pickpocketed from',
-	debuffKill: 'Harvested from creatures debuffed by',
+	debuffKill: 'Harvested from kills with',
 	pickup: 'Picked up',
 	dialogue: 'Obtained in dialogue from',
 	fishing: 'Fished',
@@ -174,7 +176,7 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	seasonalGift: 'Found in',
 	archaeology: 'Dug up from',
 	chiseling: 'Chiseled at',
-	reward: 'Given by',
+	reward: 'Rewarded by',
 	skillTree: 'Unlocked in',
 	skillBook: 'Learned from a skill book',
 	noteSheet: 'Learned from a note sheet',

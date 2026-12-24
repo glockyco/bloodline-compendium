@@ -19,6 +19,9 @@ internal enum EntityKind
     Quest,
     Resource,
     Activity,
+
+    /// <summary>A puzzle or fight a player completes for a reward, such as Trial of the Scorched Circle.</summary>
+    Challenge,
     ContractBoard,
     Discipline,
     Skill,
@@ -597,6 +600,9 @@ internal enum OddsEvent
 
     /// <summary>One Chiselstone at the Chiseling Station.</summary>
     Chiselstone,
+
+    /// <summary>One clump of the debris that covers a Chiselstone's find.</summary>
+    DebrisClump,
 }
 
 /// <summary>
@@ -684,10 +690,12 @@ internal enum SourceKind
     Contract,
     SeasonalGift,
 
-    /// <summary>A way to apply a debuff that makes a creature give the item when it dies with it.</summary>
+    /// <summary>A way to kill a creature that makes it give the item, such as a skill or a debuff it applies.</summary>
     DebuffKill,
     Archaeology,
     Chiseling,
+
+    /// <summary>What completing a puzzle, a challenge or a person's request gives.</summary>
     Reward,
 
     /// <summary>A slot in a discipline's skill tree.</summary>

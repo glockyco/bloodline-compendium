@@ -74,6 +74,21 @@ internal sealed class ChiselingMechanism : ISourceMechanism
         (Items + "Generic_Loot/Tier3ArmorRune.Tier3ArmorRune_C", 5 / 25.0 * 0.5 * 0.4, null),
     ];
 
+    /// <summary>
+    /// The crystals a clump of debris can hold. <c>Fossil_Base</c> gives each clump one of 4 materials, and
+    /// <c>Fossil_DirtClump:Assign Material</c> turns 3% of the fourth into one of these 5, each as likely.
+    /// </summary>
+    private static readonly string[] Crystals =
+    [
+        "CryoliteBloom",
+        "Emberglass",
+        "Whisperquartz",
+        "EarthshardHeart",
+        "StonegemCore",
+    ];
+    private const double CrystalChance = 1 / 4.0 * 0.03 / 5;
+    private const string Clump = "/Game/BloodlinesAlpha/Interactables/Fossil_DirtClump";
+
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
         if (
@@ -83,6 +98,8 @@ internal sealed class ChiselingMechanism : ISourceMechanism
             || ReadFunction.Find(context, Fossil + ":Set Mesh Scale", "74c40d6aea73", List) is null
             || ReadFunction.Find(context, Fossil + ":ReceiveBeginPlay", "c1f4e67db688", List)
                 is null
+            || ReadFunction.Find(context, Clump + ":Assign Material", "5833591c14e0", List) is null
+            || ReadFunction.Find(context, Clump + ":Destroy Clump", "e02b0849f62f", List) is null
         )
             yield break;
         var places = context
@@ -118,6 +135,34 @@ internal sealed class ChiselingMechanism : ISourceMechanism
                     Entity = station,
                     Odds = new Odds(OddsEvent.Chiselstone, chance, chance, null),
                     Triggers = intact is null ? [] : [intact],
+                }
+            );
+        }
+        foreach (var crystal in Crystals)
+        {
+            var item = Items + $"Ore_And_Ingots/{crystal}.{crystal}_C";
+            if (!context.Items.ContainsKey(item))
+                throw new InvalidDataException(
+                    $"{item} is gone. Read Fossil_DirtClump again and update {List}."
+                );
+            yield return new EntitySource(
+                item,
+                new Source(
+                    SourceKind.Chiseling,
+                    "Chiseling Station",
+                    places,
+                    null,
+                    new Amount(1, 3),
+                    [new ItemAmount(context.ItemLink(Chiselstone), 1)],
+                    []
+                )
+                {
+                    Entity = station,
+                    Odds = new Odds(OddsEvent.DebrisClump, CrystalChance, CrystalChance, null),
+                    Triggers =
+                    [
+                        "Break the clumps of debris that cover the find. A rare one holds crystals.",
+                    ],
                 }
             );
         }

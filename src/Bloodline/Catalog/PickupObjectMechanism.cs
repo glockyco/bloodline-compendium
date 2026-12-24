@@ -23,6 +23,21 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         "/Game/BloodlinesAlpha/Interactables/ScarecrowIntObj.ScarecrowIntObj_C";
     private const string Soulfly =
         "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/Soulfly.Soulfly_C";
+    private const string Fogroach =
+        "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/Fogroach.Fogroach_C";
+    private const string MagmaMantid =
+        "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/MagmaMantid.MagmaMantid_C";
+    private const string StuckFae =
+        "/Game/Overworld/Villages/VillageBuildings/GenericDungeon_StructuresAndEvents/Collectables/Stuck_Fae.Stuck_Fae_C";
+    private const string LooseItem =
+        "/Game/BloodlinesAlpha/Interactables/Random_Item_Loot.Random_Item_Loot_C";
+    private const string Gate =
+        "/Game/Overworld/Villages/VillageBuildings/GenericDungeon_StructuresAndEvents/DoorsAndGates/Generic_Gate.Generic_Gate_C";
+    private const string LeverHandle =
+        "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/LeverHandle.LeverHandle_C";
+    private const string OreBeetle = "/Game/PuzzleProps/OreBeatle_1.OreBeatle_1_C";
+    private const string DeathSealBrazier =
+        "/Game/Overworld/Villages/VillageBuildings/Necropolis_Structures/Deathseal_Brazier.Deathseal_Brazier_C";
     private const string TreeHopper =
         "/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/TreeHopperBug.TreeHopperBug_C";
 
@@ -46,6 +61,10 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         ),
         (Soulfly, "Bug Ref", 1),
         (TreeHopper, "Bug Ref", 1),
+        (Fogroach, "Bug Ref", 1),
+        (MagmaMantid, "Bug Ref", 1),
+        (StuckFae, "Fae Item", 1),
+        (DeathSealBrazier, "Death Scroll", 1),
         ("/Game/PuzzleProps/Betwixt_Petals_Pickup.Betwixt_Petals_Pickup_C", "Petals", null),
         (
             "/Game/BloodlinesAlpha/Interactables/EmberboughLeaf_Pickup.EmberboughLeaf_Pickup_C",
@@ -67,6 +86,21 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                 nameof(PickupObjectMechanism)
             )
             is not null;
+        // A brazier's begin play spawns its seal on a 35% roll.
+        var sealRead =
+            ReadFunction.Find(
+                context,
+                DeathSealBrazier.Split('.')[0] + ":CustomEvent",
+                "6c8e594c1453",
+                nameof(PickupObjectMechanism)
+            )
+            is not null;
+        foreach (
+            var source in OreBeetles(context)
+                .Concat(LooseLoot(context))
+                .Concat(LeverHandles(context))
+        )
+            yield return source;
         foreach (var (path, properties, places) in LootRecords.Instances(context, IsPickupObject))
         {
             var type = context.Classes[path];
@@ -176,10 +210,157 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                         [
                             "Look up in the branches. Watch where the insect pauses, then get close and interact with it.",
                         ],
+                        Fogroach or MagmaMantid =>
+                        [
+                            "Watch where the insect crawls, then get close and interact with it.",
+                        ],
+                        StuckFae => ["Free a trapped fae."],
+                        DeathSealBrazier => ["Take the scroll that floats above a brazier."],
                         _ => [],
-                    }
+                    },
+                    chance: rule.Class == DeathSealBrazier
+                        ? sealRead
+                            ? 0.35
+                            : null
+                        : RecordValues.Number(properties["Spawn Chance"])
                 );
             }
+        }
+    }
+
+    /// <summary>
+    /// Touching an ore beetle gives one pick of its table. It explodes instead when the player comes near it at
+    /// 4.5 m/s or faster.
+    /// </summary>
+    private static IEnumerable<EntitySource> OreBeetles(CatalogContext context)
+    {
+        if (
+            ReadFunction.Find(
+                context,
+                OreBeetle.Split('.')[0]
+                    + ":BndEvt__Sphere1_K2Node_ComponentBoundEvent_2_ComponentBeginOverlapSignature__DelegateSignature",
+                "3bcca9a8c3ef",
+                nameof(PickupObjectMechanism)
+            )
+            is null
+        )
+            yield break;
+        foreach (
+            var (path, properties, places) in LootRecords.Instances(context, type =>
+                type.Path == OreBeetle
+            )
+        )
+        foreach (
+            var source in LootRecords.Pool(
+                context,
+                properties["Selected Loot Table"],
+                SourceKind.Pickup,
+                "Ore Beetle",
+                places,
+                [],
+                WorldSourceData.Reference(EntityKind.Pickup, path, "Ore Beetle"),
+                OddsEvent.Catch,
+                PickCount.Fixed(1)
+            )
+        )
+            yield return source with
+            {
+                Source = source.Source with
+                {
+                    Triggers =
+                    [
+                        "Catch an Ore Beetle by touching it. Approach slowly, because it explodes when you run up to it.",
+                    ],
+                },
+            };
+    }
+
+    /// <summary>A placed Random_Item_Loot always lies there and gives one pick of its table.</summary>
+    private static IEnumerable<EntitySource> LooseLoot(CatalogContext context)
+    {
+        if (
+            ReadFunction.Find(
+                context,
+                LooseItem.Split('.')[0] + ":ReceiveBeginPlay",
+                "bf5196312476",
+                nameof(PickupObjectMechanism)
+            )
+            is null
+        )
+            yield break;
+        foreach (
+            var (path, properties, places) in LootRecords.Instances(context, type =>
+                type.Path == LooseItem
+            )
+        )
+        {
+            // The gate script spawns the class with its own table, which LeverHandles covers.
+            if (context.Placements.All(placement => placement.Actor.Class != path))
+                continue;
+            foreach (
+                var source in LootRecords.Pool(
+                    context,
+                    properties["Loot Table"],
+                    SourceKind.Pickup,
+                    "World pickup",
+                    places,
+                    [],
+                    WorldSourceData.Reference(EntityKind.Pickup, path, "Loose Item"),
+                    OddsEvent.LootSpot,
+                    PickCount.Fixed(1)
+                )
+            )
+                yield return source;
+        }
+    }
+
+    /// <summary>
+    /// A gate with Random Lock Type? draws one of four locks. One is a broken lever, and Spawn Lever Piece puts its
+    /// handle within the gate's Lever/Crate Spawn Radius.
+    /// </summary>
+    private static IEnumerable<EntitySource> LeverHandles(CatalogContext context)
+    {
+        if (
+            ReadFunction.Find(
+                context,
+                Gate.Split('.')[0] + ":Spawn Lock Type",
+                "28b9494cba20",
+                nameof(PickupObjectMechanism)
+            )
+                is null
+            || ReadFunction.Find(
+                context,
+                Gate.Split('.')[0] + ":Spawn Lever Piece",
+                "331a5b3b8678",
+                nameof(PickupObjectMechanism)
+            )
+                is null
+        )
+            yield break;
+        if (!context.Items.ContainsKey(LeverHandle))
+            throw new InvalidDataException(
+                $"{LeverHandle} is gone. Read Generic_Gate again and update {nameof(PickupObjectMechanism)}."
+            );
+        foreach (
+            var gate in context.Placements.Where(placement =>
+                placement.Actor.Class == Gate
+                && RecordValues.Boolean(placement.Properties["Random Lock Type?"]) == true
+            )
+        )
+        {
+            var metres = RecordValues.Number(gate.Properties["Lever/Crate Spawn Radius"]) / 100;
+            yield return Grant(
+                LeverHandle,
+                new Amount(1, 1),
+                [context.Places.Get(gate.Level)],
+                WorldSourceData.Reference(EntityKind.Pickup, LooseItem, "Lever Handle"),
+                [],
+                triggers:
+                [
+                    $"A locked gate here can have a broken lever. The handle then lies within {metres:0} m of that gate.",
+                ],
+                chance: 0.25
+            );
         }
     }
 
@@ -226,7 +407,8 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
         IReadOnlyList<RelationCondition> conditions,
         IReadOnlyList<string>? notes = null,
         bool present = false,
-        IReadOnlyList<string>? triggers = null
+        IReadOnlyList<string>? triggers = null,
+        double? chance = null
     ) =>
         new(
             item,
@@ -251,7 +433,10 @@ internal sealed class PickupObjectMechanism : ISourceMechanism
                 Conditions = conditions,
                 Unconfirmed = places.Count == 0,
                 Odds =
-                    present && places.Count > 0 ? new Odds(OddsEvent.LootSpot, 1, 1, null) : null,
+                    places.Count == 0 ? null
+                    : present ? new Odds(OddsEvent.LootSpot, 1, 1, null)
+                    : chance is > 0 and < 1 ? new Odds(OddsEvent.LootSpot, chance, chance, null)
+                    : null,
             }
         );
 }

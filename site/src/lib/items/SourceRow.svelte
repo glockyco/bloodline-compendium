@@ -80,6 +80,14 @@
 						? ', '
 						: ''}<EntityLink entity={place} />{/each}{:else if source.settlement}Your settlement{:else}Location
 				unknown{#if placeUnknownReasons[source.kind]}{`. ${placeUnknownReasons[source.kind]}`}{/if}{/if}{/snippet}
+		{#snippet inputLinks()}{#each source.inputs as input, index (index)}{index ? ', ' : ''}<span
+					data-relation-id={input.relationId}
+					data-relation-direction={input.relationId ? 'incoming' : undefined}
+				>
+					{input.quantity > 1 ? `${formatNumber(input.quantity)} × ` : ''}<EntityLink
+						entity={input.item}
+					/>
+				</span>{/each}{/snippet}
 		{#each alsoRelationIds as also (also)}<span
 				data-relation-id={also}
 				data-relation-direction="incoming"
@@ -112,12 +120,16 @@
 		{#each source.triggers ?? [] as trigger (trigger)}<p class="source-places">
 				<LinkedText text={trigger} />
 			</p>{/each}
-		{#if source.inputs.length || (!summarized && source.notes.length) || source.quotes?.length}
+		<!-- What a challenge or person asks for is how to get the reward, so it shows without opening the details. -->
+		{#if source.kind === 'reward' && source.inputs.length}<p class="source-places">
+				Needs {@render inputLinks()}
+			</p>{/if}
+		{#if (source.kind !== 'reward' && source.inputs.length) || (!summarized && source.notes.length) || source.quotes?.length}
 			<details class="row-details">
 				<summary>
 					Details <span class="sr-only">for <span data-game>{source.name}</span></span>
 				</summary>
-				{#if source.inputs.length}
+				{#if source.kind !== 'reward' && source.inputs.length}
 					<p class="detail-label">Required items</p>
 					<ul>
 						{#each source.inputs as input, index (index)}<li

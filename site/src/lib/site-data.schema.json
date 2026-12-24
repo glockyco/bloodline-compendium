@@ -1233,6 +1233,7 @@
         "quest",
         "resource",
         "activity",
+        "challenge",
         "contractBoard",
         "discipline",
         "skill",
@@ -1265,6 +1266,7 @@
             "quest",
             "resource",
             "activity",
+            "challenge",
             "contractBoard",
             "discipline",
             "skill",
@@ -2657,7 +2659,8 @@
         "use",
         "catch",
         "pick",
-        "chiselstone"
+        "chiselstone",
+        "debrisClump"
       ],
       "title": "OddsEvent"
     },
