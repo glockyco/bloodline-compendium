@@ -11,10 +11,13 @@ function encounterKeys(places: EntityReference[], events: SourceEvent[]) {
 
 export function dropPresentation(creature: CreaturePage) {
 	const encounters = encounterKeys(creature.places, creature.events);
-	const separateRollCount = creature.drops.filter(({ notes }) =>
-		notes.includes(separateRollNote)
-	).length;
-	const rows = creature.drops.map((drop) => {
+	// Kinds of one name share a page. Where one of them lives in the world, what only an unplaced kind drops is left
+	// to the item's page, which lists it under Only in the Game Files.
+	const dropped = creature.unconfirmed
+		? creature.drops
+		: creature.drops.filter(({ unconfirmed }) => !unconfirmed);
+	const separateRollCount = dropped.filter(({ notes }) => notes.includes(separateRollNote)).length;
+	const rows = dropped.map((drop) => {
 		const locations = encounterKeys(drop.places, drop.events);
 		const anywhere =
 			locations.size > 0 &&
@@ -22,7 +25,7 @@ export function dropPresentation(creature: CreaturePage) {
 			[...locations].every((key) => encounters.has(key));
 		const separateRoll =
 			separateRollCount > 1 &&
-			separateRollCount !== creature.drops.length &&
+			separateRollCount !== dropped.length &&
 			drop.notes.includes(separateRollNote);
 		const notes =
 			separateRollCount > 1 ? drop.notes.filter((note) => note !== separateRollNote) : drop.notes;

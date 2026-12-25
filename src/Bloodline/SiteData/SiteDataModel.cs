@@ -1479,6 +1479,9 @@ internal sealed record SkillPage(
 
     /// <summary>The passives whose ranks raise this skill's damage, or null when none do.</summary>
     public DamageScaling? DamageScaling { get; init; }
+
+    /// <summary>The spellsong of the same name that a player can learn, or null when there is none.</summary>
+    public EntityReference? Spellsong { get; init; }
 }
 
 /// <summary>

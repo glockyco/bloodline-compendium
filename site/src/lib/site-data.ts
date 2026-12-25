@@ -1658,6 +1658,7 @@ export interface SkillPage {
   relations: EntityRelation[];
   slug: string;
   sources: Source[];
+  spellsong?: EntityReference | null;
   status: ItemStatus;
   versionId?: string | null;
   versionLabel?: string | null;

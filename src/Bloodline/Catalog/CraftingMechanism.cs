@@ -347,7 +347,7 @@ internal sealed class CraftingMechanism : ISourceMechanism
                 )
                     is not null
             )
-                notes.Add($"Crafting it unlocks {unlocked}. You don't get an item.");
+                notes.Add($"Crafting it unlocks {unlocked}. It does not give you an item.");
             var conditions = new List<RelationCondition>();
             var typeName = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? (

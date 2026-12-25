@@ -31,9 +31,13 @@
 
 <div class="detail-layout" use:alignSide>
 	<!-- Only a skill without a confirmed way to learn it opens with an answer, which its sources give otherwise. -->
-	{#if status}<div class="answer" data-main data-pagefind-ignore="all">
+	{#if status || skill.spellsong}<div class="answer" data-main data-pagefind-ignore="all">
 			<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
-				<p class="surface">{status}</p>
+				<p class="surface">
+					{#if status}{status}{/if}
+					{#if skill.spellsong}{skill.name} is also a spellsong that you play on a lute:
+						<EntityLink entity={skill.spellsong} />.{/if}
+				</p>
 			</Section>
 		</div>{/if}
 	<aside class="item-side" data-side aria-label="Game card">
