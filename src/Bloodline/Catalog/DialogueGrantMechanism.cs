@@ -143,6 +143,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                     )
                 );
             }
+            var heard = Conversations.Events(Conversations.Reachable(dialogue));
             var data = RecordValues.Elements(dialogue.Properties["Data"]).ToArray();
             var incoming = data.SelectMany(node =>
                     RecordValues
@@ -218,6 +219,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                         ? GrantPrice(context, grantLines, incoming, objects, debits)
                         : null;
                 var requirements = WorldSourceData.DialogueConditions(context, dialogue, grant);
+                var reached = heard.Contains(grant.Path);
                 var matching = rewards
                     .Where(reward =>
                         reward.Amount == amount
@@ -259,14 +261,22 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                 }
                 foreach (var (entity, place, generated, usesDialogue) in users)
                 {
-                    var unconfirmed = underUnused && !usesDialogue;
+                    var unused = underUnused && !usesDialogue;
                     IReadOnlyList<string> sourceNotes = notes;
-                    if (unconfirmed)
+                    if (unused)
                     {
                         sourceNotes =
                         [
                             .. sourceNotes,
                             "The conversation is marked unused, so it may never happen.",
+                        ];
+                    }
+                    if (!reached)
+                    {
+                        sourceNotes =
+                        [
+                            .. sourceNotes,
+                            "No reply in the conversation leads to this gift.",
                         ];
                     }
                     if (generated)
@@ -294,7 +304,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                             Entity = entity,
                             Quotes = quotes,
                             Conditions = requirements.Shown,
-                            Unconfirmed = unconfirmed,
+                            Unconfirmed = unused || !reached,
                         }
                     )
                     {

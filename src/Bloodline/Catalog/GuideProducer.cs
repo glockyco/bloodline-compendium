@@ -75,6 +75,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
     {
         EntityReference Find(EntityKind kind, string name) =>
             graph.Entities.Single(d => d.Entity.Kind == kind && d.Entity.Name == name).Entity;
+        var changedStock = new List<string>();
         var profiles = people
             .OrderBy(p => p.Entity.Name, StringComparer.Ordinal)
             .Select(p =>
@@ -95,7 +96,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                     })
                     .ToArray();
                 if (offers.Length != p.Offers)
-                    throw new InvalidDataException($"Review stock for {p.Entity.Name}");
+                    changedStock.Add($"{p.Entity.Name} from {p.Offers} to {offers.Length}");
                 return new CharacterGuide(
                     p.Entity,
                     Find(EntityKind.Place, p.Town),
@@ -149,6 +150,11 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                 };
             })
             .ToArray();
+        if (changedStock.Count > 0)
+            throw new InvalidDataException(
+                "The wares of these people changed. Check their pages, then correct the counts: "
+                    + string.Join(", ", changedStock)
+            );
         QuestStage OreBranch() => evidence.Stages.Single(s => s.Row == "TheSpellweaver_Ore");
         var routes = quests
             .Select(q =>

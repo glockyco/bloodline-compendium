@@ -435,7 +435,7 @@ internal sealed partial class GuideProducer
                 "Harbinger Stronghold",
                 "theo-macgowan",
                 "Smith and merchant",
-                22
+                17
             );
             Route(
                 "CrackingStone_Improved",

@@ -167,7 +167,7 @@ public sealed class WorldMechanismTests
         var dialogue = new AssetRecord(
             "/Invented/Tale.Tale",
             "Dialogue",
-            new JsonObject(),
+            Parse("""{"Data":[{"id":0,"Events":[{"$ref":"/Invented/Tale.Tale:Grant"}]}]}"""),
             [
                 new InnerObjectRecord(
                     "/Invented/Tale.Tale:Grant",
@@ -222,7 +222,9 @@ public sealed class WorldMechanismTests
         var dialogue = new AssetRecord(
             path,
             "Dialogue",
-            Parse("""{"Name":{"$text":"Spoken name"}}"""),
+            Parse(
+                $$$"""{"Name":{"$text":"Spoken name"},"Data":[{"id":0,"Events":[{"$ref":"{{{path}}}:Grant"}]}]}"""
+            ),
             [
                 new InnerObjectRecord(
                     path + ":Grant",
@@ -255,6 +257,38 @@ public sealed class WorldMechanismTests
         Assert.Equal(
             unconfirmed,
             source.Notes.Contains("The conversation is marked unused, so it may never happen.")
+        );
+    }
+
+    [Theory]
+    [InlineData("[1]", false)]
+    [InlineData("[]", true)]
+    public void DialogueGiftNeedsALinkFromTheOpening(string links, bool unconfirmed)
+    {
+        var grant = Type("AddItemDialogue");
+        var dialogue = new AssetRecord(
+            "/Invented/Tale.Tale",
+            "Dialogue",
+            Parse(
+                $$"""{"Data":[{"id":0,"Links":{{links}}},{"id":1,"Events":[{"$ref":"Gift"}]}]}"""
+            ),
+            [
+                new InnerObjectRecord(
+                    "Gift",
+                    grant.Path,
+                    Parse("""{"Item To Add":{"$ref":"/Invented/Gift.Gift_C"}}""")
+                ),
+            ]
+        );
+        var source = Assert
+            .Single(
+                new DialogueGrantMechanism().FindSources(Context([grant], dialogues: [dialogue]))
+            )
+            .Source;
+        Assert.Equal(unconfirmed, source.Unconfirmed);
+        Assert.Equal(
+            unconfirmed,
+            source.Notes.Contains("No reply in the conversation leads to this gift.")
         );
     }
 

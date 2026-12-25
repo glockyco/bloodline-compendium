@@ -198,58 +198,40 @@ internal sealed record PeopleQuestIndex(
         Dictionary<string, QuestStage> stages
     )
     {
-        var nodes = RecordValues
-            .Elements(dialogue.Properties["Data"])
-            .OfType<System.Text.Json.Nodes.JsonObject>()
-            .Where(node => RecordValues.Integer(node["id"]) != null)
-            .ToLookup(node => RecordValues.Integer(node["id"])!.Value);
         var objects = dialogue.Objects.ToDictionary(o => o.Path, StringComparer.OrdinalIgnoreCase);
-        var visited = new HashSet<long>();
-        var pending = new Queue<long>();
-        pending.Enqueue(0);
-        while (pending.TryDequeue(out var id))
+        foreach (var node in Conversations.Reachable(dialogue))
         {
-            if (!visited.Add(id))
+            if (Conversations.Id(node) is not { } id)
                 continue;
-            foreach (var node in nodes[id])
+            foreach (
+                var reference in RecordValues
+                    .Elements(node["Events"])
+                    .Select(RecordValues.AnyReference)
+                    .OfType<string>()
+            )
             {
-                foreach (
-                    var link in RecordValues
-                        .Elements(node["Links"])
-                        .Select(RecordValues.Integer)
-                        .OfType<long>()
-                )
-                    pending.Enqueue(link);
-                foreach (
-                    var reference in RecordValues
-                        .Elements(node["Events"])
-                        .Select(RecordValues.AnyReference)
-                        .OfType<string>()
-                )
+                if (!objects.TryGetValue(reference, out var obj))
+                    continue;
+                var role = ItemIdentity.ClassName(obj.Class) switch
                 {
-                    if (!objects.TryGetValue(reference, out var obj))
-                        continue;
-                    var role = ItemIdentity.ClassName(obj.Class) switch
-                    {
-                        "AddQuestDialogue" => "start",
-                        "CompleteQuest" => "finish",
-                        _ => null,
-                    };
-                    if (role is null)
-                        continue;
-                    var properties = context.Classes.TryGetValue(obj.Class, out var type)
-                        ? RecordMerge.OverlayProperties(type.Properties, obj.Properties)
-                        : obj.Properties;
-                    var row = RecordValues.String(properties["Quest"]);
-                    yield return new(
-                        dialogue.Path,
-                        id,
-                        reference,
-                        role,
-                        row,
-                        row is null ? null : stages.GetValueOrDefault(row)?.Key
-                    );
-                }
+                    "AddQuestDialogue" => "start",
+                    "CompleteQuest" => "finish",
+                    _ => null,
+                };
+                if (role is null)
+                    continue;
+                var properties = context.Classes.TryGetValue(obj.Class, out var type)
+                    ? RecordMerge.OverlayProperties(type.Properties, obj.Properties)
+                    : obj.Properties;
+                var row = RecordValues.String(properties["Quest"]);
+                yield return new(
+                    dialogue.Path,
+                    id,
+                    reference,
+                    role,
+                    row,
+                    row is null ? null : stages.GetValueOrDefault(row)?.Key
+                );
             }
         }
     }
