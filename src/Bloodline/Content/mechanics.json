@@ -273,7 +273,7 @@
 			{
 				"heading": "Movement Speed",
 				"paragraphs": [
-					"Heavier armor slows you down. At level 1 your armor weight is nearly as high as your total armor. A weight of up to 3 has no effect."
+					"Heavier armor slows you down. At level 1 your armor weight is nearly as high as your total armor. An armor weight of up to 3 has no effect."
 				],
 				"table": {
 					"headings": [
@@ -311,7 +311,7 @@
 			{
 				"heading": "Stamina",
 				"paragraphs": [
-					"From an armor weight of 6, sprinting also costs more stamina. At a weight of 56 it costs about twice as much as without armor."
+					"From an armor weight of 6, sprinting also costs more stamina. At an armor weight of 56 it costs about twice as much as without armor."
 				]
 			},
 			{
