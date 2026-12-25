@@ -162,6 +162,7 @@
 		left: 0;
 		z-index: var(--layer-tooltip);
 		display: grid;
+		justify-items: start;
 		gap: var(--gap-line);
 		width: max-content;
 		max-width: var(--size-card-narrow);

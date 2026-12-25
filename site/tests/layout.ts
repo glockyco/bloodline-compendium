@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /**
  * Layout defects a reader can see, measured in the rendered page:
  * - the page scrolls sideways,
- * - content leaves a card or tooltip,
+ * - content leaves a card or tooltip, except a picture that fills it from border to border,
  * - the rows of cards that share a line do not start at the same height,
  * - visible text is smaller than step 0 of the type scale,
  * - a surface or table cell is padded off the shared inset,
@@ -48,6 +48,12 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 			for (const child of container.querySelectorAll('*')) {
 				if (!visible(child) || child.closest('.sr-only')) continue;
 				const inner = child.getBoundingClientRect();
+				if (
+					child.tagName === 'IMG' &&
+					Math.abs(inner.left - box.left - parseFloat(style.borderLeftWidth)) <= tolerance &&
+					Math.abs(box.right - parseFloat(style.borderRightWidth) - inner.right) <= tolerance
+				)
+					continue;
 				if (inner.left < left - tolerance || inner.right > right + tolerance)
 					problems.push(`${describe(child)} leaves ${describe(container)}`);
 			}
@@ -139,7 +145,13 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 			if (!visible(link) || link.getClientRects().length !== 1) continue;
 			const text = document.createRange();
 			text.selectNodeContents(link);
-			const right = Math.max(...[...text.getClientRects()].map((rect) => rect.right));
+			const lines = [...text.getClientRects()];
+			// A name that wraps leaves its box wider than its longest line, which no style can prevent.
+			if (
+				Math.max(...lines.map((rect) => rect.top)) >= Math.min(...lines.map((rect) => rect.bottom))
+			)
+				continue;
+			const right = Math.max(...lines.map((rect) => rect.right));
 			if (link.getBoundingClientRect().right - right > 4)
 				problems.push(`${describe(link)} reaches past its text`);
 		}
