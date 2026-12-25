@@ -224,7 +224,11 @@
 			>
 				{#snippet row(place)}<tr>
 						<td><EntityLink entity={place.place} /></td><td class="numeric">
-							{place.more && place.expected === 0 ? 'In dungeon runs' : averageText(place.expected)}
+							{place.expected === 0 && place.more
+								? 'In dungeon runs'
+								: place.most === 0
+									? 'Unknown'
+									: averageText(place.expected)}
 						</td>{#if hasMost}<td class="numeric" class:absent={place.most === 0}>
 								{place.most === 0 ? 'Unknown' : formatNumber(place.most)}
 							</td>{/if}

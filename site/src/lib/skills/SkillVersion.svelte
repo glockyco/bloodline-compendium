@@ -34,9 +34,11 @@
 	{#if status || skill.spellsong}<div class="answer" data-main data-pagefind-ignore="all">
 			<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
 				<p class="surface">
-					{#if status}{status}{/if}
-					{#if skill.spellsong}{skill.name} is also a spellsong that you play on a lute:
-						<EntityLink entity={skill.spellsong} />.{/if}
+					{#if status && skill.spellsong}You cannot learn this as a skill.
+						<EntityLink entity={skill.spellsong} /> is a spellsong that you play on a lute.
+					{:else if skill.spellsong}There is also a spellsong of this name that you play on a lute:
+						<EntityLink entity={skill.spellsong} />.
+					{:else}{status}{/if}
 				</p>
 			</Section>
 		</div>{/if}

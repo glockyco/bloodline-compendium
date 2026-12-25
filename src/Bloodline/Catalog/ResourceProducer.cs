@@ -178,7 +178,7 @@ internal static class ResourceProducer
             .SelectMany(source => source.Places)
             .DistinctBy(place => place.Name)
             .OrderBy(place => place.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(place => new ResourcePlace(place, 0, 0, true))
+            .Select(place => new ResourcePlace(place, 0, 0, false))
             .ToArray();
 
     private static (string Profession, int Level)? Need(ResourcePage page)
