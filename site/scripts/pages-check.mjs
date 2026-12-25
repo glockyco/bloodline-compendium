@@ -25,9 +25,8 @@ await Promise.all(
 		await page.route(/\.(webp|png|jpg)(\?|$)/, (route) => route.abort());
 		while (waiting.length) {
 			current = waiting.pop();
-			const response = await page.goto(base + current, { waitUntil: 'load' });
+			const response = await page.goto(base + current, { waitUntil: 'networkidle' });
 			if (response?.status() !== 200) report(`answered ${response?.status()}`);
-			await page.waitForTimeout(150);
 			if (await page.getByRole('heading', { name: 'Something went wrong' }).count())
 				report('shows the error page');
 		}
