@@ -95,11 +95,12 @@ BLOODLINE_SITE_DATA="$site_data" bun run --cwd site build:preview
 bun run --cwd site review
 ```
 
-To check layout and both ends of every merchant payment at phone, tablet and desktop widths, keep the [real-data development server](#run-the-site) running and run this in a separate shell with the same `site_data`:
+To check layout and both ends of every merchant payment at phone, tablet and desktop widths, and that no page breaks when its scripts run, keep the [real-data development server](#run-the-site) running and run this in a separate shell with the same `site_data`:
 
 ```sh
 bun run --cwd site layout:check "$site_data"
 bun run --cwd site offers:check "$site_data"
+bun run --cwd site pages:check
 ```
 
 ## Deploy

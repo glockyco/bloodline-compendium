@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 
-const [directory, baseURL = 'http://127.0.0.1:5190'] = process.argv.slice(2);
+const [directory, baseURL = 'http://localhost:5190'] = process.argv.slice(2);
 if (!directory) throw new Error('Usage: bun run offers:check <site data directory> [base URL]');
 const read = async (name) => JSON.parse(await readFile(join(directory, name + '.json'), 'utf8'));
 const kinds = await read('kinds');

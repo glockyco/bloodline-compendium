@@ -13,6 +13,16 @@
 		relationIds: string[];
 		conditions: RelationCondition[];
 	}
+
+	/** The items lying in the place by name. An item that several objects give is one card with all their relations. */
+	function groundItems(things: PlaceThing[]) {
+		const entries = things.flatMap((thing) =>
+			thing.items.map((entry) => ({ entry, ids: thing.relationIds ?? [] }))
+		);
+		return [...Map.groupBy(entries, ({ entry }) => entry.item.key).values()]
+			.map((same) => ({ entry: same[0].entry, ids: [...new Set(same.flatMap(({ ids }) => ids))] }))
+			.toSorted((a, b) => a.entry.item.name.localeCompare(b.entry.item.name, 'en'));
+	}
 </script>
 
 <script lang="ts">
@@ -287,9 +297,7 @@
 							small
 							label="Items on the ground in {place.name}"
 						>
-							{#each section.shown
-								.flatMap((thing) => thing.items.map((entry) => ({ entry, ids: thing.relationIds })))
-								.toSorted( (a, b) => a.entry.item.name.localeCompare(b.entry.item.name, 'en') ) as ground (ground.entry.item.key)}<Card>
+							{#each groundItems(section.shown) as ground (ground.entry.item.key)}<Card>
 									<span class="ground">
 										{#each ground.ids as id (id)}<span
 												data-relation-id={id}
