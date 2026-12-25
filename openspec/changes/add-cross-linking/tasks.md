@@ -5,6 +5,7 @@
 - [x] 1.1 Count plain-text names per kind on the built pages of a real-data build, and verify the creature count matches the creatures item and skill pages show without a link (166)
 - [x] 1.2 Check built pages for unlinked names with longest-first whole-phrase matching and the skips the link-coverage spec names, and verify with `site/tests/link-coverage.test.js` that a row naming Golden Talon Wand Shaft as plain text is reported
 - [ ] 1.3 Add `wanted:` link targets: the site renders them as text, the build lists them with their pages in `artifacts/link-coverage.json` and the catalog fails on a wanted name an entity now holds, and verify with Divine Bond on the Harvested from Kills rows
+- [ ] 1.5 Let conditions and triggers of a source carry typed links, as triggers on notes already do, and link The Flowing Sands in the sand fishing condition, Scriptkeeper in the symbol trigger and Thimble in the fairy trigger. These three account for most of the mentions that `coverage/link-coverage.json` rose by with build 27245304
 - [x] 1.4 Record today's counts in `coverage/link-coverage.json`, make real-data builds fail on a rise, naming the new names, and on an unlowered fall, describe the record in the README, and verify both failures against the recorded counts
 
 ## 2. Previews and link style
