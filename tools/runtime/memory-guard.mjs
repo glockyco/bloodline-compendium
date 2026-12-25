@@ -1,6 +1,6 @@
 // Usage: bun tools/runtime/memory-guard.mjs <pid> <limit in GB>
-// Ends the lab game when its footprint passes the limit, when the system stays short of memory for a minute or when a
-// game above 5 GB, which is one that renders, runs on battery. It stops when the game does. A sweep runs it beside
+// Ends the lab game when its footprint passes the limit, when the system stays short of memory for a minute or when the
+// battery runs low. It stops when the game does. A sweep runs it beside
 // itself, because its own calls to the lab block, so a single place could otherwise fill the memory unnoticed.
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +29,7 @@ export function footprintGb(pid) {
 if (import.meta.main) {
   const CHECK_MS = 1000;
   const PRESSURE_CHECKS = 60;
+  const LOW_BATTERY_PERCENT = 25;
   let pressured = 0;
   const [pid, limit] = process.argv.slice(2).map(Number);
   if (!pid || !limit)
@@ -43,14 +44,11 @@ if (import.meta.main) {
       );
       break;
     }
-    if (
-      limit > GUARD_GB.headless &&
-      Bun.spawnSync(["pmset", "-g", "batt"])
-        .stdout.toString()
-        .includes("Battery Power")
-    ) {
+    const battery = Bun.spawnSync(["pmset", "-g", "batt"]).stdout.toString();
+    const charge = Number(battery.match(/(\d+)%/)?.[1] ?? 100);
+    if (battery.includes("Battery Power") && charge < LOW_BATTERY_PERCENT) {
       process.kill(pid, "SIGKILL");
-      console.error("Ended the game because the machine runs on battery.");
+      console.error(`Ended the game at ${charge}% battery charge.`);
       break;
     }
     // 1 is normal, 2 a warning and 4 critical.
