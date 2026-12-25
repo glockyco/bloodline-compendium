@@ -8,7 +8,7 @@
 // noted-armor.mjs every single armor item, and devastation-arrow.sh Devastation Arrow.
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { footprintGb } from "./memory-guard.mjs";
+import { footprintGb, RESTART_ABOVE_GB } from "./memory-guard.mjs";
 import {
   call,
   check,
@@ -16,8 +16,6 @@ import {
   startRenderGame,
   travel,
 } from "./sweep-game.mjs";
-
-const RESTART_ABOVE_GB = 15;
 const [build, mode, only] = process.argv.slice(2);
 if (!build || !["headless", "render"].includes(mode))
   throw new Error(
@@ -88,7 +86,9 @@ function hit(
 ) {
   check(tool, { action: "equip", item: key });
   for (const distance of distances) {
-    check(tool, { action: "target", distance, pitch: 0 });
+    const { values } = check(tool, { action: "target", distance, pitch: 0 });
+    if (!values.weapon?.includes(key.split(".").at(-1)))
+      throw new Error(`${key} is not in hand, but ${values.weapon}`);
     const result = check(tool, {
       action: "attack",
       pauseOnHit: true,
@@ -136,6 +136,26 @@ function order(actor, menu, reply) {
     taken,
     gained,
   };
+}
+
+/** Takes everything off, as a player does on the character sheet. */
+function emptyHands() {
+  lab("open-sheet");
+  lab("unequip-all");
+  check("ranged", { action: "close-tooltip" });
+}
+
+/** The Health of the enemy the weapon checks aim at. */
+const TARGET_HEALTH = 250;
+
+/** Whether up to so many pellets, which can land in the same frame, take this much Health with these two damages. */
+function explains(lost, body, head = 0, pellets = 1) {
+  for (let heads = 0; heads <= pellets; heads++)
+    for (let bodies = 0; bodies + heads <= pellets; bodies++) {
+      const damage = heads * head + bodies * body;
+      if (Math.abs(Math.min(damage, TARGET_HEALTH) - lost) < 0.05) return true;
+    }
+  return false;
 }
 
 /** The weapons a known issue names, with the damage that their notes give. */
@@ -492,14 +512,16 @@ const cases = {
               distances: staff || name === "Walking Stick" ? [600, 400] : melee,
               releaseOnly: type === "Halberd",
             };
-        const lost = hit(key, options)?.lost ?? null;
+        // A gun or bow lies in a slot of its own, so a melee weapon stays in hand and attacks instead of it.
+        emptyHands();
+        const result = hit(key, options);
+        const lost = result?.lost ?? null;
+        const pellets = /Blunderbus/.test(key) ? 12 : 1;
         values[name] = {
           damage,
           headshot,
           lost,
-          agrees:
-            lost !== null &&
-            [damage, headshot].includes(Math.round(lost * 10) / 10),
+          agrees: lost !== null && explains(lost, damage, headshot, pellets),
         };
       }
       const all = Object.values(values);

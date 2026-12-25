@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 /** The limits for a game that renders, which takes about 13 GB from the start, and for a headless one. */
 export const GUARD_GB = { render: 17, headless: 5 };
 
+/** A sweep that renders starts a new game between two steps when the game has grown past this. */
+export const RESTART_ABOVE_GB = 15;
+
 /** Guards a game that has just started. The guard ends with the game and does not keep a finished script waiting. */
 export function guardGame(pid, limitGb) {
   Bun.spawn(["bun", fileURLToPath(import.meta.url), pid, limitGb].map(String), {

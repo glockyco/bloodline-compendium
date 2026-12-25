@@ -26,6 +26,7 @@ local idleClips = {
   Polygonal_Giant_Bee_Skeleton = "/Game/Creatures/GiantBee/Polygonal_Giant_Bee_Idle",
   Polygonal_Alien_Magantee_Skeleton = "/Game/Creatures/Magantis/Magantee/Polygonal_Alien_Magantee_Idle",
   Polygonal_Alien_Magantis_Skeleton = "/Game/Creatures/Magantis/Polygonal_Alien_Magantis_Idle",
+  Polygonal_Magma_Skeleton = "/Game/Creatures/Magma/Polygonal_Magma_Idle",
   Polygonal_Spiderling_Venom_Skeleton = "/Game/Creatures/VenomSpider/Polygonal_Spiderling_Venom_Idle",
   Crocodile_Skeleton = "/Game/Crocodile/Animations/Idles/Anim_Croco_IP_Idle01",
   Forest_Golem_Skeleton = "/Game/ForestGolems/Animations/Common/G_C_Idle",

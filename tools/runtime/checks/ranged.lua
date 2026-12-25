@@ -39,6 +39,10 @@ local function snapshot()
     local enemy = state.enemy
     local weapon = p['Equipped Weapon']
     local saved = p['Persistant Ref']
+    -- Equipped Weapon names only melee weapons and staves, and keeps the last one after it is taken off. A gun or bow
+    -- has a model of its own.
+    local ranged = p['Gun initially equipped'] and p['Third Person Ranged Weapon Model Ref']
+    if ranged and ranged:IsValid() then weapon = ranged end
     return {
         mana = p['Current Mana'], maximumMana = p['Maximum Mana'],
         enemyHealth = enemy and enemy:IsValid() and enemy.Health or nil,
