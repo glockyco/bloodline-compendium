@@ -11,8 +11,8 @@ function encounterKeys(places: EntityReference[], events: SourceEvent[]) {
 
 export function dropPresentation(creature: CreaturePage) {
 	const encounters = encounterKeys(creature.places, creature.events);
-	// Kinds of one name share a page. Where one of them lives in the world, what only an unplaced kind drops is left
-	// to the item's page, which lists it under Only in the Game Files.
+	// Kinds of one name share a page. Where one of them lives in the world, what only an unplaced kind drops stands
+	// apart under Only in the Game Files, as on the item's page.
 	const dropped = creature.unconfirmed
 		? creature.drops
 		: creature.drops.filter(({ unconfirmed }) => !unconfirmed);
@@ -47,5 +47,6 @@ export function dropPresentation(creature: CreaturePage) {
 	]
 		.filter(Boolean)
 		.join(' ');
-	return { line: line || undefined, allAnywhere, count, rows, pocket };
+	const unused = creature.drops.filter((drop) => !dropped.includes(drop));
+	return { line: line || undefined, allAnywhere, count, rows, pocket, unused };
 }
