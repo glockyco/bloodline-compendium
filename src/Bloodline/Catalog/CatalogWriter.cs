@@ -20,6 +20,7 @@ internal static class CatalogWriter
             CanonicalJson.Write(Path.Combine(staging, "items.json"), catalog.Index);
             CanonicalJson.Write(Path.Combine(staging, "kinds.json"), EntityKinds.All);
             CanonicalJson.Write(Path.Combine(staging, "graph.json"), catalog.Graph);
+            CanonicalJson.Write(Path.Combine(staging, "guides.json"), catalog.Guides);
             CanonicalJson.Write(Path.Combine(staging, "issues.json"), catalog.Issues);
             CanonicalJson.Write(Path.Combine(staging, "links.json"), catalog.Links);
             Directory.CreateDirectory(Path.Combine(staging, "items"));
@@ -158,6 +159,11 @@ internal static class CatalogWriter
                 Path.Combine(layout.BuildDirectory, "place-levels.json"),
                 catalog.PlaceLevels
             );
+            if (catalog.PeopleQuests is { } peopleQuests)
+                CanonicalJson.Write(
+                    Path.Combine(layout.BuildDirectory, "people-quests.json"),
+                    peopleQuests
+                );
             CanonicalJson.Write(layout.ClaimsFile, new ClaimReport(build.BuildId, catalog.Claims));
             CanonicalJson.Write(layout.ReportFile, catalog.Report);
             if (catalog.Tooltips is null)

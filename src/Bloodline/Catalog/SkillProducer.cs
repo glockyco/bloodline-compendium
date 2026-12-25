@@ -218,6 +218,7 @@ internal sealed partial class SkillProducer
         var skillReferences = versioned.References;
         var disciplines = new List<DisciplinePage>();
         var songRows = SpellsongRows(context).ToArray();
+        var songs = new Dictionary<string, EntityReference>(StringComparer.OrdinalIgnoreCase);
         foreach (var tree in trees)
         {
             var discipline = DisciplineReference(tree);
@@ -352,6 +353,8 @@ internal sealed partial class SkillProducer
                 entities.Add(new GraphEntity(reference, sources));
                 if (sources.Count == 0)
                     coverage.Add(GapKind.EntityWithoutSource, name, reference);
+                else
+                    songs.TryAdd(name, reference);
             }
             disciplines.Add(
                 new DisciplinePage(
@@ -380,10 +383,15 @@ internal sealed partial class SkillProducer
             );
         }
         var scale = DamageScalings(context, disciplines);
+        SkillPage Complete(SkillPage skill) =>
+            scale(skill) with
+            {
+                Spellsong = songs.GetValueOrDefault(skill.Name),
+            };
         return new Prepared(
             disciplines,
-            skills.Select(scale).ToList(),
-            entries.Select(scale).ToList(),
+            skills.Select(Complete).ToList(),
+            entries.Select(Complete).ToList(),
             skillReferences,
             entities
         );

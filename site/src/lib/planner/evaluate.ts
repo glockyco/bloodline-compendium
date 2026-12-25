@@ -1,5 +1,10 @@
 import { attributeEffects, attributes, type AttributeEffects } from '../rules/attributes.js';
-import { characterLevelGrant, proficiencyPointsPerLevel, rankCosts } from '../rules/progression.js';
+import {
+	skillPointBalance,
+	characterLevelGrant,
+	proficiencyPointsPerLevel,
+	rankCosts
+} from '../rules/progression.js';
 import type { PlannerData } from '../site-data.js';
 import type { PlannerState } from './state.js';
 
@@ -65,10 +70,7 @@ export function evaluate(state: PlannerState, data: PlannerData): Evaluation {
 		spent,
 		remaining: earned - spent
 	});
-	const skillPoints = known(
-		gainedLevels * characterLevelGrant.skillPoints,
-		state.skills.unlocked.length
-	);
+	const skillPoints = skillPointBalance(state.attributes.level, state.skills.unlocked);
 	const levelUpPoints = known(
 		gainedLevels * characterLevelGrant.levelUpPoints,
 		attributes.reduce((sum, attribute) => sum + (state.attributes.points[attribute] - 1), 0)

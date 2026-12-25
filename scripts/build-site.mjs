@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, rm, cp, mkdir } from "node:fs/promises";
+import { readFile, rm, cp, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve, join } from "node:path";
 import { assetGate } from "./asset-gate.mjs";
 import { payloadGate } from "./payload-gate.mjs";
@@ -14,6 +14,8 @@ const fixtures = process.argv.includes("--fixtures");
 const preview = process.argv.includes("--preview");
 const production = !fixtures && !preview;
 const stage = join(site, ".stage/production");
+// Deployment checks the staged pages against the graph again, but no reader needs a file that large.
+const stagedGraph = join(site, ".stage/graph.json");
 const input = fixtures
   ? join(site, "fixtures/site-data")
   : process.env.BLOODLINE_SITE_DATA;
@@ -44,11 +46,12 @@ if (production) {
   assertProductionBuild(build, root);
   // A failed production rebuild must not leave an older stage available to publish.
   await rm(stage, { recursive: true, force: true });
+  await rm(stagedGraph, { force: true });
 }
 const started = performance.now();
 
 /** Indexes the built pages and adds a record for each category and type list, as Pagefind's CLI cannot. */
-async function indexSearch(dataDirectory) {
+async function indexSearch(dataDirectory, entities) {
   const pagefind = await import(Bun.resolveSync("pagefind", site));
   const { listPage, listRecords } = await import(
     join(site, "src/lib/items/search-lists.ts")
@@ -84,6 +87,23 @@ async function indexSearch(dataDirectory) {
   if (written.errors.length)
     throw new Error("Pagefind failed: " + written.errors.join(", "));
   await pagefind.close();
+  const { titleEntries, titleBucket } = await import(
+    join(site, "src/lib/exact-search.ts")
+  );
+  const { guideEntries } = await import(
+    join(site, "src/lib/guides/search-entries.ts")
+  );
+  const destinations = [
+    ...titleEntries(kinds, entities, records),
+    ...guideEntries(await read("guides.json"), entities),
+  ];
+  const buckets = Map.groupBy(destinations, ([key]) => titleBucket(key));
+  for (const bucket of [..."abcdefghijklmnopqrstuvwxyz", "other"]) {
+    await writeFile(
+      join(site, "build/pagefind", "titles-" + bucket + ".json"),
+      JSON.stringify(buckets.get(bucket) ?? []),
+    );
+  }
   return `Search: ${pages.page_count} pages and ${records.length} lists.`;
 }
 const assets = await writeSiteAssets({
@@ -105,7 +125,10 @@ await cp(join(lucide, "LICENSE"), join(site, "build/lucide-license.txt"));
 // The presentation fixture page serves layout checks and review, not readers.
 if (production)
   await rm(join(site, "build/design"), { recursive: true, force: true });
-console.log(await indexSearch(directory));
+const graphFile = join(directory, "graph.json");
+const publication = await publicationGate(join(site, "build"), graphFile);
+console.log(publication.report);
+console.log(await indexSearch(directory, publication.searchEntries));
 console.log(
   (
     await assetGate(join(site, "build"), {
@@ -115,7 +138,7 @@ console.log(
   ).report,
 );
 console.log((await payloadGate(join(site, "build"))).report);
-console.log((await publicationGate(join(site, "build"))).report);
+
 console.log((await voiceGate(join(site, "build"))).report);
 // The recorded counts describe the game data, so invented fixture data is not held to them.
 if (!fixtures)
@@ -124,6 +147,7 @@ if (production) {
   assertProductionBuild(build, root);
   await mkdir(join(site, ".stage"), { recursive: true });
   await cp(join(site, "build"), stage, { recursive: true });
+  await cp(graphFile, stagedGraph);
 }
 console.log(
   "Build completed in " +

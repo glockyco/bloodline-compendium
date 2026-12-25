@@ -198,7 +198,7 @@
 		aspect-ratio: 1;
 		border: var(--marker-width) solid var(--slot-edge);
 		border-radius: var(--radius-1);
-		background: var(--surface-slot);
+		background: var(--surface-icon);
 	}
 	.filled .tile {
 		border-color: var(--tooltip-frame);
@@ -245,7 +245,7 @@
 		flex: 1 1 var(--size-filter-control);
 	}
 	.group-title {
-		margin: 0;
+		margin: var(--gap-group-extra) 0 0;
 		color: var(--text-muted);
 		font-size: var(--type-0);
 	}

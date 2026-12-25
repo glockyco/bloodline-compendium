@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -41,13 +42,10 @@
 	title="Resources | The Bloodline Compendium"
 	description="Every tree, deposit, mushroom, herb and crop in The Bloodline, with what it gives, the level it needs and where it grows."
 />
-<header class="page-heading list-title">
-	<h1>Resources</h1>
-	<p class="intro">
-		Trees, deposits, mushrooms, herbs and crops, with what each gives, the level it needs and where
-		it grows.
-	</p>
-</header>
+<ListHeader title="Resources" picture={data.picture}>
+	Trees, deposits, mushrooms, herbs and crops, with what each gives, the level it needs and where it
+	grows.
+</ListHeader>
 {#snippet grid(group: (typeof groups)[number], tabbed: boolean)}
 	<CardGrid rows={2} columns={3} label={titles[group.category]}>
 		{#each group.resources as resource (resource.key)}<Card

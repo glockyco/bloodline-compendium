@@ -54,7 +54,7 @@
 		width: var(--size-icon-row);
 		height: var(--size-icon-row);
 		border-radius: var(--radius-1);
-		background: var(--surface-slot);
+		background: var(--surface-icon);
 	}
 	.ingredients.inline {
 		gap: var(--gap-line) var(--gap-block);

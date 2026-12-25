@@ -11,20 +11,17 @@
 ## Boundaries
 
 - Keep game files and anything derived from them, such as extracted records, icons and renders, out of Git, because they belong to the game's makers. Treat the Steam installation as read-only.
-- Run the game only through `tools/runtime/lab.mjs`, which runs a separate copy off screen and silent, so the Steam installation stays untouched and the machine stays usable. Do not use osascript for lab automation. `.agent/skills/runtime-checks/SKILL.md` gives the procedure.
-- Do not read `.agent/trials/` or `artifacts/design/process/skill-trials/` unless the request is to run or change those trials, because an agent that has seen what a trial expects cannot be tested by it.
+- Run the game only through `tools/runtime/lab.mjs`, which runs a separate copy off screen and silent, so the Steam installation stays untouched and the machine stays usable. Do not use osascript for lab automation. `.agents/skills/runtime-checks/SKILL.md` gives the procedure.
 
 ## Approvals
 
 - Run checks, local previews and the lab without asking. Use `skill://commit-policy` for commits. Ask before pushing, deploying a staging or production build, rolling back a deployment, publishing a redirect or posting a report to the game's developer. See [the README](README.md) for deployment commands.
-- Deploy a design that went through Explore in `.agent/skills/page-design/SKILL.md` only after its built pages passed the skill's sign-off, even when deploying as you go is allowed, because that permission covers finished work and not a new design nobody has seen built.
 
 ## Changing the site and the catalog
 
-- Before writing site code for a visible change to a page, section, card or preview, read `.agent/skills/page-design/SKILL.md` and say which of its three cases the change is, because the case decides whether the change needs no comparison, one comparison, or research and options before any code.
-- Inspect changed interfaces in a browser with real data at desktop and phone widths, because invented fixtures exercise edge cases but do not show how the game's data reads. Before showing finished pages, have the `visual-review` agent compare them with their siblings, because an author judges its own pages too kindly. Design options shown during Explore follow the page-design skill's own checks instead.
+- For a visible change to a page, section, card or preview, follow `.agents/skills/page-design/SKILL.md`: decide the design, build it with real data, look at it in a browser beside its siblings and show the finished pages. Invented fixtures exercise edge cases but do not show how the game's data reads.
 - Base claims about game behavior on the running game or a recording of the same build.
-- Decide who owns a disagreement between the catalog, the game's code and the running game before recording it, and record reproduced game defects only in `issues/known-issues.json`. `.agent/skills/game-issues/SKILL.md` gives the ownership table and the procedure.
+- Decide who owns a disagreement between the catalog, the game's code and the running game before recording it, and record reproduced game defects only in `issues/known-issues.json`. `.agents/skills/game-issues/SKILL.md` gives the ownership table and the procedure.
 
 ## Records
 

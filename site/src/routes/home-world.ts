@@ -77,6 +77,48 @@ export function sampleResources(resources: ResourceSummary[]): ResourceSummary[]
 	return selectFromGroups(groups);
 }
 
+// Lead with scenes that look unlike each other, and with people of different trades.
+const featuredQuests = [
+	'the-spellweaver',
+	'echoes-in-the-halls',
+	'celestial-current',
+	'the-chamber-of-dissolution'
+];
+const featuredPeople = [
+	'esophi',
+	'korfil-silvergrog',
+	'alina-crowe',
+	'master-dorn',
+	'bomith-gearbeard',
+	'silas-quill'
+];
+
+function sampleFeatured<T extends { entity: { slug?: string | null } }>(
+	entries: T[],
+	featured: string[],
+	pictured: (entry: T) => boolean
+): T[] {
+	const rank = (entry: T) => {
+		const at = featured.indexOf(entry.entity.slug ?? '');
+		return at < 0 ? featured.length : at;
+	};
+	return entries
+		.toSorted((a, b) => Number(pictured(b)) - Number(pictured(a)) || rank(a) - rank(b))
+		.slice(0, featured.length);
+}
+
+export function sampleQuests<T extends { entity: { slug?: string | null }; photo?: string | null }>(
+	quests: T[]
+): T[] {
+	return sampleFeatured(quests, featuredQuests, ({ photo }) => !!photo);
+}
+
+export function samplePeople<
+	T extends { entity: { slug?: string | null }; portrait?: string | null }
+>(people: T[]): T[] {
+	return sampleFeatured(people, featuredPeople, ({ portrait }) => !!portrait);
+}
+
 function selectFromGroups<T>(groups: T[][]): T[] {
 	const sample: T[] = [];
 	const depth = Math.max(0, ...groups.map((group) => group.length));

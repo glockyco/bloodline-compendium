@@ -1,6 +1,7 @@
 {
 	"slug": "cinderpear",
 	"name": "Cinderpear",
+	"consoleCommand": "AddItem Cinderpear",
 	"type": "Fruit",
 	"versionId": null,
 	"versionLabel": null,
@@ -24,6 +25,7 @@
 		{
 			"kind": "currencyShop",
 			"name": "Orris the Collector",
+			"merchantKey": "/Invented/merchant/lanternedge/14",
 			"item": {
 				"kind": "item",
 				"key": "/Invented/Items/Lanternedge",

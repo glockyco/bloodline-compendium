@@ -95,6 +95,62 @@
       "title": "ChanceRange",
       "type": "object"
     },
+    "CharacterGuide": {
+      "properties": {
+        "access": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": "array"
+        },
+        "entity": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "lesson": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideLesson"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/GuideOffer"
+          },
+          "type": "array"
+        },
+        "place": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "role": {
+          "type": "string"
+        },
+        "shortName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "story": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entity",
+        "place",
+        "role",
+        "access",
+        "offers"
+      ],
+      "title": "CharacterGuide",
+      "type": "object"
+    },
     "ConditionKind": {
       "enum": [
         "calendarEvent",
@@ -153,6 +209,9 @@
             "null"
           ]
         },
+        "ignoresArmor": {
+          "type": "boolean"
+        },
         "name": {
           "type": "string"
         },
@@ -167,13 +226,18 @@
             "string",
             "null"
           ]
+        },
+        "takesDamage": {
+          "type": "boolean"
         }
       },
       "required": [
         "name",
         "damage",
         "reach",
-        "notes"
+        "notes",
+        "takesDamage",
+        "ignoresArmor"
       ],
       "title": "CreatureAttack",
       "type": "object"
@@ -545,6 +609,7 @@
       "enum": [
         "unknown",
         "damage",
+        "touch",
         "none"
       ],
       "title": "CreatureOrdinaryHit"
@@ -608,6 +673,15 @@
         },
         "name": {
           "type": "string"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/IssueNote"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "places": {
           "items": {
@@ -1168,12 +1242,16 @@
         "quest",
         "resource",
         "activity",
+        "challenge",
+        "contractBoard",
         "discipline",
         "skill",
         "passive",
         "spellsong",
         "profession",
         "mechanic",
+        "character",
+        "questGuide",
         "pickup"
       ],
       "title": "EntityKind"
@@ -1197,12 +1275,16 @@
             "quest",
             "resource",
             "activity",
+            "challenge",
+            "contractBoard",
             "discipline",
             "skill",
             "passive",
             "spellsong",
             "profession",
             "mechanic",
+            "character",
+            "questGuide",
             "pickup",
             null
           ]
@@ -1392,10 +1474,210 @@
       "title": "Fact",
       "type": "object"
     },
+    "GuideApproach": {
+      "properties": {
+        "directions": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "heading",
+        "directions"
+      ],
+      "title": "GuideApproach",
+      "type": "object"
+    },
+    "GuideBoard": {
+      "properties": {
+        "directions": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "directions"
+      ],
+      "title": "GuideBoard",
+      "type": "object"
+    },
+    "GuideFinish": {
+      "properties": {
+        "eligible": {
+          "type": "string"
+        },
+        "person": {
+          "$ref": "#/$defs/EntityReference"
+        }
+      },
+      "required": [
+        "person",
+        "eligible"
+      ],
+      "title": "GuideFinish",
+      "type": "object"
+    },
+    "GuideIndex": {
+      "properties": {
+        "people": {
+          "items": {
+            "$ref": "#/$defs/CharacterGuide"
+          },
+          "type": "array"
+        },
+        "quests": {
+          "items": {
+            "$ref": "#/$defs/QuestGuide"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "people",
+        "quests"
+      ],
+      "title": "GuideIndex",
+      "type": "object"
+    },
+    "GuideLesson": {
+      "properties": {
+        "admission": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "stageKey": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "task",
+        "admission",
+        "stageKey"
+      ],
+      "title": "GuideLesson",
+      "type": "object"
+    },
+    "GuideMaterial": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "item": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "preparation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "count"
+      ],
+      "title": "GuideMaterial",
+      "type": "object"
+    },
+    "GuideOffer": {
+      "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "item": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "price": {
+          "$ref": "#/$defs/Price"
+        }
+      },
+      "required": [
+        "item",
+        "price"
+      ],
+      "title": "GuideOffer",
+      "type": "object"
+    },
+    "GuideStop": {
+      "properties": {
+        "contact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "directions": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "received": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slug": {
+          "type": "string"
+        },
+        "stageKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "stageKey",
+        "destination",
+        "heading",
+        "directions",
+        "received"
+      ],
+      "title": "GuideStop",
+      "type": "object"
+    },
     "Harvest": {
       "properties": {
         "item": {
           "$ref": "#/$defs/EntityReference"
+        },
+        "odds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Odds"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "relationId": {
           "type": "string"
@@ -1836,6 +2118,21 @@
         },
         "kind": {
           "$ref": "#/$defs/SourceKind"
+        },
+        "merchantKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merchantPlaces": {
+          "items": {
+            "$ref": "#/$defs/EntityReference"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "name": {
           "type": "string"
@@ -2376,11 +2673,13 @@
         "container",
         "lootSpot",
         "kill",
+        "pickpocket",
         "delivery",
         "use",
         "catch",
         "pick",
-        "chiselstone"
+        "chiselstone",
+        "debrisClump"
       ],
       "title": "OddsEvent"
     },
@@ -2679,6 +2978,15 @@
     },
     "PlaceThing": {
       "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/RelationCondition"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "entity": {
           "$ref": "#/$defs/EntityReference"
         },
@@ -3185,6 +3493,177 @@
         "multiplier"
       ],
       "title": "QualityGrade",
+      "type": "object"
+    },
+    "QuestGuide": {
+      "properties": {
+        "alternativeFinish": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideFinish"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alternativeStageKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approach": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideApproach"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "autoCompletes": {
+          "type": "boolean"
+        },
+        "board": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideBoard"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "entity": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "extraGold": {
+          "type": "integer"
+        },
+        "extraGoldChoice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finish": {
+          "type": "string"
+        },
+        "finisher": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gift": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "giftReply": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "giver": {
+          "$ref": "#/$defs/EntityReference"
+        },
+        "gold": {
+          "type": "integer"
+        },
+        "materials": {
+          "items": {
+            "$ref": "#/$defs/GuideMaterial"
+          },
+          "type": "array"
+        },
+        "opensShop": {
+          "type": "boolean"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GuideMaterial"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "type": "string"
+        },
+        "startPhotoAlt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/GuideStop"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "taskHeading": {
+          "type": "string"
+        },
+        "xp": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entity",
+        "giver",
+        "destination",
+        "summary",
+        "start",
+        "taskHeading",
+        "task",
+        "finish",
+        "materials",
+        "gold",
+        "xp",
+        "extraGold",
+        "gift",
+        "giftReply",
+        "opensShop"
+      ],
+      "title": "QuestGuide",
       "type": "object"
     },
     "Quote": {
@@ -3800,6 +4279,16 @@
           },
           "type": "array"
         },
+        "spellsong": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "status": {
           "$ref": "#/$defs/ItemStatus"
         },
@@ -4138,6 +4627,7 @@
         "containerLoot",
         "randomLoot",
         "enemyDrop",
+        "pickpocketing",
         "pickup",
         "dialogue",
         "fishing",
@@ -4211,6 +4701,7 @@
     "Stat": {
       "enum": [
         "value",
+        "payout",
         "category",
         "damageContribution",
         "speedContribution",
@@ -4334,6 +4825,9 @@
     "graph": {
       "$ref": "#/$defs/EntityGraph"
     },
+    "guides": {
+      "$ref": "#/$defs/GuideIndex"
+    },
     "issues": {
       "items": {
         "$ref": "#/$defs/PublishedIssue"
@@ -4398,6 +4892,7 @@
     "item",
     "kinds",
     "graph",
+    "guides",
     "issues",
     "links",
     "crafting",

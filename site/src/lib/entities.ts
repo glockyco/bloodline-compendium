@@ -31,6 +31,8 @@ export function browseKinds(
 
 /** A kind's name for one entity, such as "Item" or "Calendar Event", from its ID. */
 export function kindLabel(kind: EntityKind): string {
+	if (kind === 'character') return 'Person';
+	if (kind === 'questGuide') return 'Quest';
 	return kind.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
 }
 
@@ -55,7 +57,8 @@ export function kindCount(
  */
 export function entityPath(
 	entity: EntityReference,
-	kinds: EntityKindDefinition[]
+	kinds: EntityKindDefinition[],
+	offer?: string | null
 ): ResolvedPathname | null {
 	if (entity.key && entity.host && entity.fragment) {
 		const host = entityPath({ ...entity.host, fragment: null }, kinds);
@@ -67,6 +70,7 @@ export function entityPath(
 		kinds,
 		encodeURIComponent(entity.slug) +
 			'/' +
+			(offer ? '?offer=' + encodeURIComponent(offer) : '') +
 			(entity.fragment ? '#' + encodeURIComponent(entity.fragment) : '')
 	);
 }

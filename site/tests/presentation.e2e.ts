@@ -86,7 +86,7 @@ test.describe('planted defects on the fixture page', () => {
 		await page.goto('/items/lanternedge/');
 		// Hydration can rebuild server-rendered nodes, so plant text only after enhancement is visible.
 		await expect(
-			page.getByRole('button', { name: 'Show 5 more in Sold by', exact: true })
+			page.getByRole('button', { name: 'Show 5 More in Sold by', exact: true })
 		).toBeVisible();
 		await page.addStyleTag({ content: '.relation-panel td { padding-left: 2px !important; }' });
 		const places = page.locator('.source-places').first();
@@ -135,7 +135,7 @@ for (const width of [1440, 390]) {
 		await page.waitForLoadState('networkidle');
 		const strip = page.getByRole('list', { name: 'Test items', exact: true });
 		const toggle = strip.getByRole('button');
-		for (const label of ['+12', 'Less']) {
+		for (const label of ['+13', 'Less']) {
 			await expect(toggle).toHaveText(label);
 			const geometry = await strip.evaluate((list) => {
 				const tiles = [...list.querySelectorAll('[data-ui="slot"], button')].map((tile) =>

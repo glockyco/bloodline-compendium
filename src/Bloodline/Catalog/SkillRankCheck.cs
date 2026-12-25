@@ -3,48 +3,37 @@ using System.Text.Json.Nodes;
 namespace Bloodline.Catalog;
 
 /// <summary>
-/// The damage of each hit that a skill landed on a still enemy in the lab's latest skill-ranks run, once with its
-/// discipline's damage passives at rank 0 and once with all of them at their highest rank.
+/// The damage of each hit that a skill landed on a still enemy in the lab's skill-ranks runs, with its discipline's
+/// damage passives at rank 0 and with all of them at their highest rank.
 /// <c>tools/runtime/checks/skill-ranks.sh</c> makes these runs.
 /// </summary>
-internal sealed record SkillRankCast(
-    string Run,
-    IReadOnlyList<double> Zero,
-    IReadOnlyList<double> Full
-)
+internal sealed record SkillRankCast(IReadOnlyList<double> Zero, IReadOnlyList<double> Full)
 {
     /// <summary>Whether a hit at full ranks is a hit at rank 0 raised by <paramref name="bonus"/>.</summary>
     public bool Rose(double bonus) =>
         Zero.Any(zero => Full.Any(full => Math.Abs(full - zero * (1 + bonus)) <= zero * 0.005));
-
-    /// <summary>Whether both casts hit and every hit at full ranks also landed at rank 0.</summary>
-    public bool Unchanged =>
-        Zero.Count > 0
-        && Full.Count > 0
-        && Full.All(full => Zero.Any(zero => Math.Abs(full - zero) <= 0.005));
 }
 
 internal static class SkillRankCheck
 {
     /// <summary>
-    /// Each skill's pair of casts in the latest run. The sweep casts a skill that missed the enemy again from another
-    /// distance, so the pair in which both casts hit stands, and otherwise the skill's last pair. Run directories
-    /// start with their start time.
+    /// The hits of all of a skill's casts in the build's runs. A cast can land only some of a skill's hits, as
+    /// Flamethrower's small burns often miss, so a single pair of casts does not show every hit.
     /// </summary>
     public static IReadOnlyDictionary<string, SkillRankCast> Load(string runtimeDirectory)
     {
-        var casts = new Dictionary<string, SkillRankCast>(StringComparer.Ordinal);
+        var casts = new Dictionary<string, (List<double> Zero, List<double> Full)>(
+            StringComparer.Ordinal
+        );
         if (!Directory.Exists(runtimeDirectory))
-            return casts;
-        var run = Directory
-            .EnumerateDirectories(runtimeDirectory, "*-skill-ranks")
-            .Order(StringComparer.Ordinal)
-            .LastOrDefault(directory => File.Exists(Path.Combine(directory, "run.jsonl")));
-        if (run is null)
-            return casts;
-        var zero = new Dictionary<string, IReadOnlyList<double>>(StringComparer.Ordinal);
+            return new Dictionary<string, SkillRankCast>();
         foreach (
-            var line in File.ReadLines(Path.Combine(run, "run.jsonl"))
+            var line in Directory
+                .EnumerateDirectories(runtimeDirectory, "*-skill-ranks")
+                .Order(StringComparer.Ordinal)
+                .Select(directory => Path.Combine(directory, "run.jsonl"))
+                .Where(File.Exists)
+                .SelectMany(File.ReadLines)
                 .Where(line => line.Length > 0)
         )
         {
@@ -58,20 +47,17 @@ internal static class SkillRankCheck
                 || result["castAt"] is null
             )
                 continue;
-            var hits = Hits(result);
-            if (ranks.All(rank => rank.Value!.GetValue<double>() == 0))
-                zero[skill] = hits;
-            else if (
-                zero.TryGetValue(skill, out var before)
-                && !(
-                    casts.TryGetValue(skill, out var kept)
-                    && kept.Zero.Count > 0
-                    && kept.Full.Count > 0
-                )
-            )
-                casts[skill] = new SkillRankCast(Path.GetFileName(run), before, hits);
+            if (!casts.TryGetValue(skill, out var hits))
+                casts.Add(skill, hits = ([], []));
+            (
+                ranks.All(rank => rank.Value!.GetValue<double>() == 0) ? hits.Zero : hits.Full
+            ).AddRange(Hits(result));
         }
-        return casts;
+        return casts.ToDictionary(
+            pair => pair.Key,
+            pair => new SkillRankCast(pair.Value.Zero, pair.Value.Full),
+            StringComparer.Ordinal
+        );
     }
 
     /// <summary>

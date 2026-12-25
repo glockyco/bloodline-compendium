@@ -143,6 +143,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                     )
                 );
             }
+            var heard = Conversations.Events(Conversations.Reachable(dialogue));
             var data = RecordValues.Elements(dialogue.Properties["Data"]).ToArray();
             var incoming = data.SelectMany(node =>
                     RecordValues
@@ -218,6 +219,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                         ? GrantPrice(context, grantLines, incoming, objects, debits)
                         : null;
                 var requirements = WorldSourceData.DialogueConditions(context, dialogue, grant);
+                var reached = heard.Contains(grant.Path);
                 var matching = rewards
                     .Where(reward =>
                         reward.Amount == amount
@@ -225,39 +227,56 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                     )
                     .Select(reward => reward.Grant.Path)
                     .ToArray();
-                if (matching.Length > 1)
-                {
-                    var together = RecordValues
-                        .Elements(dialogue.Properties["Data"])
-                        .Any(node =>
-                            matching.All(path =>
-                                RecordValues
-                                    .Elements(RecordValues.At(node, "Events"))
-                                    .Any(evt =>
-                                        string.Equals(
-                                            RecordValues.AnyReference(evt),
-                                            path,
-                                            StringComparison.OrdinalIgnoreCase
-                                        )
-                                    )
+                // Events are invocations. One line can reuse a grant object several
+                // times, or invoke multiple grants for the same item (Bomith).
+                // Never combine rewards across replies or paid offers.
+                var total = amount;
+                var lines = data.Where(node =>
+                        matching.Any(path => References(node, "Events", path))
+                    )
+                    .ToArray();
+                var calls =
+                    lines.Length == 1
+                        ? RecordValues
+                            .Elements(RecordValues.At(lines[0], "Events"))
+                            .Select(RecordValues.AnyReference)
+                            .OfType<string>()
+                            .Where(path =>
+                                matching.Contains(path, StringComparer.OrdinalIgnoreCase)
                             )
-                        );
-                    notes.Add(
-                        together
-                            ? $"The same line gives it {matching.Length} times."
-                            : $"{matching.Length} lines of this conversation give it."
-                    );
+                            .ToArray()
+                        : [];
+                if (
+                    spec.Kind == EntityKind.Item
+                    && price is null
+                    && calls.Length > 1
+                    && matching.All(path => calls.Contains(path, StringComparer.OrdinalIgnoreCase))
+                )
+                {
+                    total = checked(amount * calls.Length);
+                }
+                else if (lines.Length > 1)
+                {
+                    notes.Add($"{lines.Length} lines of this conversation give it.");
                 }
                 foreach (var (entity, place, generated, usesDialogue) in users)
                 {
-                    var unconfirmed = underUnused && !usesDialogue;
+                    var unused = underUnused && !usesDialogue;
                     IReadOnlyList<string> sourceNotes = notes;
-                    if (unconfirmed)
+                    if (unused)
                     {
                         sourceNotes =
                         [
                             .. sourceNotes,
                             "The conversation is marked unused, so it may never happen.",
+                        ];
+                    }
+                    if (!reached)
+                    {
+                        sourceNotes =
+                        [
+                            .. sourceNotes,
+                            "No reply in the conversation leads to this gift.",
                         ];
                     }
                     if (generated)
@@ -275,7 +294,9 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                             entity.Name,
                             place is null ? [] : [place],
                             price,
-                            spec.AmountField is null ? null : new Amount(amount, amount),
+                            spec.AmountField is null && total == 1
+                                ? null
+                                : new Amount(total, total),
                             [],
                             sourceNotes
                         )
@@ -283,7 +304,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                             Entity = entity,
                             Quotes = quotes,
                             Conditions = requirements.Shown,
-                            Unconfirmed = unconfirmed,
+                            Unconfirmed = unused || !reached,
                         }
                     )
                     {

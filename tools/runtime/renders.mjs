@@ -1,4 +1,5 @@
 // What the render sweeps and publishers share: published subjects, recorded captures and image checks.
+import { GUARD_GB, guardGame } from "./memory-guard.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -20,7 +21,8 @@ export function labRenderRestart(label, save, ...options) {
   } catch {
     // The game may no longer answer, and quit then stops its process.
   }
-  lab("launch", "render", label);
+  const { pid } = JSON.parse(lab("launch", "render", label));
+  guardGame(pid, GUARD_GB.render);
   lab("new-save", save, ...options);
   lab("close-tutorials");
 }

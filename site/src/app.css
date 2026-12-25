@@ -33,6 +33,11 @@ a:hover {
 	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-offset);
 }
+/* Tables clip outside the first and last cells. Keep the whole arrival marker inside the row. */
+tr[data-offer]:focus {
+	outline: var(--focus-width) solid var(--focus);
+	outline-offset: calc(-1 * var(--focus-width));
+}
 /* Parents own the space between their children, so text elements carry no outer margins. */
 p,
 h1,
@@ -177,7 +182,7 @@ label {
 }
 /* A side column with several groups, such as a page's contents and related pages, spaces the groups apart more
    than a heading from its links. */
-.text-side:has(> section) {
+.text-layout > .text-side:has(> section) {
 	gap: var(--gap-groups);
 }
 .text-side > section {

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	let { kind, slug }: { kind: 'places' | 'events'; slug?: string | null } = $props();
+	let { kind, slug }: { kind: 'places' | 'events' | 'grounds'; slug?: string | null } = $props();
 	const url = $derived(
-		slug && page.data.sceneSlugs?.[kind].includes(slug)
+		slug && page.data.sceneSlugs?.[kind]?.includes(slug)
 			? `/renders/${kind}/${encodeURIComponent(slug)}.webp`
 			: null
 	);

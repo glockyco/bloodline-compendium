@@ -9,7 +9,9 @@ using CUE4Parse.UE4.AssetRegistry;
 using CUE4Parse.UE4.AssetRegistry.Objects;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Engine;
+using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
@@ -26,6 +28,8 @@ internal sealed class ExtractionRunner
     private readonly PropertyEncoder encoder;
     private readonly MapDeltas deltas;
     private readonly CodeExtractor code;
+    private const string CreatureClass =
+        "/Game/AIBehaviorToolkit/Blueprints/Goblin_Base.Goblin_Base_C";
     private readonly Dictionary<string, FAssetData> classes;
     private readonly Dictionary<string, FAssetData[]> types;
     private readonly Dictionary<string, UObject> typeCache = new(StringComparer.Ordinal);
@@ -106,6 +110,15 @@ internal sealed class ExtractionRunner
         foreach (var gap in icons.Gaps)
             gaps.Add(gap.Package, gap.Object, gap.Error);
         counts["textures"] = icons.Textures.Count;
+        var packages = PackageIndex.Read(snapshot.MainContainerPath);
+        CanonicalJson.Write(Path.Combine(root, "packages.json"), packages);
+        counts["packages"] = packages.Count;
+        var animations = runner.AttackAnimations(assets, packages);
+        CanonicalJson.Write(Path.Combine(root, "animations.json"), animations);
+        counts["animations"] = animations.Count;
+        var skeletons = runner.Skeletons();
+        CanonicalJson.Write(Path.Combine(root, "skeletons.json"), skeletons);
+        counts["skeletons"] = skeletons.Count;
         CanonicalJson.Write(Path.Combine(root, "build.json"), build);
         CanonicalJson.Write(Path.Combine(root, "gaps.json"), gaps.Records);
         snapshot.AssertUnchanged();
@@ -213,6 +226,136 @@ internal sealed class ExtractionRunner
         }
     }
 
+    /// <summary>
+    /// The animations that a class's behaviour component plays to attack and the montages that a creature's own package
+    /// loads, with the events they raise.
+    /// </summary>
+    private IReadOnlyList<AnimationRecord> AttackAnimations(
+        FAssetData[] assets,
+        IReadOnlyList<PackageRecord> packages
+    )
+    {
+        var montages = assets
+            .Where(asset => asset.AssetClass.Text == "AnimMontage")
+            .ToDictionary(
+                asset => asset.PackageName.Text,
+                asset => $"{asset.PackageName.Text}.{asset.AssetName.Text}",
+                StringComparer.OrdinalIgnoreCase
+            );
+        var loaded = packages.ToDictionary(
+            package => package.Path,
+            package => package.Imports,
+            StringComparer.OrdinalIgnoreCase
+        );
+        var players = merged
+            .Values.Where(record =>
+                record.Ancestors.Contains(CreatureClass, StringComparer.Ordinal)
+            )
+            .SelectMany(record =>
+                (loaded.GetValueOrDefault(record.Path.Split('.')[0]) ?? [])
+                    .Select(position => montages.GetValueOrDefault(packages[position].Path))
+                    .OfType<string>()
+                    .Select(montage => (Montage: montage, Player: record.Path))
+            )
+            .ToLookup(pair => pair.Montage, pair => pair.Player, StringComparer.Ordinal);
+        var records = new List<AnimationRecord>();
+        foreach (
+            var path in merged
+                .Values.SelectMany(record => record.Components?.Values ?? [])
+                .SelectMany(component => component.Properties)
+                .Where(pair =>
+                    pair.Key is "AttackMeleeBehaviorConfig" or "AttackRangedBehaviorConfig"
+                )
+                .SelectMany(pair => pair.Value?["Animations"] as JsonArray ?? [])
+                .Select(animation => (string?)animation?["$ref"])
+                .OfType<string>()
+                .Concat(players.Select(group => group.Key))
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)
+        )
+            if (
+                gaps.TryRead(
+                    path.Split('.')[0],
+                    path,
+                    () =>
+                    {
+                        var animation = provider.LoadPackageObject<UAnimSequenceBase>(path);
+                        return new AnimationRecord(
+                            path,
+                            Events(animation),
+                            [.. players[path].Order(StringComparer.Ordinal)],
+                            animation.Skeleton?.ResolvedObject?.GetPathName()
+                        );
+                    },
+                    out var record
+                )
+            )
+                records.Add(record!);
+        return records;
+    }
+
+    /// <summary>The body meshes and animation Blueprints that creatures use, with their skeletons.</summary>
+    private IReadOnlyList<SkeletonRecord> Skeletons()
+    {
+        var bodies = merged
+            .Values.Where(record =>
+                record.Path == CreatureClass
+                || record.Ancestors.Contains(CreatureClass, StringComparer.Ordinal)
+            )
+            .Select(record => record.Components?.GetValueOrDefault("CharacterMesh0")?.Properties)
+            .OfType<JsonObject>()
+            .ToArray();
+        return
+        [
+            .. Paths("SkeletalMesh")
+                .Select(path => new SkeletonRecord(
+                    path,
+                    Skeleton(path, asset => (asset as USkeletalMesh)?.Skeleton)
+                )),
+            .. Paths("AnimClass")
+                .Select(path => new SkeletonRecord(
+                    path,
+                    Skeleton(path, asset => asset.GetOrDefault<FPackageIndex>("TargetSkeleton"))
+                )),
+        ];
+
+        IEnumerable<string> Paths(string property) =>
+            bodies
+                .Select(body => (string?)body[property]?["$ref"])
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal);
+
+        string? Skeleton(string path, Func<UObject, FPackageIndex?> read) =>
+            provider.TryLoadPackageObject(path, out var asset)
+                ? read(asset)?.ResolvedObject?.GetPathName()
+                : null;
+    }
+
+    /// <summary>
+    /// The named events an animation raises, with those of the sequences a montage plays. An event with an object of
+    /// its own, such as a sound, runs that object instead of the animation Blueprint.
+    /// </summary>
+    private static string[] Events(UAnimSequenceBase animation) =>
+        [
+            .. Named(animation),
+            .. (animation as UAnimMontage)
+                ?.SlotAnimTracks.SelectMany(slot => slot.AnimTrack.AnimSegments)
+                .Select(segment => segment.AnimReference.ResolvedObject?.Load())
+                .OfType<UAnimSequenceBase>()
+                .SelectMany(Named)
+                ?? [],
+        ];
+
+    private static IEnumerable<string> Named(UAnimSequenceBase animation) =>
+        (animation.Notifies ?? [])
+            .Where(notify =>
+                notify.Notify?.IsNull != false && notify.NotifyStateClass?.IsNull != false
+            )
+            .OrderBy(notify => notify.LinkValue)
+            .Select(notify => notify.NotifyName?.Text)
+            .OfType<string>();
+
     private ClassRecord Class(string path)
     {
         if (merged.TryGetValue(path, out var found))
@@ -302,7 +445,8 @@ internal sealed class ExtractionRunner
     /// <summary>
     /// The component templates of a Blueprint class merged over its parent's: those its construction script adds and
     /// those it overrides of a parent's, which the editor names <c>&lt;component&gt;_GEN_VARIABLE</c> below the
-    /// generated class. Each holds only the values the templates set, as a placed actor does.
+    /// generated class. Components that a native parent creates lie below the class's default object under their own
+    /// names. Each holds only the values the templates set, as a placed actor does.
     /// </summary>
     private IReadOnlyDictionary<string, ComponentRecord>? Components(
         IPackage package,
@@ -320,15 +464,18 @@ internal sealed class ExtractionRunner
         for (var i = 0; i < package.ExportsLazy.Length; i++)
         {
             var info = package.ResolvePackageIndex(new FPackageIndex(package, i + 1));
-            if (info == null || !info.Name.Text.EndsWith(Suffix, StringComparison.Ordinal))
+            if (info == null)
+                continue;
+            var native = info.Outer?.Name.Text == "Default__" + generatedName;
+            if (!native && !info.Name.Text.EndsWith(Suffix, StringComparison.Ordinal))
                 continue;
             var owner = info.Outer;
-            while (owner != null && owner.Name.Text != generatedName)
+            while (!native && owner != null && owner.Name.Text != generatedName)
                 owner = owner.Outer;
             var classPath = info.Class?.GetPathName();
             if (owner == null || classPath == null)
                 continue;
-            var name = info.Name.Text[..^Suffix.Length];
+            var name = native ? info.Name.Text : info.Name.Text[..^Suffix.Length];
             if (
                 gaps.TryRead(
                     path,

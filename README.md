@@ -44,7 +44,7 @@ Copy [bloodline.example.json](bloodline.example.json) to `bloodline.local.json` 
 
 If the installed build is new to the compendium, start with the [game-update checklist](#after-a-game-update).
 
-Run extraction first. Set `build` to the Steam build ID it prints and choose a fresh save name as described in the [runtime-checks skill](.agent/skills/runtime-checks/SKILL.md).
+Run extraction first. Set `build` to the Steam build ID it prints and choose a fresh save name as described in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md).
 
 ```sh
 dotnet run --project src/Bloodline -- extract
@@ -74,10 +74,19 @@ dotnet run --project src/Bloodline -- catalog
 
 1. Add a reviewed entry for the build in [releases.json](releases.json).
 2. Extract the new build and [compare it with the previous build](#read-the-games-code). Review the facts the comparison flags.
-3. Run the sweeps above. Recheck [known issues](.agent/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agent/skills/runtime-checks/SKILL.md). Catalog again after the checks.
-4. Run `bun run rules:check "$build"` and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
+3. Catalog the new build, then carry over the evidence that the update left alone:
+
+   ```sh
+   bun tools/runtime/carry-evidence.mjs "$previous_build" "$build"
+   ```
+
+   It keeps the pictures and harvest counts whose game files are unchanged and lists the rest. The sweeps then do only what is missing. For the levels it lists, follow the advice on `--same-looks` in the [tool's header](tools/runtime/carry-evidence.mjs).
+4. Run the sweeps above. Recheck [known issues](.agents/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md). Catalog again after the checks.
+5. Run `bun tools/runtime/rule-sweep.mjs`, then `bun run rules:check "$build"`, and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
 
 ## Review real data locally
+
+In `report.json`, `unreachableItemInputs` lists obtainable versions whose confirmed sources all depend on items with no starting path. Check the named ingredients and currencies, including crops that require themselves. One independent source opens a cycle. This diagnostic leaves availability unchanged and does not check quantities, access or skill levels.
 
 Review `report.json`, `renders/check.json` and `renders/creatures/check.json` in the build's output directory before deploying. Build and serve the preview without uploading:
 
@@ -86,10 +95,12 @@ BLOODLINE_SITE_DATA="$site_data" bun run --cwd site build:preview
 bun run --cwd site review
 ```
 
-For a layout check, keep the [real-data development server](#run-the-site) running and run this in a separate shell with the same `site_data`:
+Keep the preview server running, and in a separate shell check layout and both ends of every merchant payment at phone, tablet and desktop widths, and that no page breaks when its scripts run. The development server has no search index, so its 404 page fails these checks:
 
 ```sh
-bun run --cwd site layout:check "$site_data"
+bun run --cwd site layout:check "$site_data" http://127.0.0.1:8787
+bun run --cwd site offers:check "$site_data" http://127.0.0.1:8787
+bun run --cwd site pages:check http://127.0.0.1:8787
 ```
 
 ## Deploy
@@ -122,11 +133,11 @@ bun run --cwd site deploy:redirect
 
 ## Observe the running game
 
-Use the [runtime-checks skill](.agent/skills/runtime-checks/SKILL.md) to prepare and run the lab copy, collect observations and find the run records.
+Use the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md) to prepare and run the lab copy, collect observations and find the run records.
 
 ## Read the game's code
 
-To find facts that cite changed or missing code, compare the previous build's catalog with the new build's extracted records. Set `previous_build` to the previous Steam build ID:
+To find what an update changed, compare the previous build's catalog with the new build's extracted records. `changedCitations` lists the published facts that cite changed or missing code, and `changedCode` lists every function that differs. Set `previous_build` to the previous Steam build ID:
 
 ```sh
 dotnet run --project src/Bloodline -- compare "artifacts/$previous_build" "artifacts/$build"
@@ -151,7 +162,7 @@ Run the checks from [CI](.github/workflows/ci.yml):
 
 ```sh
 dotnet csharpier check . && dotnet build --no-restore && dotnet test --no-build
-bun run types:check && bun run guard
+bun run types:check && bun run guard && node --test tools/runtime/*.test.mjs
 bun run --cwd site lint && bun run --cwd site format:check && bun run --cwd site check
 bun run --cwd site test:unit && bun run --cwd site build:fixtures && bun run --cwd site test:e2e
 ```

@@ -215,6 +215,27 @@ public sealed class ItemVersionsTests
     }
 
     [Fact]
+    public void BlessingStatesDistinguishTheTwoSilkPants()
+    {
+        const string prefix = "/Game/BloodlinesAlpha/Interactables/";
+        var grouped = ItemVersions.Group([
+            Item("A") with
+            {
+                Key = prefix + "SilkPantsForJeffery.SilkPantsForJeffery_C",
+            },
+            Item("B") with
+            {
+                Key = prefix + "SilkPantsForJeffery_Blessed.SilkPantsForJeffery_Blessed_C",
+                Description = "Blessed.",
+            },
+        ]);
+        Assert.Equal(
+            ["Before blessing", "Blessed"],
+            grouped.Entities.Select(item => item.VersionLabel)
+        );
+    }
+
+    [Fact]
     public void FirstSourceLabelsVersionsEvenWhenItsAvailabilityIsUnconfirmed()
     {
         var grouped = ItemVersions.Group([

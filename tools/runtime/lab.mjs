@@ -1,5 +1,5 @@
 // The lab runtime runs a modded copy of the game off screen, drives it through the game's own functions and
-// records every run under the build's artifacts. .agent/skills/runtime-checks/SKILL.md gives the procedure.
+// records every run under the build's artifacts. .agents/skills/runtime-checks/SKILL.md gives the procedure.
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
@@ -15,6 +15,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+
+import { verifyArchivedBuild } from "./archived-build.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const commandDirectory = join(import.meta.dirname, "commands");
@@ -76,7 +78,7 @@ function inside(path, parent) {
   return path === parent || path.startsWith(parent + sep);
 }
 
-async function configuration() {
+async function configuration(archivedBuild) {
   const file = join(root, "bloodline.local.json");
   const text = await readFile(file, "utf8").catch(() => null);
   if (text === null)
@@ -117,8 +119,18 @@ async function configuration() {
     throw new Error(
       `Setting labDirectory (${labDirectory}) must be a folder on ${driveC}, the C: drive of the bottle that holds the Steam library.`,
     );
-  const buildId = value("buildid");
   const output = resolve(root, local.outputDirectory ?? "artifacts");
+  const buildId = archivedBuild ?? value("buildid");
+  if (!/^[1-9]\d*$/.test(buildId)) throw new Error("Invalid lab build ID.");
+  if (archivedBuild !== undefined) {
+    // Only reuse a prepared copy. Never copy today's installation into an older build.
+    const copy = join(labDirectory, buildId);
+    const saved = await readFile(join(copy, "steam-manifest.acf"), "utf8");
+    const records = readJson(
+      await readFile(join(output, buildId, "records/build.json"), "utf8"),
+    );
+    verifyArchivedBuild(saved, records, appId, buildId);
+  }
   return {
     steamLibrary,
     manifestFile,
@@ -155,6 +167,8 @@ async function labCopy(config) {
       `No lab copy for build ${config.buildId} in ${config.labDirectory}. Run: bun tools/runtime/lab.mjs prepare`,
     );
   const lab = JSON.parse(marker);
+  if (lab.buildId !== config.buildId)
+    throw new Error("Lab marker has the wrong build ID.");
   const executable = join(config.copy, lab.executable);
   if (!inside(executable, config.copy))
     throw new Error(
@@ -739,6 +753,9 @@ function opaque(from, to) {
 
 async function captureScreen(config, lab, name, ui) {
   const session = await requireSession(config);
+  // A check that reads its result as values can run headless without the pictures that illustrate it.
+  if (process.env.BLOODLINE_WITHOUT_SCREENSHOTS && session.mode !== "render")
+    return { skipped: name };
   if (session.mode !== "render")
     throw new Error(
       "Screenshots need a game launched with: lab.mjs launch render",
@@ -969,7 +986,12 @@ async function keepModel(config, lab, session, args, command) {
     const file = `capture-${Date.now()}`;
     result = await game(config, lab, command, {
       ...(creature
-        ? { creature: args.creature, yaw: args.yaw, size: 2304 }
+        ? {
+            creature: args.creature,
+            placement: args.placement,
+            yaw: args.yaw,
+            size: 2304,
+          }
         : {
             item: args.item,
             part: args.part,
@@ -1063,14 +1085,18 @@ Lab copy and game:
 
 In the game (arguments are one JSON object):
   new-save <name> [female]        start a new game and create a character, with the female body if named
-  capture-screen <name> [noui]    keep an engine screenshot in the run (render mode)
+  capture-screen <name> [noui]    keep an engine screenshot in the run (render mode). With
+                                  BLOODLINE_WITHOUT_SCREENSHOTS set, a headless game skips it
   capture-model <json>            keep a model render in the run (render mode)
   capture-creature <json>         keep a creature portrait in the run (render mode)
   eval <file> [json]              run a Lua file with the command helpers and args
   ${"<command> [json]"}                run tools/runtime/commands/<command>.lua`;
 
 async function main([command, ...rest]) {
-  const config = await configuration();
+  const archivedBuild = process.env.BLOODLINE_LAB_BUILD;
+  if (command === "prepare" && archivedBuild !== undefined)
+    throw new Error("Unset BLOODLINE_LAB_BUILD to prepare the installed game.");
+  const config = await configuration(archivedBuild);
   switch (command) {
     case "prepare":
       return prepare(config);

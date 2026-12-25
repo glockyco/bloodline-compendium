@@ -68,3 +68,18 @@ it('stacks container locations above their chances on phones even with only two 
 	expect(body.match(/scope="col"/g)).toHaveLength(2);
 	expect(body).toContain('Chance per Container');
 });
+
+it('opens a long merchant table only for a payment beyond its preview', () => {
+	hydration.active = true;
+	const shop = (lanternedge as ItemPage).sources.find((s) => s.kind === 'currencyShop')!;
+	const rows = sources(shop, 12, 'Trader').map((source, i) => ({
+		...source,
+		price: { ...shop.price!, relationId: 'pay-' + i }
+	}));
+	const table = (offer: string) =>
+		render(SourceSections, { props: { sources: rows, itemPage: true, offer } }).body;
+	expect(table('pay-0')).not.toContain('Trader 12');
+	expect(table('missing')).not.toContain('Trader 12');
+	expect(table('pay-11')).toContain('Trader 12');
+	expect(table('pay-11')).toContain('aria-expanded="true"');
+});

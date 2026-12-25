@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Bloodline.Catalog;
+using Bloodline.Code;
 using Bloodline.Output;
 using Bloodline.Records;
 using Bloodline.SiteData;
@@ -30,7 +31,8 @@ public sealed class WorldMechanismTests
         LevelRecord[]? levels = null,
         AssetRecord[]? dialogues = null,
         EnumRecord[]? enums = null,
-        HarvestPresets? harvestPresets = null
+        HarvestPresets? harvestPresets = null,
+        CodeFunction[]? functions = null
     ) =>
         new(
             new CatalogRecords(
@@ -45,6 +47,7 @@ public sealed class WorldMechanismTests
             )
             {
                 HarvestPresets = harvestPresets ?? new([], []),
+                Code = new CodeIndex(functions ?? [], [], []),
             },
             new Dictionary<string, ItemPage>(),
             []
@@ -164,7 +167,7 @@ public sealed class WorldMechanismTests
         var dialogue = new AssetRecord(
             "/Invented/Tale.Tale",
             "Dialogue",
-            new JsonObject(),
+            Parse("""{"Data":[{"id":0,"Events":[{"$ref":"/Invented/Tale.Tale:Grant"}]}]}"""),
             [
                 new InnerObjectRecord(
                     "/Invented/Tale.Tale:Grant",
@@ -219,7 +222,9 @@ public sealed class WorldMechanismTests
         var dialogue = new AssetRecord(
             path,
             "Dialogue",
-            Parse("""{"Name":{"$text":"Spoken name"}}"""),
+            Parse(
+                $$$"""{"Name":{"$text":"Spoken name"},"Data":[{"id":0,"Events":[{"$ref":"{{{path}}}:Grant"}]}]}"""
+            ),
             [
                 new InnerObjectRecord(
                     path + ":Grant",
@@ -252,6 +257,38 @@ public sealed class WorldMechanismTests
         Assert.Equal(
             unconfirmed,
             source.Notes.Contains("The conversation is marked unused, so it may never happen.")
+        );
+    }
+
+    [Theory]
+    [InlineData("[1]", false)]
+    [InlineData("[]", true)]
+    public void DialogueGiftNeedsALinkFromTheOpening(string links, bool unconfirmed)
+    {
+        var grant = Type("AddItemDialogue");
+        var dialogue = new AssetRecord(
+            "/Invented/Tale.Tale",
+            "Dialogue",
+            Parse(
+                $$"""{"Data":[{"id":0,"Links":{{links}}},{"id":1,"Events":[{"$ref":"Gift"}]}]}"""
+            ),
+            [
+                new InnerObjectRecord(
+                    "Gift",
+                    grant.Path,
+                    Parse("""{"Item To Add":{"$ref":"/Invented/Gift.Gift_C"}}""")
+                ),
+            ]
+        );
+        var source = Assert
+            .Single(
+                new DialogueGrantMechanism().FindSources(Context([grant], dialogues: [dialogue]))
+            )
+            .Source;
+        Assert.Equal(unconfirmed, source.Unconfirmed);
+        Assert.Equal(
+            unconfirmed,
+            source.Notes.Contains("No reply in the conversation leads to this gift.")
         );
     }
 
@@ -697,7 +734,7 @@ public sealed class WorldMechanismTests
     }
 
     [Fact]
-    public void FishingSpecificPoolOverridesDifficultyPoolsAndPreservesSpotNotes()
+    public void FishingSpecificPoolReplacesTheSharedPool()
     {
         var minigame = Type(
             "Fishing_Minigame",
@@ -717,40 +754,83 @@ public sealed class WorldMechanismTests
         var result = Assert.Single(sources, source => source.Source.Places.Count > 0);
         Assert.Equal("/Invented/Fish.Fish_C", result.Key);
         Assert.Equal(new Odds(OddsEvent.Catch, 0.8, 0.8, null), result.Source.Odds);
-        Assert.Equal(new[] { 1d, 5d }, NoteNumbers(result.Source));
         Assert.DoesNotContain(sources, source =>
             source.Key.Contains("Dud", StringComparison.Ordinal)
         );
     }
 
-    [Fact]
-    public void FishingDifficultyBoundsUseMergedSpotDefaults()
+    [Theory]
+    [InlineData("Sand Fish", "sand fishing rod")]
+    [InlineData("Lava Fish", "Magma Rod")]
+    [InlineData("Remaining Bait", null)]
+    public void SandAndLavaSpotsNameTheRodTheyAskFor(string setting, string? rod)
+    {
+        const string Package = "/Game/BloodlinesAlpha/Interactables/FishingSpot";
+        var minigame = Type(
+            "Fishing_Minigame",
+            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Fish.Fish_C"},1]]}}"""
+        );
+        var spot = new ClassRecord(
+            Package + ".FishingSpot_C",
+            [],
+            Parse("""{"Min Difficulty":2,"Max Difficulty":2}""")
+        );
+        spot.Properties[setting] = true;
+        var source = Assert.Single(
+            new FishingMechanism().FindSources(
+                Context(
+                    [spot, minigame],
+                    levels: [Level(spot)],
+                    functions:
+                    [
+                        new CodeFunction(
+                            Package,
+                            spot.Path,
+                            "ExecuteUbergraph_FishingSpot",
+                            false,
+                            "276d298c3e04",
+                            CodeParseStatus.Complete,
+                            [],
+                            [],
+                            [],
+                            []
+                        ),
+                    ]
+                )
+            ),
+            source => source.Source.Places.Count > 0
+        );
+        var rods = source.Source.Conditions.Where(condition =>
+            condition.Kind == ConditionKind.GameState
+        );
+        if (rod is null)
+            Assert.Empty(rods);
+        else
+            Assert.Contains(rod, Assert.Single(rods).Label);
+    }
+
+    [Theory]
+    [InlineData("""{"Min Difficulty":1,"Max Difficulty":1}""")]
+    [InlineData("""{"Min Difficulty":2,"Max Difficulty":5}""")]
+    [InlineData("""{"Sand Fish":true}""")]
+    [InlineData("""{"Lava Fish":true}""")]
+    public void EverySpotWithoutItsOwnPoolFishesFromTheBeginnerPool(string placed)
     {
         var minigame = Type(
             "Fishing_Minigame",
-            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Small.Small_C"},1]]},"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Medium.Medium_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Lava.Lava_C"},1]]}}"""
+            """{"Beginner Loot Table":{"$map":[[{"$ref":"/Invented/Small.Small_C"},3],[null,1]]},"Easy Loot Table":{"$map":[[{"$ref":"/Invented/Medium.Medium_C"},1]]},"Expert Loot Table":{"$map":[[{"$ref":"/Invented/Large.Large_C"},1]]},"Standard Lava Loot":{"$map":[[{"$ref":"/Invented/Lava.Lava_C"},1]]}}"""
         );
         var spot = Type(
             "FishingSpot",
             """{"Min Difficulty":2,"Max Difficulty":2,"Remaining Fish":5}"""
         );
         var result = Assert.Single(
-            new FishingMechanism().FindSources(Context([spot, minigame], levels: [Level(spot)])),
-            source => source.Source.Places.Count > 0
-        );
-        Assert.Equal("/Invented/Medium.Medium_C", result.Key);
-        Assert.Equal(new Odds(OddsEvent.Catch, 1, 1, null), result.Source.Odds);
-        var lava = Assert.Single(
             new FishingMechanism().FindSources(
-                Context([spot, minigame], levels: [Level(spot, """{"Lava Fish":true}""")])
-            ),
-            source => source.Source.Places.Count > 0
+                Context([spot, minigame], levels: [Level(spot, placed)])
+            )
         );
-        Assert.Equal("/Invented/Lava.Lava_C", lava.Key);
-        Assert.Equal(
-            new Odds(OddsEvent.Catch, null, null, "How lava fishing chooses its catch is unknown."),
-            lava.Source.Odds
-        );
+        Assert.Equal("/Invented/Small.Small_C", result.Key);
+        Assert.Equal(new Odds(OddsEvent.Catch, 0.75, 0.75, null), result.Source.Odds);
     }
 
     [Fact]
@@ -1135,6 +1215,51 @@ public sealed class WorldMechanismTests
             """{"Type":1,"ItemBountyNoteClass":{"$ref":"/Invented/Note.Note_C"}}"""
         );
         Assert.Empty(new BountyNoteMechanism().FindSources(Context(tables: [table])));
+    }
+
+    [Theory]
+    [InlineData("Civilian", nameof(SourceKind.Pickpocketing), nameof(OddsEvent.Pickpocket))]
+    [InlineData("Guard", nameof(SourceKind.Pickpocketing), nameof(OddsEvent.Pickpocket))]
+    [InlineData("Goblin", nameof(SourceKind.EnemyDrop), nameof(OddsEvent.Kill))]
+    public void CivilianLootIsPickpocketedAndNeverDropped(string who, string kind, string odds)
+    {
+        const string Package = "/Game/FriendlyUnits/Civilians_Shopkeepers_Criers/Civilian";
+        const string Pocket =
+            """{"Enemy Name":"Invented Name","Loot Table":{"$map":[[{"$ref":"/Invented/Apple.Apple_C"},1]]}}""";
+        var civilian = new ClassRecord(Package + ".Civilian_C", [], Parse(Pocket));
+        ClassRecord[] others =
+        [
+            new("/Invented/Guard.Guard_C", [civilian.Path], Parse(Pocket)),
+            new("/Invented/Goblin.Goblin_C", [], Parse(Pocket)),
+        ];
+        var placed = others
+            .Append(civilian)
+            .Single(type => type.Path.EndsWith($".{who}_C", StringComparison.Ordinal));
+        var context = Context(
+            [civilian, .. others],
+            levels: [Level(placed)],
+            functions:
+            [
+                new CodeFunction(
+                    Package,
+                    civilian.Path,
+                    "ExecuteUbergraph_Civilian",
+                    false,
+                    "a730b8e88bd8",
+                    CodeParseStatus.Complete,
+                    [],
+                    [],
+                    [],
+                    []
+                ),
+            ]
+        );
+        var source = Assert.Single(new EnemyDropMechanism().FindSources(context), source =>
+            source.Source.Places.Count > 0
+        );
+        Assert.Equal(placed.Path, source.Source.Entity.Key);
+        Assert.Equal(kind, source.Source.Kind.ToString());
+        Assert.Equal(odds, source.Source.Odds?.Event.ToString());
     }
 
     [Fact]

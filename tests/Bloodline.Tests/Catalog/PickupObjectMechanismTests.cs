@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Bloodline.Catalog;
+using Bloodline.Code;
 using Bloodline.Records;
 using Bloodline.SiteData;
 
@@ -7,6 +8,67 @@ namespace Bloodline.Tests.Catalog;
 
 public sealed class PickupObjectMechanismTests
 {
+    [Theory]
+    [InlineData("Soulfly")]
+    [InlineData("TreeHopperBug")]
+    public void CatchGivesOneReferencedInsectAtItsPlacement(string kind)
+    {
+        var defaults = Parse("""{"Bug Ref":{"$ref":"/Game/Invented/Leaf.Leaf_C"}}""");
+        var type = $"/Game/BloodlinesAlpha/Interactables/BugInteractionObjects/{kind}.{kind}_C";
+        var grant = Assert.Single(
+            new PickupObjectMechanism().FindSources(Context(defaults, ancestor: type))
+        );
+        Assert.Equal(Item, grant.Key);
+        Assert.Equal(new Amount(1, 1), grant.Source.Amount);
+        Assert.Equal(Level, Assert.Single(grant.Source.Places).Key);
+        Assert.Null(grant.Source.Odds);
+        Assert.Empty(
+            new PickupObjectMechanism().FindSources(
+                Context(defaults, ancestor: "/Game/Invented/Other.Other_C")
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData("SuspiciousPrices", false, true)]
+    [InlineData("SuspiciousPrices", true, true)]
+    [InlineData("None", false, false)]
+    public void QuestObjectCanBeTakenOnlyWhileItsRequiredQuestIsActive(
+        string quest,
+        bool hides,
+        bool conditional
+    )
+    {
+        const string Package = "/Game/BloodlinesAlpha/Interactables/QuestBasedInteractionObject";
+        var defaults = Parse("""{"Item":{"$ref":"/Game/Invented/Leaf.Leaf_C"}}""");
+        defaults["Required Quest"] = quest;
+        defaults["Hide if Quest is not active?"] = hides;
+        var grant = Assert.Single(
+            new PickupObjectMechanism().FindSources(
+                Context(
+                    defaults,
+                    type: Package + ".QuestBasedInteractionObject_C",
+                    function: new CodeFunction(
+                        Package,
+                        Package + ".QuestBasedInteractionObject_C",
+                        "ExecuteUbergraph_QuestBasedInteractionObject",
+                        false,
+                        "d9ae737fb7a2",
+                        CodeParseStatus.Complete,
+                        [],
+                        [],
+                        [],
+                        []
+                    )
+                )
+            )
+        );
+        if (!conditional)
+            Assert.Empty(grant.Source.Conditions);
+        else
+            Assert.Equal(ConditionKind.Quest, Assert.Single(grant.Source.Conditions).Kind);
+    }
+
     private const string Item = "/Game/Invented/Leaf.Leaf_C";
     private const string Object = "/Game/Invented/Bundle.Bundle_C";
     private const string Level = "/Game/Invented/Grove";
@@ -19,7 +81,8 @@ public sealed class PickupObjectMechanismTests
         string? ancestor = null,
         bool placed = true,
         bool excluded = false,
-        string type = Object
+        string type = Object,
+        CodeFunction? function = null
     )
     {
         var records = new CatalogRecords(
@@ -44,7 +107,10 @@ public sealed class PickupObjectMechanismTests
             [],
             [],
             []
-        );
+        )
+        {
+            Code = new CodeIndex(function is null ? [] : [function], [], []),
+        };
         return new CatalogContext(
             records,
             new Dictionary<string, ItemPage>(),

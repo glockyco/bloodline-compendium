@@ -28,6 +28,8 @@ internal sealed class InstallationSnapshot
 
     public string PaksDirectory { get; }
 
+    public string MainContainerPath => Path.Combine(PaksDirectory, MainContainer);
+
     public static InstallationSnapshot Capture(LocalConfiguration configuration)
     {
         var manifest = SteamManifest.Parse(File.ReadAllText(configuration.AppManifest));

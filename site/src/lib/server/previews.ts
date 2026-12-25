@@ -1,3 +1,4 @@
+import { directory, placeGuides } from './guides.js';
 import {
 	readDiscipline,
 	readDisciplines,
@@ -52,6 +53,46 @@ export const previewSources: {
 		build(slug: string): Promise<Extract<PreviewResource, { kind: Kind }>>;
 	};
 } = {
+	character: {
+		async slugs() {
+			return (await directory()).people.map((p) => p.entity.slug!);
+		},
+		async build(slug) {
+			const d = await directory();
+			const p = d.people.find((p) => p.entity.slug === slug)!;
+			return {
+				kind: 'character',
+				name: p.entity.name,
+				picture: p.portrait,
+				lines: [
+					p.role,
+					p.place.name,
+					...d.quests
+						.filter(
+							(q) =>
+								q.person.entity.key === p.entity.key ||
+								q.finish?.entity.key === p.entity.key ||
+								q.alternate?.entity.key === p.entity.key
+						)
+						.map((q) => q.entity.name)
+				]
+			};
+		}
+	},
+	questGuide: {
+		async slugs() {
+			return (await directory()).quests.map((q) => q.entity.slug!);
+		},
+		async build(slug) {
+			const q = (await directory()).quests.find((q) => q.entity.slug === slug)!;
+			return {
+				kind: 'questGuide',
+				name: q.entity.name,
+				picture: q.scene,
+				lines: [q.summary, q.detail]
+			};
+		}
+	},
 	item: {
 		async slugs() {
 			return (await itemEntries()).map((entry) => entry.slug);
@@ -215,13 +256,49 @@ export const previewSources: {
 			};
 		}
 	},
+	contractBoard: {
+		async slugs() {
+			const places = await Promise.all(
+				(await readPlaces()).places.map(({ slug }) => readPlace(slug))
+			);
+			return places
+				.filter((place) => place.groups.some((group) => group.kind === 'contract'))
+				.map((place) => place.slug);
+		},
+		async build(slug): Promise<HostedPreviews<SummaryPreview<'contractBoard'>>> {
+			const place = await readPlace(slug);
+			return {
+				kind: 'contractBoard',
+				entries: Object.fromEntries(
+					place.groups
+						.filter((group) => group.kind === 'contract')
+						.flatMap((group) =>
+							group.things.map(({ entity, items, conditions }) => [
+								entity.fragment!,
+								{
+									kind: 'contractBoard',
+									name: entity.name,
+									icon: null,
+									lines: [
+										place.name,
+										...(conditions ?? []).map((condition) => condition.label),
+										...items.map(({ item }) => item.name)
+									]
+								}
+							])
+						)
+				)
+			};
+		}
+	},
 	place: {
 		async slugs() {
 			return (await readPlaces()).places.map((place) => place.slug);
 		},
 		async build(slug): Promise<PlacePreview> {
 			const [place, scenes] = await Promise.all([readPlace(slug), readSceneSlugs('places')]);
-			const { sections, lessons } = placeCounts(place);
+			const { residents, jobs } = await placeGuides(slug);
+			const { sections, lessons } = placeCounts(place, residents);
 			return {
 				kind: 'place',
 				name: place.name,
@@ -230,6 +307,7 @@ export const previewSources: {
 					...sections
 						.filter(({ count }) => count)
 						.map(({ count, noun }) => plural(count, noun[0], noun[1])),
+					...(jobs.length ? [plural(jobs.length, 'quest', 'quests')] : []),
 					...(lessons ? [plural(lessons, 'skill to learn', 'skills to learn')] : [])
 				]
 			};

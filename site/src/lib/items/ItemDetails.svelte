@@ -26,6 +26,10 @@
 							hint={value.unknown}
 							id={'unknown-' + row.key + '-' + index}
 							soft
+						/>{:else if value.hint}<Hint
+							text={value.text}
+							hint={value.hint}
+							id={'price-' + row.key + '-' + index}
 						/>{:else}{value.text}{/if}
 				</dd>{/each}
 		</div>{/each}

@@ -259,3 +259,29 @@ test('pages show the active character against their levels, and stay neutral wit
 		'Warden has Emberlore at level 3, with 1 of its 2 skills unlocked. Open in the Character Planner'
 	);
 });
+
+test('skill and discipline cues respect the last spent skill point', async ({ page }) => {
+	await page.goto('/skills/lanternedge-flare/');
+	await storeWarden(page);
+	async function setLevel(level: number) {
+		await page.evaluate((level) => {
+			const store = JSON.parse(localStorage.getItem('bloodline-planner')!);
+			const state = store.characters[0].state;
+			state.skills.disciplines['/Invented/Trees/Emberlore'] = 5;
+			state.attributes.level = level;
+			localStorage.setItem('bloodline-planner', JSON.stringify(store));
+		}, level);
+	}
+	await setLevel(2);
+	await page.reload();
+	const cue = page.locator('.cue');
+	await expect(cue).toContainText('No skill point is left.');
+	await expect(cue).not.toContainText('can unlock');
+	await page.goto('/disciplines/emberlore/');
+	await expect(cue).toContainText('No skill point is left.');
+	await page.goto('/skills/cinder-flick/');
+	await expect(cue).toContainText('has unlocked');
+	await setLevel(3);
+	await page.goto('/skills/lanternedge-flare/');
+	await expect(cue).toContainText('can unlock');
+});

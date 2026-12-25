@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { guideSymbols } from './guides/navigation.js';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -23,8 +24,10 @@
 	let active = $state(-1);
 	let input: HTMLInputElement | undefined = $state();
 	async function search(value: string) {
+		// Enter must never follow the previous query while the new search is pending.
+		results = [];
+		active = -1;
 		if (!value.trim()) {
-			results = [];
 			status = 'idle';
 			return;
 		}
@@ -35,8 +38,9 @@
 			results = shown;
 			active = results.length ? 0 : -1;
 			status = 'done';
+			if (active >= 0 && open) await tick().then(reveal);
 		} catch {
-			status = 'failed';
+			if (value === query) status = 'failed';
 		}
 	}
 
@@ -122,7 +126,7 @@
 			{#if status === 'failed'}<p class="status">Search could not load. Try again later.</p>
 			{:else if status === 'loading' && !results.length}<p class="status">Searching</p>
 			{:else if status === 'done' && !results.length}<p class="status">
-					Nothing found for "{query}".
+					Nothing found for "{query}". Try a shorter name or search for a place, person or quest.
 				</p>
 			{:else}
 				<ul role="listbox" aria-label="Search results">
@@ -143,7 +147,7 @@
 									choose(result);
 								}}
 							>
-								<IconSlot icon={result.icon} />
+								<IconSlot icon={result.icon} symbol={guideSymbols.get(result.kind)} />
 								<span class="text">
 									<span class="name" data-game>{result.title}</span>
 									<span class="detail">

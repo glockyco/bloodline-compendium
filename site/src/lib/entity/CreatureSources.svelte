@@ -7,6 +7,7 @@
 	import Chance from '#lib/ui/Chance.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Hint from '#lib/ui/Hint.svelte';
+	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 
 	let {
@@ -19,7 +20,7 @@
 	const visible = $derived(preview && !preview.shown ? rows.slice(0, preview.limit) : rows);
 </script>
 
-<ul class="sources" aria-label="Creature sources and chances per kill">
+<ul class="sources" aria-label="Creature sources and chances">
 	{#each visible as { source, id, relationIds, reasons }, index (id)}
 		{@const places = [...new Map(source.places.map((place) => [place.name, place])).values()]}
 		{@const events = source.events ?? []}
@@ -46,11 +47,14 @@
 				<div class="identity">
 					<EntityLink entity={source.entity} />
 					<div class="metadata">
-						{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
-								Level unknown
-							</span>{/if}
-						{#if locations}
+						<!-- A civilian's level changes nothing about its pocket. -->
+						{#if source.kind !== 'pickpocketing'}
+							{#if level != null}<span>Level {formatNumber(level)}+</span>{:else}<span>
+									Level unknown
+								</span>{/if}
 							<span aria-hidden="true">&nbsp;·&nbsp;</span>
+						{/if}
+						{#if !locations}<span>Location unknown</span>{:else}
 							<details>
 								<summary>in {locations}</summary>
 								<div class="place-links">
@@ -62,6 +66,9 @@
 							</details>
 						{/if}
 					</div>
+					{#each source.triggers ?? [] as trigger (trigger)}<p class="trigger">
+							<LinkedText text={trigger} />
+						</p>{/each}
 					{#if source.conditions.length || source.notes.length || reasons?.length}
 						<details class="extra">
 							<summary>Details <span class="sr-only">for {source.entity.name}</span></summary>
@@ -131,6 +138,13 @@
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
+	.trigger {
+		flex-basis: 100%;
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+		line-height: var(--leading-meta);
+	}
 	.metadata details {
 		display: inline;
 	}
@@ -148,6 +162,7 @@
 		left: 0;
 		z-index: var(--layer-tooltip);
 		display: grid;
+		justify-items: start;
 		gap: var(--gap-line);
 		width: max-content;
 		max-width: var(--size-card-narrow);

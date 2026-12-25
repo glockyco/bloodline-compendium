@@ -1,4 +1,4 @@
--- lab setup: spawns the creature, settles its movement and samples the game's idle animation for its rig on a studio floor or in flight
+-- lab setup: spawns a creature or moves a placed speaker in a disposable level, settles its movement and samples the game's idle animation for its rig on a studio floor or in flight
 local world = UEHelpers.GetWorld()
 local math3 = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
 local skeletalComponent = StaticFindObject("/Script/Engine.SkeletalMeshComponent")
@@ -16,6 +16,7 @@ local modular = "SK_Character_Base_01_Skeleton"
 local riderGraphs = { MountedEnemyAnimBP_C = true, MountedEnemyAnimBP_Ranged_C = true }
 local mountRigs = { Boar_Skeleton = true, Horse_Skeleton = true, ["Camel-00-Basemodel_Skeleton"] = true }
 local idleClips = {
+  SK_Character_SciFiCity_Skeleton = "/Game/GenericNPCAnimPack/Anim_Idle_1",
   [modular] = "/Game/MovementAnimsetPro/Idle",
   SK_BR_Chr_Dwarf_King_01_Skeleton = "/Game/Animations/Dwarf/Idle",
   SK_BR_Character_Skeleton = "/Game/Animations/Ogre/idle1",
@@ -25,6 +26,7 @@ local idleClips = {
   Polygonal_Giant_Bee_Skeleton = "/Game/Creatures/GiantBee/Polygonal_Giant_Bee_Idle",
   Polygonal_Alien_Magantee_Skeleton = "/Game/Creatures/Magantis/Magantee/Polygonal_Alien_Magantee_Idle",
   Polygonal_Alien_Magantis_Skeleton = "/Game/Creatures/Magantis/Polygonal_Alien_Magantis_Idle",
+  Polygonal_Magma_Skeleton = "/Game/Creatures/Magma/Polygonal_Magma_Idle",
   Polygonal_Spiderling_Venom_Skeleton = "/Game/Creatures/VenomSpider/Polygonal_Spiderling_Venom_Idle",
   Crocodile_Skeleton = "/Game/Crocodile/Animations/Idles/Anim_Croco_IP_Idle01",
   Forest_Golem_Skeleton = "/Game/ForestGolems/Animations/Common/G_C_Idle",
@@ -56,6 +58,7 @@ local function clear()
   for _, actor in ipairs(_G.creaturePortraitActors or {}) do
     if actor:IsValid() then actor:K2_DestroyActor() end
   end
+  _G.placedPortrait = nil
   _G.creaturePortraitActors = nil
   _G.creaturePortraitMotion = nil
 end
@@ -123,6 +126,14 @@ local function settle(actor)
   end
   _G.creaturePortraitMotion = { kind = kind, initialMode = movementNames[originalMode] }
   movement:StopMovementImmediately()
+  -- A placed speaker can sit, crouch or stand where the studio has no floor. The idle clip sets the pose, so holding
+  -- the body still is enough.
+  if _G.placedPortrait then
+    _G.creaturePortraitMotion.held = true
+    movement:DisableMovement()
+    movement:SetComponentTickEnabled(false)
+    return
+  end
   if mode == walking then
     -- Leave collision and walking physics enabled. Disabling either over empty space prevents a grounded idle.
     studioFloor(actor)
@@ -251,8 +262,8 @@ local function poseOf(subject)
     result.grounded = movement:IsMovingOnGround()
     result.crouched = subject.bIsCrouched == true
   end
-  if result.falling or (result.kind == "ground" and (not result.grounded or result.crouched))
-    or ((result.kind == "flying" or result.kind == "swimming") and result.mode ~= result.kind) then
+  if not setup.held and (result.falling or (result.kind == "ground" and (not result.grounded or result.crouched))
+    or ((result.kind == "flying" or result.kind == "swimming") and result.mode ~= result.kind)) then
     error("The creature did not settle in its " .. result.kind .. " pose (movement: " .. tostring(result.mode) .. ").")
   end
   return result
@@ -308,7 +319,7 @@ local function render(subject)
   subject:GetAttachedActors(attached, true)
   for _, entry in ipairs(attached) do
     local actor = entry.get and entry:get() or entry
-    if not args.frame then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = actor end
+    if not args.frame and not args.placement then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = actor end
     actors[#actors + 1] = actor
   end
   local head, headName
@@ -373,6 +384,7 @@ local function render(subject)
   end
   return {
     creature = args.creature,
+    placement = args.placement,
     pose = pose,
     meshes = meshes,
     frame = { center = center, radius = radius, halfWidth = radius, right = right, up = cameraUp },
@@ -382,7 +394,7 @@ local function render(subject)
 end
 
 if args.frame then
-  local subject = _G.creaturePortraitActors and _G.creaturePortraitActors[1]
+  local subject = _G.placedPortrait or (_G.creaturePortraitActors and _G.creaturePortraitActors[1])
   if not (subject and subject:IsValid()) then error("The creature from the previous pass is gone.") end
   return render(subject)
 end
@@ -395,7 +407,31 @@ local at = add(requirePlayer():K2_GetActorLocation(), { X = 12000, Y = 0, Z = 12
 _G.creaturePortraitActors = {}
 statics:SetGamePaused(world, false)
 local ok, subject = pcall(function()
-  local actor = spawn(class, at)
+  -- A level can override an NPC's entire outfit, name and conversation. Capture that exact
+  -- instance on a disposable save. Reload the level afterwards, since the studio freezes its pose.
+  local actor
+  if args.placement then
+    for _, candidate in ipairs(liveAll(class:GetFName():ToString())) do
+      -- Names in the engine ignore case, and the running game can write one differently from its files.
+      if candidate:GetFullName():match("^%S+%s+(.+)$"):lower() == args.placement:lower() then
+        actor = candidate
+        break
+      end
+    end
+    if not (actor and actor:GetClass():GetFullName() == class:GetFullName()) then
+      local there = {}
+      for _, candidate in ipairs(liveAll(class:GetFName():ToString())) do
+        there[#there + 1] = candidate:GetFName():ToString()
+      end
+      error("No matching placement. Of this class the level has: " .. table.concat(there, ", "))
+    end
+    _G.placedPortrait = actor
+    actor:SetActorHiddenInGame(false)
+    actor:K2_SetActorLocation(at, false, {}, true)
+    actor:K2_SetActorRotation({ Pitch = 0, Yaw = 0, Roll = 0 }, false)
+  else
+    actor = spawn(class, at)
+  end
   -- Some classes spawn with an empty CharacterMesh0 even though their own class default has a mesh.
   -- Keep the constructed actor and its selected materials and gear. Restore only the missing mesh.
   local body, defaults = actor.Mesh, class:GetCDO().Mesh
@@ -408,7 +444,7 @@ local ok, subject = pcall(function()
   if controller and controller:IsValid() then
     controller:StopMovement()
     if controller.BrainComponent and controller.BrainComponent:IsValid() then controller.BrainComponent:StopLogic("Portrait") end
-    _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller
+    if not args.placement then _G.creaturePortraitActors[#_G.creaturePortraitActors + 1] = controller end
   end
   settle(actor)
   actor:SetActorTickEnabled(false)

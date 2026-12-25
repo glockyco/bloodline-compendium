@@ -27,4 +27,4 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run every check, rebuild real data, review the weapon builder, part, armor and profession pages on real data at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+- [ ] 4.1 Run every check, rebuild real data, review the weapon builder, part, armor and profession pages on real data at 1440, 768 and 390 px, and record the review in the commit bodies

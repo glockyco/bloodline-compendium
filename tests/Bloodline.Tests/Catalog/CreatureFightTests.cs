@@ -18,6 +18,8 @@ public sealed class CreatureFightTests
     private const string Grimclaw = Directory + "GrimclawBurrower";
     private const string HumanoidMesh =
         "/Game/ModularCharacters/ModularParts/SK_Character_Base_01.SK_Character_Base_01";
+    private const string HitboxTouch =
+        "BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature";
     private const string QuestTable =
         "/Game/UltimateQuestsComp/Datatables/DT_UQC_Quests.DT_UQC_Quests";
 
@@ -58,6 +60,15 @@ public sealed class CreatureFightTests
         Assert.Equal(621, variant.Levels.Weights.Sum(pair => pair[1]));
         Assert.Equal(Enumerable.Range(-9, 20), variant.Levels.Weights.Select(pair => pair[0]));
         Assert.Equal([0, 100], variant.Levels.Weights[9]);
+    }
+
+    [Fact]
+    public void AHitOfACreatureWithoutDamageStillTakesOneHealth()
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Properties["Damage"] = 0;
+        var context = Context([enemy], moves: [Moves(enemy, "111111111111")]);
+        Assert.All(Read(context, enemy).Levels!.Rows, row => Assert.Equal(1, row.Damage));
     }
 
     [Fact]
@@ -270,6 +281,24 @@ public sealed class CreatureFightTests
     }
 
     [Fact]
+    public void AQuestThatNobodyStartsIsReportedInsteadOfShown()
+    {
+        var enemy = Enemy("Wolf");
+        var coverage = new Coverage();
+        var variant = Read(
+            Context([enemy], moves: [Moves(enemy, "111111111111")]),
+            enemy,
+            coverage,
+            "Special"
+        );
+        Assert.Equal("PounceQuest", Assert.Single(variant.Quests).Objective);
+        var entry = Assert.Single(coverage.Report([]).Gaps.SelectMany(gap => gap.Entries), entry =>
+            entry.Label == "Creature quest without a start"
+        );
+        Assert.Equal("Field quest", entry.Entity!.Name);
+    }
+
+    [Fact]
     public void EmptyAttackAnimationListsWithNoOtherAttackMeansPassive()
     {
         var enemy = Enemy("Chicken");
@@ -308,6 +337,211 @@ public sealed class CreatureFightTests
         var variant = Read(Context([enemy]), enemy);
         Assert.True(variant.Behaviour.Attacks);
         Assert.Equal(CreatureOrdinaryHit.Unknown, variant.OrdinaryHit);
+    }
+
+    [Theory]
+    [InlineData("Hitbox Enabled", null, false, "", true)]
+    [InlineData(null, "Box", false, "", true)]
+    [InlineData(null, "MeleeCollision", false, "", false)]
+    [InlineData("Hitbox Enabled", null, true, "", false)]
+    [InlineData("Hitbox Enabled", null, false, "Wolf", true)]
+    [InlineData("Hitbox Enabled", null, false, "Bear", false)]
+    [InlineData("Hitbox Enabled", null, false, "", false, false)]
+    [InlineData("Hitbox Enabled", null, false, "", true, true, "Wolf", "Wolf")]
+    [InlineData("Hitbox Enabled", null, false, "Wolf", false, true, "Wolf", "Goblin")]
+    public void AnAnimationThatSwitchesTheSharedHitboxOnMakesTheOrdinaryHitTakeDamage(
+        string? writes,
+        string? reads,
+        bool ownTouch,
+        string player,
+        bool damages,
+        bool reportsTouches = true,
+        string? body = null,
+        string? animation = null
+    )
+    {
+        const string Blueprint = "/Game/Anims/Wolf_AnimBP";
+        const string Montage = "/Game/Anims/Bite.Bite";
+        CodeTarget[] Targets(string? field) =>
+            field is null ? [] : [new(CodeTargetKind.Property, Base + ".Goblin_Base_C:" + field)];
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            player == "" ? $$"""{"Animations":[{"$ref":"{{Montage}}"}]}""" : """{"Animations":[]}"""
+        );
+        ((Dictionary<string, ComponentRecord>)enemy.Components)["CharacterMesh0"] = new(
+            "/Script/Engine.SkeletalMeshComponent",
+            Parse(
+                $$$"""{"AnimClass":{"$ref":"{{{Blueprint}}}.Wolf_AnimBP_C"},"SkeletalMesh":{"$ref":"/Game/Wolf.Wolf"}}"""
+            )
+        );
+        ((Dictionary<string, ComponentRecord>)enemy.Components)["Box"] = new(
+            "/Script/Engine.BoxComponent",
+            Parse($$"""{"bGenerateOverlapEvents":{{(reportsTouches ? "true" : "false")}}}""")
+        );
+        CodeFunction[] functions =
+        [
+            Function(Base, HitboxTouch, "87c13d6f9b06"),
+            Function(Blueprint, "AnimNotify_Enable Collision", "333333333333") with
+            {
+                Writes = Targets(writes),
+                Reads = Targets(reads),
+                Calls = ["/Script/Engine.PrimitiveComponent:SetCollisionEnabled"],
+            },
+            .. ownTouch
+                ? [Function(Directory + "Wolf", HitboxTouch, "444444444444")]
+                : Array.Empty<CodeFunction>(),
+        ];
+        var variant = Read(
+            Context(
+                [enemy],
+                functions: functions,
+                animations:
+                [
+                    new(
+                        Montage,
+                        ["Parryable", "Enable Collision"],
+                        player == "" ? [] : [$"{Directory}{player}.{player}_C"],
+                        animation
+                    ),
+                ],
+                skeletons: body is null
+                    ? []
+                    : [new("/Game/Wolf.Wolf", body), new(Blueprint + ".Wolf_AnimBP_C", body)]
+            ),
+            enemy
+        );
+        Assert.Equal(
+            damages ? CreatureOrdinaryHit.Damage
+                : player == "" ? CreatureOrdinaryHit.Unknown
+                : CreatureOrdinaryHit.None,
+            variant.OrdinaryHit
+        );
+        Assert.Equal(damages, variant.Levels!.Rows.All(row => row.Damage is not null));
+    }
+
+    [Theory]
+    [InlineData("Wolf", "Wolf", "Wolf", null)]
+    [InlineData("Wolf", "Goblin", "Goblin", false)]
+    [InlineData("Wolf", "Wolf", "Goblin", false)]
+    [InlineData(null, "Wolf", "Wolf", false)]
+    public void ACreatureTheGameCannotAnimateNeverAttacks(
+        string? body,
+        string blueprint,
+        string animation,
+        bool? attacks
+    )
+    {
+        var enemy = Attacker("/Game/Wolf.Wolf");
+        var variant = Read(
+            Context(
+                [enemy],
+                functions: [Function(Base, HitboxTouch, "87c13d6f9b06")],
+                animations: [new("/Game/Montage.Montage", [], [], animation)],
+                skeletons:
+                [
+                    new("/Game/Wolf.Wolf", body),
+                    new("/Game/Wolf_AnimBP.Wolf_AnimBP_C", blueprint),
+                ]
+            ),
+            enemy
+        );
+        Assert.Equal(attacks ?? true, variant.Behaviour.Attacks);
+        Assert.Equal(
+            attacks is null ? CreatureOrdinaryHit.Unknown : CreatureOrdinaryHit.None,
+            variant.OrdinaryHit
+        );
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void AHitboxTheTickNeverShutsHurtsByTouch(bool callsBaseTick, bool touches)
+    {
+        var enemy = Attacker("/Game/Wolf.Wolf");
+        var variant = Read(
+            Context(
+                [enemy],
+                functions:
+                [
+                    Function(Base, HitboxTouch, "87c13d6f9b06"),
+                    Function(Directory + "Wolf", "ReceiveTick", "555555555555") with
+                    {
+                        Calls = callsBaseTick ? [Base + ":ReceiveTick"] : [],
+                    },
+                ]
+            ),
+            enemy
+        );
+        Assert.Equal(
+            touches ? CreatureOrdinaryHit.Touch : CreatureOrdinaryHit.Unknown,
+            variant.OrdinaryHit
+        );
+        Assert.Equal(touches, variant.Levels!.Rows.All(row => row.Damage is not null));
+    }
+
+    [Fact]
+    public void AnAttackThatTakesTheCreaturesDamageShowsTheDamageOfEachLevel()
+    {
+        var enemy = Enemy("Wolf");
+        var entry = Moves(enemy, "111111111111") with
+        {
+            OrdinaryHit = CreatureOrdinaryHit.None,
+            Attacks =
+            [
+                new(
+                    "Arrow",
+                    null,
+                    "At range",
+                    [],
+                    ["Run one"],
+                    TakesDamage: true,
+                    IgnoresArmor: true
+                ),
+            ],
+        };
+        var variant = Read(Context([enemy], moves: [entry]), enemy);
+        Assert.Equal(CreatureOrdinaryHit.None, variant.OrdinaryHit);
+        Assert.True(variant.Attacks[0].TakesDamage);
+        Assert.True(variant.Attacks[0].IgnoresArmor);
+        Assert.All(variant.Levels!.Rows, row => Assert.NotNull(row.Damage));
+    }
+
+    [Theory]
+    [InlineData("SK_BR_Character_Troll_01", true)]
+    [InlineData("SK_BR_Character_Troll_02", false)]
+    public void TheArmoredTrollKeepsItsMeasuredCritSpotsWhileItKeepsItsMesh(string mesh, bool human)
+    {
+        var enemy = Enemy("ArmoredHillTroll");
+        ((Dictionary<string, ComponentRecord>)enemy.Components!)["CharacterMesh0"] = new(
+            "/Script/Engine.SkeletalMeshComponent",
+            Parse(
+                $$$"""{"SkeletalMesh":{"$ref":"/Game/PolygonFantasyRivals/Meshes/Characters/{{{mesh}}}.{{{mesh}}}"}}"""
+            )
+        );
+        Assert.Equal(
+            human ? CreatureCritSockets.Human : CreatureCritSockets.Unknown,
+            Read(Context([enemy]), enemy).Defences.CritSockets
+        );
+    }
+
+    [Theory]
+    [InlineData("Mounted_Raider", true)]
+    [InlineData("MountedGoblin_Boar_Ranged", false)]
+    public void RidersTheMountedAttackTestsForTakeTheirDamage(string rider, bool damages)
+    {
+        var enemy = Enemy(rider);
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
+        var attack = Function(
+            Directory + "BehaviorTree/Tasks/PerformMountedAttack",
+            "ExecuteUbergraph_PerformMountedAttack",
+            "14e3accb3df3"
+        );
+        Assert.Equal(
+            damages ? CreatureOrdinaryHit.Damage : CreatureOrdinaryHit.Unknown,
+            Read(Context([enemy], functions: [attack]), enemy).OrdinaryHit
+        );
     }
 
     [Fact]
@@ -573,13 +807,16 @@ public sealed class CreatureFightTests
     private static CreatureVariant Read(
         CatalogContext context,
         ClassRecord enemy,
-        Coverage? coverage = null
+        Coverage? coverage = null,
+        params string[] startableQuests
     )
     {
-        var fight = new CreatureFightReader(context, coverage ?? new(), KnockdownReference).Read(
-            "Wolf",
-            [enemy.Path]
-        );
+        var fight = new CreatureFightReader(
+            context,
+            coverage ?? new(),
+            KnockdownReference,
+            (startableQuests is [] ? ["Field", "Special"] : startableQuests).ToHashSet()
+        ).Read("Wolf", [enemy.Path]);
         Assert.NotNull(fight);
         return Assert.Single(fight.Variants);
     }
@@ -627,6 +864,22 @@ public sealed class CreatureFightTests
             },
         };
 
+    /// <summary>A creature with a body, an animation Blueprint and one melee animation.</summary>
+    private static ClassRecord Attacker(string body)
+    {
+        var enemy = Enemy("Wolf");
+        enemy.Components!["BehaviorComponent"].Properties["AttackMeleeBehaviorConfig"] = Parse(
+            """{"Animations":[{"$ref":"/Game/Montage.Montage"}]}"""
+        );
+        ((Dictionary<string, ComponentRecord>)enemy.Components)["CharacterMesh0"] = new(
+            "/Script/Engine.SkeletalMeshComponent",
+            Parse(
+                $$$"""{"AnimClass":{"$ref":"/Game/Wolf_AnimBP.Wolf_AnimBP_C"},"SkeletalMesh":{"$ref":"{{{body}}}"}}"""
+            )
+        );
+        return enemy;
+    }
+
     private static ComponentRecord DefaultCritSockets() =>
         new(
             Crit + ".EnemyCritSpotManager_C",
@@ -651,7 +904,9 @@ public sealed class CreatureFightTests
         IReadOnlyList<LevelRecord>? levels = null,
         string drawFingerprint = "f2aac1db9656",
         string booterFingerprint = "17426feb6f1b",
-        IReadOnlyList<CodeFunction>? functions = null
+        IReadOnlyList<CodeFunction>? functions = null,
+        IReadOnlyList<AnimationRecord>? animations = null,
+        IReadOnlyList<SkeletonRecord>? skeletons = null
     )
     {
         var tables = new TableRecord(
@@ -711,6 +966,8 @@ public sealed class CreatureFightTests
         )
         {
             CreatureMoves = moves ?? [],
+            Animations = animations ?? [],
+            Skeletons = skeletons ?? [],
             Code = new CodeIndex(
                 [
                     Function(Manager, "Initialize", "b789dddb62b3"),
@@ -733,6 +990,11 @@ public sealed class CreatureFightTests
                     Function(Behaviour, "ChangeBehavior", "435071dbb340"),
                     Function(Base, "Damage From Player Arrow", "27ed23f553dc"),
                     Function(Base, "ReceiveTick", "82a621aae347"),
+                    Function(
+                        "/Game/BloodlinesAlpha/Blueprints/FirstPerson2/FirstPersonCharacter2",
+                        "TakeDamage",
+                        "7f4476165959"
+                    ),
                     Function(Base, "Check area around self for physics objects", "cae79665fdea"),
                     Function(
                         "/Game/BloodlinesAlpha/Weapons/Arrow",

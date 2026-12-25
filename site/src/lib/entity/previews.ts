@@ -81,7 +81,7 @@ export interface CreaturePreview {
 	lines: string[];
 }
 
-type SummaryKind = 'resource' | 'profession' | 'mechanic';
+type SummaryKind = 'contractBoard' | 'resource' | 'profession' | 'mechanic';
 
 /** A place's preview: what a visitor finds there, and the slug of its scene where the catalog has one. */
 export interface PlacePreview {
@@ -94,7 +94,9 @@ export interface PlacePreview {
 /**
  * The previews of a hosted kind's entries on one host page, keyed by their anchor, which a link's fragment picks.
  */
-export interface HostedPreviews<P extends PassivePreview | SpellsongPreview> {
+export interface HostedPreviews<
+	P extends PassivePreview | SpellsongPreview | SummaryPreview<'contractBoard'>
+> {
 	kind: P['kind'];
 	entries: Record<string, P>;
 }
@@ -105,11 +107,14 @@ export interface HostedPreviews<P extends PassivePreview | SpellsongPreview> {
  * with pages that `previewKinds` lacks.
  */
 export type Preview =
+	| GuidePreview<'character'>
+	| GuidePreview<'questGuide'>
 	| ItemPreview
 	| SkillPreview
 	| PassivePreview
 	| SpellsongPreview
 	| DisciplinePreview
+	| SummaryPreview<'contractBoard'>
 	| SummaryPreview<'resource'>
 	| SummaryPreview<'profession'>
 	| SummaryPreview<'mechanic'>
@@ -118,10 +123,15 @@ export type Preview =
 
 /** A preview resource: one entity's preview, or the previews of a hosted kind's entries on one page. */
 export type PreviewResource =
-	Preview | HostedPreviews<PassivePreview> | HostedPreviews<SpellsongPreview>;
+	| Preview
+	| HostedPreviews<SummaryPreview<'contractBoard'>>
+	| HostedPreviews<PassivePreview>
+	| HostedPreviews<SpellsongPreview>;
 
 /** The kinds whose links show a preview. Links to other kinds lead straight to their page. */
 export const previewKinds: ReadonlySet<EntityKind> = new Set<Preview['kind']>([
+	'character',
+	'questGuide',
 	'item',
 	'skill',
 	'passive',
@@ -130,6 +140,7 @@ export const previewKinds: ReadonlySet<EntityKind> = new Set<Preview['kind']>([
 	'resource',
 	'creature',
 	'place',
+	'contractBoard',
 	'profession',
 	'mechanic'
 ]);
@@ -183,3 +194,9 @@ export async function loadPreview(path: string): Promise<Preview | null> {
 		? root
 		: (root.versions.find((version) => version.versionId === key) ?? root);
 }
+export type GuidePreview<K extends 'character' | 'questGuide'> = {
+	kind: K;
+	name: string;
+	lines: string[];
+	picture: string | null;
+};

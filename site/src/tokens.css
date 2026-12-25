@@ -14,6 +14,10 @@
 	/* Every other table row, a tint over its surface as in Afallon. */
 	--surface-stripe: rgb(255 255 255 / 2.5%);
 	--surface-slot: #261f37;
+	--surface-icon: radial-gradient(circle at 50% 42%, #433859, #282138 80%);
+	/* The game draws many weapons as thin dark lines, so an icon gets a fine light edge that no tile colour gives. */
+	--icon-edge: drop-shadow(0 0 0.5px rgb(255 255 255 / 75%))
+		drop-shadow(0 0 2px rgb(214 204 240 / 45%));
 	--surface-backdrop: rgb(10 8 16 / 72%);
 	--surface-fade: rgb(21 18 29 / 0%);
 	--surface-veil: rgb(21 18 29 / 80%);
@@ -35,6 +39,36 @@
 		color-mix(in srgb, var(--border-control) 66%, var(--text-muted)),
 		var(--border-control)
 	);
+	/* A scene behind a figure hints at the place. It stays out of focus and dim, and darkest under the facts at the
+	   sides, so the figure and the text lead. */
+	--scene-focus: blur(5px) saturate(0.85) brightness(0.76);
+	--scene-overscan: 1.05;
+	--scene-shade:
+		radial-gradient(ellipse 30% 75% at 50% 48%, rgb(120 112 150 / 26%), rgb(120 112 150 / 0%)),
+		linear-gradient(
+			to right,
+			rgb(21 18 29 / 88%),
+			rgb(21 18 29 / 62%) 32%,
+			rgb(21 18 29 / 14%) 45%,
+			rgb(21 18 29 / 14%) 55%,
+			rgb(21 18 29 / 62%) 68%,
+			rgb(21 18 29 / 88%)
+		);
+	/* The words of a list's head stand on the dark left of its photograph. */
+	--list-banner-shade: linear-gradient(
+		to right,
+		rgb(21 18 29 / 94%),
+		rgb(21 18 29 / 72%) 45%,
+		rgb(21 18 29 / 18%)
+	);
+	/* On a phone the facts stand under the figure, so the scene fades into the frame above them. */
+	--scene-shade-stacked: linear-gradient(to bottom, rgb(21 18 29 / 14%) 55%, rgb(21 18 29 / 80%));
+	/* A light rim and a soft shadow lift a dark figure off the scene. */
+	--figure-lift: drop-shadow(0 0 1px rgb(255 255 255 / 35%))
+		drop-shadow(0 0 14px rgb(10 8 16 / 55%));
+	--position-figure-ground: auto 22% -1%;
+	--size-figure-ground: 7%;
+	--figure-ground: radial-gradient(closest-side, rgb(10 8 16 / 70%), rgb(10 8 16 / 0%));
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;
@@ -109,6 +143,7 @@
 	--gap-inline: var(--space-2);
 	--gap-block: var(--space-3);
 	--gap-groups: var(--space-5);
+	--gap-group-extra: calc(var(--gap-groups) - var(--gap-block));
 	--gap-section: var(--space-6);
 	/* From a section heading to its body, more than the blocks inside the body are from each other. */
 	--gap-heading: var(--space-4);
@@ -118,6 +153,7 @@
 
 	--radius-1: 0.5rem;
 	--radius-2: 0.75rem;
+	--radius-top: var(--radius-2) var(--radius-2) 0 0;
 	--radius-round: 999px;
 	--border-width: 1px;
 	--focus-width: 3px;
@@ -150,11 +186,23 @@
 	--size-measure: 72ch;
 	--size-name-search: 32rem;
 	--size-header-search: 22rem;
+	--size-profile: clamp(5rem, 24vw, 10rem);
+	--size-profile-height: clamp(8rem, 32vw, 12rem);
+	--size-profile-small: 5rem;
+	--size-profile-small-height: 6.25rem;
+	--size-guide-banner: clamp(10rem, 21vw, 16rem);
+	--size-list-banner: clamp(8rem, 14vw, 11rem);
+	--size-list-words: 34rem;
+	--inset-profile: calc(var(--size-profile) + var(--inset));
+	--inset-step: calc(var(--size-control) + var(--inset));
+	--layer-backdrop: -2;
+	--layer-shade: -1;
 	--size-hero-search: 40rem;
 	--size-card: 20rem;
 	--size-card-narrow: 13rem;
+	--size-card-roomy: 17rem;
 	/* The narrowest icon tile, two to a phone screen. */
-	--size-tile: 10rem;
+	--size-tile: 9rem;
 	/* A profession level's badge beside the items it unlocks. */
 	--size-level-badge: 4.5rem;
 	/* The narrowest item chip of a level, its icon and a name of a few words. */

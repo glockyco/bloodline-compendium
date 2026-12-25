@@ -34,7 +34,8 @@ internal sealed record ClassRecord(
     /// <summary>
     /// The components the class and its parents set values on, keyed by component name, such as
     /// <c>EnemyLevelManager</c>. Like a placed actor, each holds only the values the classes set, merged from the
-    /// parent's down, so a reader takes every other value from the component class's defaults.
+    /// parent's down, so a reader takes every other value from the component class's defaults. Components that a
+    /// native parent creates, such as a character's <c>CharacterMesh0</c>, are among them.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, ComponentRecord>? Components { get; init; }
@@ -94,6 +95,32 @@ internal sealed record WidgetRecord(
     int? Position
 );
 
+/// <summary>
+/// A packaged file of the game. <see cref="Hash"/> covers the bytes the game stores for the package, so it changes
+/// exactly when the package does. <see cref="Imports"/> holds the positions in the list of the packages it loads.
+/// </summary>
+internal sealed record PackageRecord(string Path, string Hash, IReadOnlyList<int> Imports);
+
+/// <summary>
+/// An attack animation with the names of the events it raises in its creature's animation Blueprint, in time order.
+/// A name <c>Enable Collision</c> runs the Blueprint's <c>AnimNotify_Enable Collision</c>. <see cref="Players"/> lists
+/// the creature classes whose own package loads the animation, because many attacks are played from a class's own code
+/// and never appear in its behaviour component. <see cref="Skeleton"/> is the skeleton it moves, because a body with
+/// another skeleton cannot play it.
+/// </summary>
+internal sealed record AnimationRecord(
+    string Path,
+    IReadOnlyList<string> Events,
+    IReadOnlyList<string> Players,
+    string? Skeleton
+);
+
+/// <summary>
+/// A creature's body mesh or animation Blueprint with the skeleton it belongs to, which is null when the game does not
+/// contain the asset. The game animates a body only when both name the same skeleton.
+/// </summary>
+internal sealed record SkeletonRecord(string Path, string? Skeleton);
+
 /// <summary>A decoded texture, stored as <c>icons/&lt;Hash&gt;.png</c>, where the hash covers the decoded pixels.</summary>
 internal sealed record TextureRecord(
     string Path,
@@ -121,6 +148,12 @@ internal sealed class RecordLayout(string outputDirectory, long buildId)
     public string GapsFile => System.IO.Path.Combine(RecordsDirectory, "gaps.json");
 
     public string TexturesFile => System.IO.Path.Combine(RecordsDirectory, "textures.json");
+
+    public string PackagesFile => System.IO.Path.Combine(RecordsDirectory, "packages.json");
+
+    public string AnimationsFile => System.IO.Path.Combine(RecordsDirectory, "animations.json");
+
+    public string SkeletonsFile => System.IO.Path.Combine(RecordsDirectory, "skeletons.json");
 
     public string IconsDirectory => System.IO.Path.Combine(RecordsDirectory, "icons");
 

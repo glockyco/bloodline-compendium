@@ -45,3 +45,21 @@ Open packages are known work. Unclassified packages fail the check because no ru
 
 - A folder-wide rule can hide a class that matters to players. Listing set-aside classes placed in levels gives reviewers a way to find them.
 - A mention can look like evidence of a reading. The cited-function count distinguishes a reference to a package from a fact that rests on its code.
+
+## Guild payment evidence
+
+Use the [guild checks](../../../.agents/skills/runtime-checks/SKILL.md#guilds) when rechecking 6.10 and 8.2. The recorded inputs and outputs for Steam build 24464547 are in `artifacts/24464547/runtime/2026-12-20T10-59-29-993Z-guild-final/run.jsonl`. Match successful entries by their recorded Lua against the check files. Earlier exploratory calls in the run are separate observations.
+
+Keep achievement-board and paper contracts separate. Compare each accepted board job with its inventory delta. The paper check measures gold and tokens independently. The older economy audit's statement that gold serves only as a calculation input conflicts with the Lionsmane observations. Do not extend the paper result to the Church without evidence of a playable route.
+
+Membership is a temporary input. The board test supplies objective events, the paper test invokes completion directly, and the shop test opens each preset and supplies the shortfall after checking refusal. These checks cover payment logic. They leave ordinary quest progression, dialogue access and visible reward text for separate review.
+
+### Joining through dialogue
+
+Repeat on build 24464547 with a fresh character in Elderglen. See `artifacts/24464547/runtime/2026-12-20T16-02-43-282Z-guild-dialogue/run.jsonl`. Use `design-facts.lua` with `talk` set to the actor class below and `reply` set to a visible choice or Continue. Inspect the active speaker between steps.
+
+1. Talk to `MarcusReed_C`. He refuses nonmembers access to quartermaster goods. Ask where to join and finish the conversation.
+2. Talk to `AlfonsLagerfeld_C`. Ask to join, agree to the interview, identify yourself as the Harbinger, confirm and accept ordinary recruit status. Finish the welcome and decline the optional briefing. An early attempt to talk to Marcus during the briefing still showed Alfons's replies.
+3. Talk to Marcus again. Accept the offer to trade. Check the live `CustomCurrencyShop_C` grid as in `guild-shops.lua`, omitting shop creation and purchase. The saved membership flag was true and the six entries included the Lionsmane Axe for 300 Iuba.
+
+The lab opened the level and called Force Talk on placed actors. The game handled enrollment and opened the shop without any membership edit or direct shop setup. This verifies one route. It does not establish walking directions, exclusive enrollment options, other merchants' requirements or how long earning 300 Iuba takes.

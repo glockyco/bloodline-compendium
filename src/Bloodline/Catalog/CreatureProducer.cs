@@ -12,7 +12,7 @@ internal sealed record CreatureOutput(CreatureIndex Index, IReadOnlyList<Creatur
 }
 
 /// <summary>
-/// Produces a page per creature name from the item pages' Dropped by sources: every item it drops, by the same
+/// Produces a page per creature name from the item pages' Dropped by and Pickpocketed from sources: every item it gives, by the same
 /// relation the item page shows, the areas and events those sources name, and the fight variants of the classes
 /// that carry the name.
 /// </summary>
@@ -24,20 +24,27 @@ internal static class CreatureProducer
         ILookup<string, string> classes,
         Coverage coverage,
         Func<string, EntityReference?> publishedReference,
+        IReadOnlySet<string> startableQuests,
         IReadOnlyDictionary<string, Dictionary<string, CreaturePortraitSet>>? portraits
     )
     {
         var drops = items
             .SelectMany(item =>
                 item.Sources.Where(source =>
-                        source.Kind == SourceKind.EnemyDrop && source.Entity.Key is not null
+                        source.Kind is SourceKind.EnemyDrop or SourceKind.Pickpocketing
+                        && source.Entity.Key is not null
                     )
                     .Select(source => (Item: CatalogGraph.Reference(item), Source: source))
             )
             .GroupBy(entry => entry.Source.Entity.Key!, StringComparer.Ordinal);
         var pages = new List<CreaturePage>();
         var portraitClasses = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        var fights = new CreatureFightReader(context, coverage, publishedReference);
+        var fights = new CreatureFightReader(
+            context,
+            coverage,
+            publishedReference,
+            startableQuests
+        );
         foreach (var group in drops)
         {
             var creature = group.First().Source.Entity;
@@ -68,6 +75,9 @@ internal static class CreatureProducer
                                 entry.Source.Odds,
                                 entry.Source.Amount,
                                 entry.Source.Notes,
+                                Exploding = entry.Source.Triggers.Contains(
+                                    EnemyDropMechanism.Exploding
+                                ),
                                 entry.Source.Conditions,
                                 entry.Source.Unconfirmed,
                             }
@@ -83,7 +93,12 @@ internal static class CreatureProducer
                         source.Odds,
                         source.Amount,
                         // The creature page says once that the creature is placed nowhere, so its rows do not.
-                        [.. source.Notes.Where(note => note != EnemyDropMechanism.Absent)]
+                        [
+                            .. source.Triggers.Where(trigger =>
+                                trigger == EnemyDropMechanism.Exploding
+                            ),
+                            .. source.Notes.Where(note => note != EnemyDropMechanism.Absent),
+                        ]
                     )
                     {
                         Conditions = source.Conditions,
@@ -127,6 +142,10 @@ internal static class CreatureProducer
                 )
                 {
                     Unconfirmed = sources.All(source => source.Unconfirmed),
+                    Notes = KnownIssues.RegistryNotes(context.Records.Issues, creature.Key!)
+                        is { Count: > 0 } notes
+                        ? notes
+                        : null,
                     Fight = fights.Read(creature.Name, paths, portraitsByClass),
                     Portraits = portraitsByClass
                         ?.Values.DistinctBy(set =>
@@ -149,7 +168,10 @@ internal static class CreatureProducer
                     page.Key,
                     page.Slug,
                     page.Name,
-                    page.Drops.Select(drop => drop.Item.Key).Distinct().Count(),
+                    page.Drops.Where(drop => drop.Odds?.Event != OddsEvent.Pickpocket)
+                        .Select(drop => drop.Item.Key)
+                        .Distinct()
+                        .Count(),
                     page.Places.Count
                 )
                 {

@@ -12,58 +12,14 @@ internal sealed class ShopMechanism : ISourceMechanism
             .Records.Tables.Where(table => ItemIdentity.ClassName(table.Path) == "DT_AllShops")
             .SelectMany(table => table.Rows)
             .ToDictionary(row => row.Name, StringComparer.OrdinalIgnoreCase);
-        foreach (var placement in context.Placements)
-        {
-            var name = VendorName(placement.Properties, placement.Actor.Class);
-            var building = placement.Actor.Class.Contains(
-                "/Construction_Buildings/Buildings_Finished/",
-                StringComparison.OrdinalIgnoreCase
-            );
-            var entity = WorldSourceData.PlacementEntity(
-                context,
-                placement,
-                building ? EntityKind.Building : EntityKind.Merchant,
-                name
-            );
-            IReadOnlyList<RelationCondition> conditions = building
-                ?
-                [
-                    .. WorldSourceData.Conditions(context, placement.Properties, placement.Level),
-                    WorldSourceData.BuildingCondition(entity),
-                ]
-                : WorldSourceData.Conditions(context, placement.Properties, placement.Level);
-            foreach (var field in new[] { "Shop Contents", "Vendor Contents" })
-            {
-                foreach (
-                    var item in Stock(placement.Properties[field])
-                        .Where(item => !building || Offered(context, item))
-                )
-                {
-                    yield return Sale(
-                        context,
-                        item,
-                        entity,
-                        [context.Places.Get(placement.Level)],
-                        conditions
-                    );
-                }
-            }
-        }
-        // Settlement buildings create their vendors at runtime, so a missing actor placement is not absence of stock.
+        // Only the settlement gives a finished building its shopkeeper. The ones that stand in Elderglen and Wolfdover
+        // Timberland have none (check placed-building-shops).
         foreach (
             var building in context.Records.Classes.Where(type =>
                 type.Path.Contains(
                     "/Construction_Buildings/Buildings_Finished/",
                     StringComparison.OrdinalIgnoreCase
-                )
-                && !context.IsExcludedClass(type.Path)
-                && !context.Placements.Any(placement =>
-                    string.Equals(
-                        placement.Actor.Class,
-                        type.Path,
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                )
+                ) && !context.IsExcludedClass(type.Path)
             )
         )
         {
@@ -94,49 +50,145 @@ internal sealed class ShopMechanism : ISourceMechanism
                 }
             }
         }
-        foreach (var (placement, dialogue, instance, properties) in Events(context))
+        foreach (var sale in VisitingDruid(context))
+            yield return sale;
+        foreach (
+            var shop in Events(context)
+                .Where(entry =>
+                    ItemIdentity.ClassName(entry.Instance.Class)
+                        is "OPENdialogueSHOP"
+                            or "OPENdialogueSHOP_New"
+                )
+                .GroupBy(entry => entry.Placement)
+        )
         {
-            var eventClass = ItemIdentity.ClassName(instance.Class);
-            if (eventClass is not ("OPENdialogueSHOP" or "OPENdialogueSHOP_New"))
+            var placement = shop.Key;
+            IEnumerable<string> Wares(InnerObjectRecord reply, JsonObject properties)
             {
-                continue;
+                if (ItemIdentity.ClassName(reply.Class) == "OPENdialogueSHOP_New")
+                    // The event replaces its serialized preview stock with the selected table row.
+                    return
+                        RecordValues.String(properties["Shop Name"]) is { } selector
+                        && shops.TryGetValue(selector, out var row)
+                        ? Stock(row.Values["ShopContents"])
+                        : [];
+                // The older event adds the list on the merchant's figure to its own. Nothing else sells that list, so
+                // a figure without this reply has wares that no player can buy.
+                return Stock(properties["Shop Items"])
+                    .Concat(Stock(placement.Properties["Shop Contents"]));
             }
-            var name = VendorName(placement.Properties, placement.Actor.Class);
-            JsonNode? stock;
-            if (eventClass == "OPENdialogueSHOP_New")
+            var entity = WorldSourceData.PlacementEntity(
+                context,
+                placement,
+                EntityKind.Merchant,
+                VendorName(placement.Properties, placement.Actor.Class)
+            );
+            var standing = WorldSourceData.Conditions(
+                context,
+                placement.Properties,
+                placement.Level
+            );
+            var offers = shop.SelectMany(entry =>
+                {
+                    var requirements = WorldSourceData.DialogueConditions(
+                        context,
+                        entry.Dialogue,
+                        entry.Instance
+                    );
+                    return Wares(entry.Instance, entry.Properties)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Select(item => (Item: item, Requirements: requirements));
+                })
+                .GroupBy(offer => offer.Item, StringComparer.OrdinalIgnoreCase);
+            foreach (var offer in offers)
             {
-                // The event replaces its serialized preview stock with the selected table row.
-                var selector = RecordValues.String(properties["Shop Name"]);
-                stock =
-                    selector is not null && shops.TryGetValue(selector, out var row)
-                        ? row.Values["ShopContents"]
-                        : null;
-            }
-            else
-            {
-                stock = properties["Shop Items"];
-            }
-            var requirements = WorldSourceData.DialogueConditions(context, dialogue, instance);
-            foreach (var item in Stock(stock))
-            {
+                // Several replies can sell a ware. A buyer needs what all of them ask for.
+                var replies = offer.Select(entry => entry.Requirements).ToArray();
                 yield return Sale(
                     context,
-                    item,
-                    WorldSourceData.PlacementEntity(context, placement, EntityKind.Merchant, name),
+                    offer.Key,
+                    entity,
                     [context.Places.Get(placement.Level)],
                     [
-                        .. WorldSourceData.Conditions(
-                            context,
-                            placement.Properties,
-                            placement.Level
-                        ),
-                        .. requirements.Shown,
+                        .. standing,
+                        .. replies[0]
+                            .Shown.Where(condition =>
+                                replies.All(reply => reply.Shown.Contains(condition))
+                            ),
                     ]
                 ) with
                 {
-                    Unresolved = requirements.Unresolved,
+                    Unresolved =
+                    [
+                        .. replies[0]
+                            .Unresolved.Where(check =>
+                                replies.All(reply => reply.Unresolved.Contains(check))
+                            ),
+                    ],
                 };
             }
+        }
+    }
+
+    /// <summary>
+    /// The druid that a Merchant Spawn decoration can bring to the settlement. The decoration's script draws 8 offers
+    /// from the 8 that <c>Set Shop Map</c> writes for the Druid theme, so the druid always sells all of them. No
+    /// other theme brings a merchant.
+    /// </summary>
+    private static IEnumerable<EntitySource> VisitingDruid(CatalogContext context)
+    {
+        const string Spawnpoint =
+            "/Game/Cities/HarbingerStronghold/Decorations/Dec_Merchant_Spawnpoint";
+        const string Items = "/Game/BloodlinesAlpha/Interactables/";
+        const string Logs = Items + "Crafting_Items/";
+        string[] offers =
+        [
+            Logs + "Pine_Log.Pine_Log_C",
+            Logs + "Birch_Log.Birch_Log_C",
+            Logs + "Ash_Log.Ash_Log_C",
+            Logs + "Palm_Log.Palm_Log_C",
+            Logs + "Yew_Log.Yew_Log_C",
+            Items + "Weapons/1HandedWeapons/Pine_Wand.Pine_Wand_C",
+            Items
+                + "Weapons/1HandedWeapons/1HSword_TestersInstakiller.1HSword_TestersInstakiller_C",
+            Items + "Weapons/Lutes/AcornLute.AcornLute_C",
+        ];
+        if (
+            ReadFunction.Find(
+                context,
+                Spawnpoint + ":Set Shop Map",
+                "52da4b1b5b4a",
+                nameof(VisitingDruid)
+            )
+                is null
+            || ReadFunction.Find(
+                context,
+                Spawnpoint + ":ExecuteUbergraph_Dec_Merchant_Spawnpoint",
+                "7443d44ea9dc",
+                nameof(VisitingDruid)
+            )
+                is null
+        )
+            yield break;
+        var druid = WorldSourceData.Reference(
+            EntityKind.Merchant,
+            Spawnpoint + ":Druid",
+            "Visiting Druid"
+        );
+        foreach (var item in offers.Where(item => Offered(context, item)))
+        {
+            var sale = Sale(context, item, druid, [], []);
+            yield return sale with
+            {
+                Source = sale.Source with
+                {
+                    Settlement = true,
+                    Triggers =
+                    [
+                        "Place a Merchant Spawn decoration. The more druid decorations you have, the likelier a druid visits, up to 65%.",
+                    ],
+                },
+            };
         }
     }
 
@@ -262,12 +314,7 @@ internal sealed class ShopMechanism : ISourceMechanism
             {
                 continue;
             }
-            var active = RecordValues
-                .Elements(dialogue.Properties["Data"])
-                .SelectMany(node => RecordValues.Elements(RecordValues.At(node, "Events")))
-                .Select(RecordValues.AnyReference)
-                .OfType<string>()
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var active = Conversations.Events(Conversations.Reachable(dialogue));
             foreach (
                 var instance in dialogue.Objects.Where(instance => active.Contains(instance.Path))
             )

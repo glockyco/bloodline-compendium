@@ -19,11 +19,13 @@
 ## 3. Rules and pages
 
 - [ ] 3.1 Add skill damage and mana cost rules to `site/src/lib/rules/` with worded steps, citations and the lab runs in `rules:check`
-- [ ] 3.2 Compare how a skill page shows its scaling, with options for an elemental skill, a weapon skill and a fixed-damage melee skill, and build the answer
+- [ ] 3.2 Compare how a skill page shows its scaling, with options for an elemental skill, a weapon skill and a fixed-damage melee skill, and build the answer. Decide there whether a page says when damage is fixed, because the page now leaves the Damage section out
 - [ ] 3.3 Show on each scaling passive the skills it affects, after the comparison, and verify Fire Affinity's anchor
 - [ ] 3.4 Show each hotbar skill's damage and mana cost in the planner from the build's passive ranks and levels, and weapon scaling as unknown until builds hold a weapon
 - [ ] 3.5 Compare where to explain Frozen Ground and how to link to that explanation from site-authored text without changing game descriptions
 
+- [ ] 3.6 Show attribute effects outside the measured levels as unknown in the planner instead of leaving them out (`AttributePanel`, `Planner`)
+
 ## 4. Integration
 
-- [ ] 4.1 Run every check, rebuild real data, review skill, discipline and planner pages on real data at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+- [ ] 4.1 Run every check, rebuild real data, review skill, discipline and planner pages on real data at 1440, 768 and 390 px, and record the review in the commit bodies

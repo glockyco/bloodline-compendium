@@ -45,7 +45,7 @@ export function disciplineHomeSection(
 			)!,
 			icon: discipline.icon ?? null,
 			name: discipline.name,
-			meta: `${discipline.category.name} ·\u00a0${(discipline.skills ? plural(discipline.skills, 'skill', 'skills') : plural(discipline.spellsongs, 'spellsong', 'spellsongs')).replace(' ', '\u00a0')}`,
+			meta: `${discipline.category.name}, ${(discipline.skills ? plural(discipline.skills, 'skill', 'skills') : plural(discipline.spellsongs, 'spellsong', 'spellsongs')).replace(' ', '\u00a0')}`,
 			game: true
 		}))
 	};

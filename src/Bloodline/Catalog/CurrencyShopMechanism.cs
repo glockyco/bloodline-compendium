@@ -7,6 +7,8 @@ internal sealed class CurrencyShopMechanism : ISourceMechanism
 {
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
+        foreach (var sale in SkillStock(context))
+            yield return sale;
         foreach (var (placement, dialogue, instance, properties) in ShopMechanism.Events(context))
         {
             if (ItemIdentity.ClassName(instance.Class) != "OpenCustomCurrencyShop")
@@ -108,6 +110,125 @@ internal sealed class CurrencyShopMechanism : ISourceMechanism
                 )
                 {
                     Unresolved = requirements.Unresolved,
+                };
+            }
+        }
+    }
+
+    /// <summary>
+    /// Skills that a currency shop sells. Its map names rows of the skills table, whose skill the window's Unlock Skill
+    /// adds. The one conversation with such stock belongs to nobody placed: its area opens it when the player comes
+    /// close.
+    /// </summary>
+    private static IEnumerable<EntitySource> SkillStock(CatalogContext context)
+    {
+        var skills = context
+            .Records.Tables.Where(table => WorldSourceData.IsTable(table, "SkillsDataTable"))
+            .SelectMany(table => table.Rows)
+            .ToDictionary(
+                row => row.Name,
+                row => RecordValues.AnyReference(row.Values["Skill"]),
+                StringComparer.OrdinalIgnoreCase
+            );
+        foreach (var dialogue in context.Records.Dialogues)
+        {
+            var heard = Conversations.Events(Conversations.Reachable(dialogue));
+            var shops = dialogue
+                .Objects.Where(instance =>
+                    heard.Contains(instance.Path)
+                    && ItemIdentity.ClassName(instance.Class) == "OpenCustomCurrencyShop"
+                )
+                .Select(instance =>
+                    (
+                        Instance: instance,
+                        Properties: context.Classes.TryGetValue(instance.Class, out var type)
+                            ? RecordMerge.OverlayProperties(type.Properties, instance.Properties)
+                            : instance.Properties
+                    )
+                )
+                .Where(shop =>
+                    RecordValues.MapEntries(shop.Properties["Shop Contents (Skills)"]).Any()
+                )
+                .ToArray();
+            if (shops.Length == 0)
+                continue;
+            var package = dialogue.Path.Split('.')[0];
+            var places = (context.Records.Code?.Functions ?? [])
+                .Where(function =>
+                    function.Reads.Any(read =>
+                        read.Path.Split('.')[0].Equals(package, StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+                .Select(function => function.Package)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(level =>
+                    context.Records.Levels.FirstOrDefault(record =>
+                        record.Path.Split('.')[0].Equals(level, StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+                .Where(level => level is not null && !context.ExcludedLevels.Contains(level.Path))
+                .Select(level => context.Places.Get(level!.Path))
+                .ToArray();
+            if (places.Length == 0)
+                throw new InvalidDataException(
+                    $"{dialogue.Path} sells skills, but no area opens it. Read who holds this conversation."
+                );
+            var name = RecordValues.Text(dialogue.Properties["Name"])
+                ?? ItemIdentity.Readable(package.Split('/')[^1]);
+            // Several replies can open the same shop. What all of them require is what a buyer needs. The stages of one
+            // quest are different rows that a reader knows by one name.
+            var required = shops
+                .Select(shop =>
+                    WorldSourceData.DialogueConditions(context, dialogue, shop.Instance).Shown
+                )
+                .ToArray();
+            var conditions = required[0]
+                .Where(condition =>
+                    required.All(shown => shown.Any(other => other.Label == condition.Label))
+                )
+                .ToArray();
+            foreach (
+                var (key, price, currency) in shops
+                    .SelectMany(shop =>
+                        RecordValues
+                            .MapEntries(shop.Properties["Shop Contents (Skills)"])
+                            .Select(entry =>
+                                (
+                                    Key: RecordValues.String(entry.Key),
+                                    Price: RecordValues.Integer(entry.Value),
+                                    Currency: RecordValues.Text(shop.Properties["Currency Name"])
+                                )
+                            )
+                    )
+                    .Distinct()
+            )
+            {
+                if (key is null || !skills.TryGetValue(key, out var skill) || skill is null)
+                    throw new InvalidDataException(
+                        $"{dialogue.Path} sells {key}, which the skills table does not name."
+                    );
+                yield return new EntitySource(
+                    skill,
+                    new Source(
+                        SourceKind.CurrencyShop,
+                        name,
+                        places,
+                        null,
+                        null,
+                        [],
+                        [$"Price: {price} x {currency}."]
+                    )
+                    {
+                        Conditions = conditions,
+                        Entity = WorldSourceData.Reference(
+                            EntityKind.Merchant,
+                            dialogue.Path,
+                            name
+                        ),
+                    }
+                )
+                {
+                    Kind = EntityKind.Skill,
                 };
             }
         }

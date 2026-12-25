@@ -26,7 +26,9 @@
 		"deploy:redirect": "wrangler deploy --config wrangler.redirect.jsonc",
 		"deploy:redirect:dry-run": "wrangler deploy --config wrangler.redirect.jsonc --dry-run --outdir .stage/redirect",
 		"review": "bun ../scripts/review-server.mjs build",
-		"layout:check": "bun scripts/layout-check.mjs"
+		"offers:check": "bun scripts/offers-check.mjs",
+		"layout:check": "bun scripts/layout-check.mjs",
+		"pages:check": "bun scripts/pages-check.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",

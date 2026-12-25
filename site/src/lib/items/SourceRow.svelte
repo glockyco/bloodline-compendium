@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { RelationCondition, Source } from '../site-data.js';
 	import { formatNumber } from '../format.js';
+	import { pricesByRespect } from '#lib/rules/price.js';
 	import { alwaysThere, formatAmount, oddsLabel, payPrice, placedKinds } from './acquisition.js';
 	import { eventLabels, placeUnknownReasons } from '../labels.js';
 	import EntityLink from '../ui/EntityLink.svelte';
@@ -67,6 +68,8 @@
 
 <tr
 	class="source-row"
+	data-offer={source.price?.relationId}
+	tabindex={source.price?.relationId ? -1 : undefined}
 	class:with-spawn={showSpawn}
 	{id}
 	data-relation-id={source.relationId}
@@ -77,6 +80,14 @@
 						? ', '
 						: ''}<EntityLink entity={place} />{/each}{:else if source.settlement}Your settlement{:else}Location
 				unknown{#if placeUnknownReasons[source.kind]}{`. ${placeUnknownReasons[source.kind]}`}{/if}{/if}{/snippet}
+		{#snippet inputLinks()}{#each source.inputs as input, index (index)}{index ? ', ' : ''}<span
+					data-relation-id={input.relationId}
+					data-relation-direction={input.relationId ? 'incoming' : undefined}
+				>
+					{input.quantity > 1 ? `${formatNumber(input.quantity)} × ` : ''}<EntityLink
+						entity={input.item}
+					/>
+				</span>{/each}{/snippet}
 		{#each alsoRelationIds as also (also)}<span
 				data-relation-id={also}
 				data-relation-direction="incoming"
@@ -109,12 +120,16 @@
 		{#each source.triggers ?? [] as trigger (trigger)}<p class="source-places">
 				<LinkedText text={trigger} />
 			</p>{/each}
-		{#if source.inputs.length || (!summarized && source.notes.length) || source.quotes?.length}
+		<!-- What a challenge or person asks for is how to get the reward, so it shows without opening the details. -->
+		{#if source.kind === 'reward' && source.inputs.length}<p class="source-places">
+				Needs {@render inputLinks()}
+			</p>{/if}
+		{#if (source.kind !== 'reward' && source.inputs.length) || (!summarized && source.notes.length) || source.quotes?.length}
 			<details class="row-details">
 				<summary>
 					Details <span class="sr-only">for <span data-game>{source.name}</span></span>
 				</summary>
-				{#if source.inputs.length}
+				{#if source.kind !== 'reward' && source.inputs.length}
 					<p class="detail-label">Required items</p>
 					<ul>
 						{#each source.inputs as input, index (index)}<li
@@ -161,7 +176,10 @@
 			{#if source.price && payPrice(source.price) === 0}
 				Free
 			{:else if source.price && !source.price.currency}
-				{`${formatNumber(payPrice(source.price))} gold`}
+				{@const price = `${formatNumber(payPrice(source.price))} gold`}
+				{@const hint =
+					source.price.rule === 'trading' ? pricesByRespect(source.price.amount, 'buy') : null}
+				{#if hint}<Hint text={price} {hint} id={id + '-price'} />{:else}{price}{/if}
 			{:else if source.price}
 				<!-- The amount and its currency read as one phrase, wrapping only inside the currency's name. -->
 				<span class="currency-price">
@@ -170,7 +188,7 @@
 						data-relation-id={source.price.relationId}
 						data-relation-direction={source.price.relationId ? 'incoming' : undefined}
 					>
-						<EntityLink entity={source.price.currency!} icon />
+						<EntityLink entity={source.price.currency!} offer={source.price.relationId} icon />
 					</span>
 				</span>
 			{:else if source.odds?.chance != null}

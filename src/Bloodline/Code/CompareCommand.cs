@@ -21,8 +21,12 @@ internal sealed record CitationChange(
 internal sealed record BuildComparison(
     long PreviousBuild,
     long CurrentBuild,
-    IReadOnlyList<CitationChange> ChangedCitations
+    IReadOnlyList<CitationChange> ChangedCitations,
+    IReadOnlyList<PackageChange> ChangedCode
 );
+
+/// <summary>The functions of a package that the update added, removed or changed, cited or not.</summary>
+internal sealed record PackageChange(string Package, IReadOnlyList<string> Functions);
 
 internal static class CompareCommand
 {
@@ -34,15 +38,21 @@ internal static class CompareCommand
         var current = CanonicalJson.Read<BuildRecord>(
             Path.Combine(currentDirectory, "records", "build.json")
         );
-        var code = CanonicalJson.Read<CodeIndex>(
-            Path.Combine(currentDirectory, "records", "code", "index.json")
+        return Compare(
+            previous,
+            current.BuildId,
+            ReadCode(previousDirectory),
+            ReadCode(currentDirectory)
         );
-        return Compare(previous, current.BuildId, code);
     }
+
+    private static CodeIndex ReadCode(string directory) =>
+        CanonicalJson.Read<CodeIndex>(Path.Combine(directory, "records", "code", "index.json"));
 
     public static BuildComparison Compare(
         ClaimReport previous,
         long currentBuild,
+        CodeIndex previousCode,
         CodeIndex current
     )
     {
@@ -82,7 +92,32 @@ internal static class CompareCommand
             })
             .OfType<CitationChange>()
             .ToArray();
-        return new BuildComparison(previous.Build, currentBuild, changes);
+        return new BuildComparison(
+            previous.Build,
+            currentBuild,
+            changes,
+            ChangedCode(previousCode, current)
+        );
+    }
+
+    private static PackageChange[] ChangedCode(CodeIndex previous, CodeIndex current)
+    {
+        var before = previous.Functions.ToDictionary(f => f.Citation, StringComparer.Ordinal);
+        var after = current.Functions.ToDictionary(f => f.Citation, StringComparer.Ordinal);
+        return before
+            .Values.Concat(after.Values)
+            .DistinctBy(function => function.Citation, StringComparer.Ordinal)
+            .Where(function =>
+                before.GetValueOrDefault(function.Citation)?.Fingerprint
+                != after.GetValueOrDefault(function.Citation)?.Fingerprint
+            )
+            .GroupBy(function => function.Package, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => new PackageChange(
+                group.Key,
+                group.Select(function => function.Name).Order(StringComparer.Ordinal).ToArray()
+            ))
+            .ToArray();
     }
 
     public static Command CreateCommand()
@@ -101,7 +136,7 @@ internal static class CompareCommand
         };
         var command = new Command(
             "compare",
-            "List changed code citations and the facts that require review."
+            "List the functions an update changed and the facts that cite them."
         )
         {
             previous,

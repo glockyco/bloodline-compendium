@@ -31,4 +31,4 @@ Readers find their way through the compendium by following names, and too many n
 - Catalog: `LinkedText`, `CatalogBuilder` coverage and report, a recorded counts file under `coverage/`, new producers for each page kind.
 - Site: `EntityLink`, previews and `TooltipPresenter`, new routes and page components for each kind, the layout check.
 - Publication: `scripts/publication-gate.mjs` and `scripts/entity-graph-gate.mjs`.
-- Process: the comparison-check agent's instructions gain the link and preview check, and the `page-design` skill, the `design-research` agent and `scripts/check-comparison.mjs` put research and options before the build.
+- Process: the `page-design` skill says how to find out what a page needs, build it on every surface and review it.

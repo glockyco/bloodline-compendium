@@ -5,6 +5,7 @@
 - [x] 1.1 Count plain-text names per kind on the built pages of a real-data build, and verify the creature count matches the creatures item and skill pages show without a link (166)
 - [x] 1.2 Check built pages for unlinked names with longest-first whole-phrase matching and the skips the link-coverage spec names, and verify with `site/tests/link-coverage.test.js` that a row naming Golden Talon Wand Shaft as plain text is reported
 - [ ] 1.3 Add `wanted:` link targets: the site renders them as text, the build lists them with their pages in `artifacts/link-coverage.json` and the catalog fails on a wanted name an entity now holds, and verify with Divine Bond on the Harvested from Kills rows
+- [ ] 1.5 Let conditions and triggers of a source carry typed links, as triggers on notes already do, and link The Flowing Sands in the sand fishing condition, Scriptkeeper in the symbol trigger and Thimble in the fairy trigger. These three account for most of the mentions that `coverage/link-coverage.json` rose by with build 27245304
 - [x] 1.4 Record today's counts in `coverage/link-coverage.json`, make real-data builds fail on a rise, naming the new names, and on an unlowered fall, describe the record in the README, and verify both failures against the recorded counts
 
 ## 2. Previews and link style
@@ -12,8 +13,8 @@
 - [x] 2.1 Fail publication for a kind with pages or hosted entries that `previewKinds` lacks, and verify with `site/tests/publication.test.js`
 - [x] 2.2 Compare and build previews for resources, professions and mechanics, with hover screenshots at 1440 and 390, and verify the gate passes
 - [x] 2.3 Compare and build one style for entity names, underlined in the link colour with or without an icon, add the style rule to `site/tests/layout.ts`, and verify the layout check passes on the real-data review pages
-- [x] 2.4 Add the link and preview check to `.omp/agents/comparison-check.md`
-- [x] 2.5 Add the `page-design` skill, the `design-research` agent and `scripts/check-comparison.mjs`, have the `comparison-check` agent run the script and take only a path, and verify with `site/tests/comparison-check.test.js` that one built design asked against the current page is reported
+- [x] 2.4 Check names that should link and previews when reviewing a page
+- [x] 2.5 Add the `page-design` skill. The comparison gate that came with it was removed, because it put more than a hundred reviews on the project without better pages
 
 ## 3. Creatures
 
@@ -75,4 +76,4 @@
 
 ## 10. Integration
 
-- [ ] 10.1 Rebuild real data, run every check, review changed pages at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+- [ ] 10.1 Rebuild real data, run every check, review changed pages at 1440, 768 and 390 px, and record the review in the commit bodies

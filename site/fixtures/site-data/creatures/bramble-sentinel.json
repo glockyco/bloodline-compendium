@@ -99,7 +99,9 @@
 						"notes": [
 							"Lands 0.5 s after it rears",
 							"Tears a worn [Mosswoven Coat](item:mosswoven-coat)"
-						]
+						],
+						"takesDamage": false,
+						"ignoresArmor": false
 					}
 				],
 				"defences": {

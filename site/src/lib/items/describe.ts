@@ -1,4 +1,4 @@
-import { entryText, sortSources, summarize, summaryContext } from './acquisition.js';
+import { entryText, routeText, sortSources, summarize, summaryContext } from './acquisition.js';
 import { formatNumber } from '../format.js';
 import { sourceHeadings } from '../labels.js';
 import type { ItemPage, ItemStatus, Source, SourceKind } from '../site-data.js';
@@ -6,7 +6,7 @@ import type { ItemPage, ItemStatus, Source, SourceKind } from '../site-data.js';
 /** What a page says about an item without a known way to get it, on the page and in its description. */
 export const statusSentence: Record<ItemStatus, string> = {
 	obtainable: '',
-	noKnownSource: 'No known source. It may come from a quest or event.',
+	noKnownSource: 'No known source.',
 	notInNormalPlay: 'This item cannot be obtained in normal play.'
 };
 
@@ -133,9 +133,10 @@ function firstWay(sources: Source[], shared: ReadonlySet<string>): string | null
 			: summary.places.join(' and ');
 		const price = group[0].price ? summaryContext([group[0]]) : null;
 		const route = [summary.verb, where].filter(Boolean).join(' ');
-		return `${route}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}.`.replace(
-			' ,',
-			','
+		return routeText(
+			kind,
+			`${route}${price ? ` for ${price === 'Free' ? 'free' : price}` : ''}`.replace(' ,', ','),
+			summary
 		);
 	}
 	return null;

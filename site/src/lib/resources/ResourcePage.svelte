@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
+	import type { ComponentProps } from 'svelte';
 	import { untrack } from 'svelte';
 	import { alignSide } from '#lib/ui/align-side.js';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
@@ -12,7 +14,15 @@
 	 * A gathering resource's page: what it needs and gives per harvest, the items one spot gives with their value, and
 	 * the areas it stands in with how many a visit finds. Each item row is the relation the item's own page shows.
 	 */
-	let { resource, kinds }: { resource: ResourcePage; kinds: EntityKindDefinition[] } = $props();
+	let {
+		related = [],
+		resource,
+		kinds
+	}: {
+		related?: ComponentProps<typeof Related>['links'];
+		resource: ResourcePage;
+		kinds: EntityKindDefinition[];
+	} = $props();
 	const reference = $derived({
 		kind: resource.kind,
 		key: resource.key,
@@ -214,7 +224,11 @@
 			>
 				{#snippet row(place)}<tr>
 						<td><EntityLink entity={place.place} /></td><td class="numeric">
-							{place.more && place.expected === 0 ? 'In dungeon runs' : averageText(place.expected)}
+							{place.expected === 0 && place.more
+								? 'In dungeon runs'
+								: place.most === 0
+									? 'Unknown'
+									: averageText(place.expected)}
 						</td>{#if hasMost}<td class="numeric" class:absent={place.most === 0}>
 								{place.most === 0 ? 'Unknown' : formatNumber(place.most)}
 							</td>{/if}
@@ -247,10 +261,10 @@
 				{@render bonus()}
 			</aside>
 			<div class="item-relations" data-main data-pagefind-ignore="all">
-				{@render where()}{@render unconfirmed()}
+				{@render where()}{@render unconfirmed()}<Related links={related} />
 			</div>
 		</div>{:else}<div class="item-relations" data-pagefind-ignore="all">
-			{@render gives()}{@render where()}{@render unconfirmed()}
+			{@render gives()}{@render where()}{@render unconfirmed()}<Related links={related} />
 		</div>{/if}
 </EntityPage>
 

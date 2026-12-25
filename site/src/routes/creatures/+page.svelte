@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 	import CreatureGalleryCard from '#lib/creatures/CreatureGalleryCard.svelte';
@@ -87,17 +88,14 @@
 	description="Every creature in The Bloodline, with what it drops and where it lives."
 />
 
-<header class="creature-index-header">
-	<h1>Creatures</h1>
-	<ViewSwitch bind:gallery label="Creature view" />
-	<p class="muted">
-		{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
-				data.placeCount,
-				'place',
-				'places'
-			)}{/if}.
-	</p>
-</header>
+<ListHeader title="Creatures" picture={data.picture}>
+	{#snippet actions()}<ViewSwitch bind:gallery label="Creature view" />{/snippet}
+	{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
+			data.placeCount,
+			'place',
+			'places'
+		)}{/if}.
+</ListHeader>
 
 <div class="bestiary-results" data-list-results>
 	<EntityList
@@ -135,20 +133,6 @@
 {/snippet}
 
 <style>
-	.creature-index-header {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--gap-inline);
-		padding-block-end: var(--gap-block);
-		margin-block-end: var(--gap-section);
-		border-bottom: var(--border-width) solid var(--border);
-	}
-	.creature-index-header p {
-		grid-column: 1 / -1;
-		font-size: var(--type-meta);
-		line-height: var(--leading-meta);
-	}
 	.gallery {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(var(--size-tile), 46%), 1fr));

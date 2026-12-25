@@ -24,7 +24,7 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
             .Records.Enums.SelectMany(type => type.Entries)
             .ToDictionary(entry => entry.Name, entry => entry.Value, StringComparer.Ordinal);
         foreach (
-            var (path, properties, places) in LootRecords.Instances(context, type =>
+            var (path, properties, places, presence) in LootRecords.Instances(context, type =>
                 type.Path == Root || type.Ancestors.Contains(Root)
             )
         )
@@ -42,8 +42,9 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
                     name = "Loot container";
                 }
             }
+            var own = RecordValues.Number(properties["Spawn Chance"]);
             var details = new ContainerDetails(
-                RecordValues.Number(properties["Spawn Chance"]),
+                presence < 1 ? presence * (own ?? 1) : own,
                 RecordValues.Integer(properties["Min amount of loot items"]) is { } min
                 && RecordValues.Integer(properties["Max amount of loot items"]) is { } max
                     ? new Amount(checked((int)min), checked((int)max))
@@ -164,7 +165,7 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
                 };
         }
         foreach (
-            var (path, properties, places) in LootRecords.Instances(context, type =>
+            var (path, properties, places, _) in LootRecords.Instances(context, type =>
                 type.Path == LooseRoot || type.Ancestors.Contains(LooseRoot)
             )
         )
@@ -334,6 +335,24 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
         var absent = regular && places.Count == 0 && !context.CanAppear(path);
         var ritual =
             path == EtherealChest && places.Count > 0 && context.SpawnSites.Places(path).Count > 0;
+        // A ritual's chest can only appear where the ritual itself is there.
+        var standing = ritual
+            ? places
+                .GroupBy(place =>
+                    context
+                        .Placements.Where(placement =>
+                            placement.Level == place.Key
+                            && placement.Actor.Class.Split('.')[0] == PopulatorThinning.UndeadRitual
+                        )
+                        .Select(placement => placement.Presence)
+                        .DefaultIfEmpty(1)
+                        .Max()
+                )
+                .Select(group =>
+                    (Places: (IReadOnlyList<EntityReference>)[.. group], Presence: group.Key)
+                )
+                .ToArray()
+            : [(places, 1)];
         var conditions = regular
             ? WorldSourceData.Conditions(
                 context,
@@ -356,25 +375,27 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
                 : LootOdds.Of(OddsEvent.Container, min, picks, max > min ? max : null);
             var amount = LootRecords.Quantity(context, item);
             IReadOnlyList<string> oddsNotes = max > min ? [LevelDependentOdds] : [];
-            if (regular)
+            foreach (var (stands, presence) in regular ? standing : [])
                 yield return Way(
-                    places,
+                    stands,
                     [],
                     conditions,
                     absent ? ["No container of this kind is placed anywhere in the world."]
                         : ritual ? [RitualChest, .. oddsNotes]
                         : oddsNotes,
-                    absent
+                    absent,
+                    presence
                 );
             if (events.Count > 0)
-                yield return Way([], events, eventConditions, oddsNotes, false);
+                yield return Way([], events, eventConditions, oddsNotes, false, 1);
 
             EntitySource Way(
                 IReadOnlyList<EntityReference> routePlaces,
                 IReadOnlyList<SourceEvent> routeEvents,
                 IReadOnlyList<RelationCondition> routeConditions,
                 IReadOnlyList<string> notes,
-                bool unconfirmed
+                bool unconfirmed,
+                double presence
             ) =>
                 new(
                     item,
@@ -386,7 +407,12 @@ internal sealed class ContainerLootMechanism : ISourceMechanism
                         Odds = odds,
                         Unconfirmed = unconfirmed,
                     },
-                    details
+                    presence < 1
+                        ? details with
+                        {
+                            AppearanceChance = presence * (details.AppearanceChance ?? 1),
+                        }
+                        : details
                 )
                 {
                     UseGiverEvents = false,
@@ -468,7 +494,8 @@ internal static class LootRecords
     internal static IEnumerable<(
         string Path,
         JsonObject Properties,
-        IReadOnlyList<EntityReference> Places
+        IReadOnlyList<EntityReference> Places,
+        double Presence
     )> Instances(CatalogContext context, Func<ClassRecord, bool> matches)
     {
         var byClass = context.Placements.ToLookup(
@@ -483,12 +510,13 @@ internal static class LootRecords
         {
             var placements = byClass[type.Path];
             if (!placements.Any())
-                yield return (type.Path, type.Properties, context.SpawnSites.Places(type.Path));
+                yield return (type.Path, type.Properties, context.SpawnSites.Places(type.Path), 1);
             foreach (var placement in placements)
                 yield return (
                     type.Path,
                     placement.Properties,
-                    [context.Places.Get(placement.Level)]
+                    [context.Places.Get(placement.Level)],
+                    placement.Presence
                 );
         }
     }

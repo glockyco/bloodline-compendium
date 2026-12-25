@@ -122,10 +122,11 @@ internal static partial class KnownIssues
     /// Issues that runs of both waitresses' orders observed, whose registry notes name each item they concern: a
     /// seller whose line names one price while the purchase takes another, and the Rum order that gives Ale.
     /// </summary>
-    private static readonly string[] OrderIssues =
+    private static readonly string[] NotedIssues =
     [
         "sellers-name-another-price",
         "rum-order-gives-ale",
+        "lever-handle-out-of-reach",
     ];
 
     /// <summary>
@@ -334,7 +335,7 @@ internal static partial class KnownIssues
             // name the items it concerns.
             foreach (
                 var issue in registry.Issues.Where(issue =>
-                    OrderIssues.Contains(issue.Id) && issue.Notes?.ContainsKey(item.Key) == true
+                    NotedIssues.Contains(issue.Id) && issue.Notes?.ContainsKey(item.Key) == true
                 )
             )
             {

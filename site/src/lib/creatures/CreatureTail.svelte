@@ -130,7 +130,12 @@
 	{/if}
 {/if}
 {#if drops.count}
-	<Section id="drops" title="Drops" count={drops.count} line={drops.line}>
+	<Section
+		id="drops"
+		title={drops.pocket ? 'Pickpocket' : 'Drops'}
+		count={drops.count}
+		line={drops.line}
+	>
 		<ul class="drops">
 			{#each drops.rows as { drop, anywhere, separateRoll, notes }, index (drop.relationIds[0])}
 				{@const location = drops.allAnywhere ? null : locationLine(drop, anywhere)}
@@ -161,7 +166,7 @@
 									/>
 								{:else}Unknown{/if}
 							</span>
-							<span class="muted note">per kill</span>
+							<span class="muted note">{drops.pocket ? 'per person' : 'per kill'}</span>
 						</div>
 					</div>
 					<Conditions conditions={drop.conditions} />
@@ -175,7 +180,9 @@
 								{/each}
 							</div>
 						</details>
-					{:else if !drops.allAnywhere}<p class="muted note">Location unknown</p>{/if}
+					{:else if destinations && !drops.allAnywhere}<p class="muted note">
+							Location unknown
+						</p>{/if}
 					{#if drop.amount && (drop.amount.min !== 1 || drop.amount.max !== 1)}
 						<p class="muted note">{formatAmount(drop.amount)} items per drop</p>
 					{/if}
@@ -235,6 +242,42 @@
 		</div>
 	{:else}<div class="surface"><p class="muted">Location unknown</p></div>{/if}
 </Section>
+
+{#if drops.unused.length}
+	<Section
+		id="only-in-game-files"
+		title="Only in the Game Files"
+		count={drops.unused.length}
+		line="A kind of {creature.name} that appears nowhere in the world would drop these."
+	>
+		<ul class="drops">
+			{#each drops.unused as drop, index (drop.relationIds[0])}<li
+					class="surface drop"
+					data-relation-id={drop.relationIds[0]}
+					data-relation-direction="outgoing"
+				>
+					{#each drop.relationIds.slice(1) as id (id)}<span
+							data-relation-id={id}
+							data-relation-direction="outgoing"
+						></span>{/each}
+					<div class="drop-main">
+						<IconSlot icon={drop.item.icon ?? null} size="pair" />
+						<EntityLink entity={drop.item} />
+						{#if drop.odds?.chance != null}<div class="odds value">
+								<span>
+									<Chance
+										min={drop.odds.chance}
+										max={drop.odds.highestChance ?? drop.odds.chance}
+										id={`unused-drop-${index + 1}-chance`}
+									/>
+								</span>
+								<span class="muted note">per kill</span>
+							</div>{/if}
+					</div>
+				</li>{/each}
+		</ul>
+	</Section>
+{/if}
 
 <style>
 	ul {

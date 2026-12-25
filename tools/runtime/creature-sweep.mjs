@@ -11,6 +11,7 @@ import {
   publishedCreatures,
   portraitName,
 } from "./renders.mjs";
+import { footprintGb, RESTART_ABOVE_GB } from "./memory-guard.mjs";
 
 const [build, ...options] = process.argv.slice(2);
 if (!build)
@@ -111,6 +112,7 @@ let failed = [...selected].filter(
   (name) => !wanted.has(name) && failedAfterKeep(name),
 ).length;
 for (const [name, creature] of wanted) {
+  if (footprintGb(status().session.pid) > RESTART_ABOVE_GB) await restart();
   const captureOne = () => capture(creature.path, creature.sample, name);
   let error = captureOne();
   if (error && stopped.test(error)) {

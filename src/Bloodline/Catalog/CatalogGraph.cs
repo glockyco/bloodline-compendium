@@ -202,7 +202,11 @@ internal static class CatalogGraph
                     if (!harvests.TryGetValue((source.Entity.Kind, giver), out var list))
                         harvests[(source.Entity.Kind, giver)] = list = [];
                     list.Add(
-                        new Harvest(target, string.Join(" ", source.Triggers)) { RelationId = id }
+                        new Harvest(target, string.Join(" ", source.Triggers))
+                        {
+                            RelationId = id,
+                            Odds = source.Odds,
+                        }
                     );
                 }
                 if (!source.Unconfirmed)
@@ -259,6 +263,8 @@ internal static class CatalogGraph
                     {
                         RelationId = id,
                         Conditions = source.Conditions,
+                        MerchantKey = kind == "Payment" ? source.Entity.Key : null,
+                        MerchantPlaces = kind == "Payment" ? source.Places : null,
                         Profession = source.Recipe?.Profession
                             ?? source
                                 .Conditions.FirstOrDefault(condition =>
@@ -386,6 +392,7 @@ internal static class CatalogGraph
             SourceKind.Shop or SourceKind.CurrencyShop => "Sells",
             SourceKind.Smithing or SourceKind.Crafting or SourceKind.Cooking => "Produces",
             SourceKind.EnemyDrop => "Drops",
+            SourceKind.Pickpocketing => "Carries",
             SourceKind.Dialogue => "Gives",
             SourceKind.SkillTree => "Holds",
             SourceKind.SkillBook or SourceKind.NoteSheet => "Teaches",
@@ -399,6 +406,7 @@ internal static class CatalogGraph
             SourceKind.Shop or SourceKind.CurrencyShop => "Sold by",
             SourceKind.Smithing or SourceKind.Crafting or SourceKind.Cooking => "Made with",
             SourceKind.EnemyDrop => "Dropped by",
+            SourceKind.Pickpocketing => "Pickpocketed from",
             SourceKind.Dialogue => "Given by",
             SourceKind.SkillTree => "In the tree of",
             SourceKind.SkillBook or SourceKind.NoteSheet => "Taught by",

@@ -152,6 +152,39 @@ internal sealed class DebuffKillMechanism : ISourceMechanism
         ),
     ];
 
+    /// <summary>A skill whose own script gives the item of <see cref="Field"/> when it kills a creature.</summary>
+    private sealed record SkillKill(
+        string Name,
+        string Citation,
+        string Fingerprint,
+        string Field,
+        double Chance,
+        string Text
+    );
+
+    private const string BoneText = "A kill with this skill can leave the bone on the ground.";
+
+    private static readonly SkillKill[] Kills =
+    [
+        new(
+            "Heartwrench",
+            Skills + "Skill_Heartwrench:OnEffect",
+            "35ce0348811d",
+            "Heart Item",
+            0.4,
+            "Instantly kills a creature at 20% health or less. Only such a kill can give a Heart."
+        ),
+        new("Tear", Skills + "Skill_Tear:OnEffect", "b0f9a602d5a7", "Bone Item", 0.15, BoneText),
+        new(
+            "Death's Claw",
+            Skills + "Skill_DeathsClaw:OnEffect",
+            "dea42c5b3d0b",
+            "Bone Item",
+            0.15,
+            BoneText
+        ),
+    ];
+
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
         if (
@@ -220,6 +253,26 @@ internal sealed class DebuffKillMechanism : ISourceMechanism
                     }
                 );
             }
+        }
+        foreach (var kill in Kills)
+        {
+            if (
+                ReadFunction.Find(context, kill.Citation, kill.Fingerprint, List)
+                is not { } function
+            )
+                continue;
+            var item = RecordValues.AnyReference(
+                context.Classes[function.Owner].Properties[kill.Field]
+            ) ?? throw new InvalidDataException($"{kill.Name} has no {kill.Field}. Update {List}.");
+            yield return new EntitySource(
+                item,
+                new Source(SourceKind.DebuffKill, kill.Name, [], null, new Amount(1, 1), [], [])
+                {
+                    Entity = WorldSourceData.Reference(EntityKind.Skill, function.Owner, kill.Name),
+                    Triggers = [kill.Text],
+                    Odds = new Odds(OddsEvent.Kill, kill.Chance, kill.Chance, null),
+                }
+            );
         }
     }
 }

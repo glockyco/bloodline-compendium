@@ -156,6 +156,7 @@ public sealed class ClaimTests
             var after = new RecordLayout(directory, 20);
             var changed = Function("Strike", "before");
             var unchanged = Function("Hover", "stable");
+            var uncited = Function("Climb", "before");
             var report = new ClaimReport(
                 10,
                 [
@@ -189,12 +190,25 @@ public sealed class ClaimTests
                 ]
             );
             CanonicalJson.Write(before.BuildFile, new BuildRecord(1, 10, []));
-            CanonicalJson.Write(before.CodeIndexFile, CodeIndex.Create([changed, unchanged]));
+            CanonicalJson.Write(
+                before.CodeIndexFile,
+                CodeIndex.Create([changed, unchanged, uncited])
+            );
             CanonicalJson.Write(before.ClaimsFile, report);
             CanonicalJson.Write(after.BuildFile, new BuildRecord(1, 20, []));
             CanonicalJson.Write(
                 after.CodeIndexFile,
-                CodeIndex.Create([changed with { Fingerprint = "after" }, unchanged])
+                CodeIndex.Create([
+                    changed with
+                    {
+                        Fingerprint = "after",
+                    },
+                    unchanged,
+                    uncited with
+                    {
+                        Fingerprint = "after",
+                    },
+                ])
             );
             CanonicalJson.Write(after.ClaimsFile, report with { Build = 20 });
             var output = Path.Combine(directory, "comparison.json");
@@ -219,6 +233,7 @@ public sealed class ClaimTests
                 ],
                 citation.Facts
             );
+            Assert.Equal(["Climb", "Strike"], Assert.Single(result.ChangedCode).Functions);
         }
         finally
         {
@@ -244,7 +259,9 @@ public sealed class ClaimTests
             ]
         );
         var change = Assert.Single(
-            CompareCommand.Compare(previous, 2, CodeIndex.Create([])).ChangedCitations
+            CompareCommand
+                .Compare(previous, 2, CodeIndex.Create([]), CodeIndex.Create([]))
+                .ChangedCitations
         );
         Assert.Null(change.CurrentFingerprint);
         Assert.Equal("Damage", Assert.Single(change.Facts).Fact);

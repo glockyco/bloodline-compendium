@@ -11,6 +11,8 @@ internal sealed record CatalogResult(
     EntityGraph Graph
 )
 {
+    public PeopleQuestIndex? PeopleQuests { get; init; }
+    public GuideIndex Guides { get; init; } = new([], []);
     public IReadOnlyList<FactClaim> Claims { get; init; } = [];
 
     /// <summary>The functions whose reading the catalog holds by fingerprint, by citation.</summary>
@@ -70,6 +72,7 @@ internal static class CatalogBuilder
             new SpecialKeyChestMechanism(),
             new EventObjectMechanism(),
             new StableMechanism(),
+            new GuildContractMechanism(),
             new ChristmasPresentMechanism(),
             new DebuffKillMechanism(),
             new CookingMechanism(),
@@ -80,6 +83,8 @@ internal static class CatalogBuilder
             new BountyNoteMechanism(),
             new SettlementDeliveryMechanism(),
             new PickupObjectMechanism(),
+            new ScriptedRewardMechanism(),
+            new ScriptedLootMechanism(),
             new ContainerLootMechanism(),
             new RandomLootMechanism(),
             new EnemyDropMechanism(),
@@ -134,15 +139,18 @@ internal static class CatalogBuilder
             foreach (var issue in records.Issues.Issues)
                 ClaimCitations.Resolve("Known issue " + issue.Id, issue.Citations, code);
         }
+        var peopleQuests = PeopleQuestIndex.Build(context);
+        var guides = GuideProducer.Review(peopleQuests, records.GuideReviews);
         var graphResult = CatalogGraph.Build(
             prepared.Grouped.Entities,
             // Mechanic pages are written by hand, so the graph learns them from their content. Places enter the graph
             // through what names them, so test and menu levels that nothing names get no page.
-            records.Mechanics.Select(MechanicProducer.Reference),
+            records.Mechanics.Select(MechanicProducer.Reference).Concat(guides.References),
             prepared.Grouped.References,
             skillsPrepared.GraphEntities
         );
         coverage.Canonicalize(reference => ItemProducer.Canonical(prepared, reference));
+        AcquisitionPaths.Check(graphResult.Items, coverage);
         var items = itemProducer.Finish(prepared, graphResult.Items, coverage);
         SharedNames(graphResult.Graph, coverage);
         foreach (var item in graphResult.Items)
@@ -175,6 +183,7 @@ internal static class CatalogBuilder
             path =>
                 skills.References.GetValueOrDefault(path)
                 ?? prepared.Grouped.References.GetValueOrDefault(path),
+            peopleQuests.Startable(),
             creaturePortraits
         );
         var placePages = PlaceProducer.Produce(
@@ -203,6 +212,9 @@ internal static class CatalogBuilder
                 .. skills.Skills.Select(skill =>
                     (EntityVersions.Reference(skill, EntityKind.Skill), skill.Notes)
                 ),
+                .. creatures
+                    .Pages.Where(page => page.Notes is not null)
+                    .Select(page => (WorldSourceData.Creature(page.Name), page.Notes!)),
             ],
             prepared
                 .Grouped.References.Concat(skills.References)
@@ -235,6 +247,8 @@ internal static class CatalogBuilder
             graphResult.Graph
         )
         {
+            PeopleQuests = peopleQuests,
+            Guides = guides.Publish(graphResult.Graph),
             Claims = [.. items.Claims, .. skillClaims.Claims],
             Readings = context.Readings,
             Tooltips = items.Tooltips,
@@ -258,6 +272,9 @@ internal static class CatalogBuilder
                     ),
                     .. creatures.Pages.Select(page => WorldSourceData.Creature(page.Name)),
                     .. placePages.Pages.Select(page => WorldSourceData.Place(page.Name)),
+                    // Resolve the placed speaker even on builds without a reviewed profile.
+                    // EntityLink uses the dialogue key to find the guide when available.
+                    .. peopleQuests.Speakers.Select(s => s.Person),
                 ],
                 overviews,
                 items

@@ -11,13 +11,14 @@
 	import { plainText } from '#lib/links.js';
 	let { data } = $props();
 	const mechanic = $derived(data.mechanic);
-	// A column of numbers or chances aligns right, as numbers do in every table of the site.
+	// A column of numbers or chances aligns right, as numbers do in every table of the site. The first names its row.
 	const numericColumns = (table: MechanicTable) =>
 		table.headings.map((_, column) => {
+			if (column === 0) return false;
 			const chances = table.chanceColumns?.[column];
 			return chances
 				? chances.every((cell) => cell.length === 1 && !cell[0].label)
-				: table.rows.every((cells) => /^\d[\d,.]*(?: seconds)?$/.test(cells[column]));
+				: table.rows.every((cells) => /^\d[\d,.]*(?:%| seconds)?$/.test(cells[column]));
 		});
 	const reference = $derived({
 		kind: mechanic.kind,

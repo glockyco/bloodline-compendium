@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import { sourceHeadings } from '#lib/labels.js';
 	import type { ListFacet, SkillSummary, SourceKind } from '#lib/site-data.js';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -23,7 +24,7 @@
 	title="Skills | The Bloodline Compendium"
 	description="Find every skill of The Bloodline by name, discipline and way to get it, with its cost, cooldown and damage."
 />
-<h1 class="list-title">Skills</h1>
+<ListHeader title="Skills" picture={data.picture} />
 <EntityList
 	rows={index.skills}
 	{model}

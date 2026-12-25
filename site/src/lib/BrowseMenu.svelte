@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { guideDestinations } from './guides/navigation.js';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
@@ -26,11 +27,12 @@
 	} = $props();
 
 	const groups: { name: string; kinds: (EntityKind | 'planner')[] }[] = [
-		{ name: 'World', kinds: ['place', 'creature', 'mechanic'] },
+		{ name: 'World', kinds: ['place', 'character', 'questGuide', 'creature', 'mechanic'] },
 		{ name: 'Character', kinds: ['discipline', 'skill', 'planner'] },
 		{ name: 'Gear and Crafting', kinds: ['item', 'resource', 'profession'] }
 	];
 	const entries = {
+		...guideDestinations,
 		place: { line: 'Areas and what you find there', icon: MapPin },
 		creature: { line: 'Levels, attacks and drops', icon: PawPrint },
 		resource: { line: 'Plants, ore and where to gather them', icon: Pickaxe },

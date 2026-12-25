@@ -11,10 +11,13 @@ function encounterKeys(places: EntityReference[], events: SourceEvent[]) {
 
 export function dropPresentation(creature: CreaturePage) {
 	const encounters = encounterKeys(creature.places, creature.events);
-	const separateRollCount = creature.drops.filter(({ notes }) =>
-		notes.includes(separateRollNote)
-	).length;
-	const rows = creature.drops.map((drop) => {
+	// Kinds of one name share a page. Where one of them lives in the world, what only an unplaced kind drops stands
+	// apart under Only in the Game Files, as on the item's page.
+	const dropped = creature.unconfirmed
+		? creature.drops
+		: creature.drops.filter(({ unconfirmed }) => !unconfirmed);
+	const separateRollCount = dropped.filter(({ notes }) => notes.includes(separateRollNote)).length;
+	const rows = dropped.map((drop) => {
 		const locations = encounterKeys(drop.places, drop.events);
 		const anywhere =
 			locations.size > 0 &&
@@ -22,7 +25,7 @@ export function dropPresentation(creature: CreaturePage) {
 			[...locations].every((key) => encounters.has(key));
 		const separateRoll =
 			separateRollCount > 1 &&
-			separateRollCount !== creature.drops.length &&
+			separateRollCount !== dropped.length &&
 			drop.notes.includes(separateRollNote);
 		const notes =
 			separateRollCount > 1 ? drop.notes.filter((note) => note !== separateRollNote) : drop.notes;
@@ -31,8 +34,12 @@ export function dropPresentation(creature: CreaturePage) {
 	// An item can have more than one drop entry. Keep those chances separate but count the item once.
 	const count = new Set(rows.map(({ drop: { item } }) => item.key ?? item.slug ?? item.name)).size;
 	const allAnywhere = rows.length > 1 && rows.every(({ anywhere }) => anywhere);
+	// A civilian's loot is its pocket, which only pickpocketing gives.
+	const pocket = rows.length > 0 && rows.every(({ drop }) => drop.odds?.event === 'pickpocket');
 	const line = [
-		allAnywhere && 'Each item can drop wherever this creature lives.',
+		pocket
+			? 'You can pickpocket each person once. A success also gives you 5 to 25 gold.'
+			: allAnywhere && 'Each item can drop wherever this creature lives.',
 		separateRollCount > 1 &&
 			(separateRollCount === rows.length
 				? 'These items come from a separate roll, in addition to the normal drop.'
@@ -40,5 +47,6 @@ export function dropPresentation(creature: CreaturePage) {
 	]
 		.filter(Boolean)
 		.join(' ');
-	return { line: line || undefined, allAnywhere, count, rows };
+	const unused = creature.drops.filter((drop) => !dropped.includes(drop));
+	return { line: line || undefined, allAnywhere, count, rows, pocket, unused };
 }

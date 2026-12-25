@@ -24,7 +24,7 @@ function pagePath(file) {
   return file === "index.html" ? "/" : "/" + file.replace(/index\.html$/, "");
 }
 
-export async function publicationGate(directory) {
+export async function publicationGate(directory, graphFile) {
   const files = new Set();
   async function collect(relative = "") {
     for (const entry of await readdir(join(directory, relative), {
@@ -45,6 +45,7 @@ export async function publicationGate(directory) {
       ids: new Set(),
       references: [],
       relations: new Set(),
+      searchMeta: {},
       noindex: false,
       searchFilters: null,
     };
@@ -55,6 +56,11 @@ export async function publicationGate(directory) {
         (node.attrs ?? []).map(({ name, value }) => [name, value]),
       );
       if (attrs.id) page.ids.add(attrs.id);
+      // EntityArticle supplies these same fields to Pagefind. Keep the rendered title and context together.
+      const meta = attrs["data-pagefind-meta"]?.match(
+        /^(title|kind|detail|icon):(.+)$/,
+      );
+      if (meta) page.searchMeta[meta[1]] = meta[2];
       if ("data-pagefind-body" in attrs)
         page.searchFilters = [
           ...(page.searchFilters ?? []),
@@ -205,7 +211,7 @@ export async function publicationGate(directory) {
   for (const [path, page] of pages)
     if (!page.noindex && !sitemapPaths.has(path))
       throw new Error("Sitemap is missing " + path);
-  const relations = await entityGraphGate(directory, pages);
+  const relations = await entityGraphGate(directory, graphFile, pages);
   // Search finds every kind with pages by its registry filter, as EntityArticle marks it.
   for (const { path, page, kind } of entityPages)
     if (!page.searchFilters?.includes("kind:" + kind.searchFilter))
@@ -213,6 +219,12 @@ export async function publicationGate(directory) {
         path + " lacks a search body with the filter kind:" + kind.searchFilter,
       );
   return {
+    searchEntries: entityPages.map(({ path, page }) => {
+      const { title, kind, detail = null, icon = null } = page.searchMeta;
+      if (!title || !kind)
+        throw new Error("Missing search metadata on " + path);
+      return { url: path, title, kind, detail, icon };
+    }),
     pages: pages.size,
     references,
     relations,
@@ -229,6 +241,10 @@ export async function publicationGate(directory) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const directory = resolve(process.argv[2] ?? "site/build");
-  console.log((await publicationGate(directory)).report);
+  const [directory, graphFile] = process.argv.slice(2);
+  if (!directory || !graphFile)
+    throw new Error("Usage: publication-gate.mjs <built site> <graph.json>");
+  console.log(
+    (await publicationGate(resolve(directory), resolve(graphFile))).report,
+  );
 }

@@ -40,7 +40,20 @@ it('sends a displayed recipe level without a repeated condition or an unused cat
 	expect(row.level).toBe(4);
 	expect(row.conditions).toEqual([condition]);
 	expect(row).not.toHaveProperty('outputCategory');
-	expect(itemUseRow({ ...use, kind: 'currencyShop' }).conditions).toEqual(use.conditions);
+	const merchantPlaces = [
+		{ kind: 'place' as const, key: 'Place:Valley', slug: 'valley', name: 'Valley', icon: null }
+	];
+	const payment = itemUseRow({
+		...use,
+		kind: 'currencyShop',
+		merchantKey: 'merchant:1',
+		merchantPlaces
+	});
+	expect(payment.merchantKey).toBe('merchant:1');
+	expect(payment.conditions).toEqual(use.conditions);
+	expect(payment.merchantPlaces).toEqual(merchantPlaces);
+	expect(row).not.toHaveProperty('merchantKey');
+	expect(row).not.toHaveProperty('merchantPlaces');
 });
 
 it('keeps item quantities separate from the chance per container', () => {
@@ -106,6 +119,19 @@ it('orders sources by their highest chance without mutating the input', () => {
 	const sources = [unknown, nullable, fixed, zero, ranged];
 	expect(sortSources(sources)).toEqual([ranged, fixed, nullable, zero, unknown]);
 	expect(sources).toEqual([unknown, nullable, fixed, zero, ranged]);
+});
+
+it('puts the source that asks for less first when chances are equal', () => {
+	const gated = {
+		...withChance(0.5),
+		name: 'A',
+		conditions: [
+			{ entity: null, kind: 'gameState' as const, label: 'Requires a Magma Rod', value: null }
+		]
+	};
+	const open = { ...withChance(0.5), name: 'B', conditions: [] };
+	const best = { ...gated, odds: { ...gated.odds, chance: 0.6 } };
+	expect(sortSources([gated, open, best])).toEqual([best, open, gated]);
 });
 
 it('states the range of levels when the summarized recipes need different levels of one skill', () => {
@@ -309,5 +335,17 @@ it('names the station for a recipe rather than counting duplicate stations or re
 	).toBe('Cooked at the Cooking Fire.');
 	expect(firstRoute([{ ...sandwich, recipe: { ...recipe, station: null } }], ['cooking'])).toBe(
 		'Cooked.'
+	);
+});
+
+it('keeps the contract requirement in the reward preview', () => {
+	const board: Source = {
+		...namedSource('contract', 'Guild Board', 'Glass Reach'),
+		conditions: [
+			{ kind: 'gameState', label: 'Requires guild membership', entity: null, value: null }
+		]
+	};
+	expect(firstRoute([board], ['contract'])).toBe(
+		'Earned from contracts at Guild Board in Glass Reach. Requires guild membership.'
 	);
 });

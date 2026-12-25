@@ -8,6 +8,12 @@
 # quotes and charges, then check the items received separately.
 set -euo pipefail
 lab() { bun "$(dirname "$0")/../lab.mjs" "$@"; }
+# On a disposable save, open a fresh Alchemy board after The Master's Notes.
+# This changes the balance and upgrades one offer. Reload without saving.
+if [[ "${1:-all}" == "alchemy-board" ]]; then
+  lab eval "$(dirname "$0")/alchemy-board.lua"
+  exit
+fi
 if [[ "${1:-all}" != "staff" ]]; then
   : "${BLOODLINE_SITE_DATA:?Set BLOODLINE_SITE_DATA to the regenerated catalog.}"
 item=/Game/BloodlinesAlpha/Interactables
@@ -210,7 +216,7 @@ lab place-tooltips
 lab capture-screen copied-names
 lab clear-tooltips
 # shared-save-tags: one Emberglass of a pair in the Hills of Delvenaugh is taken, the game saves and the area loads
-# again. The area removes taken objects about a minute after it loads, and then the untaken Emberglass is gone too.
+# again. The area removes taken objects as it loads, and then the untaken Emberglass is gone too.
 pickups=$(dirname "$0")/placed-pickups.lua
 delvenaugh=/Game/Overworld/OpenWorldAreas/HillsOfDelvenaugh
 lab eval "$pickups" "{\"open\":\"$delvenaugh\"}"

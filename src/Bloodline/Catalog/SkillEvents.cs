@@ -106,14 +106,14 @@ internal sealed class SkillEventMechanism : ISourceMechanism
             "8cf91a7a8f16742e",
             null,
             null,
-            "No currency shop's stock offers a skill."
+            "Adds the skill a player buys, which CurrencyShopMechanism publishes from the shop's stock."
         ),
         new(
             "/Game/fantasy_gui_4/widgets/sample_windows/CustomCurrencyItemPurchase:BndEvt__CustomCurrencyItemPurchase_PurchaseButton_K2Node_ComponentBoundEvent_0_OnButtonPressedEvent__DelegateSignature",
             "446c356b54a6557f",
             null,
             null,
-            "No currency shop's stock offers a skill."
+            "Adds the skill a player buys, which CurrencyShopMechanism publishes from the shop's stock."
         ),
     ];
 

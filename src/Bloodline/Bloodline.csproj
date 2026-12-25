@@ -38,6 +38,11 @@
       CopyToOutputDirectory="PreserveNewest"
     />
     <Content
+      Include="Content/guide-reviews.json"
+      Link="guide-reviews.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+    <Content
       Include="../../issues/known-issues.json"
       Link="known-issues.json"
       CopyToOutputDirectory="PreserveNewest"

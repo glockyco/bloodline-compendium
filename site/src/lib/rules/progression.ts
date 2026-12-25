@@ -89,3 +89,10 @@ export interface LevelGrant {
  * points, at every level up the build's lab runs recorded, which rules:check compares.
  */
 export const characterLevelGrant: LevelGrant = { skillPoints: 1, levelUpPoints: 3 };
+
+/** Tree unlocks spend one skill point each. Books, dialogue and event skills spend none. */
+export function skillPointBalance(level: number, unlocked: readonly string[]) {
+	const earned = (level - 1) * characterLevelGrant.skillPoints;
+	const spent = unlocked.length;
+	return { earned, spent, remaining: earned - spent };
+}

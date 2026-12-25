@@ -43,7 +43,9 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	await expect(place).toBeChecked();
 	await expect(sentinel).toBeVisible();
 	await expect(sentinel).not.toContainText('places');
-	await expect(page.locator('.creature-index-header')).not.toContainText('in 9 places');
+	await expect(
+		page.locator('header', { has: page.getByRole('heading', { level: 1, name: 'Creatures' }) })
+	).not.toContainText('in 9 places');
 
 	await to.fill('6');
 	await expect(page).toHaveURL(/levelTo=6/);
@@ -96,7 +98,7 @@ test('lists places by what is there and reopens the chosen gallery without its t
 		/Containers/
 	]);
 	const glass = results.getByRole('row', { name: /Glass Reach/ });
-	await expect(glass.getByRole('cell')).toHaveText(['Glass Reach', '', '1', '', ''], {
+	await expect(glass.getByRole('cell')).toHaveText(['Glass Reach', '2', '1', '', ''], {
 		useInnerText: true
 	});
 

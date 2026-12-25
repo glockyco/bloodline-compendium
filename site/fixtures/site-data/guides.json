@@ -1,0 +1,178 @@
+{
+	"people": [
+		{
+			"entity": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"place": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"role": "Bell keeper",
+			"access": [],
+			"offers": []
+		},
+		{
+			"entity": {
+				"kind": "character",
+				"key": "/Invented/scribe",
+				"name": "Iris Reed",
+				"slug": "iris-reed",
+				"icon": null
+			},
+			"place": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"role": "Scribe",
+			"access": [],
+			"offers": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"price": {
+						"amount": 5,
+						"rule": "fixed",
+						"currency": null,
+						"city": null,
+						"relationId": null
+					},
+					"conditions": null
+				},
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/HollowPrism",
+						"name": "Hollow Prism",
+						"slug": "hollow-prism",
+						"icon": null
+					},
+					"price": {
+						"amount": 12,
+						"rule": "fixed",
+						"currency": null,
+						"city": null,
+						"relationId": null
+					},
+					"conditions": [
+						{
+							"kind": "quest",
+							"entity": {
+								"kind": "questGuide",
+								"key": "/Invented/questGuide",
+								"name": "A Lost Bell",
+								"slug": "a-lost-bell",
+								"icon": null
+							},
+							"label": "Complete A Lost Bell",
+							"value": null
+						}
+					]
+				}
+			],
+			"story": "Iris works in the town archive."
+		}
+	],
+	"quests": [
+		{
+			"entity": {
+				"kind": "questGuide",
+				"key": "/Invented/questGuide",
+				"name": "A Lost Bell",
+				"slug": "a-lost-bell",
+				"icon": null
+			},
+			"giver": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"destination": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"summary": "Recover the missing bell.",
+			"start": "Ask about the bell.",
+			"taskHeading": "Find the bell",
+			"task": "Collect the bell near the bridge.",
+			"finish": "Return the bell.",
+			"materials": [],
+			"gold": 12,
+			"xp": 20,
+			"extraGold": 0,
+			"gift": null,
+			"giftReply": null,
+			"opensShop": false
+		},
+		{
+			"entity": {
+				"kind": "questGuide",
+				"key": "/Invented/letter",
+				"name": "A Sealed Letter",
+				"slug": "a-sealed-letter",
+				"icon": null
+			},
+			"giver": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"destination": {
+				"kind": "place",
+				"key": "Place:Glass Reach",
+				"name": "Glass Reach",
+				"slug": "glass-reach",
+				"icon": null
+			},
+			"summary": "Carry the letter to Iris.",
+			"start": "Ask for the letter.",
+			"approach": { "heading": "Cross the bridge", "directions": "Follow the river." },
+			"taskHeading": "Find the archive",
+			"task": "Enter the archive.",
+			"finish": "Hand the letter to Iris.",
+			"materials": [],
+			"gold": 12,
+			"xp": 20,
+			"extraGold": 0,
+			"gift": null,
+			"giftReply": null,
+			"opensShop": false,
+			"previous": {
+				"kind": "questGuide",
+				"key": "/Invented/questGuide",
+				"name": "A Lost Bell",
+				"slug": "a-lost-bell",
+				"icon": null
+			},
+			"finisher": {
+				"kind": "character",
+				"key": "/Invented/scribe",
+				"name": "Iris Reed",
+				"slug": "iris-reed",
+				"icon": null
+			}
+		}
+	]
+}

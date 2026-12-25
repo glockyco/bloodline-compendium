@@ -473,7 +473,11 @@ public sealed class TradeMechanismTests
             [new ActorRecord("Vendor1", vendor.Path, new JsonObject())]
         );
         var source = Assert
-            .Single(new ShopMechanism().FindSources(Context([stock, vendor], levels: [level])))
+            .Single(
+                new ShopMechanism().FindSources(
+                    Context([stock, vendor], levels: [level], dialogues: [ShopTalk()])
+                )
+            )
             .Source;
         Assert.Equal(EntityKind.Merchant, source.Entity.Kind);
         Assert.Equal("/Game/Invented/ShopTalk.ShopTalk", source.Entity.Key);
@@ -481,13 +485,21 @@ public sealed class TradeMechanismTests
         Assert.Empty(source.Conditions);
         vendor.Properties["Full Name"] = Properties("""{"$text":"Hallowed Eve Merchant"}""");
         var renamed = Assert
-            .Single(new ShopMechanism().FindSources(Context([stock, vendor], levels: [level])))
+            .Single(
+                new ShopMechanism().FindSources(
+                    Context([stock, vendor], levels: [level], dialogues: [ShopTalk()])
+                )
+            )
             .Source;
         Assert.Equal(source.Entity.Key, renamed.Entity.Key);
         Assert.Empty(renamed.Conditions);
         vendor.Properties["Tags"] = new JsonArray("Halloween Decor");
         var tagged = Assert
-            .Single(new ShopMechanism().FindSources(Context([stock, vendor], levels: [level])))
+            .Single(
+                new ShopMechanism().FindSources(
+                    Context([stock, vendor], levels: [level], dialogues: [ShopTalk()])
+                )
+            )
             .Source;
         Assert.Contains(tagged.Conditions, condition =>
             condition.Kind == ConditionKind.Unknown
@@ -516,7 +528,9 @@ public sealed class TradeMechanismTests
             );
         var shop = new InnerObjectRecord(
             "/Game/Invented/SeasonalTalk.SeasonalTalk:Open",
-            "/Game/Invented/OpenCustomCurrencyShop.OpenCustomCurrencyShop_C",
+            customCurrency
+                ? "/Game/Invented/OpenCustomCurrencyShop.OpenCustomCurrencyShop_C"
+                : "/Game/OPENdialogueSHOP.OPENdialogueSHOP_C",
             Properties(
                 $$$"""{"Shop Contents (Items)":{"$map":[[{"$ref":"{{{stock.Path}}}"},10]]}}"""
             )
@@ -640,6 +654,41 @@ public sealed class TradeMechanismTests
         Assert.Empty(new CurrencyShopMechanism().FindSources(context));
     }
 
+    private static AssetRecord ShopTalk(string reply = "OPENdialogueSHOP") =>
+        new(
+            "/Game/Invented/ShopTalk.ShopTalk",
+            "Dialogue",
+            Properties("""{"Data":[{"id":0,"Events":[{"$ref":"Open"}]}]}"""),
+            [new InnerObjectRecord("Open", $"/Game/{reply}.{reply}_C", new JsonObject())]
+        );
+
+    [Theory]
+    [InlineData("OPENdialogueSHOP", 1)]
+    [InlineData("OPENdialogueSHOP_New", 0)]
+    [InlineData("EndConversationEvent", 0)]
+    public void OnlyTheOlderShopReplySellsTheListOnTheFigure(string reply, int sold)
+    {
+        var item = Item("Goods");
+        var vendor = new ClassRecord(
+            "/Game/Invented/Keeper.Keeper_C",
+            [],
+            Properties(
+                $$"""{"Dialogue":{"$ref":"/Game/Invented/ShopTalk.ShopTalk"},"Shop Contents":[{"$ref":"{{item.Path}}"}]}"""
+            )
+        );
+        var level = new LevelRecord(
+            "/Game/Invented/Village",
+            [],
+            [new ActorRecord("Keeper", vendor.Path, new JsonObject())]
+        );
+        Assert.Equal(
+            sold,
+            new ShopMechanism()
+                .FindSources(Context([item, vendor], levels: [level], dialogues: [ShopTalk(reply)]))
+                .Count()
+        );
+    }
+
     [Fact]
     public void DirectStockMergesPlacedOverridesAndKeepsPlainArraysUnweighted()
     {
@@ -648,7 +697,7 @@ public sealed class TradeMechanismTests
             "/Game/Invented/Keeper.Keeper_C",
             [],
             Properties(
-                $$$"""{"Full Name":{"$text":"Keeper"},"Shop Contents":[{"ItemClass":{"$ref":"{{{item.Path}}}"}}]}"""
+                $$$"""{"Full Name":{"$text":"Keeper"},"Dialogue":{"$ref":"/Game/Invented/ShopTalk.ShopTalk"},"Shop Contents":[{"ItemClass":{"$ref":"{{{item.Path}}}"}}]}"""
             )
         );
         var context = Context(
@@ -667,7 +716,8 @@ public sealed class TradeMechanismTests
                         ),
                     ]
                 ),
-            ]
+            ],
+            dialogues: [ShopTalk()]
         );
         var found = Assert.Single(new ShopMechanism().FindSources(context));
         Assert.Equal(item.Path, found.Key);
@@ -685,7 +735,7 @@ public sealed class TradeMechanismTests
             "/Game/Invented/Keeper.Keeper_C",
             [],
             Properties(
-                $$$"""{"Full Name":{"$text":"Keeper"},"Shop Contents":[{"ItemClass":{"$ref":"{{{item.Path}}}"}}]}"""
+                $$$"""{"Full Name":{"$text":"Keeper"},"Dialogue":{"$ref":"/Game/Invented/ShopTalk.ShopTalk"},"Shop Contents":[{"ItemClass":{"$ref":"{{{item.Path}}}"}}]}"""
             )
         );
         var context = Context(
@@ -697,7 +747,8 @@ public sealed class TradeMechanismTests
                     [],
                     [new ActorRecord("Keeper", vendor.Path, new JsonObject())]
                 ),
-            ]
+            ],
+            dialogues: [ShopTalk()]
         );
 
         var price = Assert.Single(new ShopMechanism().FindSources(context)).Source.Price!;
@@ -813,7 +864,7 @@ public sealed class TradeMechanismTests
         node["isPlayer"] = player;
         node["Events"] = linked
             ? JsonNode.Parse(
-                """[{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:SecondGift"}]"""
+                """[{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:Gift"},{"$ref":"/Game/Invented/Talk.Talk:SecondGift"}]"""
             )
             : new JsonArray();
         var dialogue = new AssetRecord(
@@ -838,14 +889,14 @@ public sealed class TradeMechanismTests
         Assert.Equal(2, sources.Length);
         Assert.Single(CatalogContext.MergeSources(sources, context.ExcludedLevels));
         Assert.All(sources, source =>
-            Assert.Contains(source.Source.Notes, note =>
-                note.Contains(linked ? "same line gives it 2 times" : "2 lines")
+            Assert.DoesNotContain(source.Source.Notes, note =>
+                note.Contains("times") || note.Contains("lines")
             )
         );
         var found = sources[0];
         Assert.Equal(item.Path, found.Key);
         Assert.Equal(SourceKind.Dialogue, found.Source.Kind);
-        Assert.Equal(new Amount(3, 3), found.Source.Amount);
+        Assert.Equal(linked ? new Amount(9, 9) : new Amount(3, 3), found.Source.Amount);
         Assert.Equal("Speaker", found.Source.Name);
         Assert.Equal("/Game/Invented/Village", Assert.Single(found.Source.Places).Key);
         Assert.Null(found.Source.Price);

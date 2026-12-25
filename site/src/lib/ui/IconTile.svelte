@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Users } from '@lucide/svelte';
 	import IconSlot from './IconSlot.svelte';
 	/**
 	 * A compact link to a list or page: an icon in its slot, the name and one muted line such as a count, as the
@@ -7,12 +8,14 @@
 	let {
 		href,
 		icon,
+		symbol: SymbolIcon,
 		name,
 		meta,
 		game = false
 	}: {
 		href: string;
 		icon: string | null;
+		symbol?: typeof Users;
 		name: string;
 		meta?: string;
 		/** Whether the name is the game's own, such as a discipline's, which reads in the game's typeface. */
@@ -22,7 +25,7 @@
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass hrefs they resolved. -->
 <a class="tile" {href}>
-	<IconSlot {icon} size="pair" />
+	<IconSlot {icon} symbol={SymbolIcon} size="pair" />
 	<span class="text">
 		<span class="name" data-game={game || undefined}>{name}</span>
 		{#if meta}<span class="meta">{meta}</span>{/if}
@@ -72,6 +75,7 @@
 	@media (width < 40rem) {
 		.tile {
 			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
 			justify-items: center;
 			text-align: center;
 		}

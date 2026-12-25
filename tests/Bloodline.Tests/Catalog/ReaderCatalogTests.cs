@@ -51,10 +51,19 @@ public sealed class ReaderCatalogTests
         var craft = Assert.Single(ore.Uses);
         Assert.Equal(SourceKind.Crafting, craft.Kind);
         Assert.Equal(3, craft.Quantity);
+        Assert.Null(craft.MerchantKey);
+        Assert.Null(craft.MerchantPlaces);
         Assert.Equal("copper-sword", craft.Item.Slug);
         var payment = Assert.Single(coin.Uses);
         Assert.Equal(SourceKind.CurrencyShop, payment.Kind);
         Assert.Equal(7, payment.Quantity);
+        var offer = result
+            .Items.Single(item => item.Key == output.Path)
+            .Sources.Single(source => source.Kind == SourceKind.CurrencyShop);
+        Assert.Equal(offer.Price!.RelationId, payment.RelationId);
+        Assert.Equal("/Invented/Trader", payment.MerchantKey);
+        Assert.Equal(offer.Places, payment.MerchantPlaces);
+        Assert.Equal("Valley", Assert.Single(payment.MerchantPlaces!).Name);
         Assert.Equal("copper-sword", payment.Item.Slug);
     }
 
@@ -126,12 +135,29 @@ public sealed class ReaderCatalogTests
                 new Source(
                     SourceKind.CurrencyShop,
                     "Test Merchant",
-                    [],
+                    [
+                        new EntityReference(
+                            EntityKind.Place,
+                            "/Invented/Valley",
+                            "Valley",
+                            null,
+                            null
+                        ),
+                    ],
                     new Price(7, context.ItemLink(currency)),
                     new Amount(1, 1),
                     [],
                     []
                 )
+                {
+                    Entity = new EntityReference(
+                        EntityKind.Merchant,
+                        "/Invented/Trader",
+                        "Test Merchant",
+                        null,
+                        null
+                    ),
+                }
             );
         }
     }

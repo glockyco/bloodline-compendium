@@ -6,6 +6,7 @@
 	import CreatureSources from './CreatureSources.svelte';
 	import SourcePreview from './SourcePreview.svelte';
 	import {
+		chanceKillIntro,
 		placeUnknownReasons,
 		sourceColumns,
 		sourceHeadings,
@@ -13,6 +14,7 @@
 		sourceLevels
 	} from '#lib/labels.js';
 	import {
+		creatureKinds,
 		headingCase,
 		oddsLabel,
 		placedKinds,
@@ -26,10 +28,12 @@
 	 */
 	let {
 		sources,
+		offer,
 		itemPage = false,
 		idPrefix = ''
 	}: {
 		sources: Source[];
+		offer?: string | null;
 		itemPage?: boolean;
 		idPrefix?: string;
 	} = $props();
@@ -163,19 +167,21 @@
 {#each groups as group (group.kind)}
 	{@const useCreatureLayout =
 		itemPage &&
-		group.kind === 'enemyDrop' &&
+		creatureKinds.has(group.kind) &&
 		group.sources.every((source) => source.entity?.kind === 'creature')}
 	<Section
 		class="source-group"
 		id={idPrefix + 'source-' + group.kind}
 		title={sourceHeadings[group.kind]}
 		count={group.sources.length}
-		line={sourceIntros[group.kind]}
+		line={group.kind === 'debuffKill' && group.sources.every((source) => source.odds)
+			? chanceKillIntro
+			: sourceIntros[group.kind]}
 	>
 		<SourcePreview
 			label={sourceHeadings[group.kind]}
 			count={group.sources.length}
-			enabled={itemPage && group.kind === 'enemyDrop'}
+			enabled={itemPage && creatureKinds.has(group.kind)}
 		>
 			{#snippet children(preview)}
 				{#if useCreatureLayout}
@@ -188,6 +194,9 @@
 				{:else}
 					<RelationTable
 						items={group.sources}
+						revealIndex={offer
+							? group.sources.findIndex((source) => source.price?.relationId === offer)
+							: -1}
 						label={sourceHeadings[group.kind]}
 						headings={group.headings}
 						stackPairs={group.kind === 'containerLoot'}

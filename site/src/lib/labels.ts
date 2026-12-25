@@ -32,6 +32,7 @@ export const sourceHeadings: Record<SourceKind, string> = {
 	farming: 'Grown',
 	containerLoot: 'Found in Containers',
 	enemyDrop: 'Dropped by',
+	pickpocketing: 'Pickpocketed from',
 	debuffKill: 'Harvested from Kills',
 	pickup: 'Picked Up',
 	dialogue: 'Obtained in Dialogue',
@@ -42,7 +43,7 @@ export const sourceHeadings: Record<SourceKind, string> = {
 	seasonalGift: 'Seasonal Gifts',
 	archaeology: 'Dug Up',
 	chiseling: 'Chiseled',
-	reward: 'Rewarded',
+	reward: 'Rewards',
 	// Random loot names no place or chance, so it follows the ways that do.
 	randomLoot: 'Found as Random Loot'
 };
@@ -52,12 +53,16 @@ export const sourceIntros: Partial<Record<SourceKind, string>> = {
 		'Completed buildings in your settlement add resources every game week. Collect them under Resources Ready in the settlement overview.',
 	skillTree:
 		'A skill costs 1 [skill point](mechanic:skill-points) once its discipline reaches the required level. Clicking it again refunds the point.',
+	pickpocketing: 'You can pickpocket each person once. A success also gives you 5 to 25 gold.',
 	debuffKill:
 		'Each of these applies a debuff. A creature that dies while the debuff lasts gives you 1 of this item.'
 };
+/** Replaces the line of the kills that give an item by chance, which a skill does itself without a debuff. */
+export const chanceKillIntro = 'A kill with one of these skills can give you this item.';
 /** What is known of a way that stands somewhere but that no area places, for one row and for several alike. */
 export const placeUnknownReasons: Partial<Record<SourceKind, string>> = {
 	enemyDrop: 'No fixed spawn in any area.',
+	pickpocketing: 'No fixed spawn in any area.',
 	containerLoot: 'No fixed spot in any area.',
 	dialogue: 'Not placed in any area.'
 };
@@ -82,7 +87,8 @@ export const sourceColumns: Record<SourceKind, string> = {
 	containerLoot: 'Container',
 	randomLoot: 'Loot',
 	enemyDrop: 'Creature',
-	debuffKill: 'Applied by',
+	pickpocketing: 'Person',
+	debuffKill: 'Killed With',
 	pickup: 'Location',
 	dialogue: 'Person',
 	fishing: 'Fishing',
@@ -95,7 +101,7 @@ export const sourceColumns: Record<SourceKind, string> = {
 	seasonalGift: 'Gift',
 	archaeology: 'Find',
 	chiseling: 'Station',
-	reward: 'Reward',
+	reward: 'Given By',
 	skillTree: 'Discipline',
 	skillBook: 'Location',
 	noteSheet: 'Location',
@@ -116,6 +122,18 @@ export const placeSections: {
 	{ id: 'buildings', title: 'Buildings', kinds: ['building'], noun: ['building', 'buildings'] },
 	{ id: 'creatures', title: 'Creatures', kinds: ['creature'], noun: ['creature', 'creatures'] },
 	{ id: 'resources', title: 'Resources', kinds: ['resource'], noun: ['resource', 'resources'] },
+	{
+		id: 'contracts',
+		title: 'From Contracts',
+		kinds: ['contractBoard'],
+		noun: ['contract board', 'contract boards']
+	},
+	{
+		id: 'challenges',
+		title: 'Puzzles and Challenges',
+		kinds: ['challenge'],
+		noun: ['challenge', 'challenges']
+	},
 	{ id: 'fishing', title: 'Fishing', kinds: ['activity'], noun: ['fishing spot', 'fishing spots'] },
 	{
 		id: 'containers',
@@ -133,10 +151,12 @@ export const placeRoles: Partial<Record<SourceKind, (count: number) => string>> 
 	stable: (count) => `Sells ${plural(count, 'mount', 'mounts')}`,
 	dialogue: (count) => `Offers ${plural(count, 'item', 'items')} in dialogue`,
 	enemyDrop: (count) => `Can drop ${plural(count, 'item', 'items')}`,
+	pickpocketing: (count) => `Can carry ${differentItems(count)}`,
 	gathering: (count) => `Can give ${differentItems(count)}`,
 	fishing: (count) => `Can give ${differentItems(count)}`,
 	containerLoot: (count) => `Can hold ${differentItems(count)}`,
 	pickup: (count) => `Holds ${plural(count, 'item', 'items')}`,
+	reward: (count) => `Rewards ${plural(count, 'item', 'items')}`,
 	seasonalGift: (count) => `Gives ${plural(count, 'item', 'items')}`,
 	chiseling: (count) => `Chisels ${plural(count, 'item', 'items')}`
 };

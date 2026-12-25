@@ -9,18 +9,20 @@
 	 */
 	let {
 		more,
+		reveal = false,
 		less,
 		label,
 		onshow
 	}: {
 		more: string;
+		reveal?: boolean;
 		less: string;
 		label: string;
 		/** Tells the container whether to render its extra entries: always on the static page, then when expanded. */
 		onshow: (shown: boolean) => void;
 	} = $props();
 	let enhanced = $state(isHydrated());
-	let expanded = $state(false);
+	let expanded = $derived(reveal);
 	let toggle = $state<HTMLElement>();
 	$effect.pre(() => {
 		onshow(!enhanced || expanded);

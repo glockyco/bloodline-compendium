@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Related from '#lib/guides/Related.svelte';
+	import type { ComponentProps } from 'svelte';
 	import { alignSide } from '#lib/ui/align-side.js';
 	import SourceSections from '#lib/entity/SourceSections.svelte';
 	import UnconfirmedSources from '#lib/entity/UnconfirmedSources.svelte';
@@ -10,6 +12,7 @@
 	import Section from '#lib/ui/Section.svelte';
 	import ItemTooltip from '#lib/items/ItemTooltip.svelte';
 	import ItemDetails from '#lib/items/ItemDetails.svelte';
+	import PaymentTables from './PaymentTables.svelte';
 	import ConsoleCommand from '#lib/items/ConsoleCommand.svelte';
 	import ItemModel from '#lib/items/ItemModel.svelte';
 	import OnHitEffects from '#lib/items/OnHitEffects.svelte';
@@ -19,7 +22,6 @@
 		recipeKinds,
 		sortSources,
 		useHeadings,
-		pricePhrase,
 		type ItemUseRow
 	} from '#lib/items/acquisition.js';
 	import RecipeLine from '#lib/items/RecipeLine.svelte';
@@ -27,10 +29,14 @@
 	import type { ItemPage, SourceKind } from '#lib/site-data.js';
 	import { statusSentence } from '#lib/items/describe.js';
 	let {
+		related,
 		item,
+		offer,
 		idPrefix = ''
 	}: {
+		related: ComponentProps<typeof Related>['links'];
 		item: { uses: ItemUseRow[] } & ItemPage;
+		offer?: string | null;
 		idPrefix?: string;
 	} = $props();
 	// Details keep mixed projectile hits together beside the game card.
@@ -129,8 +135,7 @@
 						/>{/each}
 				</Section>
 			</div>{/if}
-		<SourceSections sources={item.sources} {idPrefix} itemPage />
-		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
+		<SourceSections {offer} sources={item.sources} {idPrefix} itemPage />
 		{#if uses.length}<Section
 				id={idPrefix + 'used-for'}
 				title="Used For"
@@ -182,7 +187,7 @@
 					</p>{:else}<RelationTable
 						items={shownUses}
 						label="Used for"
-						headings={['Makes', 'Profession', 'Quantity']}
+						headings={['Item', 'Made or Earned By', 'Quantity']}
 						numeric={[false, true]}
 					>
 						{#snippet row(use, index)}<tr
@@ -203,26 +208,9 @@
 					</RelationTable>{/if}
 			</Section>{/if}
 		<HarvestSection harvests={item.harvests ?? []} {idPrefix} />
-		{#if payments.length}<Section id={idPrefix + 'buys'} title="Buys" count={payments.length}>
-				<RelationTable
-					items={payments}
-					label="Buys"
-					headings={['Item', 'Merchant', 'Price']}
-					numeric={[false, true]}
-				>
-					{#snippet row(use, index)}<tr
-							id={`${idPrefix}buys-${index + 1}`}
-							data-relation-id={use.relationId}
-							data-relation-direction="outgoing"
-						>
-							<td>
-								<EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} />
-							</td><td>{use.name}</td><td class="numeric">
-								{pricePhrase(formatNumber(use.quantity), item)}
-							</td>
-						</tr>{/snippet}
-				</RelationTable>
-			</Section>{/if}
+		{#if payments.length}<PaymentTables {payments} currency={item.name} {idPrefix} {offer} />{/if}
+		<Related links={related} {idPrefix} />
+		<ConsoleCommand command={item.consoleCommand ?? null} id={idPrefix + 'console'} />
 		<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 		<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />
 	</div>

@@ -141,9 +141,7 @@ it('leaves out a zero number and names jewelry, support items and weapon parts',
 it('falls back to the status sentence of an item without a known way to get it', () => {
 	expect(
 		describeItem({ ...item('Leather Pants', 'Armor', 'Legs'), status: 'noKnownSource' }, [])
-	).toBe(
-		'Leather Pants are leg armor in The Bloodline. No known source. It may come from a quest or event.'
-	);
+	).toBe('Leather Pants are leg armor in The Bloodline. No known source.');
 	expect(
 		describeItem({ ...item('Test Mesh Torso 2', 'Armor', 'Torso'), status: 'notInNormalPlay' }, [])
 	).toBe(
@@ -162,4 +160,18 @@ it('gives a first name that shares its place with the next one that place', () =
 	expect(
 		describeItem(item('Bandit Knife', 'Material', 'Material'), [crate('Chest'), crate('Crate')])
 	).toBe('Bandit Knife is a material in The Bloodline. Found in a Chest in Wolfden Priory.');
+});
+
+it('includes a shared exchange requirement without extending it to a second independent seller', () => {
+	const gated: Source = {
+		...shop,
+		kind: 'currencyShop',
+		conditions: [
+			{ kind: 'gameState', label: 'Requires guild membership', entity: null, value: null }
+		]
+	};
+	expect(describeItem(sword, [gated])).toContain('63 gold. Requires guild membership.');
+	expect(
+		describeItem(sword, [gated, { ...gated, name: 'Another trader', conditions: [] }])
+	).not.toContain('membership');
 });

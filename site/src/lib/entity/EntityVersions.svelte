@@ -132,7 +132,7 @@
 		padding: var(--inset-cell);
 		border: var(--marker-width) solid var(--slot-edge);
 		border-radius: var(--radius-1);
-		background: var(--surface-slot);
+		background: var(--surface-icon);
 		color: var(--text-muted);
 		font-size: var(--type-0);
 		line-height: var(--leading-meta);
@@ -153,5 +153,6 @@
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+		filter: var(--icon-edge);
 	}
 </style>

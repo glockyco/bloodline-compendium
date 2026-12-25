@@ -1,3 +1,4 @@
+import { relatedGuides } from '#lib/server/guides.js';
 import { itemUseRow } from '#lib/items/acquisition.js';
 import {
 	readCreatureSourceReferences,
@@ -28,6 +29,7 @@ export const { entries, load } = entityRoute({
 			versions.flatMap((version) => version.sources.map((source) => source.name))
 		);
 		return {
+			related: await relatedGuides('item', slug),
 			item: {
 				...pageVersion(item),
 				versions: item.versions.map(pageVersion)

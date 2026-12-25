@@ -1,5 +1,13 @@
 import { createRequire } from "node:module";
-import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { assetDirectory } from "./asset-directory.mjs";
 import { storeHeroArt } from "./store-art.mjs";
@@ -14,10 +22,18 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   const sharp = require("sharp");
   const target = assetDirectory(site, dataDirectory);
   const written = new Set();
-  async function write(file, image, keepExisting = false) {
+  // Check content-named files before decoding or compositing any source.
+  async function writeCached(file, createImage) {
+    const path = join(target, file);
+    if (await stat(path).catch(() => null)) {
+      written.add(path);
+      return;
+    }
+    await write(file, await createImage());
+  }
+  async function write(file, image) {
     const path = join(target, file);
     written.add(path);
-    if (keepExisting && (await stat(path).catch(() => null))) return;
     await mkdir(dirname(path), { recursive: true });
     const partial = path + ".partial";
     await image.toFile(partial);
@@ -27,12 +43,10 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   for (const name of await readdir(join(dataDirectory, "icons"))) {
     if (!name.endsWith(".png")) continue;
     for (const size of [48, 160])
-      await write(
-        `icons/${name.slice(0, -4)}-${size}.webp`,
+      await writeCached(`icons/${name.slice(0, -4)}-${size}.webp`, () =>
         sharp(join(dataDirectory, "icons", name))
           .resize(size, size, { fit: "inside", withoutEnlargement: true })
           .webp({ quality: 82 }),
-        true,
       );
   }
 
@@ -41,13 +55,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
   for (const name of await readdir(join(dataDirectory, "icons"))) {
     if (!name.endsWith(".png")) continue;
     const source = join(dataDirectory, "icons", name);
-    const icon = await sharp(source)
-      .trim()
-      .toBuffer()
-      .catch(() => sharp(source).toBuffer());
-    await write(
-      `share/${name}`,
-      sharp({
+    await writeCached(`share/${name}`, async () => {
+      const icon = await sharp(source)
+        .trim()
+        .toBuffer()
+        .catch(() => sharp(source).toBuffer());
+      return sharp({
         create: { width: 256, height: 256, channels: 4, background: "#261f37" },
       })
         .composite([
@@ -60,9 +73,8 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
               .toBuffer(),
           },
         ])
-        .png(),
-      true,
-    );
+        .png();
+    });
   }
 
   // Item pages show renders at two densities. A shared link to an item with a render shows it large, centred on the
@@ -73,15 +85,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     const source = join(dataDirectory, "renders", name);
     const hash = name.slice(0, -5);
     for (const size of [320, 640])
-      await write(
-        `renders/${hash}-${size}.webp`,
+      await writeCached(`renders/${hash}-${size}.webp`, () =>
         sharp(source)
           .resize(size, size, { fit: "inside", withoutEnlargement: true })
           .webp({ quality: 85, alphaQuality: 100 }),
-        true,
       );
-    await write(
-      `share/render-${hash}.png`,
+    await writeCached(`share/render-${hash}.png`, async () =>
       sharp({
         create: {
           width: 1200,
@@ -101,7 +110,6 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
           },
         ])
         .png(),
-      true,
     );
   }
 
@@ -119,8 +127,23 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     await rename(path + ".partial", path);
   }
 
+  // A new crop supersedes the earlier one. Never ship unselected UI captures.
+  const index = await readFile(
+    join(dataDirectory, "..", "renders", "guide-interfaces.json"),
+    "utf8",
+  )
+    .then(JSON.parse)
+    .catch((error) => {
+      if (error.code === "ENOENT") return { images: [] };
+      throw error;
+    });
+  const selected = new Set(
+    index.images.flatMap(({ name, mobile }) =>
+      mobile ? [name + ".webp", mobile.name + ".webp"] : [name + ".webp"],
+    ),
+  );
   // Scene images can change at the same slug, unlike content-named portraits.
-  for (const kind of ["places", "events"]) {
+  for (const kind of ["places", "events", "grounds", "people", "guides"]) {
     const source = join(dataDirectory, "..", "renders", kind);
     for (const entry of await readdir(source, { withFileTypes: true }).catch(
       (error) => {
@@ -129,6 +152,12 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
       },
     )) {
       if (!entry.isFile() || !entry.name.endsWith(".webp")) continue;
+      if (
+        kind === "guides" &&
+        /^ui-[a-f0-9]{24}\.webp$/.test(entry.name) &&
+        !selected.has(entry.name)
+      )
+        continue;
       const path = join(target, "renders", kind, entry.name);
       written.add(path);
       await mkdir(dirname(path), { recursive: true });

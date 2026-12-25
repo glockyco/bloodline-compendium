@@ -7,6 +7,21 @@ namespace Bloodline.Catalog;
 
 internal sealed class CraftingMechanism : ISourceMechanism
 {
+    // The crafting window adds these to the unlocked mounts and companions and skips the inventory.
+    private static readonly Dictionary<string, string> Unlocks = new(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        [
+            "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/AutonomousBot_Item.AutonomousBot_Item_C"
+        ] = "the Autonomous Bot as a companion",
+        [
+            "/Game/BloodlinesAlpha/Interactables/Crafting_Items/MechanicalItems/BarrelMobile.BarrelMobile_C"
+        ] = "the Barrel Mobile as a mount",
+    };
+
+    public static bool IsUnlock(string item) => Unlocks.ContainsKey(item);
+
     /// <summary>
     /// Recipes whose component row names another item than its class makes. The forge spawns the row's class and
     /// names the item after the crafting window's text, the row's name (<c>BlacksmithingMinigame</c>'s ubergraph),
@@ -221,8 +236,90 @@ internal sealed class CraftingMechanism : ISourceMechanism
         return tiers;
     }
 
+    /// <summary>
+    /// What the construction menu makes without a station, by recipe row. <c>Add Crafted Items to Inventory</c> maps
+    /// each row to its item, and <c>Consume Mats</c> takes the row's materials.
+    /// </summary>
+    private static readonly (string Row, string Item)[] ConstructionMenu =
+    [
+        ("Arrow", "Arrow_Item"),
+        ("Bullet", "Bullet_Item"),
+        ("Bedroll", "Bedroll"),
+        ("SmallAnimalTrap", "SmallAnimalTrap"),
+    ];
+
+    private static IEnumerable<EntitySource> MadeAnywhere(CatalogContext context)
+    {
+        const string Popup = "/Game/Widgets/Construction_Popup";
+        if (
+            ReadFunction.Find(
+                context,
+                Popup + ":Add Crafted Items to Inventory",
+                "279d5f37997a",
+                nameof(ConstructionMenu)
+            )
+                is null
+            || ReadFunction.Find(
+                context,
+                Popup + ":Consume Mats",
+                "553a9e0e964c",
+                nameof(ConstructionMenu)
+            )
+                is null
+        )
+            yield break;
+        var rows = RecipeRows(context).ToDictionary(pair => pair.Row.Name);
+        foreach (var (rowName, className) in ConstructionMenu)
+        {
+            var item = context.Items.Keys.Single(path => ItemIdentity.ClassName(path) == className);
+            var (table, row) = rows[rowName];
+            var amount = checked((int)RecordValues.Integer(row.Values["CraftAmount"])!.Value);
+            yield return new EntitySource(
+                item,
+                new Source(
+                    SourceKind.Crafting,
+                    context.ItemLink(item).Name,
+                    [],
+                    null,
+                    new Amount(amount, amount),
+                    [
+                        .. Inputs(row)
+                            .Select(pair => new ItemAmount(context.ItemLink(pair.Key), pair.Value)),
+                    ],
+                    ["You make it in the construction menu, without a crafting station."]
+                )
+                {
+                    Entity = WorldSourceData.Reference(
+                        EntityKind.Recipe,
+                        table.Path + ":" + row.Name,
+                        context.ItemLink(item).Name
+                    ),
+                    Recipe = new Recipe(null, null, null, null, amount, null),
+                }
+            );
+        }
+    }
+
+    private static Dictionary<string, int> Inputs(TableRow row)
+    {
+        var inputs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var slot = 1; slot <= 4; slot++)
+        {
+            if (
+                RecordValues.AnyReference(row.Values[$"Item{slot}"]) is { } ingredient
+                && RecordValues.Integer(row.Values[$"QtyReqItem{slot}"]) is > 0 and var quantity
+            )
+            {
+                inputs[ingredient] = inputs.GetValueOrDefault(ingredient) + checked((int)quantity);
+            }
+        }
+        return inputs;
+    }
+
     public IEnumerable<EntitySource> FindSources(CatalogContext context)
     {
+        foreach (var source in MadeAnywhere(context))
+            yield return source;
         var window = WindowTiers(context);
         var renamed = RenamedProducts(context)
             .Select(recipe => recipe.Recipe)
@@ -236,21 +333,21 @@ internal sealed class CraftingMechanism : ISourceMechanism
             {
                 continue;
             }
-            var inputs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            for (var slot = 1; slot <= 4; slot++)
-            {
-                if (
-                    RecordValues.AnyReference(row.Values[$"Item{slot}"]) is { } ingredient
-                    && RecordValues.Integer(row.Values[$"QtyReqItem{slot}"]) is > 0 and var quantity
-                )
-                {
-                    inputs[ingredient] =
-                        inputs.GetValueOrDefault(ingredient) + checked((int)quantity);
-                }
-            }
+            var inputs = Inputs(row);
             var type = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? RecordValues.EnumValue(row.Values["CraftingType"]);
             var notes = new List<string>();
+            if (
+                Unlocks.TryGetValue(item, out var unlocked)
+                && ReadFunction.Find(
+                    context,
+                    "/Game/BloodlinesAlpha/Crafting:ExecuteUbergraph_Crafting",
+                    "523d49f89376",
+                    nameof(Unlocks)
+                )
+                    is not null
+            )
+                notes.Add($"Crafting it unlocks {unlocked}. It does not give you an item.");
             var conditions = new List<RelationCondition>();
             var typeName = RecordValues.EnumDisplay(row.Values["CraftingType"])
                 ?? (

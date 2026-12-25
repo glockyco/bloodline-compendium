@@ -5,13 +5,15 @@
 	import { previewKinds, previewPath } from '#lib/entity/previews.js';
 	import type { Snippet } from 'svelte';
 	let {
-		entity,
+		entity: source,
+		offer,
 		class: className,
 		icon = false,
 		pictured = false,
 		children
 	}: {
 		entity: EntityReference;
+		offer?: string | null;
 		class?: string;
 		/** Shows the entity's icon before its name, inside the same link, because players recognize items by it. */
 		icon?: boolean;
@@ -19,7 +21,8 @@
 		pictured?: boolean;
 		children?: Snippet;
 	} = $props();
-	const href = $derived(entityPath(entity, page.data.kinds));
+	const entity = $derived(page.data.guideLinks?.[source.kind + ':' + source.key] ?? source);
+	const href = $derived(entityPath(entity, page.data.kinds, offer));
 	const shownIcon = $derived(icon && entity.icon ? entity.icon : null);
 </script>
 

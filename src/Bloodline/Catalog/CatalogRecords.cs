@@ -18,6 +18,10 @@ internal sealed record CatalogRecords(
 {
     public CodeIndex? Code { get; init; }
 
+    /// <summary>The attack animations of the creatures with the events they raise.</summary>
+    public IReadOnlyList<AnimationRecord> Animations { get; init; } = [];
+    public IReadOnlyList<SkeletonRecord> Skeletons { get; init; } = [];
+
     /// <summary>Inventory tooltips that lab runs of the build read, empty when no run read any.</summary>
     public IReadOnlyList<TooltipObservation> Tooltips { get; init; } = [];
 
@@ -48,6 +52,9 @@ internal sealed record CatalogRecords(
     /// <summary>What each harvestable preset gives and the gathering level it requires, which lab runs measured.</summary>
     public HarvestPresets HarvestPresets { get; init; } = new([], []);
 
+    /// <summary>The evidence each quest guide was checked against, by its slug, or null for data without guides.</summary>
+    public IReadOnlyDictionary<string, string>? GuideReviews { get; init; }
+
     public static CatalogRecords Load(RecordLayout layout) =>
         new(
             CanonicalJson.Read<BuildRecord>(layout.BuildFile),
@@ -61,6 +68,8 @@ internal sealed record CatalogRecords(
         )
         {
             Code = CanonicalJson.Read<CodeIndex>(layout.CodeIndexFile),
+            Animations = CanonicalJson.Read<AnimationRecord[]>(layout.AnimationsFile),
+            Skeletons = CanonicalJson.Read<SkeletonRecord[]>(layout.SkeletonsFile),
             Tooltips = TooltipCheck.Load(layout.RuntimeDirectory),
             SkillTooltips = SkillTooltipCheck.Load(layout.RuntimeDirectory),
             SkillRanks = SkillRankCheck.Load(layout.RuntimeDirectory),
@@ -78,6 +87,9 @@ internal sealed record CatalogRecords(
             ),
             HarvestPresets = CanonicalJson.Read<HarvestPresets>(
                 Path.Combine(AppContext.BaseDirectory, "harvest-presets.json")
+            ),
+            GuideReviews = CanonicalJson.Read<Dictionary<string, string>>(
+                Path.Combine(AppContext.BaseDirectory, "guide-reviews.json")
             ),
         };
 

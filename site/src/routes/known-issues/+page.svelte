@@ -188,8 +188,10 @@
 		gap: var(--gap-block);
 		margin: var(--gap-block) 0 0;
 	}
-	/* A function path breaks only after a slash, colon or dot, where each part of it ends. */
+	/* A function path breaks after a slash, colon or dot, where each part of it ends, and inside a part that is wider
+	   than a phone. */
 	.citations {
 		padding-left: var(--inset);
+		overflow-wrap: anywhere;
 	}
 </style>

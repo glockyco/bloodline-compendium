@@ -53,3 +53,43 @@ The map SHALL list every system with the number of its packages and functions th
 #### Scenario: Untouched system
 - **WHEN** no page or fact names any package of the mounts system
 - **THEN** the map lists mounts with all of its packages and functions as open
+
+### Requirement: Traceable item inputs
+The maintainer report SHALL identify each obtainable item version with no path through confirmed sources to starting items. A source requires every ingredient and item payment. A source with no such inputs can start a path. This check SHALL leave player availability unchanged.
+
+#### Scenario: An isolated cycle
+- **WHEN** a crop requires itself and its only other source is unconfirmed
+- **THEN** the report names the crop and its missing starting input
+
+#### Scenario: Another way in
+- **WHEN** a confirmed source supplies a member of the cycle without inputs
+- **THEN** that source opens the cycle and the report omits every item now reachable
+
+### Requirement: Required dialogue conditions
+The catalog SHALL show Lionsmane membership on a dialogue route only when a verified membership check blocks every path from the opening to that event for nonmembers. It SHALL preserve independent alternatives.
+
+#### Scenario: An optional member reply
+- **WHEN** another path reaches the same trade event without the check
+- **THEN** the offer has no membership requirement from that reply
+
+#### Scenario: A mandatory member reply
+- **WHEN** all paths to a shop require the verified member reply
+- **THEN** the products and their payment relations carry the membership requirement
+
+### Requirement: Guild board rewards
+The catalog SHALL connect the two verified Elderglen achievement boards to their currencies through the assignment manager, with the membership each requires. The item page SHALL link to the specific board on the place page, where the reward links back to the item.
+
+#### Scenario: Variable payment
+- **WHEN** a verified board offers jobs with varying payouts
+- **THEN** its currency names the board and location without promising a fixed amount
+
+#### Scenario: Similar boards
+- **WHEN** a board uses a different completion path, has no weighted jobs or lies outside the verified area
+- **THEN** the Elderglen finding supplies no reward for that board
+
+### Requirement: Exchange summaries
+Short item previews and page descriptions SHALL preserve shared contract and currency shop restrictions when summarizing those sources.
+
+#### Scenario: An independent seller
+- **WHEN** only one of two sellers checks guild membership
+- **THEN** their collective summary does not require membership

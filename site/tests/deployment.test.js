@@ -10,13 +10,13 @@ import {
 	securityHeaders,
 	smokeDeployment
 } from '../../scripts/deploy.mjs';
-import { writePublication } from './fixtures/publication.js';
+import { graphFile, writePublication } from './fixtures/publication.js';
 
 async function stage(action) {
 	const repo = await mkdtemp(join(tmpdir(), 'bloodline-deploy-'));
 	try {
 		execFileSync('git', ['init', '-q', repo]);
-		await writeFile(join(repo, '.gitignore'), 'stage/\n');
+		await writeFile(join(repo, '.gitignore'), 'stage/\ngraph.json\n');
 		execFileSync('git', ['add', '.'], { cwd: repo });
 		execFileSync(
 			'git',
@@ -46,35 +46,41 @@ async function stage(action) {
 
 it('accepts a complete stage and rejects absent assets, both hosting limits and stale or dirty provenance', async () => {
 	await stage(async ({ repo, directory, build }) => {
-		expect((await assertDeployment(directory, repo)).pages.map((page) => page.path)).toEqual([
-			'/',
-			'/items/',
-			'/items/invented/',
-			'/known-issues/',
-			'/about/'
-		]);
-		await expect(assertDeployment(directory, repo, { maxFiles: 1 })).rejects.toThrow(
-			'Asset limits exceeded'
-		);
-		await expect(assertDeployment(directory, repo, { maxBytes: 1 })).rejects.toThrow(
-			'Asset limits exceeded'
-		);
+		expect(
+			(await assertDeployment(directory, repo, graphFile(directory))).pages.map((page) => page.path)
+		).toEqual(['/', '/items/', '/items/invented/', '/known-issues/', '/about/']);
+		await expect(
+			assertDeployment(directory, repo, graphFile(directory), { maxFiles: 1 })
+		).rejects.toThrow('Asset limits exceeded');
+		await expect(
+			assertDeployment(directory, repo, graphFile(directory), { maxBytes: 1 })
+		).rejects.toThrow('Asset limits exceeded');
 		await rm(join(directory, 'icons/invented-160.webp'));
-		await expect(assertDeployment(directory, repo)).rejects.toThrow('/icons/invented-160.webp');
+		await expect(assertDeployment(directory, repo, graphFile(directory))).rejects.toThrow(
+			'/icons/invented-160.webp'
+		);
 		await writeFile(join(directory, 'icons/invented-160.webp'), 'invented icon');
 		await rm(join(directory, 'pagefind/pagefind.js'));
-		await expect(assertDeployment(directory, repo)).rejects.toThrow('pagefind/pagefind.js');
+		await expect(assertDeployment(directory, repo, graphFile(directory))).rejects.toThrow(
+			'pagefind/pagefind.js'
+		);
 		await writeFile(join(directory, 'pagefind/pagefind.js'), 'search');
 		await writeFile(
 			join(directory, 'build-info.json'),
 			JSON.stringify({ ...build, commit: 'old' })
 		);
-		await expect(assertDeployment(directory, repo)).rejects.toThrow('differs from HEAD');
+		await expect(assertDeployment(directory, repo, graphFile(directory))).rejects.toThrow(
+			'differs from HEAD'
+		);
 		await writeFile(join(directory, 'build-info.json'), JSON.stringify({ ...build, dirty: true }));
-		await expect(assertDeployment(directory, repo)).rejects.toThrow('dirty working tree');
+		await expect(assertDeployment(directory, repo, graphFile(directory))).rejects.toThrow(
+			'dirty working tree'
+		);
 		await writeFile(join(directory, 'build-info.json'), JSON.stringify(build));
 		await writeFile(join(repo, 'uncommitted.txt'), 'changed');
-		await expect(assertDeployment(directory, repo)).rejects.toThrow('clean working tree');
+		await expect(assertDeployment(directory, repo, graphFile(directory))).rejects.toThrow(
+			'clean working tree'
+		);
 	});
 });
 

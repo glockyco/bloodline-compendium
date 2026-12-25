@@ -22,12 +22,16 @@ export type EntityKind =
   | "quest"
   | "resource"
   | "activity"
+  | "challenge"
+  | "contractBoard"
   | "discipline"
   | "skill"
   | "passive"
   | "spellsong"
   | "profession"
   | "mechanic"
+  | "character"
+  | "questGuide"
   | "pickup";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
@@ -52,12 +56,22 @@ export type SourceEventKind = "worldMap" | "calendar";
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "OddsEvent".
  */
-export type OddsEvent = "container" | "lootSpot" | "kill" | "delivery" | "use" | "catch" | "pick" | "chiselstone";
+export type OddsEvent =
+  | "container"
+  | "lootSpot"
+  | "kill"
+  | "pickpocket"
+  | "delivery"
+  | "use"
+  | "catch"
+  | "pick"
+  | "chiselstone"
+  | "debrisClump";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "CreatureOrdinaryHit".
  */
-export type CreatureOrdinaryHit = "unknown" | "damage" | "none";
+export type CreatureOrdinaryHit = "unknown" | "damage" | "touch" | "none";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "RelationDirection".
@@ -81,6 +95,7 @@ export type SourceKind =
   | "containerLoot"
   | "randomLoot"
   | "enemyDrop"
+  | "pickpocketing"
   | "pickup"
   | "dialogue"
   | "fishing"
@@ -115,6 +130,7 @@ export type ReportStatus = "notReported" | "reported";
  */
 export type Stat =
   | "value"
+  | "payout"
   | "category"
   | "damageContribution"
   | "speedContribution"
@@ -168,6 +184,7 @@ export interface SiteDataFiles {
   discipline: DisciplinePage;
   disciplines: DisciplineIndex;
   graph: EntityGraph;
+  guides: GuideIndex;
   issues: PublishedIssue[];
   item: ItemPage;
   items: ItemIndex;
@@ -301,6 +318,7 @@ export interface CreaturePage {
   key: string;
   kind: EntityKind;
   name: string;
+  notes?: IssueNote[] | null;
   places: EntityReference[];
   portraits?: CreaturePortraitSet[] | null;
   slug: string;
@@ -398,9 +416,11 @@ export interface CreatureVariant {
  */
 export interface CreatureAttack {
   damage: string | null;
+  ignoresArmor: boolean;
   name: string;
   notes: string[];
   reach: string | null;
+  takesDamage: boolean;
   [k: string]: unknown;
 }
 /**
@@ -494,6 +514,19 @@ export interface CreatureLevel {
 export interface CreatureQuest {
   objective: string;
   quest: EntityReference;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "IssueNote".
+ */
+export interface IssueNote {
+  effect: string;
+  issue: string;
+  tooltipValues?: {
+    [k: string]: string;
+  } | null;
+  workaround?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -599,19 +632,6 @@ export interface DisciplinePage {
 export interface CategoryLink {
   name: string;
   slug: string;
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "IssueNote".
- */
-export interface IssueNote {
-  effect: string;
-  issue: string;
-  tooltipValues?: {
-    [k: string]: string;
-  } | null;
-  workaround?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -834,6 +854,135 @@ export interface RelationRow {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideIndex".
+ */
+export interface GuideIndex {
+  people: CharacterGuide[];
+  quests: QuestGuide[];
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "CharacterGuide".
+ */
+export interface CharacterGuide {
+  access: RelationCondition[];
+  entity: EntityReference;
+  lesson?: GuideLesson | null;
+  offers: GuideOffer[];
+  place: EntityReference;
+  role: string;
+  shortName?: string | null;
+  story?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideLesson".
+ */
+export interface GuideLesson {
+  admission: EntityReference;
+  stageKey: string;
+  task: string;
+  title: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideOffer".
+ */
+export interface GuideOffer {
+  conditions?: RelationCondition[] | null;
+  item: EntityReference;
+  price: Price;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "QuestGuide".
+ */
+export interface QuestGuide {
+  alternativeFinish?: GuideFinish | null;
+  alternativeStageKey?: string | null;
+  approach?: GuideApproach | null;
+  autoCompletes?: boolean;
+  board?: GuideBoard | null;
+  destination: EntityReference;
+  entity: EntityReference;
+  extraGold: number;
+  extraGoldChoice?: string | null;
+  finish: string;
+  finisher?: EntityReference | null;
+  gift: EntityReference | null;
+  giftReply: string | null;
+  giver: EntityReference;
+  gold: number;
+  materials: GuideMaterial[];
+  opensShop: boolean;
+  previous?: EntityReference | null;
+  product?: GuideMaterial | null;
+  start: string;
+  startPhotoAlt?: string | null;
+  stops?: GuideStop[] | null;
+  summary: string;
+  task: string;
+  taskHeading: string;
+  xp: number;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideFinish".
+ */
+export interface GuideFinish {
+  eligible: string;
+  person: EntityReference;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideApproach".
+ */
+export interface GuideApproach {
+  directions: string;
+  heading: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideBoard".
+ */
+export interface GuideBoard {
+  directions: string;
+  subject: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideMaterial".
+ */
+export interface GuideMaterial {
+  count: number;
+  item: EntityReference;
+  preparation?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "GuideStop".
+ */
+export interface GuideStop {
+  contact?: EntityReference | null;
+  destination: EntityReference;
+  directions: string;
+  heading: string;
+  received: EntityReference | null;
+  slug: string;
+  stageKey: string;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "PublishedIssue".
  */
 export interface PublishedIssue {
@@ -951,6 +1100,7 @@ export interface Effect {
  */
 export interface Harvest {
   item: EntityReference;
+  odds?: Odds | null;
   relationId: string;
   text: string;
   [k: string]: unknown;
@@ -1000,6 +1150,8 @@ export interface ItemUse {
   conditions: RelationCondition[];
   item: EntityReference;
   kind: SourceKind;
+  merchantKey?: string | null;
+  merchantPlaces?: EntityReference[] | null;
   name: string;
   outputCategory?: string | null;
   outputType?: string | null;
@@ -1110,12 +1262,16 @@ export interface EntityKindDefinition {
     | "quest"
     | "resource"
     | "activity"
+    | "challenge"
+    | "contractBoard"
     | "discipline"
     | "skill"
     | "passive"
     | "spellsong"
     | "profession"
     | "mechanic"
+    | "character"
+    | "questGuide"
     | "pickup"
     | null;
   kind: EntityKind;
@@ -1247,6 +1403,7 @@ export interface PlaceGroup {
  * via the `definition` "PlaceThing".
  */
 export interface PlaceThing {
+  conditions?: RelationCondition[] | null;
   entity: EntityReference;
   items: PlaceItem[];
   relationIds: string[];
@@ -1501,6 +1658,7 @@ export interface SkillPage {
   relations: EntityRelation[];
   slug: string;
   sources: Source[];
+  spellsong?: EntityReference | null;
   status: ItemStatus;
   versionId?: string | null;
   versionLabel?: string | null;

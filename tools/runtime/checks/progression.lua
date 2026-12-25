@@ -78,11 +78,15 @@ end
 local finish = defer()
 local steps = {}
 local times = args.times or 1
-local function step(index, act, describe)
+-- settle is the game time in seconds that the game itself needs before every result of the action is in place.
+local function step(index, act, describe, settle)
   if index > times then return finish({ action = args.action, steps = steps }) end
   local before = snapshot()
   local ok, problem = pcall(act, index)
-  ExecuteInGameThreadAfterFrames(args.frames or 20, function()
+  local world = UEHelpers.GetWorld()
+  local ready = statics:GetTimeSeconds(world) + (settle or 0)
+  local function read()
+    if statics:GetTimeSeconds(world) < ready then return ExecuteInGameThreadAfterFrames(1, read) end
     local row = { changed = changes(before, snapshot()) }
     if not ok then row.error = tostring(problem) end
     if describe then
@@ -90,8 +94,9 @@ local function step(index, act, describe)
       row.widget = described and value or tostring(value)
     end
     steps[#steps + 1] = row
-    step(index + 1, act, describe)
-  end)
+    step(index + 1, act, describe, settle)
+  end
+  ExecuteInGameThreadAfterFrames(args.frames or 20, read)
 end
 
 if args.action == "state" then
@@ -144,7 +149,8 @@ elseif args.action == "attributes" then
       local levels = {}
       for attribute, field in pairs(fields) do levels[attribute] = component[field] end
       return { texts = (texts(popup)), levels = levels }
-    end)
+      -- The window calculates regeneration again 0.1 seconds after a press.
+    end, 0.15)
   end
   ExecuteInGameThreadAfterFrames(10, pressAll)
 elseif args.action == "hotbar" then

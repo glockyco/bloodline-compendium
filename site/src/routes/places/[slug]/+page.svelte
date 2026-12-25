@@ -3,4 +3,11 @@
 	let { data } = $props();
 </script>
 
-<PlacePage place={data.place} kinds={data.kinds} categories={data.categories} />
+<PlacePage
+	guides={data.guides}
+	references={data.references}
+	place={data.place}
+	kinds={data.kinds}
+	categories={data.categories}
+	portraits={data.portraits}
+/>

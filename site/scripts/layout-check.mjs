@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { layoutProblems } from '../tests/layout.ts';
 
-const [directory, base = 'http://127.0.0.1:5190'] = process.argv.slice(2);
+const [directory, base = 'http://localhost:5190'] = process.argv.slice(2);
 if (!directory) throw new Error('Usage: bun run layout:check <site data directory> [base URL]');
 
 const pages = [];
@@ -43,8 +43,17 @@ const browser = await chromium.launch();
 let failures = 0;
 for (const width of [1440, 1024, 768, 390]) {
 	const page = await browser.newPage({ viewport: { width, height: 900 } });
+	const report = (route, problem) => {
+		failures++;
+		console.log(`${width}px ${route}: ${problem}`);
+	};
+	let current = '';
+	page.on('pageerror', (error) => report(current, `script error: ${error.message.split('\n')[0]}`));
 	for (const route of routes) {
-		await page.goto(base + route);
+		current = route;
+		const response = await page.goto(base + route);
+		if (response?.status() !== (route === '/missing/page' ? 404 : 200))
+			report(route, `answered ${response?.status()}`);
 		for (const problem of await layoutProblems(page)) {
 			failures++;
 			console.log(`${width}px ${route}: ${problem}`);

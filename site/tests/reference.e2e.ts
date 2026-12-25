@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import graph from '../fixtures/site-data/graph.json' with { type: 'json' };
 test('filters items with counted facets, preserves URL state and sorts numeric values', async ({
 	page
 }) => {
@@ -193,15 +194,34 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await page.goto('/items/cinderpear/');
 	// A merchant that takes the item as payment is listed apart from the recipes that use it.
 	await expect(page.getByRole('table', { name: 'Used for' })).not.toContainText('Orris');
-	await expect(page.getByRole('table', { name: 'Buys' }).getByRole('row').nth(1)).toContainText(
-		/Lanternedge\s*Orris the Collector\s*3 × Cinderpear/
-	);
+	const shop = page.getByRole('table', { name: 'Orris the Collector' });
+	await expect(shop.getByRole('columnheader').last()).toContainText('Cinderpear');
+	await expect(shop.getByRole('rowheader')).toHaveText('Orris the Collector');
+	await expect(shop.getByRole('row').last()).toContainText(/Lanternedge\s*3/);
 	const unknown = page.locator('.source-group').getByRole('button', { name: 'Unknown' });
 	await expect(page.getByRole('tooltip')).toBeHidden();
 	await unknown.focus();
 	await expect(page.getByRole('tooltip')).toHaveText('How often the orchard yields it is unknown.');
 	await page.goto('/items/hollow-prism/');
-	await expect(page.getByText('No known source. It may come from a quest or event.')).toBeVisible();
+	await expect(page.getByText('No known source.')).toBeVisible();
+});
+
+test('keeps gameplay together before console help on item pages', async ({ page }) => {
+	for (const width of [1440, 390]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/items/cinderpear/');
+		const headings = page.locator('.item-relations h2');
+		await expect(headings).toHaveText([/^Gathered/, /^Used For/, /^Buys/, 'Console Command']);
+		const command = page.getByRole('region', { name: 'Console Command' });
+		await expect(command.getByRole('button', { name: 'Copy' })).toBeHidden();
+		await command.locator('summary').click();
+		await expect(command.getByRole('button', { name: 'Copy' })).toBeVisible();
+		await expect(command.locator('code').first()).toHaveText('AddItem Cinderpear');
+		await page.goto('/items/hollow-prism/');
+		await expect(headings.first()).toHaveText('Console Command');
+		await expect(headings.nth(1)).toHaveAttribute('id', 'only-in-game-files');
+		await expect(command).toContainText('cannot give this item');
+	}
 });
 
 test('keeps unconfirmed sources at the end without advertising a way to get the item', async ({
@@ -210,9 +230,7 @@ test('keeps unconfirmed sources at the end without advertising a way to get the 
 	for (const width of [1280, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('/items/hollow-prism/');
-		await expect(page.locator('.answer')).toContainText(
-			'No known source. It may come from a quest or event.'
-		);
+		await expect(page.locator('.answer')).toContainText('No known source.');
 		await expect(page.locator('.answer')).not.toContainText('The Silent Curator');
 		await expect(page.locator('.answer')).not.toContainText('Unplaced prism');
 		await expect(page.locator('#source-dialogue, #source-pickup')).toHaveCount(0);
@@ -534,11 +552,11 @@ test('renders rows past the preview only when asked', async ({ page }) => {
 		has: page.getByRole('heading', { name: /^Sold by/ })
 	});
 	await expect(shops.locator('.source-row')).toHaveCount(8);
-	const toggle = shops.getByRole('button', { name: /^Show 5 more/ });
+	const toggle = shops.getByRole('button', { name: /^Show 5 More/ });
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	await toggle.click();
 	await expect(shops.locator('.source-row')).toHaveCount(13);
-	await shops.getByRole('button', { name: /^Show fewer/ }).click();
+	await shops.getByRole('button', { name: /^Show Fewer/ }).click();
 	await expect(shops.locator('.source-row')).toHaveCount(8);
 });
 test('source disclosures work without JavaScript', async ({ browser, baseURL }) => {
@@ -570,6 +588,12 @@ test('each public page has production identity, social metadata and generated br
 	const routes = [
 		'/',
 		'/items/',
+		'/people/',
+		'/people/etta-vale/',
+		'/people/iris-reed/',
+		'/quests/',
+		'/quests/a-lost-bell/',
+		'/quests/a-sealed-letter/',
 		'/items/lanternedge/',
 		'/items/hollow-prism/',
 		'/known-issues/',
@@ -658,6 +682,12 @@ test('each public page has production identity, social metadata and generated br
 			'/creatures/bramble-sentinel/',
 			'/places/',
 			'/places/ashford/',
+			'/people/',
+			'/people/etta-vale/',
+			'/people/iris-reed/',
+			'/quests/',
+			'/quests/a-lost-bell/',
+			'/quests/a-sealed-letter/',
 			'/places/glass-reach/',
 			'/mechanics/',
 			'/mechanics/discipline-levels/',
@@ -677,7 +707,6 @@ test('renders typed references and every relation without JavaScript', async ({
 	baseURL,
 	request
 }) => {
-	const graph = await (await request.get('/graph.json')).json();
 	const kinds = await (await request.get('/kinds.json')).json();
 	const itemKind = kinds.find((kind: { kind: string }) => kind.kind === 'item');
 	const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
@@ -992,4 +1021,106 @@ test('a place with a scene shows it on its page and in the preview of its links'
 		.hover();
 	await expect(preview).toContainText('Glass Reach');
 	await expect(preview.locator('img')).toHaveCount(0);
+});
+
+test('follows the same merchant payment in both directions and on reload', async ({ page }) => {
+	await page.goto('/items/cinderpear/');
+	const merchant = page.locator('tr[data-offer]').filter({ hasText: 'Orris the Collector' });
+	await page
+		.getByRole('table', { name: 'Orris the Collector' })
+		.getByRole('link', { name: 'Lanternedge' })
+		.press('Enter');
+	await expect(page).toHaveURL(/\/items\/lanternedge\/\?offer=fixture%3Acinderpear%3Ause%3A1/);
+	await expect(merchant).toBeFocused();
+	await expect(merchant).toBeInViewport();
+	await page.reload();
+	await expect(merchant).toBeFocused();
+	await merchant.getByRole('link', { name: 'Cinderpear' }).click();
+	await expect(page).toHaveURL(/\/items\/cinderpear\/\?offer=/);
+	await expect(merchant).toBeFocused();
+	await expect(merchant).toBeInViewport();
+	await page.goto('/items/lanternedge/?offer=missing');
+	await expect(page.getByRole('heading', { name: 'Lanternedge', level: 1 })).toBeInViewport();
+	await expect(merchant).not.toBeFocused();
+});
+
+test('exact destinations lead search and Enter follows only the current result', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	const results = page.getByRole('option').locator('a');
+	for (const [query, url] of [
+		['Lanternedge', '/items/lanternedge/'],
+		['Weapons', '/items/?category=weapon'],
+		['Planner', '/planner/'],
+		['Character Planner', '/planner/'],
+		['Places', '/places/']
+	]) {
+		await input.fill(query);
+		await expect(results.first()).toHaveAttribute('href', url);
+		await expect(page.getByRole('option').locator('a[href="' + url + '"]')).toHaveCount(1);
+	}
+	await input.press('Enter');
+	await expect(page).toHaveURL('/places/');
+});
+
+test('full text still finds entries when the title file is missing', async ({ page }) => {
+	await page.route('**/pagefind/titles-l.json', (route) => route.abort());
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('combobox', { name: 'Search the compendium' }).fill('Lanternedge');
+	await expect(page.getByRole('option').locator('a[href="/items/lanternedge/"]')).toBeVisible();
+});
+
+test('typing a new query invalidates the previously selected destination immediately', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	await input.fill('Planner');
+	await expect(page.getByRole('option').first().locator('a')).toHaveAttribute('href', '/planner/');
+	await input.fill('zzzznonexistent');
+	await input.press('Enter');
+	await expect(page.getByText(/Nothing found for/)).toBeVisible();
+	await expect(page).toHaveURL('/');
+});
+
+test('keeps the first result visible on a short desktop homepage', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 720 });
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('combobox', { name: 'Search the compendium' }).fill('Planner');
+	await expect(page.getByRole('option').first()).toBeInViewport({ ratio: 1 });
+});
+
+test('search preserves both spellings and Enter opens the literal match', async ({ page }) => {
+	const result = (title: string, url: string) => ({
+		title,
+		url,
+		kind: 'Item',
+		detail: null,
+		icon: null
+	});
+	await page.route('**/pagefind/titles-s.json', (route) =>
+		route.fulfill({
+			json: [
+				["smith's hammer", result("Smith's Hammer", '/items/lanternedge/')],
+				['smiths hammer', result('Smiths Hammer', '/items/cinderpear/')]
+			]
+		})
+	);
+	await page.goto('/');
+	await page.waitForLoadState('networkidle');
+	const input = page.getByRole('combobox', { name: 'Search the compendium' });
+	const options = page.getByRole('option');
+	await input.fill('Smiths Hammer');
+	await expect(options.first()).toContainText('Smiths Hammer');
+	await expect(options.nth(1)).toContainText("Smith's Hammer");
+	await input.fill('Smith’s Hammer');
+	await expect(options.first()).toContainText("Smith's Hammer");
+	await input.press('Enter');
+	await expect(page).toHaveURL('/items/lanternedge/');
 });

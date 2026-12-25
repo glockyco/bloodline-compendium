@@ -36,7 +36,17 @@ internal static class ItemVersions
                 VersionName = name,
             },
         WithVersions: (item, others) => item with { Versions = others },
-        KindLabel: item => item.Type,
+        // The two descriptions identify the state of the same quest item.
+        // Leave the priest link and availability in Sources.
+        KindLabel: item =>
+            item.Key switch
+            {
+                "/Game/BloodlinesAlpha/Interactables/SilkPantsForJeffery.SilkPantsForJeffery_C" =>
+                    "Before blessing",
+                "/Game/BloodlinesAlpha/Interactables/SilkPantsForJeffery_Blessed.SilkPantsForJeffery_Blessed_C" =>
+                    "Blessed",
+                _ => item.Type,
+            },
         LastLabel: item =>
             item.Facts.FirstOrDefault(fact => fact.Stat == Stat.Value)?.Number is { } value
                 ? "Sells for "

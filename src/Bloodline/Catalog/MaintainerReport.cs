@@ -69,6 +69,9 @@ internal enum GapKind
     /// from their preset's measured loot.
     /// </summary>
     HarvestDifference,
+
+    /// <summary>Every confirmed source needs an ingredient or payment without a starting path.</summary>
+    UnreachableItemInputs,
 }
 
 /// <summary>

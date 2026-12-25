@@ -2,8 +2,9 @@ import { expect, it } from 'vitest';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { publicationGate } from '../../scripts/publication-gate.mjs';
+import { publicationGate as gate } from '../../scripts/publication-gate.mjs';
 import {
+	graphFile,
 	publicationItemPage,
 	publicationPage,
 	publicationPaths,
@@ -11,13 +12,16 @@ import {
 	writePublication
 } from './fixtures/publication.js';
 
+const publicationGate = (directory) => gate(directory, graphFile(directory));
+
 async function publication(action) {
-	const directory = await mkdtemp(join(tmpdir(), 'bloodline-publication-'));
+	const root = await mkdtemp(join(tmpdir(), 'bloodline-publication-'));
+	const directory = join(root, 'site');
 	try {
 		await writePublication(directory);
 		await action(directory);
 	} finally {
-		await rm(directory, { recursive: true, force: true });
+		await rm(root, { recursive: true, force: true });
 	}
 }
 
@@ -240,7 +244,7 @@ async function writeRelationFixture(directory) {
 		],
 		relations: [row]
 	};
-	await writeFile(join(directory, 'graph.json'), JSON.stringify(graph));
+	await writeFile(graphFile(directory), JSON.stringify(graph));
 	for (const [slug, direction] of [
 		['invented', 'outgoing'],
 		['other', 'incoming']
@@ -324,7 +328,7 @@ it.each([
 	await publication(async (directory) => {
 		const graph = await writeRelationFixture(directory);
 		plant(graph);
-		await writeFile(join(directory, 'graph.json'), JSON.stringify(graph));
+		await writeFile(graphFile(directory), JSON.stringify(graph));
 		await expect(publicationGate(directory)).rejects.toThrow(error);
 	});
 });
@@ -346,7 +350,7 @@ it('allows same-name versions at distinct static fragments and rejects missing v
 			],
 			relations: []
 		};
-		await writeFile(join(directory, 'graph.json'), JSON.stringify(graph));
+		await writeFile(graphFile(directory), JSON.stringify(graph));
 		await writeFile(
 			join(directory, 'items/invented/index.html'),
 			publicationItemPage(
@@ -369,7 +373,7 @@ it('rejects links to a different version than their canonical graph reference', 
 	await publication(async (directory) => {
 		const graph = await writeRelationFixture(directory);
 		graph.relations[0].target = { ...graph.relations[0].target, fragment: 'wrong-version' };
-		await writeFile(join(directory, 'graph.json'), JSON.stringify(graph));
+		await writeFile(graphFile(directory), JSON.stringify(graph));
 		await expect(publicationGate(directory)).rejects.toThrow('Reference version differs');
 	});
 });
@@ -400,7 +404,7 @@ it('rejects a slug on a kind without pages', async () => {
 				}
 			])
 		);
-		await writeFile(join(directory, 'graph.json'), JSON.stringify(graph));
+		await writeFile(graphFile(directory), JSON.stringify(graph));
 		await expect(publicationGate(directory)).rejects.toThrow('Invalid slug decision');
 	});
 });
@@ -430,6 +434,21 @@ it('rejects a kind with pages but no preview', async () => {
 		await writeFile(join(directory, 'kinds.json'), JSON.stringify(kinds));
 		await expect(publicationGate(directory)).rejects.toThrow(
 			'Kind container has pages but no preview'
+		);
+	});
+});
+
+it('rejects a filtered page missing the metadata needed to find its title', async () => {
+	await publication(async (directory) => {
+		await writeFile(
+			join(directory, 'items/other/index.html'),
+			publicationPage(
+				'Invented pebble',
+				'<article data-pagefind-body data-pagefind-filter="kind:Items">Pebble</article>'
+			)
+		);
+		await expect(publicationGate(directory)).rejects.toThrow(
+			'Missing search metadata on /items/other/'
 		);
 	});
 });

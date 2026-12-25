@@ -10,8 +10,8 @@
 - [ ] 2.3 Add the Item Bar tab with Equipment's item choice, and verify a potion on its third slot
 - [ ] 2.4 Carry Equipment, armor levels and the Item Bar in build links, saved characters and the text copy, and verify an older link opens unchanged and a full build with crafted pieces stays within 1,500 characters
 - [ ] 2.5 Name a shared build in the Character summary. While a shared link is open as a preview, the summary shows the active saved character's name above someone else's build. Compare wordings as the compare-options skill describes, and verify with a saved character and a shared link
-- [ ] 2.6 Make the skill and discipline pages' character cue check skill points as well as levels. `CharacterCue.svelte` says a character "can unlock this skill" when its tree level is enough, even with no skill points left. Compare wordings, and verify with a character that has the level but no points
+- [x] 2.6 Make the skill and discipline pages' character cue check skill points as well as levels. `CharacterCue.svelte` says a character "can unlock this skill" when its tree level is enough, even with no skill points left. Compare wordings, and verify with a character that has the level but no points
 
 ## 3. Integration
 
-- [ ] 3.1 Run every check, rebuild real data, review the planner on real data at 1440, 768 and 390 px with the `visual-review` agent, and record the review in the commit bodies
+- [ ] 3.1 Run every check, rebuild real data, review the planner on real data at 1440, 768 and 390 px, and record the review in the commit bodies

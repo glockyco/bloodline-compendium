@@ -1,3 +1,4 @@
+import { readListPicture } from '#lib/server/pictures.js';
 import { creatureCardData } from '#lib/creatures/creature-card.js';
 import { creatureLevels } from '#lib/creatures/levels.js';
 import { readCreature, readCreatures } from '#lib/server/data.js';
@@ -22,5 +23,5 @@ export async function load() {
 			};
 		})
 	);
-	return { creatures, placeCount: knownPlaces.size };
+	return { picture: await readListPicture('creatures'), creatures, placeCount: knownPlaces.size };
 }

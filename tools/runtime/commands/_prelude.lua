@@ -5,10 +5,12 @@ local statics = UEHelpers.GetGameplayStatics()
 local system = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
 
 --- Whether an object is an instance the game uses. Class defaults and the templates a class holds, such as a
---- widget class's own widget tree, are not: a template's outer chain reaches a class or a class default.
+--- widget class's own widget tree, are not: a template's outer chain reaches a class or a class default. An object the
+--- game has removed is not either, although it stays readable at 0, 0, 0 until the engine frees its memory.
 local function isInstance(object)
-  local RF_ClassDefaultObject = 0x10
+  local RF_ClassDefaultObject, PendingKill = 0x10, 0x20000000
   if not object:IsValid() or object:HasAnyFlags(RF_ClassDefaultObject) then return false end
+  if object:HasAnyInternalFlags(PendingKill) then return false end
   local outer = object:GetOuter()
   while outer and outer:IsValid() do
     if outer:IsAnyClass() or outer:HasAnyFlags(RF_ClassDefaultObject) then return false end

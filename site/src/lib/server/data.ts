@@ -1,5 +1,7 @@
+import type { GuideIndex } from '#lib/site-data.js';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { creatureKinds } from '#lib/items/acquisition.js';
 import { lowestLevel } from '#lib/creatures/levels.js';
 import { bustPortrait, firstPortrait, type CreatureReferences } from '#lib/creatures/portrait.js';
 import type {
@@ -27,11 +29,11 @@ import type {
 	Source,
 	PlannerData
 } from '#lib/site-data.js';
-const directory = resolve(process.env.BLOODLINE_SITE_DATA || 'fixtures/site-data');
+export const dataDirectory = resolve(process.env.BLOODLINE_SITE_DATA || 'fixtures/site-data');
 // Every page reads the same few files, and graph.json alone is large, so each file is parsed once until it changes.
 const cache = new Map<string, { modified: number; value: Promise<unknown> }>();
 async function json<T>(name: string): Promise<T> {
-	const path = join(directory, name);
+	const path = join(dataDirectory, name);
 	const modified = (await stat(path)).mtimeMs;
 	const cached = cache.get(path);
 	if (cached?.modified === modified) return cached.value as Promise<T>;
@@ -39,6 +41,51 @@ async function json<T>(name: string): Promise<T> {
 	cache.set(path, { modified, value });
 	return value;
 }
+interface InterfaceCrop {
+	name: string;
+	width: number;
+	height: number;
+}
+interface InterfaceShot extends InterfaceCrop {
+	mobile?: InterfaceCrop;
+	alt: string;
+	caption: string;
+}
+type IndexedShot = InterfaceShot & { slug: string; step: string; stage: string };
+
+// Only the rendering fields go to the client. Source runs and hashes stay private.
+export async function guideInterfaces(quest: GuideIndex['quests'][number]) {
+	const shots: Record<string, InterfaceShot> = {};
+	let index: { buildId: number; images: IndexedShot[] };
+	try {
+		index = await json<typeof index>('../renders/guide-interfaces.json');
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return shots;
+		throw error;
+	}
+	if (String(index.buildId) !== String((await readBuild()).buildId))
+		throw Error('Stale guide interfaces');
+	for (const { slug, step, stage, ...image } of index.images) {
+		if (slug !== quest.entity.slug) continue;
+		const expected =
+			step === 'finish'
+				? quest.autoCompletes
+					? null
+					: (quest.stops?.at(-1)?.stageKey ?? quest.entity.key)
+				: step === 'board'
+					? quest.board?.subject
+					: step === 'task' || (step === 'approach' && quest.approach)
+						? quest.entity.key
+						: quest.stops?.find((s) => s.slug === step)?.stageKey;
+		if (!expected || stage !== expected || shots[step])
+			throw Error('Review interface for ' + slug + ':' + step);
+		const { name, width, height, alt, caption, mobile } = image;
+		shots[step] = { name, width, height, alt, caption, mobile };
+	}
+	return shots;
+}
+
+export const readGuides = () => json<GuideIndex>('guides.json');
 export const readBuild = () => json<SiteBuild>('build.json');
 export const readIndex = () => json<ItemIndex>('items.json');
 export const readItem = (slug: string) => json<ItemPage>('items/' + slug + '.json');
@@ -94,7 +141,7 @@ export function readCreatureSourceReferences(
 	for (const { sources } of versions)
 		for (const { kind, entity, unconfirmed } of sources)
 			if (
-				kind === 'enemyDrop' &&
+				creatureKinds.has(kind) &&
 				entity.kind === 'creature' &&
 				entity.slug &&
 				(!onlyUnconfirmed || unconfirmed)
@@ -103,10 +150,10 @@ export function readCreatureSourceReferences(
 	return readCreatureReferences(slugs, true);
 }
 
-/** The places or events that have a scene, which the assets step copies from beside the site data, fixtures too. */
-export async function readSceneSlugs(kind: 'places' | 'events') {
+/** The subjects of a kind that have a picture, which the assets step copies from beside the site data, fixtures too. */
+export async function readSceneSlugs(kind: 'places' | 'events' | 'grounds' | 'people' | 'guides') {
 	try {
-		return (await readdir(resolve(directory, `../renders/${kind}`), { withFileTypes: true }))
+		return (await readdir(resolve(dataDirectory, `../renders/${kind}`), { withFileTypes: true }))
 			.filter((entry) => entry.isFile() && entry.name.endsWith('.webp'))
 			.map((entry) => entry.name.slice(0, -5));
 	} catch (error) {

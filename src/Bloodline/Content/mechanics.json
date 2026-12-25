@@ -221,5 +221,112 @@
 			"/Game/fantasy_gui_4/widgets/templates/popup/CalendarEventInfo",
 			"/Game/Overworld/OpenWorldAreas/PresetCalendarEvents"
 		]
+	},
+	{
+		"name": "Armor",
+		"intro": "Armor lowers the damage of enemy attacks up close and of falls, but not of arrows and other projectiles. Heavy pieces slow you down.",
+		"sections": [
+			{
+				"heading": "Damage",
+				"paragraphs": [
+					"The Armor Ratings of the pieces you wear add up. Each point takes 1% off the damage, so 30 armor turns a hit of 40 into 28. A hit always deals at least 1 damage."
+				],
+				"table": {
+					"headings": [
+						"Total Armor",
+						"Damage From a Hit of 40"
+					],
+					"rows": [
+						[
+							"0",
+							"40"
+						],
+						[
+							"15",
+							"34"
+						],
+						[
+							"30",
+							"28"
+						],
+						[
+							"45",
+							"22"
+						],
+						[
+							"60",
+							"16"
+						],
+						[
+							"75",
+							"10"
+						]
+					]
+				}
+			},
+			{
+				"heading": "What Ignores Armor",
+				"paragraphs": [
+					"Enemy arrows, thrown rocks and magic projectiles deal their full damage, however much armor you wear."
+				]
+			},
+			{
+				"heading": "Movement Speed",
+				"paragraphs": [
+					"Heavier armor slows you down. At level 1 your armor weight is nearly as high as your total armor. An armor weight of up to 3 has no effect."
+				],
+				"table": {
+					"headings": [
+						"Armor Weight",
+						"Movement Speed"
+					],
+					"rows": [
+						[
+							"3",
+							"100%"
+						],
+						[
+							"10",
+							"89%"
+						],
+						[
+							"20",
+							"83%"
+						],
+						[
+							"40",
+							"74%"
+						],
+						[
+							"60",
+							"68%"
+						],
+						[
+							"80",
+							"64%"
+						]
+					]
+				}
+			},
+			{
+				"heading": "Stamina",
+				"paragraphs": [
+					"From an armor weight of 6, sprinting also costs more stamina. At an armor weight of 56 it costs about twice as much as without armor."
+				]
+			},
+			{
+				"heading": "Lowering the Slowdown",
+				"paragraphs": [
+					"Light, medium and heavy armor each have a level of their own. Each level makes the pieces of that class 1.4% lighter. The protection stays the same.",
+					"Endurance makes all your armor lighter: about 9% at Endurance 5, 16% at 10 and 28% at 20."
+				]
+			}
+		],
+		"evidence": [
+			"Run armor-rule, build 27245304: a new character put on six pieces one at a time. At total armor 0, 16, 31, 46, 61, 76 and 88 a hit of 40 took 40, 33.6, 27.6, 21.6, 15.6, 9.6 and 4.8 health, and a hit of 3 took 1 from total armor 76. Movement Speed Mult and Sprint Drain matched the code at each step.",
+			"Run arrow-armor, build 27245304: with a total armor of 45, a hit of 40 through TakeDamage took 22 health. EnemyArrow and EnemyArrow_Accurate took 39, and EnemyMagicSpellProjectile and EnemyRockProjectile took 40, each set to 40 damage.",
+			"Code: FirstPersonCharacter2's TakeDamage multiplies the damage by 1 minus Total Armor / 100 and keeps at least 1. PlayerPassiveLevelStatComponent's Calculate Effective Armor lowers each piece by 1.4% per level of its armor class, cuts the fraction and lowers the sum by 50% x (1 - e^(-Endurance / 25)). The speed is 30 / (30 + (weight - 3)^0.65), at least half.",
+			"Code: FirstPersonCharacter2's Fall Damage goes through TakeDamage. EnemyArrow's overlap subtracts its damage from Health directly."
+		]
 	}
 ]

@@ -13,12 +13,18 @@ internal sealed record CreatureMoveEntry(
     IReadOnlyList<string[]> Code
 );
 
+/// <summary>
+/// An attack read from a creature's code. One with <see cref="TakesDamage"/> takes the creature's Damage at its level
+/// instead of a fixed amount, and one that <see cref="IgnoresArmor"/> takes health without the player's TakeDamage.
+/// </summary>
 internal sealed record CreatureAttackReading(
     string Name,
     string? Damage,
     string? Reach,
     IReadOnlyList<string> Notes,
-    IReadOnlyList<string> Evidence
+    IReadOnlyList<string> Evidence,
+    bool TakesDamage = false,
+    bool IgnoresArmor = false
 );
 
 internal sealed record CreatureDefenceReading(
@@ -109,6 +115,18 @@ internal sealed class CreatureCode(CatalogContext context, Coverage coverage)
             return null;
         context.Readings.Add(function.Citation);
         return function.Calls;
+    }
+
+    /// <summary>The function a class or its nearest parent holds under a name, which counts as read.</summary>
+    public CodeFunction? Inherited(IEnumerable<string> classes, string name)
+    {
+        foreach (var path in classes)
+            if (functions.TryGetValue((path.Split('.')[0], name), out var function))
+            {
+                context.Readings.Add(function.Citation);
+                return function;
+            }
+        return null;
     }
 
     public bool Holds(params (string Citation, string Fingerprint)[] rules)

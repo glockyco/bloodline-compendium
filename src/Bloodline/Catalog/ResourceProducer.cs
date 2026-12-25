@@ -96,7 +96,10 @@ internal static class ResourceProducer
                                 : "Gathering"
                         ),
                     ordered.Select(row => row.Row).ToArray(),
-                    Places(resourceSpots)
+                    // A field that no run has counted still names the places its items come from.
+                    resourceSpots.Length > 0
+                        ? Places(resourceSpots)
+                        : Uncounted(rows.Select(row => row.Source))
                 )
                 {
                     Icon = ordered.Select(row => row.Icon).FirstOrDefault(icon => icon is not null),
@@ -167,6 +170,15 @@ internal static class ResourceProducer
             ))
             .OrderByDescending(place => place.Expected)
             .ThenBy(place => place.Place.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    private static ResourcePlace[] Uncounted(IEnumerable<Source> sources) =>
+        sources
+            .Where(source => !source.Unconfirmed)
+            .SelectMany(source => source.Places)
+            .DistinctBy(place => place.Name)
+            .OrderBy(place => place.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(place => new ResourcePlace(place, 0, 0, false))
             .ToArray();
 
     private static (string Profession, int Level)? Need(ResourcePage page)

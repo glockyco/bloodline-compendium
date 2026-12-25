@@ -259,8 +259,10 @@ internal sealed class ItemFacts(
                     : StatVocabulary.Text(stat, Display(value))
             );
         }
-        // A mount is never carried, so it has no price a merchant pays.
-        if (!mount)
+        if (MerchantTrade.Payout(item.Path) is { } payout)
+            facts.Add(StatVocabulary.Text(Stat.Payout, payout));
+        // A mount or an unlock is never carried, so it has no price a merchant pays.
+        if (!mount && !CraftingMechanism.IsUnlock(item.Path) && MerchantTrade.Buys(item.Path))
             Add(Stat.Value, "ItemInfo.ItemValue");
         if (category is null)
         {

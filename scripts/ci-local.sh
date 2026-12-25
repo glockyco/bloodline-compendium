@@ -8,6 +8,7 @@ dotnet build --no-restore
 dotnet test --no-build
 bun run types:check
 bun run guard
+node --test tools/runtime/*.test.mjs
 bun run --cwd site lint
 bun run --cwd site format:check
 bun run --cwd site check

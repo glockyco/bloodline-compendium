@@ -28,7 +28,7 @@ export function publicationPage(
 export function publicationItemPage(title, body = '', description, head) {
 	return publicationPage(
 		title,
-		`<article data-pagefind-body data-pagefind-filter="kind:Items">${body}</article>`,
+		`<article data-pagefind-body data-pagefind-filter="kind:Items"><span hidden data-pagefind-meta="title:${title}"></span><span hidden data-pagefind-meta="kind:Item"></span>${body}</article>`,
 		description,
 		head
 	);
@@ -39,6 +39,9 @@ export function publicationSitemap(paths = publicationPaths) {
 		.map((path) => `<url><loc>${publicationOrigin}${path}</loc></url>`)
 		.join('')}</urlset>`;
 }
+
+/** The graph lies beside the published directory, because it is checked but not published. */
+export const graphFile = (directory) => join(dirname(directory), 'graph.json');
 
 export async function writePublication(directory) {
 	const contents = {
@@ -51,7 +54,6 @@ export async function writePublication(directory) {
 				structuredDataType: 'Thing'
 			}
 		]),
-		'graph.json': JSON.stringify({ entities: [], relations: [] }),
 		'index.html': publicationPage('Invented home', '<a href="/items/">Items</a>'),
 		'items/index.html': publicationPage(
 			'Invented items',
@@ -86,4 +88,5 @@ export async function writePublication(directory) {
 		await mkdir(dirname(join(directory, file)), { recursive: true });
 		await writeFile(join(directory, file), content);
 	}
+	await writeFile(graphFile(directory), JSON.stringify({ entities: [], relations: [] }));
 }

@@ -2,7 +2,7 @@ import type { Fact, ItemPage } from '../site-data.js';
 import { titleCase } from '../labels.js';
 import { factValue } from '../stats.js';
 import { formatNumber } from '../format.js';
-import { neutralMultiplier, sellPrice } from '../rules/price.js';
+import { neutralMultiplier, pricesByRespect, sellPrice } from '../rules/price.js';
 
 export interface CardLine {
 	fact: Fact;
@@ -39,6 +39,8 @@ export function cardLines(facts: Fact[]): { first: CardLine | null; second: Card
 export interface DetailValue {
 	text: string;
 	unknown: string | null;
+	/** What a value that is known depends on. */
+	hint?: string | null;
 }
 
 export interface DetailRow {
@@ -91,7 +93,13 @@ export function detailRows(
 				{
 					key: 'sells-for',
 					label: 'Sells for',
-					values: [{ text: `${formatNumber(sale.value)} gold`, unknown: null }],
+					values: [
+						{
+							text: `${formatNumber(sale.value)} gold`,
+							unknown: null,
+							hint: pricesByRespect(fact.number!, 'sell')
+						}
+					],
 					prose: false
 				}
 			];

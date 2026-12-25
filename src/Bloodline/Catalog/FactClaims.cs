@@ -422,6 +422,7 @@ internal sealed class FactClaims(CodeIndex? code, long build)
                 "FoodEffectDataTable.FoodEffects",
             ],
             Stat.Value => ["ItemInfo.ItemValue"],
+            Stat.Payout => ["Class"],
             Stat.Category => ["ItemInfo.ItemType"],
             Stat.DamageContribution => ["WeaponComponentTable.Damage"],
             Stat.SpeedContribution => ["WeaponComponentTable.Speed"],

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Entity tooltips
-Contextual links to a reference entry SHALL show a preview in the appropriate tooltip style on hover, keyboard focus and first touch. Previews SHALL load on demand without loading the destination. A second touch SHALL follow the link, and links SHALL still work without JavaScript. Desktop previews SHALL open beside the linked content, or above or below it when there is not enough room on either side. Phone previews SHALL dock at the edge away from the link. Scrollable and overflow-hidden containers SHALL NOT clip previews or hints.
+Contextual links SHALL show the entry's preview on hover, keyboard focus and first touch. Previews SHALL load on demand without loading the destination. A second touch SHALL follow the link. Links SHALL work without JavaScript. Desktop previews SHALL open beside the link or, if neither side fits, above or below. Phone previews SHALL dock at the edge away from the link. Scrolling and overflow-hidden containers SHALL NOT clip previews or hints.
 
 #### Scenario: Item linked from a recipe
 - **WHEN** a reader focuses a recipe ingredient
@@ -54,7 +54,7 @@ A list with a Table and Gallery switch SHALL open in the view last chosen on tha
 - **THEN** the gallery shows and the table never appears, while the Creatures list still opens in its table
 
 ### Requirement: Place list views
-The Places index SHALL put its summary below the title and its Table and Gallery switch in the title row, and both views SHALL share name, What Is There and sort state. The table SHALL show a column for People, Creatures, Resources and Containers, each counting the things of that section as the place page does, with an empty cell for none. What Is There SHALL filter by every section of a place page, skills to learn and events. A gallery card SHALL show the place's scene, its name and the counts the table shows, each kept on one line.
+Places SHALL show the Table and Gallery switch in the title row and a summary below. Both views SHALL share name, What Is There and sort state. What Is There SHALL filter by every place section, including skills to learn and events. Table columns SHALL count People, Creatures, Resources and Containers as the place page does, leaving zeros blank. Gallery cards SHALL show the scene, name and the same counts, each on one line.
 
 #### Scenario: Finding a place with a fishing spot
 - **WHEN** a reader ticks Fishing under What Is There and switches to Gallery
@@ -87,3 +87,14 @@ Use Lucide for creature concepts it can represent clearly and vendored game-icon
 #### Scenario: Recognising a kick
 - **WHEN** a reader checks whether a creature kicks objects
 - **THEN** the behaviour sentence is paired with Boot Kick, and About credits Lorc for it.
+
+### Requirement: Return to a merchant offer
+An item price and its matching Buys entry SHALL link to the same payment in both directions. After navigation or reload the enhanced page SHALL focus and reveal that row, preserving version selection. Browser history SHALL retain its own scroll position. An unknown payment SHALL leave the normal page usable.
+
+#### Scenario: Two merchants accept the same currency
+- **WHEN** a reader follows the second merchant's price to the currency and follows that entry back
+- **THEN** both landings show the second merchant's offer even when the tables sort differently
+
+#### Scenario: Merchants share a name and a price
+- **WHEN** a reader compares the same product at two Chapter Quartermasters in Buys
+- **THEN** each merchant shows the linked place of that specific offer

@@ -59,7 +59,7 @@
 			<HomeSampleGrid
 				items={section.tiles}
 				key={(tile) => tile.href}
-				columns={section.kind === 'item' ? [2, 3, 4] : [3, 3, 3]}
+				columns={section.kind === 'item' ? [2, 3, 4] : [2, 3, 3]}
 			>
 				{#snippet card(tile)}
 					<IconTile

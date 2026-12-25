@@ -7,12 +7,25 @@ export type ItemUseRow = ItemUse & { level?: number };
 
 /** A recipe's proficiency requirement appears as a level in its profession column, not as a condition. */
 export function itemUseRow(use: ItemUse): ItemUseRow {
-	const { conditions, item, kind, name, outputType, profession, quantity, relationId } = use;
+	const {
+		conditions,
+		item,
+		kind,
+		name,
+		outputType,
+		profession,
+		quantity,
+		relationId,
+		merchantKey,
+		merchantPlaces
+	} = use;
 	const level =
 		kind === 'currencyShop'
 			? null
 			: conditions.find((condition) => condition.kind === 'proficiencyLevel')?.value;
 	return {
+		...(merchantKey ? { merchantKey } : {}),
+		...(merchantPlaces?.length ? { merchantPlaces } : {}),
 		item,
 		kind,
 		name,
@@ -56,9 +69,11 @@ const oddsLabels: Record<OddsEvent, string> = {
 	container: 'per container',
 	lootSpot: 'per spawn point',
 	kill: 'per kill',
+	pickpocket: 'per person',
 	delivery: 'per delivery',
 	use: 'per use',
 	chiselstone: 'per Chiselstone',
+	debrisClump: 'per clump',
 	catch: 'per catch',
 	pick: 'per item gathered'
 };
@@ -110,6 +125,7 @@ export function sortSources(sources: Source[]): Source[] {
 				source.price.currency?.name === firstPrice.currency?.name
 		);
 	// The cheapest price leads when prices compare, and otherwise the best chance, so the likeliest source is first.
+	// Between equal chances, the source that asks for less leads.
 	return [...sources].sort((a, b) => {
 		if (comparablePrices && a.price && b.price) {
 			const difference = payPrice(a.price) - payPrice(b.price);
@@ -119,6 +135,8 @@ export function sortSources(sources: Source[]): Source[] {
 			(b.odds?.highestChance ?? b.odds?.chance ?? -1) -
 			(a.odds?.highestChance ?? a.odds?.chance ?? -1);
 		if (chance) return chance;
+		const conditions = a.conditions.length - b.conditions.length;
+		if (conditions) return conditions;
 		return a.name.localeCompare(b.name, 'en');
 	});
 }
@@ -127,7 +145,8 @@ export const useHeadings: Partial<Record<SourceKind, string>> = {
 	crafting: 'Crafting',
 	smithing: 'Smithing',
 	cooking: 'Cooking',
-	farming: 'Farming'
+	farming: 'Farming',
+	reward: 'Reward'
 };
 
 /**
@@ -144,7 +163,8 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	containerLoot: 'Found in',
 	randomLoot: 'Found in random container loot',
 	enemyDrop: 'Dropped by',
-	debuffKill: 'Harvested from creatures debuffed by',
+	pickpocketing: 'Pickpocketed from',
+	debuffKill: 'Harvested from kills with',
 	pickup: 'Picked up',
 	dialogue: 'Obtained in dialogue from',
 	fishing: 'Fished',
@@ -152,16 +172,19 @@ export const sourceVerbs: Record<SourceKind, string> = {
 	farming: 'Harvested after planting',
 	bountyNote: 'Obtained when you accept the quest',
 	settlementDelivery: 'Delivered by',
-	contract: 'Given by',
+	contract: 'Earned from contracts at',
 	seasonalGift: 'Found in',
 	archaeology: 'Dug up from',
 	chiseling: 'Chiseled at',
-	reward: 'Given by',
+	reward: 'Rewarded by',
 	skillTree: 'Unlocked in',
 	skillBook: 'Learned from a skill book',
 	noteSheet: 'Learned from a note sheet',
 	event: 'Unlocked by'
 };
+
+/** The ways a creature or civilian gives an item, which list it as a creature. */
+export const creatureKinds: ReadonlySet<SourceKind> = new Set(['enemyDrop', 'pickpocketing']);
 
 /** The ways of getting an item that a recipe line shows in full instead of a source table. */
 export const recipeKinds: ReadonlySet<SourceKind> = new Set(['smithing', 'crafting', 'cooking']);
@@ -227,7 +250,7 @@ export function giverPhrase(source: Source, shared: ReadonlySet<string> = new Se
 		if (name.endsWith('Barrels')) return name;
 		return indefinite(containerContents.test(name) ? `${name} container` : name);
 	}
-	if (kind === 'enemyDrop') return hasArticle.test(name) ? name : pluralName(name);
+	if (creatureKinds.has(kind)) return hasArticle.test(name) ? name : pluralName(name);
 	if (kind === 'event')
 		return name.replace(/^(?:A\b|[A-Z](?=[a-z]))/, (word) => word.toLowerCase());
 	if (kind === 'skillTree') return `the ${name} tree`;
@@ -325,6 +348,7 @@ export const placedKinds: ReadonlySet<SourceKind> = new Set([
 	'stable',
 	'containerLoot',
 	'enemyDrop',
+	'pickpocketing',
 	'dialogue',
 	'gathering'
 ]);
@@ -469,7 +493,13 @@ export function summaryText(summary: SourceSummary): string {
 	return [line, summary.context].filter(Boolean).join(', ');
 }
 
-/** The first way to get an item as one sentence with its full stop, for previews, or null when no way is known. */
+/** Keep access requirements with an exchange, but never extend one seller's restriction to the others. */
+export function routeText(kind: SourceKind, text: string, summary: SourceSummary): string {
+	const requirements = kind === 'currencyShop' || kind === 'contract' ? summary.conditions : [];
+	return [text, ...requirements].map((part) => (part.endsWith('.') ? part : part + '.')).join(' ');
+}
+
+/** The first way to get an item for previews, or null when no way is known. */
 export function firstRoute(
 	sources: Source[],
 	order: SourceKind[],
@@ -479,7 +509,10 @@ export function firstRoute(
 		const group = sortSources(
 			sources.filter((source) => !source.unconfirmed && source.kind === kind)
 		);
-		if (group.length) return summaryText(summarize(kind, group, shared)) + '.';
+		if (group.length) {
+			const summary = summarize(kind, group, shared);
+			return routeText(kind, summaryText(summary), summary);
+		}
 	}
 	return null;
 }

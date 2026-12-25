@@ -29,7 +29,7 @@ function generatedImages(): Plugin {
 			const renders = resolve(data, '../renders');
 			server.middlewares.use((request, response, next) => {
 				const path = normalize(decodeURIComponent((request.url ?? '').split('?')[0]));
-				const directory = /^\/renders\/(?:places|events)\//.test(path)
+				const directory = /^\/renders\/(?:places|events|grounds|people|guides)\//.test(path)
 					? renders
 					: path.startsWith('/renders/creatures/')
 						? data

@@ -1448,6 +1448,46 @@
 				"fragment": null
 			},
 			"relations": []
+		},
+		{
+			"entity": {
+				"kind": "character",
+				"key": "/Invented/character",
+				"name": "Etta Vale",
+				"slug": "etta-vale",
+				"icon": null
+			},
+			"relations": []
+		},
+		{
+			"entity": {
+				"kind": "questGuide",
+				"key": "/Invented/questGuide",
+				"name": "A Lost Bell",
+				"slug": "a-lost-bell",
+				"icon": null
+			},
+			"relations": []
+		},
+		{
+			"entity": {
+				"kind": "character",
+				"key": "/Invented/scribe",
+				"name": "Iris Reed",
+				"slug": "iris-reed",
+				"icon": null
+			},
+			"relations": []
+		},
+		{
+			"entity": {
+				"kind": "questGuide",
+				"key": "/Invented/letter",
+				"name": "A Sealed Letter",
+				"slug": "a-sealed-letter",
+				"icon": null
+			},
+			"relations": []
 		}
 	],
 	"relations": [
