@@ -24,7 +24,7 @@ function pagePath(file) {
   return file === "index.html" ? "/" : "/" + file.replace(/index\.html$/, "");
 }
 
-export async function publicationGate(directory) {
+export async function publicationGate(directory, graphFile) {
   const files = new Set();
   async function collect(relative = "") {
     for (const entry of await readdir(join(directory, relative), {
@@ -211,7 +211,7 @@ export async function publicationGate(directory) {
   for (const [path, page] of pages)
     if (!page.noindex && !sitemapPaths.has(path))
       throw new Error("Sitemap is missing " + path);
-  const relations = await entityGraphGate(directory, pages);
+  const relations = await entityGraphGate(directory, graphFile, pages);
   // Search finds every kind with pages by its registry filter, as EntityArticle marks it.
   for (const { path, page, kind } of entityPages)
     if (!page.searchFilters?.includes("kind:" + kind.searchFilter))
@@ -241,6 +241,10 @@ export async function publicationGate(directory) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const directory = resolve(process.argv[2] ?? "site/build");
-  console.log((await publicationGate(directory)).report);
+  const [directory, graphFile] = process.argv.slice(2);
+  if (!directory || !graphFile)
+    throw new Error("Usage: publication-gate.mjs <built site> <graph.json>");
+  console.log(
+    (await publicationGate(resolve(directory), resolve(graphFile))).report,
+  );
 }

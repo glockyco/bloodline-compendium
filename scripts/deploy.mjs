@@ -35,7 +35,7 @@ export const requiredFiles = [
   "pagefind/pagefind.js",
 ];
 
-export async function assertDeployment(directory, repo, limits) {
+export async function assertDeployment(directory, repo, graphFile, limits) {
   const build = JSON.parse(
     await readFile(join(directory, "build-info.json"), "utf8"),
   );
@@ -46,7 +46,7 @@ export async function assertDeployment(directory, repo, limits) {
       throw new Error("Deployment is missing " + file);
   }
   const report = await assetGate(directory, limits);
-  const graph = await publicationGate(directory);
+  const graph = await publicationGate(directory, graphFile);
   const item = (
     await readdir(join(directory, "items"), { withFileTypes: true })
   )
@@ -153,6 +153,7 @@ async function main() {
   const expected = await assertDeployment(
     join(site, ".stage/production"),
     root,
+    join(site, ".stage/graph.json"),
   );
   console.log(expected.report.report);
   console.log(expected.graph.report);

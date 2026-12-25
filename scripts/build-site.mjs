@@ -14,6 +14,8 @@ const fixtures = process.argv.includes("--fixtures");
 const preview = process.argv.includes("--preview");
 const production = !fixtures && !preview;
 const stage = join(site, ".stage/production");
+// Deployment checks the staged pages against the graph again, but no reader needs a file that large.
+const stagedGraph = join(site, ".stage/graph.json");
 const input = fixtures
   ? join(site, "fixtures/site-data")
   : process.env.BLOODLINE_SITE_DATA;
@@ -44,6 +46,7 @@ if (production) {
   assertProductionBuild(build, root);
   // A failed production rebuild must not leave an older stage available to publish.
   await rm(stage, { recursive: true, force: true });
+  await rm(stagedGraph, { force: true });
 }
 const started = performance.now();
 
@@ -122,7 +125,8 @@ await cp(join(lucide, "LICENSE"), join(site, "build/lucide-license.txt"));
 // The presentation fixture page serves layout checks and review, not readers.
 if (production)
   await rm(join(site, "build/design"), { recursive: true, force: true });
-const publication = await publicationGate(join(site, "build"));
+const graphFile = join(directory, "graph.json");
+const publication = await publicationGate(join(site, "build"), graphFile);
 console.log(publication.report);
 console.log(await indexSearch(directory, publication.searchEntries));
 console.log(
@@ -143,6 +147,7 @@ if (production) {
   assertProductionBuild(build, root);
   await mkdir(join(site, ".stage"), { recursive: true });
   await cp(join(site, "build"), stage, { recursive: true });
+  await cp(graphFile, stagedGraph);
 }
 console.log(
   "Build completed in " +

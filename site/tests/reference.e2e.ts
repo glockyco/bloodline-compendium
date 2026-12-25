@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import graph from '../fixtures/site-data/graph.json' with { type: 'json' };
 test('filters items with counted facets, preserves URL state and sorts numeric values', async ({
 	page
 }) => {
@@ -706,7 +707,6 @@ test('renders typed references and every relation without JavaScript', async ({
 	baseURL,
 	request
 }) => {
-	const graph = await (await request.get('/graph.json')).json();
 	const kinds = await (await request.get('/kinds.json')).json();
 	const itemKind = kinds.find((kind: { kind: string }) => kind.kind === 'item');
 	const context = await browser.newContext({ javaScriptEnabled: false, baseURL });

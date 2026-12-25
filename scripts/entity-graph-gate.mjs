@@ -1,13 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export async function entityGraphGate(directory, pages) {
+/** Checks the built pages in `directory` against the catalog's entity graph, which is not published. */
+export async function entityGraphGate(directory, graphFile, pages) {
   const kinds = JSON.parse(
     await readFile(join(directory, "kinds.json"), "utf8"),
   );
-  const graph = JSON.parse(
-    await readFile(join(directory, "graph.json"), "utf8"),
-  );
+  const graph = JSON.parse(await readFile(graphFile, "utf8"));
   const registry = new Map();
   for (const kind of kinds) {
     if (registry.has(kind.kind))
