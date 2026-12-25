@@ -95,12 +95,12 @@ BLOODLINE_SITE_DATA="$site_data" bun run --cwd site build:preview
 bun run --cwd site review
 ```
 
-To check layout and both ends of every merchant payment at phone, tablet and desktop widths, and that no page breaks when its scripts run, keep the [real-data development server](#run-the-site) running and run this in a separate shell with the same `site_data`:
+Keep the preview server running, and in a separate shell check layout and both ends of every merchant payment at phone, tablet and desktop widths, and that no page breaks when its scripts run. The development server has no search index, so its 404 page fails these checks:
 
 ```sh
-bun run --cwd site layout:check "$site_data"
-bun run --cwd site offers:check "$site_data"
-bun run --cwd site pages:check
+bun run --cwd site layout:check "$site_data" http://127.0.0.1:8787
+bun run --cwd site offers:check "$site_data" http://127.0.0.1:8787
+bun run --cwd site pages:check http://127.0.0.1:8787
 ```
 
 ## Deploy
