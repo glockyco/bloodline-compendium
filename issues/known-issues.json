@@ -375,7 +375,7 @@
         "/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/GenericStaffProjectile:ReceiveActorBeginOverlap",
         "/Game/GabrielAguiarProd/ToonProjectilesVol1/Blueprints/BP_GAP_UnrealProjectile:ReceiveActorBeginOverlap"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
@@ -649,7 +649,7 @@
       "citations": [
         "/Game/BloodlinesAlpha/Interactables/Weapons/Crossbows/Crossbow:Custom Fire Event"
       ],
-      "builds": [24464547],
+      "builds": [24464547, 27245304],
       "report": "notReported",
       "reportUrl": null
     },
