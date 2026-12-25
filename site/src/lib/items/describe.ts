@@ -111,7 +111,10 @@ function statSentence(
 	return null;
 }
 
-/** The first way the page lists, as its summary line names it, with the first seller's price. */
+/**
+ * The first way the page lists, as its summary line names it, with the first seller's price. The price has to hold for
+ * every seller the sentence names, so give a range where one name stands for sellers with different prices.
+ */
 function firstWay(sources: Source[], shared: ReadonlySet<string>): string | null {
 	for (const kind of Object.keys(sourceHeadings) as SourceKind[]) {
 		const group = sortSources(sources.filter((source) => source.kind === kind));

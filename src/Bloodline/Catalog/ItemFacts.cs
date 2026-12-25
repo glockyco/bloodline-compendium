@@ -830,6 +830,8 @@ internal sealed class ItemFacts(
                 if (type == "Bow" && !analysis.ReplacesGeneric)
                     groups.Add(Group(1, damage, "arrow"));
                 projectileGroups = groups;
+                // The player's code spawns a generic bolt before the crossbow's own fire event replaces it. At close range
+                // the generic bolt can hit first, so it is a group with a condition and not one of the projectiles per shot.
                 if (type == "Crossbow" && analysis.ReplacesGeneric)
                     groups.Add(Group(1, damage, "bolt") with { Condition = "At close range" });
             }

@@ -128,7 +128,10 @@ export function pricesByRespect(value: number, side: 'buy' | 'sell'): string | n
 	return `Depends on your respect in the merchant's city: ${list}.${debt}`;
 }
 
-/** What a merchant pays at neutral respect, the amount the site names "Sells for". */
+/**
+ * What a merchant pays at neutral respect, the amount the site names "Sells for". `ItemVersions.NeutralSalePrice` in the
+ * catalog computes the same amount for version labels, so change both together.
+ */
 export function neutralSale(value: number): number {
 	const sale = sellPrice.evaluate({ value, multiplier: neutralMultiplier });
 	return sale.known ? sale.value : value;

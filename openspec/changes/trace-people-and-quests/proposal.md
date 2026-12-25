@@ -10,7 +10,6 @@ A shop name, a conversation and a quest title can each refer to several actors o
 
 ## Impact
 
-- Affected specs: catalog/entity-graph
 - Affected code: catalog, dialogue analysis, runtime verification and reference pages, previews and navigation
 
 ## Where findings live

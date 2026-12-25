@@ -10,5 +10,4 @@ Repeated prices, destinations and restrictions make a merchant's inventory hard 
 
 ## Impact
 
-- Affected specs: site/item-page
 - Affected code: catalog graph, generated types, item sections and payment verification

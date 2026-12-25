@@ -1,6 +1,6 @@
 # Plan
 
-This roadmap covers the whole compendium and sets the order of work. Requirements, tasks and design decisions belong in the linked OpenSpec changes. Give a feature its own change when it is next or constrains work in progress.
+This roadmap covers the whole compendium and sets the order of work. Tasks and design decisions belong in the linked OpenSpec changes. Give a feature its own change when it is next or constrains work in progress.
 
 Release each step when it is done. Players should not wait for the whole list.
 
@@ -40,7 +40,7 @@ Check each rule in the running game before publishing it.
 - [Skill damage and mana cost](changes/add-skill-scaling/tasks.md) on skill pages and in the planner.
 - A weapon builder, then [equipment and the Item Bar](changes/add-equipment-planner/tasks.md) in the planner.
 - Material totals for crafting.
-- Local maps. Test one village map against written directions on a phone before making more.
+- Local maps. Test one village map against written directions on a phone before making more. When a map is published, the home page's two buttons become Open the Map and Browse Items.
 
 ## Alongside
 

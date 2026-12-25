@@ -4,14 +4,10 @@
   inputs = {
     # Share the workstation's package set and binary cache.
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2605";
-    fleet = {
-      url = "github:glockyco/omp-agent-setup";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
-    { self, nixpkgs, fleet }:
+    { self, nixpkgs }:
     let
       # Microsoft's SHA-512 hashes from the .NET 10.0 release metadata.
       # The pinned nixpkgs release supports Linux and both Mac architectures.
@@ -82,18 +78,8 @@
         }
       );
 
-      checks = forEachSystem (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          devShell = self.devShells.${system}.default;
-        }
-        # The fleet's pinned OpenSpec package has no Intel Mac output.
-        // pkgs.lib.optionalAttrs (system != "x86_64-darwin") {
-          openspec = fleet.lib.openspecCheck { inherit pkgs; src = ./.; };
-        }
-      );
+      checks = forEachSystem (system: {
+        devShell = self.devShells.${system}.default;
+      });
     };
 }

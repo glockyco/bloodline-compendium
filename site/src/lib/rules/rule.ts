@@ -5,7 +5,10 @@
  */
 export interface Rule<Inputs extends Record<string, number>, Output> {
 	id: string;
-	/** The game function the rule reproduces, as Package:Function. */
+	/**
+	 * The game function the rule reproduces, as Package:Function. `compare` does not read it. `rules:check` finds a rule
+	 * that a game update changed, because it needs results recorded on the new build.
+	 */
 	cites: string;
 	/** Where the lab's `call` command reads the game's own result, so the local rule check can compare. */
 	check: { class: string; function: string; inputs: Record<keyof Inputs, string>; output: string };

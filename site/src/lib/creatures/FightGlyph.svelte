@@ -16,6 +16,8 @@
 		Swords,
 		WandSparkles
 	} from '@lucide/svelte';
+	// Use a Lucide icon where one fits and a game-icons.net drawing only where none does. Those are licensed under CC BY
+	// 3.0, so each one needs its entry in the pictogram credits on the About page.
 	import kick from './game-icons/boot-kick.svg?url';
 	import knockdown from './game-icons/fall-down.svg?url';
 	import stagger from './game-icons/knocked-out-stars.svg?url';

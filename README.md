@@ -88,6 +88,8 @@ dotnet run --project src/Bloodline -- catalog
 
 In `report.json`, `unreachableItemInputs` lists obtainable versions whose confirmed sources all depend on items with no starting path. Check the named ingredients and currencies, including crops that require themselves. One independent source opens a cycle. This diagnostic leaves availability unchanged and does not check quantities, access or skill levels.
 
+`map.json` in the same directory lists every package of the game by system and state. Its `systems` show what no page describes yet, and `openPlaced` and `openWindows` show what a player can meet there.
+
 Review `report.json`, `renders/check.json` and `renders/creatures/check.json` in the build's output directory before deploying. Build and serve the preview without uploading:
 
 ```sh
@@ -154,7 +156,7 @@ Pass only the package path to list its functions. The Python viewer uses the com
 
 ## Change the project
 
-Read [AGENTS.md](AGENTS.md) for contribution rules and [OpenSpec](openspec/) for requirements and change designs. Run `bun run types` after changing the [site data contract](src/Bloodline/SiteData/SiteDataModel.cs).
+Read [AGENTS.md](AGENTS.md) for contribution rules, the [plan](openspec/plan.md) for the order of work and [openspec/changes](openspec/changes/) for the plan of each larger change. Run `bun run types` after changing the [site data contract](src/Bloodline/SiteData/SiteDataModel.cs).
 
 Renovate keeps dependencies current under the shared [glockyco Renovate policy](https://github.com/glockyco/renovate-config): routine updates merge themselves once CI passes, and majors wait for review. CUE4Parse updates wait for approval on the Dependency Dashboard. Review them against regenerated site data, because a parser change can change published facts.
 
@@ -165,12 +167,6 @@ dotnet csharpier check . && dotnet build --no-restore && dotnet test --no-build
 bun run types:check && bun run guard && node --test tools/runtime/*.test.mjs
 bun run --cwd site lint && bun run --cwd site format:check && bun run --cwd site check
 bun run --cwd site test:unit && bun run --cwd site build:fixtures && bun run --cwd site test:e2e
-```
-
-For OpenSpec validation, use the check for your system in [flake.nix](flake.nix), for example:
-
-```sh
-nix build --no-link .#checks.aarch64-darwin.openspec
 ```
 
 ## Troubleshooting

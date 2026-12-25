@@ -33,13 +33,15 @@ A slot holds either a found or bought item, by its catalog key and version, or a
 
 A build saves the chosen pieces and not the order they went on, as comparison 77 decided, so the same gear is always the same build. The knee armor issue is named on the build instead. How the Equipment tab shows it is a comparison with the finished tab.
 
+The armor total counts knee guards in full, as the game does once another piece goes on after them. It counts pieces that add no armor in the game, such as Leather Pants, as 0. A total that rests on an unverified rule reads Unknown.
+
 ### Armor levels in the build
 
 A build saves its Light, Medium and Heavy Armor levels, as comparison 77 decided, so a shared build reproduces the walking speed its author planned rather than a guessed level.
 
 ### Links
 
-Add sections to the existing link version rather than replacing the format. Older planners keep sections they do not understand, so saving or sharing a build there does not discard equipment. Check a full build with crafted pieces against the [link budget](specs/site/skill-planner/spec.md#requirement-build-links) before fixing the encoding.
+Add sections to the existing link version rather than replacing the format. Older planners keep sections they do not understand, so saving or sharing a build there does not discard equipment. Check a full build with crafted pieces against the 1,500 characters of `maxLinkLength` in [link.ts](../../../site/src/lib/planner/link.ts) before fixing the encoding.
 
 ## Risks / Trade-offs
 

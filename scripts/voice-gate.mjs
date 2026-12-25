@@ -7,7 +7,8 @@ const rules = JSON.parse(
   await readFile(new URL("./voice-rules.json", import.meta.url), "utf8"),
 ).map((rule) => ({ ...rule, expression: new RegExp(rule.pattern, "iu") }));
 
-// Only the site's own words are checked, not game text or developer details.
+// Only the site's own words are checked, not game text or developer details. Labels for screen readers, image
+// descriptions, page titles and search descriptions follow the same rules but are not read here, so check them by hand.
 const skipped = new Set(["script", "style", "noscript", "template"]);
 
 function siteText(node, parts) {

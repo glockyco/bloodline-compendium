@@ -24,6 +24,8 @@ Use the [weapon quality runs](../../../artifacts/24464547/runtime/craft-quality.
 
 Publish a shared crafting model for the weapon builder, the reference and Equipment. Item sources keep explaining how to get an item, including how to learn its recipe. The crafting model explains what a player makes and lets the shared rules evaluate an individual copy without treating every possible assembly as a catalog item.
 
+Only assembly gives a grade. A weapon made from a recipe always has its class's damage, speed and value, so its page keeps those values. A grade scales what the item stores and what the equipped weapon uses by different factors: at grade F, 0.5 for the stored damage and value and 0.8 for the equipped damage and attack speed.
+
 ### Reference before the planner
 
 An assembled weapon depends on its parts and the grade of its copy, so Equipment cannot reconstruct it from an item page alone. The reference ships the rules first. [Equipment](../add-equipment-planner/design.md) can then use the weapon builder's editor rather than introducing a second way to choose crafted gear.

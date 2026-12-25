@@ -20,9 +20,9 @@
 ## Changing the site and the catalog
 
 - For a visible change to a page, section, card or preview, follow `.agents/skills/page-design/SKILL.md`: decide the design, build it with real data, look at it in a browser beside its siblings and show the finished pages. Invented fixtures exercise edge cases but do not show how the game's data reads.
-- Base claims about game behavior on the running game or a recording of the same build.
+- Base claims about game behavior on the running game, a recording of the same build, or one that `tools/runtime/carry-evidence.mjs` carried over because the game files behind it are unchanged.
 - Decide who owns a disagreement between the catalog, the game's code and the running game before recording it, and record reproduced game defects only in `issues/known-issues.json`. `.agents/skills/game-issues/SKILL.md` gives the ownership table and the procedure.
 
 ## Records
 
-- Use `skill://openspec` for behavior changes. Requirements live in `openspec/specs/` and active changes in `openspec/changes/`. Use the change's "Where findings live" section for project-specific evidence and decision records.
+- Plan larger work as an OpenSpec change in `openspec/changes/`, with a proposal and a task list. `openspec/plan.md` sets the order of work. Behavior that must keep working belongs in a test, and a reason that a maintainer needs in a comment beside the code. Record evidence and open questions in the change's `design.md`.

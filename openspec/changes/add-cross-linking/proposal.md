@@ -15,17 +15,6 @@ Readers find their way through the compendium by following names, and too many n
 - Comparison checks also check the links and previews in their screenshots.
 - A design for a new kind of page starts from a reference board and is compared as two to four options before it is built, and a check fails a comparison without them.
 
-## Capabilities
-
-### New Capabilities
-
-- `catalog/link-coverage`: what counts as a linked name, the plain-text counts per kind, the ratchet, and the wanted pages list.
-
-### Modified Capabilities
-
-- `site/presentation`: every kind with pages has a preview, and entity names have one style that a check enforces.
-- `catalog/entity-graph`: the kinds readers meet in published data have pages.
-
 ## Impact
 
 - Catalog: `LinkedText`, `CatalogBuilder` coverage and report, a recorded counts file under `coverage/`, new producers for each page kind.

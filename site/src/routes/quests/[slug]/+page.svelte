@@ -93,6 +93,8 @@
 									{formatNumber(q.gold + q.extraGold)} gold
 								</td>
 							</tr>{/if}
+						<!-- The amount in the quest's data. Lab hand-ins did not always raise experience by it, so the label promises
+						     nothing more. -->
 						<tr><th scope="row">Listed experience</th><td>{q.xp} XP</td></tr>
 						{#if q.gift}<tr>
 								<th scope="row">Optional</th><td><EntityLink entity={q.gift} icon /></td>
@@ -196,6 +198,7 @@
 							</p>{/if}
 					</li>
 				</ol>
+				<!-- The board opens after the quest is finished, so it follows the numbered steps instead of adding one. -->
 				{#if q.board}
 					<h3 id="assignments">
 						<GuideText text={q.board.subject} refs={data.refs} /> assignments

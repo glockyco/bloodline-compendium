@@ -24,7 +24,7 @@ When Steam has moved on, set `BLOODLINE_LAB_BUILD` to the numeric build ID for e
 
 ## Quest checks and location shots
 
-- Record the active objective, completion count, currency, level and XP before and after the hand-in. An objective can reset on completion. Check the completion count before calling it lost progress. Separate the hand-in from later dialogue and check whether postponing a decision changes the replies on return.
+- Record the active objective, completion count, currency, level and XP before and after the hand-in. An objective can reset on completion. Check the completion count before calling it lost progress. Count the delivered items too, because some replies only check the quantity and leave the items with the player, and the guide says so. Separate the hand-in from later dialogue and check whether postponing a decision changes the replies on return.
 - Distinguish what the action established. Calling a civilian’s pickpocket handler tests quest credit. It skips approaching the target and pressing the key. A direct level change tests the destination only. Save first with `eval tools/runtime/checks/save-game.lua` when progress must survive travel.
 - For directions, capture a landmark from the player’s approach and verify the target up close. Wait for the level fade to clear. Keep a UI shot when a marker matters, then use `capture-screen <name> noui` for the article. Open the saved file and check that the landmark is identifiable at phone width. Keep the run and its hashes outside Git.
 
@@ -40,7 +40,7 @@ Compare candidates at the size of the actual card or step. Reject frames where t
 
 ## Drive the game
 
-Use the game's bound handlers rather than clicking by screen position, so the check calls the same code as the player's action. Read the [command headers](../../../tools/runtime/commands/) for arguments. The run records a command's `-- lab setup:` annotation when it does something a player could not, such as `give` or `take-damage`.
+Use the game's bound handlers rather than clicking by screen position, so the check calls the same code as the player's action. Writing a gameplay field skips that code, so do it only to set up a check or to supply a called function's inputs. Name it in the `-- lab setup:` line and restore the inputs afterwards. Read the [command headers](../../../tools/runtime/commands/) for arguments. The run records a command's `-- lab setup:` annotation when it does something a player could not, such as `give` or `take-damage`.
 
 - Run `open-sheet` before `equip`, `use`, `unequip-all` or a tooltip read. Use only the slots the current sheet shows because replaced slots can stay alive and no longer respond. The `open-sheet` header explains how to refresh the grid.
 - Use `read-tooltips` to inspect the current inventory or `tooltip-batch` to read a list of items. For a screenshot of several tooltips, use `place-tooltips` before capturing, then `clear-tooltips`. Use a disposable inventory because `tooltip-batch` and `clear-tooltips` can empty it.
@@ -49,11 +49,11 @@ Use the game's bound handlers rather than clicking by screen position, so the ch
 
 ## What an observation must show
 
-Use the running game to check what it does or shows. The [game claims spec](../../../openspec/specs/verification/game-claims/spec.md) distinguishes observations from facts extracted from data or read from code.
+Use the running game to check what it does or shows. A published fact is a value read from the game's data, a formula read from its code, an observation from the running game, or unknown. Only a lab run is an observation, and a value that a run measured stays one when it stands in for a formula.
 
 - For what the player sees, capture the rendered interface. A shown-only inventory tooltip read also counts because it excludes text inside hidden or collapsed boxes. Do not use headless bound text, such as character sheet values, as evidence of what is shown. It can still hold the design-time text.
 - For what the game does, such as damage dealt, armor applied or health restored, record the game's live values. Read the values behind the interface rather than measuring from a screenshot.
-- Cite an existing run on the same build if it answers the question. Repeat on a new save when the result can vary with position, timing, equip order or chance. A fixed value read from the game's data does not need a second run.
+- Cite an existing run on the same build, or one that [carry-evidence.mjs](../../../tools/runtime/carry-evidence.mjs) carried over, if it answers the question. Repeat on a new save when the result can vary with position, timing, equip order or chance. A fixed value read from the game's data does not need a second run.
 
 ## Checks
 
@@ -110,7 +110,7 @@ Run `catalog` again after the checks so it can compare the new observations with
 ## Captures
 
 - `capture-screen <name>` keeps an engine screenshot with the interface. Add `noui` for the scene alone.
-- `capture-model {"item": "<class path>", "name": "<name>"}` renders an item alone, with a transparent background, at a clear noon, in the light of the character sheet's own preview. Armor shows as the preview character wears it, weapons and other items as their own model, and a weapon part needs `"part": {"mesh", "materials", "scale"}` from its `WeaponComponentTable` row. `openspec/changes/archive/2026-11-01-establish-reference-architecture/design.md` records the presentation and `openspec/changes/add-item-renders/design.md` what each kind of item shows.
+- `capture-model {"item": "<class path>", "name": "<name>"}` renders an item alone, with a transparent background, at a clear noon, in the light of the character sheet's own preview. Armor shows as the preview character wears it, weapons and other items as their own model, and a weapon part needs `"part": {"mesh", "materials", "scale"}` from its `WeaponComponentTable` row. `openspec/changes/archive/2026-11-01-establish-reference-architecture/design.md` records the presentation and `openspec/changes/archive/2026-11-22-add-item-renders/design.md` what each kind of item shows.
 - `capture-creature {"creature": "<class path>", "name": "<name>"}` spawns a live creature and renders its idle pose with its equipment and a transparent background. The command samples a fixed frame from a reviewed sequence on the creature's actual skeleton, because an animation Blueprint's idle may crouch, aim or run a spawn montage. Walking creatures stand on a studio floor. Flying and swimming creatures keep their movement mode. The sweep fails when the sequence cannot play on the rig, the body stays in its reference pose, or the creature does not settle. Kept captures record pose, subject bounds, head position and confirmed crit spot sockets. The sweep and publisher are in the README's "Extract and publish".
 - Review the creature publisher's contact sheet for incomplete bodies, bind poses and non-idle poses. Record each rejected PNG's SHA-256 and reason as described in the [publisher header](../../../tools/runtime/publish-creature-renders.mjs), then publish again.
 - `new-save <name> female` creates the character with the female body, so worn armor renders its female meshes.
