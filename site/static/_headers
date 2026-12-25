@@ -6,10 +6,11 @@
   Cache-Control: public, max-age=0, s-maxage=60
 
 # Short document caching reduces edge reads without retaining stale bundle references.
+# These rules also apply to the error for a missing file, so scripts must not be kept for long.
 # Unset the wildcard value before replacing it, because matching rules merge headers.
 /_app/immutable/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /icons/*
   ! Cache-Control

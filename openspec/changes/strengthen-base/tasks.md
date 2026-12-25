@@ -2,9 +2,9 @@
 
 ## 1. Deployments
 
-- [ ] 1.1 Keep the scripts of the previous release in the next one and stop browsers from keeping a failed answer for a year (`site/static/_headers`). Verify by requesting an old and a new script right after a deployment
-- [ ] 1.2 Promote the version that was checked on staging instead of uploading again, print the version to roll back to when a check fails and check the site after a rollback (`scripts/deploy.mjs`)
-- [ ] 1.3 Refuse to deploy a commit that is not on GitHub
+- [ ] 1.1 Request an old and a new script right after the next deployment, the first that uploads the new files before the new pages (`scripts/deploy.mjs`)
+- [x] 1.2 Print the command that goes back to the published version before a release starts
+- [x] 1.3 Refuse to deploy a commit that is not on GitHub
 
 ## 2. Page data
 

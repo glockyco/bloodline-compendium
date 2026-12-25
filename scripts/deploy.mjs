@@ -1,6 +1,16 @@
-import { spawnSync } from "node:child_process";
-import { readFile, readdir, stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { constants } from "node:fs";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { assetGate } from "./asset-gate.mjs";
@@ -93,6 +103,79 @@ export async function smokeDeployment(
   throw lastError;
 }
 
+const productionOrigin = "https://the-bloodline.compendiums.org";
+const scripts = "_app/immutable";
+const clone = constants.COPYFILE_FICLONE;
+
+async function listFiles(directory) {
+  return (await readdir(directory, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(directory, join(entry.parentPath, entry.name)));
+}
+
+async function addMissing(from, to, wanted) {
+  const present = new Set(await listFiles(to));
+  for (const file of await listFiles(from)) {
+    if (present.has(file) || !wanted(file)) continue;
+    await mkdir(dirname(join(to, file)), { recursive: true });
+    await copyFile(join(from, file), join(to, file), clone);
+  }
+}
+
+/**
+ * Prepares the two uploads of a release. A location can serve pages of one version and files of the other while
+ * an upload spreads. The first upload therefore adds the new files beside the current pages, and the second
+ * brings the new pages and keeps the scripts and search files that pages already open in a browser still request.
+ */
+export async function stageRelease(live, next, directory) {
+  const first = join(directory, "first");
+  const second = join(directory, "second");
+  await rm(directory, { recursive: true, force: true });
+  await cp(live, first, { recursive: true, mode: clone });
+  await addMissing(next, first, (file) => !/(\.html|__data\.json)$/.test(file));
+  await copyFile(join(next, "_headers"), join(first, "_headers"), clone);
+  await cp(next, second, { recursive: true, mode: clone });
+  await addMissing(live, second, (file) =>
+    /^(_app\/immutable|pagefind)\//.test(file),
+  );
+  return { first, second };
+}
+
+/** The site links its source, so a published commit has to be on GitHub. */
+export function assertPublicCommit(repo, commit) {
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: repo, encoding: "utf8" });
+  git("fetch", "--quiet", "origin", "main");
+  if (!git("branch", "--remotes", "--contains", commit).includes("origin/main"))
+    throw new Error("Commit " + commit + " is not on GitHub's main branch.");
+}
+
+/** Waits until the origin serves every script of a build, so that no page can request one too early. */
+export async function awaitScripts(
+  origin,
+  directory,
+  { timeout = 120000, interval = 5000 } = {},
+) {
+  const deadline = Date.now() + timeout;
+  let missing = await listFiles(join(directory, scripts));
+  while (true) {
+    const found = await Promise.all(
+      missing.map(async (file) => {
+        const url = new URL(scripts + "/" + file, origin);
+        url.searchParams.set("smoke", Date.now() + "-" + Math.random());
+        const response = await fetch(url).catch(() => null);
+        await response?.arrayBuffer();
+        return response?.status === 200;
+      }),
+    );
+    missing = missing.filter((_, index) => !found[index]);
+    if (!missing.length) return;
+    if (Date.now() >= deadline)
+      throw new Error("Origin does not serve " + missing.join(", "));
+    await new Promise((done) => setTimeout(done, interval));
+  }
+}
+
 async function smokeOnce(origin, expected, deadline) {
   async function fresh(path, status = 200) {
     const url = new URL(path, origin);
@@ -127,6 +210,13 @@ async function smokeOnce(origin, expected, deadline) {
   );
   if (!(await missing.text()).includes("Page not found"))
     throw new Error("Missing route lacks the custom 404 page.");
+  // A browser that keeps the error for a missing script shows a broken page until a hard reload.
+  const script = await fresh("/" + scripts + "/missing-probe.js", 404);
+  const kept = script.headers
+    .get("cache-control")
+    ?.match(/(?:^|[\s,])max-age=(\d+)/)?.[1];
+  if (kept === undefined || Number(kept) > 600)
+    throw new Error("Browsers would keep a missing script for too long.");
   const search = await fresh("/pagefind/pagefind.js");
   if (
     !(search.headers.get("content-type") ?? "").includes("javascript") ||
@@ -162,34 +252,87 @@ async function main() {
     console.log("Deployment smoke passed at " + option);
     return;
   }
-  const args =
-    mode === "preview"
-      ? ["versions", "upload", "--preview-alias", "staging"]
-      : ["deploy"];
-  if (option) args.push(option);
-  // Capture Wrangler's Version URL rather than assuming an account subdomain.
-  const result = spawnSync("bun", ["run", "wrangler", ...args], {
-    cwd: site,
-    encoding: "utf8",
-    env: process.env,
-  });
-  process.stdout.write(result.stdout ?? "");
-  process.stderr.write(result.stderr ?? "");
-  if (result.error) throw result.error;
-  if (result.status !== 0)
-    throw new Error("Wrangler failed with exit " + result.status);
-  if (option === "--dry-run") return;
-  const origin =
-    mode === "production"
-      ? "https://the-bloodline.compendiums.org"
-      : result.stdout.match(
-          /https:\/\/staging-[a-z0-9.-]+\.workers\.dev\b/i,
-        )?.[0];
+  if (mode === "production") {
+    await release(site, expected, option);
+    return;
+  }
+  const output = wrangler(
+    site,
+    ["versions", "upload", "--preview-alias", "staging"],
+    option,
+  );
+  if (option) return;
+  const origin = output.match(
+    /https:\/\/staging-[a-z0-9.-]+\.workers\.dev\b/i,
+  )?.[0];
   if (!origin)
     throw new Error(
       "Wrangler did not report a staging Version URL. Inspect the upload before publishing.",
     );
   await smokeDeployment(origin, expected);
   console.log("Deployment smoke passed at " + origin);
+}
+
+async function release(site, expected, option) {
+  const next = join(site, ".stage/production");
+  const live = join(site, ".stage/live");
+  const kept = await readFile(join(live, "build-info.json"), "utf8").catch(
+    () => null,
+  );
+  const rebuild =
+    " Build the published commit and move site/.stage/production to site/.stage/live.";
+  if (!kept)
+    throw new Error("site/.stage/live has no published build." + rebuild);
+  if (!option) {
+    assertPublicCommit(resolve(site, ".."), expected.build.commit);
+    const published = await fetch(
+      productionOrigin + "/build-info.json?smoke=" + Date.now(),
+    );
+    if (!isDeepStrictEqual(await published.json(), JSON.parse(kept)))
+      throw new Error("site/.stage/live is not the published build." + rebuild);
+  }
+  const directory = join(site, ".stage/release");
+  const { first, second } = await stageRelease(live, next, directory);
+  if (!option) {
+    const status = wrangler(site, ["deployments", "status", "--json"]);
+    const { versions } = JSON.parse(status.slice(status.indexOf("{")));
+    console.log(
+      "To go back: bun run --cwd site deploy:rollback -- " +
+        versions[0].version_id,
+    );
+  }
+  wrangler(site, ["deploy", "--assets", first], option);
+  if (!option) await awaitScripts(productionOrigin, next);
+  wrangler(site, ["deploy", "--assets", second], option);
+  if (!option) {
+    // The next release builds on this one even when a check below fails, because it is published now.
+    const published = join(site, ".stage/published");
+    await rm(published, { recursive: true, force: true });
+    await cp(next, published, { recursive: true, mode: clone });
+    await rm(live, { recursive: true });
+    await rename(published, live);
+    await smokeDeployment(productionOrigin, expected);
+    console.log("Deployment smoke passed at " + productionOrigin);
+  }
+  await rm(directory, { recursive: true });
+}
+
+function wrangler(site, args, option) {
+  // Capture Wrangler's Version URL rather than assuming an account subdomain.
+  const result = spawnSync(
+    "bun",
+    ["run", "wrangler", ...args, ...(option ? [option] : [])],
+    {
+      cwd: site,
+      encoding: "utf8",
+      env: process.env,
+    },
+  );
+  process.stdout.write(result.stdout ?? "");
+  process.stderr.write(result.stderr ?? "");
+  if (result.error) throw result.error;
+  if (result.status !== 0)
+    throw new Error("Wrangler failed with exit " + result.status);
+  return result.stdout;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

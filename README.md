@@ -120,6 +120,8 @@ Review the staging URL before deploying to production:
 bun run --cwd site deploy:production
 ```
 
+Production goes up in two steps, first the new files beside the current pages and then the new pages, so that no visitor gets a page without its scripts. The script needs the published build in `site/.stage/live` and keeps it there after each release. After a rollback, or in a fresh checkout, it says how to restore it.
+
 To roll back, list the Worker versions and choose the version ID:
 
 ```sh
