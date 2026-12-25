@@ -20,8 +20,8 @@
 
 - [x] 3.1 Compare and build creature pages with drops, each with its areas, places, spawn conditions and their preview, and verify every creature reference on item pages links and the creature count in the recorded file drops to zero. The debuffs a creature can carry move to 5.2, because effects have no pages yet
 - [ ] 3.2 Read and check in the lab what a creature's health, armor, resistances and experience on kill do, check the creature-level draw and its caps at several character levels, compare how creature pages and their previews show the checked facts, and make the preview describe the creature by them instead of where it lives. Damage moves to 3.3, because a creature's attacks use different values
-- [ ] 3.3 Read which of a creature's attacks use Damage, DamageMelee or fixed values, check its hits on the character in the lab with how often each lands and which draw a warning on the ground, and compare how creature pages show them
-- [ ] 3.4 Capture verified creature portraits from the lab, retain appearance variants by their creature name and encounter, and compare portraits on creature pages and their linked lists and previews
+- [ ] 3.3 Read which of a creature's attacks use Damage, DamageMelee or fixed values, check its hits on the character in the lab with how often each lands and which draw a warning on the ground, and compare how creature pages show them Done: the damage of ordinary hits. Left: how often hits land and which draw a warning.
+- [ ] 3.4 Capture verified creature portraits from the lab, retain appearance variants by their creature name and encounter, and compare portraits on creature pages and their linked lists and previews Done except the Crow, whose skeleton has no resting pose yet.
 - [ ] 3.5 Verify which same-name creatures differ in combat stats, where the differences occur and which have defined respawn times, aggro ranges, chase speeds and search times, and compare how to distinguish them without exposing class names
 - [ ] 3.6 Check in the lab whether a creature that spots the player alerts others near it and from how far, whether creatures with bandit and goblin tags fight each other, which creatures carry a family tag that does not fit them, such as undead with the goblin tag, so that a page can name a creature's family, whether natural spawns are ever named champions, which creatures Whisper of the Wild can tame, whether Deer, Pig and Camel can be tamed through the deer challenge and what it gives, and whether crit spots appear on creatures whose skeleton lacks the default sockets, then add what holds to creature pages. For the crit spots, the portrait capture already reads each live creature's Available Crit Sockets and finds a head socket on the Wolf and the Bear (`critSpots` in `renders/creatures/index.json`), which a fight against them must confirm before the pages change Unknown
 - [ ] 3.7 Add to creature pages which regional assignment a kill counts for, whether killing a city guard adds bounty, and what story encounters such as the Demon of Grief and Roanan do, after checking each in the lab
@@ -57,11 +57,11 @@
 
 ## 6. People and merchants
 
-- [ ] 6.1 Compare and build pages for people and merchants with what they sell, give and say, and their preview, and lower both recorded counts to zero
+- [ ] 6.1 Compare and build pages for people and merchants with what they sell, give and say, and their preview, and lower both recorded counts to zero Done: 28 people with written profiles.
 
 ## 7. Quests
 
-- [ ] 7.1 Compare and build quest pages with their stages, rewards and givers, and their preview, and lower the recorded quest count to zero
+- [ ] 7.1 Compare and build quest pages with their stages, rewards and givers, and their preview, and lower the recorded quest count to zero Done: 43 quests with written steps.
 
 ## 8. Containers and settlement buildings
 
