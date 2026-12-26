@@ -84,6 +84,7 @@
 			<h3 id="footer-site">This Site</h3>
 			<ul class="site-links">
 				{#each browse as entry (entry.path)}<li><a href={entry.path}>{entry.label}</a></li>{/each}
+				<li><a href={resolve('planner/')}>Character Planner</a></li>
 				<li><a href={resolve('known-issues/')}>Known Issues</a></li>
 				<li><a href={resolve('about/')}>About</a></li>
 			</ul>

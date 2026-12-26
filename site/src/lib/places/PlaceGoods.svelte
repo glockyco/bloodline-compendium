@@ -42,7 +42,7 @@
 </script>
 
 <Section {id} {title} count={shown.length}>
-	{#if goods.length > 21}<div class="use-filters">
+	{#if goods.length > 21}<div class="use-filters filters">
 			<label>
 				<span class="field-label">Name</span><input
 					type="search"
@@ -81,3 +81,10 @@
 			Nothing matches these filters. Change or clear a filter to see more.
 		</p>{/if}
 </Section>
+
+<style>
+	/* The controls stand further from the tiles than from each other. */
+	.filters {
+		margin-bottom: var(--gap-group-extra);
+	}
+</style>
