@@ -60,15 +60,19 @@
 		display: grid;
 		grid-auto-columns: 1fr;
 		grid-auto-flow: column;
-		gap: var(--gap-inline);
+		gap: var(--gap-block);
 	}
 	button {
-		padding: var(--inset-line);
+		padding: var(--inset-line) var(--inset);
 		border: var(--border-width) solid var(--border);
 		border-radius: var(--radius-1);
 		background: var(--surface-veil);
 		color: var(--text-soft);
 		font-size: var(--type-meta);
+	}
+	button:hover {
+		border-color: var(--border-control);
+		color: var(--text);
 	}
 	button[aria-pressed='true'] {
 		border-color: var(--accent);

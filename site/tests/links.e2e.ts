@@ -71,7 +71,7 @@ test('a mechanic page links what it explains, and section intros link the mechan
 }) => {
 	await page.goto('/mechanics/skill-points/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skill Points');
-	await expect(page.locator('.intro').getByRole('link', { name: 'discipline' })).toHaveAttribute(
+	await expect(page.locator('.lead').getByRole('link', { name: 'discipline' })).toHaveAttribute(
 		'href',
 		'/disciplines/emberlore/'
 	);

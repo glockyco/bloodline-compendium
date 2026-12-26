@@ -8,28 +8,30 @@ import { dataDirectory } from './data.js';
 export interface Picture {
 	src: string;
 	focus: string;
+	/** How much larger the picture is than its frame, which cuts off its left side. */
+	zoom?: number;
 }
 
 /** The place in the game that opens each list. */
 const lists = {
 	items: ['guides/restoring-the-smithy-blade', '46%'],
 	skills: ['guides/foundations-of-flame', '40%'],
-	places: ['places/elderglen', '50%'],
-	creatures: ['places/elderglen-woods', '50%'],
-	resources: ['places/ravens-reach', '50%'],
+	places: ['grounds/khenmoore', '40%'],
+	creatures: ['grounds/elderglen-woods', '45%'],
+	resources: ['grounds/ravens-reach', '55%'],
 	disciplines: ['places/the-mage-s-college-main-hall', '45%'],
 	professions: ['guides/the-basics-of-cooking-2', '45%'],
 	people: ['guides/an-honest-mistake', '45%'],
 	quests: ['guides/the-forest-grave-board', '22%'],
-	mechanics: ['places/harbinger-stronghold', '45%']
+	mechanics: ['grounds/harbinger-stronghold', '45%']
 } as const;
 
 /** What each mechanic is about, by its slug. A mechanic without a picture keeps its text alone. */
 const mechanics: Record<string, string> = {
-	'discipline-levels': 'places/the-mage-s-college',
+	'discipline-levels': 'grounds/the-mage-s-college',
 	'skill-points': 'guides/focus-fundamentals',
 	'proficiency-points': 'guides/basic-theory',
-	armor: 'places/harbingers-arena',
+	armor: 'grounds/harbingers-arena',
 	'blood-levels': 'events/lionsmane-battle-small',
 	'world-map-events': 'events/merchant-caravan',
 	'calendar-events': 'events/hallowed-bellkeeper'
@@ -53,18 +55,22 @@ export async function readMechanicPicture(slug: string): Promise<string | null> 
 	return mechanics[slug] ? address(mechanics[slug]) : null;
 }
 
+/** A photograph's name, what its frame centres on and how much it is enlarged. */
+type Scene = [name: string, focus: string, zoom?: number];
+
 /** Where each profession works, by its slug. */
-const workshops: Record<string, [string, string]> = {
-	weaponsmithing: ['guides/restoring-the-smithy-blade', '50% 40%'],
-	smelting: ['guides/restoring-the-smithy-ingots', '60% 50%'],
+const workshops: Record<string, Scene> = {
+	// A person with a quest marker stands at the left of both photos of the smithy.
+	weaponsmithing: ['guides/restoring-the-smithy-blade', '100% 45%', 1.35],
+	smelting: ['guides/restoring-the-smithy-ingots', '100% 50%', 1.35],
 	'focus-crafting': ['guides/focus-fundamentals', '50% 45%'],
 	engineering: ['guides/an-explosive-start', '50% 50%'],
 	cooking: ['guides/the-basics-of-cooking', '50% 45%'],
-	farming: ['places/ravens-reach', '50% 55%']
+	farming: ['grounds/ravens-reach', '50% 55%']
 };
 
 /** Where each school of magic is taught or worked on, by its slug. */
-const classrooms: Record<string, [string, string]> = {
+const classrooms: Record<string, Scene> = {
 	pyromancy: ['guides/foundations-of-flame-approach', '50% 60%'],
 	cryomancy: ['guides/a-lesson-in-cold-precision-board', '50% 45%'],
 	geomancy: ['guides/stonework-study', '50% 50%'],
@@ -72,13 +78,13 @@ const classrooms: Record<string, [string, string]> = {
 	necromancy: ['guides/studies-in-spirit-essence-board', '50% 45%']
 };
 
-async function scene([name, focus]: [string, string]): Promise<Picture | null> {
+async function scene([name, focus, zoom]: Scene): Promise<Picture | null> {
 	const src = await address(name);
-	return src ? { src, focus } : null;
+	return src ? { src, focus, zoom } : null;
 }
 
 /** The first scene that this build has. */
-async function firstScene(names: [string, string][]): Promise<Picture | null> {
+async function firstScene(names: Scene[]): Promise<Picture | null> {
 	for (const name of names) {
 		const found = await scene(name);
 		if (found) return found;
@@ -92,8 +98,8 @@ export async function readPlaceScene(
 ): Promise<Picture | null> {
 	const known = [...new Set(slugs)].filter((slug) => slug != null);
 	return firstScene([
-		...known.map((slug): [string, string] => [`grounds/${slug}`, '50% 50%']),
-		...known.map((slug): [string, string] => [`places/${slug}`, '50% 50%'])
+		...known.map((slug): Scene => [`grounds/${slug}`, '50% 50%']),
+		...known.map((slug): Scene => [`places/${slug}`, '50% 50%'])
 	]);
 }
 

@@ -31,6 +31,7 @@
 	});
 </script>
 
+{#snippet intro()}<p><LinkedText text={disciplineIntro(discipline)} /></p>{/snippet}
 {#snippet picture()}<img
 		class="icon"
 		src={`/icons/${discipline.icon}-160.webp`}
@@ -48,15 +49,12 @@
 	icon={discipline.icon ?? null}
 	detail={discipline.category.name}
 >
-	<Lead scene={data.scene} picture={discipline.icon ? picture : undefined}>
+	<Lead scene={data.scene} picture={discipline.icon ? picture : undefined} about={intro}>
 		<h1 data-game>{discipline.name}</h1>
 		<p class="identity">
 			<a href={kindPath(discipline.kind, data.kinds, '#' + discipline.category.slug)!}>
 				{discipline.category.name}
 			</a>
-		</p>
-		<p class="intro">
-			<LinkedText text={disciplineIntro(discipline)} />
 		</p>
 		<CharacterCue
 			discipline={{
@@ -73,9 +71,3 @@
 		<BugsSection notes={discipline.notes} name={discipline.name} />
 	</OpenPage>
 </EntityPage>
-
-<style>
-	.intro {
-		margin-top: var(--gap-block);
-	}
-</style>

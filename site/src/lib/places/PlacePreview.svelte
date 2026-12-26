@@ -7,9 +7,7 @@
 	 * shows the scene itself, such as a place card, previews only what is there.
 	 */
 	let { preview, pictured = false }: { preview: PlacePreview; pictured?: boolean } = $props();
-	const scene = $derived(
-		preview.scene && !pictured ? `/renders/places/${encodeURIComponent(preview.scene)}.webp` : null
-	);
+	const scene = $derived(pictured ? null : preview.scene);
 </script>
 
 <div data-ui="tooltip">

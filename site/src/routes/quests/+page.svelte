@@ -15,12 +15,7 @@
 	{#each data.entries as entry (entry.entity.key)}
 		<Card href={entityPath(entry.entity, data.kinds)!}>
 			<div>
-				{#if entry.scene}<img
-						src="/renders/places/{entry.scene}.webp"
-						width="160"
-						height="90"
-						alt=""
-					/>{/if}
+				{#if entry.scene}<img src={entry.scene} width="160" height="90" alt="" />{/if}
 				<h2 data-game>{entry.entity.name}</h2>
 			</div>
 			<p data-game>{entry.detail}</p>

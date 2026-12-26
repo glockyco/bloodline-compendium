@@ -62,3 +62,7 @@
 .guide .open-page :is(td, th):last-child {
 	padding-right: 0;
 }
+/* An open page sets its own distance to the opening above it. */
+.guide:has(> .open-page) {
+	gap: 0;
+}

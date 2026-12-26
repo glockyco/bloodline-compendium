@@ -39,7 +39,7 @@
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import { PawPrint, User, Users } from '@lucide/svelte';
-	import CardGrid from '#lib/ui/CardGrid.svelte';
+	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
 	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import ItemFinder from './ItemFinder.svelte';
 	import { placeRoles, placeSections } from '#lib/labels.js';
@@ -207,7 +207,12 @@
 	const tiles = $derived([
 		...sections.map((section) => ({
 			id: section.id,
-			text: plural(section.all.length, section.noun[0], section.noun[1]),
+			// Several things on the ground can give one item, and the section shows it once.
+			text: plural(
+				section.id === 'ground' ? groundItems(section.all).length : section.all.length,
+				section.noun[0],
+				section.noun[1]
+			),
 			icon: section.all.find((thing) => thing.items[0]?.item.icon)?.items[0].item.icon ?? null,
 			portrait:
 				section.id === 'creatures'
@@ -255,9 +260,14 @@
 		{#if !tiles.length}<p class="roles">Nothing here gives items.</p>{/if}
 	</Lead>
 	<div class="place" data-pagefind-ignore="all">
-		{#if tiles.length}<CardGrid rows={1} small fill label="What is in {place.name}">
+		{#if tiles.length}<CardGrid
+				rows={1}
+				small
+				columns={balancedColumns(tiles.length, 4)}
+				label="What is in {place.name}"
+			>
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
-						<span class="tile" class:dense={tiles.length > 5}>
+						<span class="tile">
 							<span class="tile-icon">
 								{#if tile.id === 'people' && face}<img
 										class="face"
@@ -289,7 +299,7 @@
 		{#each sections as section (section.id)}{#if section.shown.length}<Section
 					id={section.id}
 					title={section.title}
-					count={section.shown.length}
+					count={section.id === 'ground' ? groundItems(section.shown).length : section.shown.length}
 				>
 					{#if section.id === 'ground'}<CardGrid
 							rows={1}
@@ -463,7 +473,7 @@
 	}
 	.place {
 		display: grid;
-		gap: var(--gap-section);
+		gap: var(--gap-page);
 		margin-top: var(--gap-section);
 	}
 	.tile {
@@ -476,10 +486,6 @@
 		flex: none;
 		width: var(--size-icon-pair);
 		height: var(--size-icon-pair);
-	}
-	.dense .tile-icon {
-		width: var(--size-icon-row);
-		height: var(--size-icon-row);
 	}
 	.tile-icon > :global(.person-symbol) {
 		padding: var(--inset-line);

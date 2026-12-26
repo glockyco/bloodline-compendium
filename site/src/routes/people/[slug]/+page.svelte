@@ -23,6 +23,7 @@
 	const unlock = $derived(data.quests.find((q) => q.opensShop && q.giver.key === p.entity.key));
 </script>
 
+{#snippet story()}<p><GuideText text={data.shop.story!} refs={data.refs} /></p>{/snippet}
 {#snippet picture()}<img
 		src="/renders/people/{p.portrait}.webp"
 		alt=""
@@ -39,13 +40,15 @@
 	game
 >
 	<div class="guide">
-		<Lead scene={data.scene} picture={p.photo || !p.portrait ? undefined : picture}>
-			<p class="role"><GuideRole role={p.role} /></p>
+		<Lead
+			scene={data.scene}
+			picture={p.photo || !p.portrait ? undefined : picture}
+			about={data.shop.story ? story : undefined}
+		>
 			<h1 data-game>{p.entity.name}</h1>
-			<EntityLink entity={p.place} />
-			{#if data.shop.story}<p class="story">
-					<GuideText text={data.shop.story} refs={data.refs} />
-				</p>{/if}
+			<p class="identity">
+				<GuideRole role={p.role} /><span aria-hidden="true">·</span><EntityLink entity={p.place} />
+			</p>
 		</Lead>
 		<OpenPage>
 			{#if data.shop.lesson}
@@ -63,82 +66,76 @@
 			{#if data.quests.length}
 				<Section title="Quests" id="quests">
 					{#each data.quests as q (q.entity.key)}
-						<table class="quest-role" aria-label="Quest roles">
-							<tbody>
-								<tr>
-									<th scope="row"><EntityLink entity={q.entity} /></th><td>
-										{q.autoCompletes
-											? 'Start'
-											: q.alternativeFinish?.person.key === p.entity.key
-												? 'Finish · ' + q.alternativeFinish.eligible
-												: q.finisher
-													? q.giver.key === p.entity.key
-														? 'Start'
-														: 'Finish'
-													: 'Start and finish'}
-									</td>
-								</tr>
-							</tbody>
-						</table>
-						<p>
-							{#if q.finisher?.key === p.entity.key || q.alternativeFinish?.person.key === p.entity.key}Start
-								with <EntityLink entity={q.giver} />. {#if q.stops}{q.summary}{:else}{q.task}
-									{q.finish}{/if}
-							{:else}<Start quest={q} refs={data.refs} />
-								{#if q.finisher}Finish with <EntityLink
-										entity={q.finisher}
-									/>.{#if q.alternativeFinish}
+						<article class="quest">
+							<h3>
+								<EntityLink entity={q.entity} />
+								<small>
+									{q.autoCompletes
+										? 'Start'
+										: q.alternativeFinish?.person.key === p.entity.key
+											? 'Finish · ' + q.alternativeFinish.eligible
+											: q.finisher
+												? q.giver.key === p.entity.key
+													? 'Start'
+													: 'Finish'
+												: 'Start and finish'}
+								</small>
+							</h3>
+							<p>
+								{#if q.finisher?.key === p.entity.key || q.alternativeFinish?.person.key === p.entity.key}Start
+									with <EntityLink entity={q.giver} />. {#if q.stops}{q.summary}{:else}{q.task}
+										{q.finish}{/if}
+								{:else}<Start quest={q} refs={data.refs} />
+									{#if q.finisher}Finish with <EntityLink
+											entity={q.finisher}
+										/>.{#if q.alternativeFinish}{' ' + q.alternativeFinish.eligible} can finish with
+											<EntityLink entity={q.alternativeFinish.person} /> instead.{/if}{/if}{/if}
+							</p>
+							{#if q.product}
+								{#if q.approach}<p>
+										<GuideText text={q.approach.directions} refs={data.refs} />
+									</p>{/if}
+								<p><GuideText text={q.task} refs={data.refs} /></p>
+								<Materials materials={q.materials} product={q.product} />
+								<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
+							<p>
+								{#if hasMultipleStages(q)}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp}
+									XP listed.{:else if q.extraGoldChoice}{q.gold} gold and {q.xp} XP listed. {q.extraGoldChoice}
+									adds {q.extraGold} gold if accepted.{:else if q.extraGold}Completing the quest
+									pays {formatNumber(q.gold)} gold and lists {q.xp}
+									XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
+									· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
+							</p>
+							{#if !q.product && q.materials.length}<h4>
+									{q.alternativeStageKey
+										? 'Bring one of these'
+										: q.materials.some((m) => m.preparation)
+											? 'Ingredients provided'
+											: 'What to bring'}
+								</h4>
+								{#if q.materials.some((m) => m.preparation)}<p>
+										<GuideText text={q.task} refs={data.refs} />
+									</p>{/if}
+								<Materials materials={q.materials} choice={!!q.alternativeStageKey} />
+								{#if q.alternativeFinish}<p>
 										{q.alternativeFinish.eligible} can finish with <EntityLink
 											entity={q.alternativeFinish.person}
-										/> instead.{/if}{/if}{/if}
-						</p>
-						{#if q.product}
-							{#if q.approach}<p>
-									<GuideText text={q.approach.directions} refs={data.refs} />
-								</p>{/if}
-							<p><GuideText text={q.task} refs={data.refs} /></p>
-							<Materials materials={q.materials} product={q.product} />
-							<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
-						<p>
-							{#if hasMultipleStages(q)}All stages · {formatNumber(q.gold + q.extraGold)} gold · {q.xp}
-								XP listed.{:else if q.extraGoldChoice}{q.gold} gold and {q.xp} XP listed. {q.extraGoldChoice}
-								adds {q.extraGold} gold if accepted.{:else if q.extraGold}Completing the quest pays {formatNumber(
-									q.gold
-								)} gold and lists {q.xp}
-								XP. Continue the conversation for another {formatNumber(q.extraGold)} gold.{:else}Reward
-								· {formatNumber(q.gold)} gold · {q.xp} XP listed.{/if}
-						</p>
+										/> after the fitting. Everyone else should ask <EntityLink
+											entity={q.finisher!}
+										/> at the church.
+									</p>
+								{:else}<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
+							{/if}
+							{#if q.gift}<h4>Optional reward</h4>
+								<p>
+									To get the <EntityLink entity={q.gift} icon />, choose
+									<strong data-game>“{q.giftReply}”</strong> when the quest ends.
+								</p>
+							{/if}
+						</article>
 					{/each}
 				</Section>
 			{/if}
-			{#each data.quests as q (q.entity.key)}
-				{#if !q.product && q.materials.length}<Section
-						title={q.alternativeStageKey
-							? 'Bring one of these'
-							: q.materials.some((m) => m.preparation)
-								? 'Ingredients provided'
-								: 'What to bring'}
-						id={'materials-' + q.entity.slug}
-					>
-						{#if q.materials.some((m) => m.preparation)}<p>
-								<GuideText text={q.task} refs={data.refs} />
-							</p>{/if}
-						<Materials materials={q.materials} choice={!!q.alternativeStageKey} />
-						{#if q.alternativeFinish}<p>
-								{q.alternativeFinish.eligible} can finish with <EntityLink
-									entity={q.alternativeFinish.person}
-								/> after the fitting. Everyone else should ask <EntityLink entity={q.finisher!} /> at
-								the church.
-							</p>
-						{:else}<p><GuideText text={q.finish} refs={data.refs} /></p>{/if}
-					</Section>{/if}
-				{#if q.gift}<Section title="Optional reward" id={'gift-' + q.entity.slug}>
-						<p>
-							To get the <EntityLink entity={q.gift} icon />, choose
-							<strong data-game>“{q.giftReply}”</strong> when the quest ends.
-						</p>
-					</Section>{/if}
-			{/each}
 			{#if data.shop.offers.length}
 				<Section title="Shop" id="shop" count={data.shop.offers.length}>
 					{#if unlock}<p>
@@ -182,12 +179,26 @@
 	.price {
 		white-space: nowrap;
 	}
-	.quest-role ~ .quest-role {
-		margin-block-start: var(--gap-group-extra);
-	}
-	.story {
+	.quest {
+		display: grid;
+		gap: var(--gap-inline);
 		max-width: var(--size-measure);
-		margin-top: var(--gap-block);
-		color: var(--text-soft);
+	}
+	.quest + .quest {
+		margin-top: var(--gap-section);
+	}
+	h3 small {
+		display: inline;
+		margin-left: var(--gap-inline);
+		color: var(--text-muted);
+		font-family: var(--font-body);
+		font-size: var(--type-meta);
+		font-weight: var(--weight-regular);
+	}
+	h4 {
+		margin: var(--gap-inline) 0 0;
+		color: var(--gold);
+		font-family: var(--font-body);
+		font-size: var(--type-meta);
 	}
 </style>

@@ -30,20 +30,24 @@
 	});
 </script>
 
+{#snippet intro()}
+	<p><LinkedText text={mechanic.intro} /></p>
+	{#if mechanic.sections.length > 2}<nav class="contents" aria-label="On This Page">
+			{#each mechanic.sections as section (section.heading)}<a href="#{section.anchor}">
+					{section.heading}
+				</a>{/each}
+		</nav>{/if}
+{/snippet}
+
 <EntityPage
 	entity={reference}
 	kinds={data.kinds}
 	title={mechanic.name}
 	description={plainText(mechanic.intro)}
 >
-	<Lead scene={data.scene}>
+	<Lead scene={data.scene} about={intro}>
 		<h1>{mechanic.name}</h1>
-		<p class="intro"><LinkedText text={mechanic.intro} /></p>
-		{#if mechanic.sections.length > 2}<nav class="contents" aria-label="On This Page">
-				{#each mechanic.sections as section (section.heading)}<a href="#{section.anchor}">
-						{section.heading}
-					</a>{/each}
-			</nav>{/if}
+		<p class="identity">Mechanic</p>
 	</Lead>
 	<OpenPage>
 		{#each mechanic.sections as section (section.heading)}<Section
@@ -156,14 +160,11 @@
 </EntityPage>
 
 <style>
-	.intro {
-		margin-top: var(--gap-block);
-	}
 	.contents,
 	.others {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--gap-inline) var(--gap-section);
+		gap: var(--gap-inline) var(--gap-groups);
 		margin-top: var(--gap-block);
 	}
 	tr:target,

@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	let { kind, slug }: { kind: 'places' | 'events' | 'grounds'; slug?: string | null } = $props();
-	const url = $derived(
-		slug && page.data.sceneSlugs?.[kind]?.includes(slug)
-			? `/renders/${kind}/${encodeURIComponent(slug)}.webp`
-			: null
+	// A place shows as someone standing there sees it, and from above only where no such photo exists.
+	const folder = $derived(
+		(kind === 'places' ? (['grounds', 'places'] as const) : [kind]).find(
+			(name) => slug && page.data.sceneSlugs?.[name]?.includes(slug)
+		)
 	);
+	const url = $derived(folder ? `/renders/${folder}/${encodeURIComponent(slug!)}.webp` : null);
 	let missing = $state<string | null>(null);
 </script>
 

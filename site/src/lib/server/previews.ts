@@ -1,4 +1,5 @@
 import { directory, placeGuides } from './guides.js';
+import { readPlaceScene } from './pictures.js';
 import {
 	readDiscipline,
 	readDisciplines,
@@ -8,7 +9,6 @@ import {
 	readPlace,
 	readPlaces,
 	readProfessions,
-	readSceneSlugs,
 	readResources,
 	readSharedMerchantNames,
 	readSkill,
@@ -88,7 +88,7 @@ export const previewSources: {
 			return {
 				kind: 'questGuide',
 				name: q.entity.name,
-				picture: q.scene,
+				picture: (await readPlaceScene([q.scene]))?.src ?? null,
 				lines: [q.summary, q.detail]
 			};
 		}
@@ -296,13 +296,13 @@ export const previewSources: {
 			return (await readPlaces()).places.map((place) => place.slug);
 		},
 		async build(slug): Promise<PlacePreview> {
-			const [place, scenes] = await Promise.all([readPlace(slug), readSceneSlugs('places')]);
+			const [place, scene] = await Promise.all([readPlace(slug), readPlaceScene([slug])]);
 			const { residents, jobs } = await placeGuides(slug);
 			const { sections, lessons } = placeCounts(place, residents);
 			return {
 				kind: 'place',
 				name: place.name,
-				scene: scenes.includes(slug) ? slug : null,
+				scene: scene?.src ?? null,
 				lines: [
 					...sections
 						.filter(({ count }) => count)

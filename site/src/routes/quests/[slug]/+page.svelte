@@ -58,6 +58,7 @@
 		/>{/if}
 {/snippet}
 
+{#snippet summary()}<p><GuideText text={q.summary} refs={data.refs} /></p>{/snippet}
 {#snippet picture()}<img
 		src="/renders/people/{p.portrait}.webp"
 		alt=""
@@ -74,16 +75,22 @@
 	game
 >
 	<div class="guide">
-		<Lead scene={data.scene} picture={p.portrait ? picture : undefined} figures={rewards}>
-			<p class="role">Quest</p>
+		<Lead
+			scene={data.scene}
+			picture={p.portrait ? picture : undefined}
+			figures={rewards}
+			about={summary}
+		>
 			<h1 data-game>{q.entity.name}</h1>
 			<p class="giver">
-				From <EntityLink entity={p.entity} /> in <EntityLink entity={p.place} />{#if data.finish}.
-					Ends with <EntityLink entity={data.finish.entity} /> in <EntityLink
-						entity={data.finish.place}
-					/>{/if}
+				Quest from <EntityLink entity={p.entity} /> in <EntityLink
+					entity={p.place}
+				/>{#if data.finish}. It ends with <EntityLink
+						entity={data.finish.entity}
+					/>{#if data.finish.place.key !== p.place.key}&nbsp;in <EntityLink
+							entity={data.finish.place}
+						/>{/if}.{/if}
 			</p>
-			<p class="summary"><GuideText text={q.summary} refs={data.refs} /></p>
 		</Lead>
 		<OpenPage>
 			<Section id="walkthrough" title="Walkthrough">
@@ -228,10 +235,6 @@
 	.giver {
 		color: var(--text-muted);
 	}
-	.summary {
-		margin-top: var(--gap-block);
-		color: var(--text-soft);
-	}
 	/* Leave a full group break after the walkthrough while keeping the heading with its directions. */
 	ol ~ h3 {
 		margin-block-start: var(--gap-group-extra);
@@ -242,6 +245,9 @@
 		list-style: none;
 	}
 	/* The board and what it shows stand beside each other, at the size of the pictures of the steps. */
+	.board :global(img) {
+		width: 100%;
+	}
 	.board {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));

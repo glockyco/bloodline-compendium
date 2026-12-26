@@ -17,6 +17,7 @@
 		under,
 		figures = [],
 		description,
+		about,
 		children
 	}: {
 		/** Where a player meets the thing. Without one the light alone fills the space. */
@@ -28,13 +29,23 @@
 		figures?: (Pick<DetailRow, 'key' | 'label' | 'values'> & { entity?: EntityReference })[];
 		/** The game's own words. */
 		description?: string | null;
+		/** What the site says about it, in the place of the game's words. */
+		about?: Snippet;
 		children: Snippet;
 	} = $props();
 </script>
 
 <div class="lead" class:pictured={picture} class:bare={!picture && !scene}>
 	{#if scene}<div class="scene" aria-hidden="true">
-			<img src={scene.src} alt="" style:object-position={scene.focus} fetchpriority="high" />
+			<div class="frame">
+				<img
+					src={scene.src}
+					alt=""
+					style:object-position={scene.focus}
+					style:scale={scene.zoom}
+					fetchpriority="high"
+				/>
+			</div>
 		</div>{/if}
 	<div class="words">
 		<div>{@render children()}</div>
@@ -53,6 +64,7 @@
 					</div>{/each}
 			</dl>{/if}
 		{#if description}<p data-game>{description}</p>{/if}
+		{#if about}<div class="about">{@render about()}</div>{/if}
 	</div>
 	{#if picture}<div class="subject">
 			<div class="picture">{@render picture()}</div>
@@ -87,27 +99,36 @@
 		translate: -50%;
 		pointer-events: none;
 	}
-	.scene img {
+	.frame {
+		overflow: hidden;
 		position: absolute;
 		inset: 0 0 0 auto;
 		width: 66%;
 		height: 100%;
-		object-fit: cover;
 		mask-image: var(--scene-side), var(--scene-end);
 		mask-composite: intersect;
 	}
-	.pictured .scene img {
+	.pictured .frame {
 		width: 52%;
 	}
+	.frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform-origin: right;
+	}
+	/* Every name starts at the same height, so it stays in place from page to page. */
 	.words {
 		display: grid;
+		align-self: start;
 		gap: var(--gap-block);
 		min-width: 0;
+		padding-top: var(--gap-page);
 	}
 	dl {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--gap-inline) var(--gap-section);
+		gap: var(--gap-inline) var(--gap-groups);
 		margin: 0;
 	}
 	dt {
@@ -120,6 +141,11 @@
 		font-size: var(--type-2);
 		font-weight: var(--weight-strong);
 		line-height: var(--leading-heading);
+	}
+	.about :global(p) {
+		margin: 0;
+		color: var(--text-soft);
+		font-size: var(--type-1);
 	}
 	p {
 		max-width: var(--size-measure);
@@ -187,11 +213,14 @@
 		.bare {
 			padding-top: 0;
 		}
+		.words {
+			padding-top: 0;
+		}
 		.subject {
 			grid-row: 1;
 		}
-		.scene img,
-		.pictured .scene img {
+		.frame,
+		.pictured .frame {
 			width: 100%;
 			mask-image: var(--scene-end);
 		}

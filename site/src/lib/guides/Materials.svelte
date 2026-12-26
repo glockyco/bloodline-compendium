@@ -12,17 +12,27 @@
 	<tbody>
 		{#each materials as m, i (m.item.key)}<tr>
 				<th scope="row">
-					{#if choice && i > 0}Or ·
-					{/if}{#if product}Provided ·
-					{/if}<EntityLink entity={m.item} icon />
+					{#if choice && i > 0}<span class="part">Or</span>{/if}{#if product}<span class="part">
+							Provided
+						</span>{/if}<EntityLink entity={m.item} icon />
 				</th><td>
 					{#if m.preparation && !product}{m.preparation + ' · '}{/if}{m.count}
 				</td>
 			</tr>{/each}
 		{#if product}<tr>
-				<th scope="row">Craft · <EntityLink entity={product.item} icon /></th><td>
+				<th scope="row">
+					<span class="part">Craft</span><EntityLink entity={product.item} icon />
+				</th><td>
 					{product.count}
 				</td>
 			</tr>{/if}
 	</tbody>
 </table>
+
+<style>
+	.part {
+		margin-right: var(--gap-inline);
+		color: var(--text-muted);
+		vertical-align: middle;
+	}
+</style>

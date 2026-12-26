@@ -23,18 +23,29 @@ import {
 import type { PageServerLoad } from './$types';
 
 export const load = (async () => {
-	const [kinds, index, disciplines, skills, creatures, places, resources, picturedPlaces, guides] =
-		await Promise.all([
-			readKinds(),
-			readIndex(),
-			readDisciplines(),
-			readSkills(),
-			readCreatures(),
-			readPlaces(),
-			readResources(),
-			readSceneSlugs('places'),
-			directory()
-		]);
+	const [
+		kinds,
+		index,
+		disciplines,
+		skills,
+		creatures,
+		places,
+		resources,
+		picturedPlaces,
+		grounds,
+		guides
+	] = await Promise.all([
+		readKinds(),
+		readIndex(),
+		readDisciplines(),
+		readSkills(),
+		readCreatures(),
+		readPlaces(),
+		readResources(),
+		readSceneSlugs('places'),
+		readSceneSlugs('grounds'),
+		directory()
+	]);
 	const skillCount = homeSkills(disciplines, skills).known;
 	const featuredPlaces = samplePlaces(places.places, picturedPlaces);
 	return {
@@ -45,7 +56,11 @@ export const load = (async () => {
 			item: (kinds) => itemHomeSection(index, kinds),
 			discipline: (kinds) => disciplineHomeSection(disciplines, skills, kinds)
 		}),
-		sceneSlugs: { places: featuredPlaces.map(({ slug }) => slug), events: [] },
+		sceneSlugs: {
+			places: featuredPlaces.map(({ slug }) => slug),
+			grounds: grounds.filter((name) => featuredPlaces.some(({ slug }) => slug === name)),
+			events: []
+		},
 		world: {
 			creatures: sampleCreatures(creatures.creatures).map((creature) => creatureCardData(creature)),
 			places: featuredPlaces,

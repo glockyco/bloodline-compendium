@@ -239,6 +239,7 @@
 	}
 	thead th {
 		border-top: 0;
+		font-weight: var(--weight-strong);
 		color: var(--text-muted);
 		font-size: var(--type-meta);
 	}

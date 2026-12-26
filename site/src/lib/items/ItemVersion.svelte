@@ -100,6 +100,19 @@
 	const sideBySide = $derived(uses.length > 10 && confirmedSources.length > 0);
 	// Gear is worn or wielded, and a recipe that takes it is the exception.
 	const gear = $derived(item.category.slug === 'weapon' || item.category.slug === 'armor');
+	// The uses run about as far down as the sources beside them. A source row is taller than a use, and every kind of
+	// source has a heading and a head row.
+	const besideSources = $derived(
+		Math.max(
+			14,
+			Math.round(
+				Math.min(recipes.length, 5) * 3 +
+					[...Map.groupBy(confirmedSources, (source) => source.kind)]
+						.filter(([kind]) => !recipeKinds.has(kind))
+						.reduce((rows, [, found]) => rows + 2 + Math.min(found.length, 8) * 1.5, 0)
+			)
+		)
+	);
 	function useLabel(kind: SourceKind): string {
 		return useHeadings[kind] ?? sourceHeadings[kind];
 	}
@@ -168,7 +181,7 @@
 				</p>{:else}<RelationTable
 					items={shownUses}
 					label="Used for"
-					previewRows={sideBySide ? 14 : undefined}
+					previewRows={sideBySide ? besideSources : undefined}
 					headings={['Item', 'Made or Earned By', 'Quantity']}
 					numeric={[false, true]}
 				>
@@ -255,7 +268,7 @@
 <style>
 	.column {
 		display: grid;
-		gap: var(--gap-section);
+		gap: var(--gap-page);
 		min-width: 0;
 	}
 	.pair {
