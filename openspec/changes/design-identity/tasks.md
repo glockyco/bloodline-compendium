@@ -9,7 +9,7 @@
 - [x] 1.5 Shorten the footer, which fills up to a third of a short page
 
 - [x] 1.6 Open items, skills, resources, people and places with a scene from the game across the window (`site/src/lib/entity/Lead.svelte`)
-- [ ] 1.7 Photograph Brittlebean Hold, the Dwarven Tradingpost and the Rocky Hills camp at eye level, the last three places with only an overview from above
+- [x] 1.7 Photograph places at eye level. Only the Dwarven Tradingpost keeps its overview from above, because it has no open ground to stand on
 - [ ] 1.8 Give the disciplines without a classroom photo a scene of their own, and show spells as they look when cast
 
 ## 2. Every kind of page

@@ -66,5 +66,7 @@
   "turacca": "SitLocation_C_2147471110-225",
   "unknown-frontier": "CustomEnemySpawner3_6-270",
   "velosia": "Guard_C_2147464877-0",
-  "woodhurst": "Civilian_C_2147476240-225"
+  "woodhurst": "Civilian_C_2147476240-225",
+  "brittlebean-hold": "GenericHitbox_C_2147479148-0",
+  "rocky-hills-camp": "ring9000_180-90"
 }
