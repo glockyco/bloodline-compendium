@@ -9,7 +9,7 @@
 - [x] 1.5 Shorten the footer, which fills up to a third of a short page
 
 - [x] 1.6 Open items, skills, resources, people and places with a scene from the game across the window (`site/src/lib/entity/Lead.svelte`)
-- [ ] 1.7 Photograph the 48 places that only have an overview from above at eye level, and let the openings use them
+- [ ] 1.7 Photograph Brittlebean Hold, the Dwarven Tradingpost and the Rocky Hills camp at eye level, the last three places with only an overview from above
 - [ ] 1.8 Give the disciplines without a classroom photo a scene of their own, and show spells as they look when cast
 
 ## 2. Every kind of page
@@ -21,11 +21,11 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 - [ ] 2.3 The home page, with one large feature, sections of different shape and the planner
 - [x] 2.4 Open long lists in steps of 100 rows, because the item list was 102,000 pixels tall and its end out of reach
 - [ ] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
-- [ ] 2.5 Show the picture of a person, creature, place or item wherever a row names it
+- [ ] 2.5 Show weapon parts by their own render in lists and recipes, because the game's icons for them look alike, and show the picture of a person, creature, place or item wherever a row names it
 
 ## 3. Details the audit named
 
 - [ ] 3.1 Shorten long pages on phones, such as Weaponsmithing at 22,000 px and Wolfden Priory at 17,000 px
 - [ ] 3.2 Link the planner from the home page, the footer and the discipline pages
-- [ ] 3.3 Retake tight, dark or aerial photos, first The Flowing Sands, Fal Fadir Oasis and The Scorched Coast
+- [x] 3.3 Retake tight, dark or aerial photos
 - [ ] 3.4 Serve the logos of the other compendiums from the site itself
