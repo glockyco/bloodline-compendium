@@ -6,7 +6,6 @@
 	import EntityVersions from '#lib/entity/EntityVersions.svelte';
 	import ItemVersion from '#lib/items/ItemVersion.svelte';
 	import ItemLead from '#lib/items/ItemLead.svelte';
-	import { isOpenLayout } from '#lib/items/layout.js';
 	import { kindPath } from '#lib/entities.js';
 	import { titleCase } from '#lib/labels.js';
 	import { describeItem } from '#lib/items/describe.js';
@@ -68,15 +67,15 @@
 >
 	<EntityVersions {versions} name={item.name} bind:selected>
 		{#snippet heading()}
-			{#if isOpenLayout(item)}<ItemLead {item}>
-					{@render name()}
-				</ItemLead>{:else}{@render name()}{/if}
+			<ItemLead {item}>
+				{@render name()}
+			</ItemLead>
 		{/snippet}
 		{#snippet panel(version, idPrefix)}<ItemVersion
 				related={data.related}
 				{offer}
 				item={version}
-				part={data.parts[version.key]}
+				compared={data.comparisons[version.key]}
 				{idPrefix}
 			/>{/snippet}
 	</EntityVersions>

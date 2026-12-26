@@ -33,9 +33,9 @@ for (const width of [390, 768, 1280]) {
 test('keeps a wrapping section count beside the final word', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 900 });
 	await page.goto('/items/lanternedge/');
-	const heading = page.getByRole('heading', { name: /^Delivered by Settlements/ });
+	const heading = page.getByRole('heading', { name: /^Other Ways to Get It/ });
 	await heading.evaluate((element) => {
-		element.style.maxWidth = '230px';
+		element.style.maxWidth = '180px';
 	});
 	const geometry = await heading.evaluate((element) => {
 		const end = element.querySelector('.heading-end')!;
@@ -110,7 +110,7 @@ test.describe('planted defects on the fixture page', () => {
 
 test('starts a side column level with the first card of the main column', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
-	for (const route of ['/items/lanternedge/', '/mechanics/skill-points/', '/about/']) {
+	for (const route of ['/skills/cinder-flick/', '/mechanics/skill-points/', '/about/']) {
 		await page.goto(route);
 		await page.waitForLoadState('networkidle');
 		const [side, card] = await page.evaluate(() => {

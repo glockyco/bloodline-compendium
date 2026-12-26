@@ -98,7 +98,10 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 			// An open item page has no boxes, so its text and first cells start at the page's own edge.
 			const atEdge =
 				element.closest('.open-page') &&
-				(!element.matches('td, th') || element.matches(':first-child'));
+				(!element.matches('td, th') ||
+					element.matches(':first-child') ||
+					// Cells that stack on a phone each start a line of their own.
+					getComputedStyle(element.parentElement!).display !== 'table-row');
 			const expected = atEdge ? 0 : inset;
 			if (Math.abs(padding - expected) > tolerance)
 				problems.push(`${describe(element)} is inset ${padding}px instead of ${expected}px`);

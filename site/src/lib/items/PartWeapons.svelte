@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Section from '../ui/Section.svelte';
-	import type { weaponsWith } from './parts.js';
+	import type { weaponsWith } from './comparison.js';
 	/** The weapon types a part goes into, each with links to the other parts it needs. */
 	let { weapons, id }: { weapons: ReturnType<typeof weaponsWith>; id: string } = $props();
 	const list = (kind: string) =>

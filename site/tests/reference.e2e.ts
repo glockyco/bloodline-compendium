@@ -152,27 +152,20 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	// The ways to get the item lead the sources, without a summary that repeats them.
 	await expect(page.getByRole('heading', { name: 'How to Get It', exact: true })).toHaveCount(0);
 	const order = await page
-		.locator('.item-relations section')
+		.locator('.open-page section')
 		.evaluateAll((sections) => sections.map((section) => section.getAttribute('aria-labelledby')));
-	expect(order.slice(0, 2)).toEqual(['recipes', 'source-shop']);
+	expect(order.slice(0, 3)).toEqual(['recipes', 'sources', 'source-shop']);
 	if (order.includes('used-for'))
 		expect(order.indexOf('used-for')).toBeGreaterThan(order.lastIndexOf('source-shop'));
-	const card = page.getByRole('complementary', { name: 'Game card' });
-	await expect(card).toContainText('Damage: 12');
-	// The card's first stat line is the one the game prints large, here the weapon's attack speed.
-	await expect(card.getByText('Average', { exact: true })).toBeVisible();
-	// The facts the game's tooltip does not print open the main column as Details, not under the card.
-	const details = page.getByRole('region', { name: 'Details' });
-	await expect(details).not.toContainText(/Attack Speed/i);
-	await expect(details).toContainText(/Magazine Size\s*Unknown/);
-	await expect(card).not.toContainText('Magazine Size');
-	const delivery = page.locator('section').filter({
-		has: page.getByRole('heading', { name: 'Delivered by Settlements' })
-	});
-	await expect(delivery.locator('header .line')).toHaveText(
+	// The figures stand beside the name, first those the game prints on its card.
+	const lead = page.locator('.lead');
+	await expect(lead.locator('dt').first()).toHaveText('Damage');
+	await expect(lead).toContainText(/Damage\s*12\s*Speed\s*Average/);
+	await expect(lead).toContainText(/Magazine Size\s*Unknown/);
+	await expect(page.locator('section[aria-labelledby="source-settlementDelivery"] > p')).toHaveText(
 		'Completed buildings in your settlement add resources every game week. Collect them under Resources Ready in the settlement overview.'
 	);
-	for (const summary of await page.locator('.item-relations details > summary').all())
+	for (const summary of await page.locator('.open-page details > summary').all())
 		await summary.click();
 	for (const text of [
 		'Glass Reach',
@@ -187,11 +180,10 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 		'Location unknown'
 	])
 		await expect(page.locator('article')).toContainText(text);
-	await expect(card.locator('img[src^="/icons/"]')).toHaveAttribute('src', /-160.webp$/);
 	await expect(page.locator('article')).not.toContainText('Selection weight');
 	await page.goto('/items/mosswoven-coat/');
-	await expect(page.locator('.source-group')).toContainText('20%');
-	await expect(page.locator('.source-group')).toContainText('in 1 place');
+	await expect(page.locator('section[aria-labelledby="sources"]')).toContainText('20%');
+	await expect(page.locator('section[aria-labelledby="sources"]')).toContainText('in 1 place');
 	await page.goto('/items/cinderpear/');
 	// A merchant that takes the item as payment is listed apart from the recipes that use it.
 	await expect(page.getByRole('table', { name: 'Used for' })).not.toContainText('Orris');
@@ -199,7 +191,9 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await expect(shop.getByRole('columnheader').last()).toContainText('Cinderpear');
 	await expect(shop.getByRole('rowheader')).toHaveText('Orris the Collector');
 	await expect(shop.getByRole('row').last()).toContainText(/Lanternedge\s*3/);
-	const unknown = page.locator('.source-group').getByRole('button', { name: 'Unknown' });
+	const unknown = page
+		.locator('section[aria-labelledby="sources"]')
+		.getByRole('button', { name: 'Unknown' });
 	await expect(page.getByRole('tooltip')).toBeHidden();
 	await unknown.focus();
 	await expect(page.getByRole('tooltip')).toHaveText('How often the orchard yields it is unknown.');
@@ -211,17 +205,17 @@ test('keeps gameplay together before console help on item pages', async ({ page 
 	for (const width of [1440, 390]) {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto('/items/cinderpear/');
-		const headings = page.locator('.item-relations h2');
-		await expect(headings).toHaveText([/^Gathered/, /^Used For/, /^Buys/, 'Console Command']);
+		const headings = page.locator('.open-page h2');
+		await expect(headings).toHaveText([/^Used For/, /^How to Get It/, /^Buys/, 'Console Command']);
 		const command = page.getByRole('region', { name: 'Console Command' });
 		await expect(command.getByRole('button', { name: 'Copy' })).toBeHidden();
 		await command.locator('summary').click();
 		await expect(command.getByRole('button', { name: 'Copy' })).toBeVisible();
 		await expect(command.locator('code').first()).toHaveText('AddItem Cinderpear');
 		await page.goto('/items/hollow-prism/');
-		await expect(headings.first()).toHaveText('Console Command');
-		await expect(headings.nth(1)).toHaveAttribute('id', 'only-in-game-files');
+		// A page without the section would look as if the command was forgotten.
 		await expect(command).toContainText('cannot give this item');
+		await expect(headings.last()).toHaveAttribute('id', 'only-in-game-files');
 	}
 });
 
@@ -231,11 +225,17 @@ test('keeps unconfirmed sources at the end without advertising a way to get the 
 	for (const width of [1280, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('/items/hollow-prism/');
-		await expect(page.locator('.answer')).toContainText('No known source.');
-		await expect(page.locator('.answer')).not.toContainText('The Silent Curator');
-		await expect(page.locator('.answer')).not.toContainText('Unplaced prism');
+		await expect(page.locator('section[aria-labelledby="how-to-get-it"]')).toContainText(
+			'No known source.'
+		);
+		await expect(page.locator('section[aria-labelledby="how-to-get-it"]')).not.toContainText(
+			'The Silent Curator'
+		);
+		await expect(page.locator('section[aria-labelledby="how-to-get-it"]')).not.toContainText(
+			'Unplaced prism'
+		);
 		await expect(page.locator('#source-dialogue, #source-pickup')).toHaveCount(0);
-		await expect(page.locator('.item-relations > section').last()).toHaveAttribute(
+		await expect(page.locator('.open-page > section').last()).toHaveAttribute(
 			'aria-labelledby',
 			'only-in-game-files'
 		);
@@ -410,7 +410,7 @@ test('a drop preview opens beside the link text and leaves the sell price on the
 	expect(gap).toBeGreaterThanOrEqual(0);
 	expect(gap).toBeLessThan(16);
 	await link.click();
-	await expect(page.getByRole('region', { name: 'Details' })).toContainText('Sells for');
+	await expect(page.locator('.lead')).toContainText('Sells for');
 });
 
 test('a first tap previews an item link and a second tap follows it', async ({
@@ -549,9 +549,7 @@ test('reference layouts stay readable on desktop and phone', async ({ page }, te
 
 test('renders rows past the preview only when asked', async ({ page }) => {
 	await page.goto('/items/lanternedge/');
-	const shops = page.locator('.source-group').filter({
-		has: page.getByRole('heading', { name: /^Sold by/ })
-	});
+	const shops = page.locator('section[aria-labelledby="source-shop"]');
 	await expect(shops.locator('.source-row')).toHaveCount(8);
 	const toggle = shops.getByRole('button', { name: /^Show 5 More/ });
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -565,9 +563,7 @@ test('source disclosures work without JavaScript', async ({ browser, baseURL }) 
 	try {
 		const page = await context.newPage();
 		await page.goto('/items/lanternedge/');
-		const shops = page.locator('.source-group').filter({
-			has: page.getByRole('heading', { name: /^Sold by/ })
-		});
+		const shops = page.locator('section[aria-labelledby="source-shop"]');
 		const rows = shops.locator('.source-row');
 		const total = await rows.count();
 		expect(total).toBeGreaterThan(10);
@@ -731,10 +727,7 @@ test('renders typed references and every relation without JavaScript', async ({
 		await expect(source.locator('a')).toHaveCount(0);
 		// Merchants sharing a place stand under one heading for it.
 		await expect(
-			page
-				.locator('.source-group', { has: page.locator('#source-shop') })
-				.locator('th[scope="colgroup"]')
-				.first()
+			page.locator('section[aria-labelledby="source-shop"]').locator('th[scope="colgroup"]').first()
 		).toContainText('Glass Reach');
 		await expect(source).toContainText('Stock refresh conditions are unknown.');
 		await expect(page.locator('article')).toHaveAttribute(
@@ -772,29 +765,24 @@ test('Pagefind searches with the registry kind filter', async ({ page, request }
 	expect(count).toBeGreaterThan(0);
 });
 
-test('shows an item render above Details and switches the body where it has two', async ({
+test('shows an item render beside its name and switches the body where it has two', async ({
 	page
 }) => {
 	await page.goto('/items/mosswoven-coat/');
-	const figure = page.locator('figure.item-model');
-	const render = figure.locator('img');
+	const lead = page.locator('.lead');
+	const render = lead.locator('img');
 	await expect(render).toHaveAttribute('alt', 'Mosswoven Coat on the male body');
-	const renderBox = await figure.boundingBox();
-	const detailsBox = await page
-		.getByRole('heading', { name: 'Details', exact: true })
-		.boundingBox();
-	expect(renderBox!.y + renderBox!.height).toBeLessThanOrEqual(detailsBox!.y);
 	const male = await render.getAttribute('src');
-	await figure.getByRole('button', { name: 'Female' }).click();
+	await lead.getByRole('button', { name: 'Female' }).click();
 	await expect(render).toHaveAttribute('alt', 'Mosswoven Coat on the female body');
-	await expect(figure.getByRole('button', { name: 'Female' })).toHaveAttribute(
+	await expect(lead.getByRole('button', { name: 'Female' })).toHaveAttribute(
 		'aria-pressed',
 		'true'
 	);
 	expect(await render.getAttribute('src')).not.toBe(male);
 	// An item with one render shows no body choice, and its shared link previews that render.
 	await page.goto('/items/lanternedge/');
-	await expect(page.locator('figure.item-model img')).toHaveAttribute('alt', 'Lanternedge');
+	await expect(page.locator('.lead img')).toHaveAttribute('src', /^\/renders\//);
 	await expect(page.getByRole('group', { name: 'Body' })).toHaveCount(0);
 	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
 		'content',
@@ -806,7 +794,7 @@ test('shows an item render above Details and switches the body where it has two'
 	);
 	// An item without a render keeps its icon as the preview.
 	await page.goto('/items/cinderpear/');
-	await expect(page.locator('figure.item-model')).toHaveCount(0);
+	await expect(page.locator('.lead img')).toHaveAttribute('src', /^\/icons\/.*-160\.webp$/);
 	await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
 });
 
@@ -835,11 +823,8 @@ test('notes a known issue on the affected item and explains it on a linked, sear
 		'Workaround: Wear another coat.'
 	]);
 	await expect(note.locator('li > small')).toHaveText(['Read about this issue']);
-	const card = page.getByRole('complementary', { name: 'Game card' });
-	await expect(card.locator('#bugs')).toHaveCount(0);
 	await expect(page.locator('article section').last()).toHaveAttribute('aria-labelledby', 'bugs');
-	await expect(card).toContainText('ARMOR: 0');
-	await expect(card).not.toContainText("The game's tooltip shows");
+	await expect(page.locator('.lead')).toContainText(/Armor\s*0/);
 	await expect(note.getByRole('link', { name: 'Read about this issue' })).toHaveAttribute(
 		'href',
 		'/known-issues/#invented-coat-armor'

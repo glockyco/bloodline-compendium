@@ -1,6 +1,17 @@
 import { relatedGuides } from '#lib/server/guides.js';
 import { itemUseRow } from '#lib/items/acquisition.js';
-import { compareParts, partPreview, partRows, startLevel, weaponsWith } from '#lib/items/parts.js';
+import {
+	compare,
+	comparisonPreview,
+	itemKind,
+	itemRows,
+	partKind,
+	partRows,
+	startLevel,
+	weaponsWith,
+	type ComparisonKind,
+	type ComparisonRow
+} from '#lib/items/comparison.js';
 import {
 	readCrafting,
 	readCreatureSourceReferences,
@@ -11,30 +22,52 @@ import {
 import { entityRoute } from '#lib/server/entity-route.js';
 import type { ItemPage } from '#lib/site-data.js';
 
-/** The weapons a part goes into and how its figures compare, by the key of the page's version that is the part. */
-async function partData(versions: ItemPage[]) {
-	const { parts, weapons } = await readCrafting();
+function comparison(kind: ComparisonKind, rows: ComparisonRow[], key: string, profession?: string) {
+	const own = rows.find((row) => row.key === key);
+	if (!own || rows.length < 2) return null;
+	const start = kind.byLevel ? startLevel(own, rows) : 0;
+	return {
+		own,
+		kind,
+		profession,
+		start,
+		first: compare(own, rows, kind, start, comparisonPreview)
+	};
+}
+
+/** How each version of the page compares with others of its kind and, for a part, the weapons it goes into. */
+async function comparisons(versions: ItemPage[]) {
+	const [{ parts, weapons }, { items }] = await Promise.all([readCrafting(), readIndex()]);
 	return Object.fromEntries(
-		versions.flatMap((version) => {
+		versions.map((version) => {
 			const part = parts.find((entry) => entry.item.key === version.key);
-			if (!part) return [];
-			const rows = partRows(parts, part.kind);
-			const own = rows.find((row) => row.key === version.key);
-			return [
-				[
+			if (part) {
+				// Every part of a kind needs the same profession, which one without a recipe does not name.
+				const profession = parts.find((entry) => entry.kind === part.kind && entry.profession)
+					?.profession?.name;
+				return [
 					version.key,
 					{
-						kind: part.kind,
-						// Every part of a kind needs the same profession, which one without a recipe does not name.
-						profession:
-							parts.find((entry) => entry.kind === part.kind && entry.profession)?.profession
-								?.name ?? null,
 						weapons: weaponsWith(part.kind, weapons),
-						own: own ?? null,
-						level: own ? startLevel(own, rows) : null,
-						comparison: own ? compareParts(own, rows, startLevel(own, rows), partPreview) : null
+						comparison: comparison(
+							partKind(part.kind),
+							partRows(parts, part.kind),
+							version.key,
+							profession
+						)
 					}
-				]
+				];
+			}
+			const listed = items.find((item) => item.key === version.key);
+			const kind = listed && itemKind(listed);
+			return [
+				version.key,
+				{
+					weapons: [],
+					comparison: kind
+						? comparison(kind, itemRows(items, kind, version.key), version.key)
+						: null
+				}
 			];
 		})
 	);
@@ -65,7 +98,7 @@ export const { entries, load } = entityRoute({
 				...pageVersion(item),
 				versions: item.versions.map(pageVersion)
 			},
-			parts: await partData(versions),
+			comparisons: await comparisons(versions),
 			creatureReferences,
 			// Only the names this page's sources use, so the page data stays small.
 			sharedMerchantNames: shared.filter((name) => names.has(name))

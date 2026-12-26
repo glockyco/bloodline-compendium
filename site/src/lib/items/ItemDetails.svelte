@@ -17,23 +17,23 @@
 	} = $props();
 </script>
 
-<dl class="details" class:wide>
-	{#each rows as row (row.key)}<div class:prose={row.prose}>
-			<dt>{row.label}</dt>
-			{#each row.values as value, index (index)}<dd>
-					{#if value.unknown}<Hint
-							text="Unknown"
-							hint={value.unknown}
-							id={'unknown-' + row.key + '-' + index}
-							soft
-						/>{:else if value.hint}<Hint
-							text={value.text}
-							hint={value.hint}
-							id={'price-' + row.key + '-' + index}
-						/>{:else}{value.text}{/if}
-				</dd>{/each}
-		</div>{/each}
-</dl>
+{#if rows.length}<dl class="details" class:wide>
+		{#each rows as row (row.key)}<div class:prose={row.prose}>
+				<dt>{row.label}</dt>
+				{#each row.values as value, index (index)}<dd>
+						{#if value.unknown}<Hint
+								text="Unknown"
+								hint={value.unknown}
+								id={'unknown-' + row.key + '-' + index}
+								soft
+							/>{:else if value.hint}<Hint
+								text={value.text}
+								hint={value.hint}
+								id={'price-' + row.key + '-' + index}
+							/>{:else}{value.text}{/if}
+					</dd>{/each}
+			</div>{/each}
+	</dl>{/if}
 {#if projectileGroups?.length}
 	<div class="projectile-hits">
 		<table>
@@ -73,6 +73,8 @@
 <style>
 	.projectile-hits {
 		overflow-x: auto;
+	}
+	.details + .projectile-hits {
 		margin-top: var(--gap-block);
 	}
 	table {
@@ -91,7 +93,12 @@
 		vertical-align: top;
 	}
 	th {
-		color: var(--text-soft);
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+		font-weight: var(--weight-regular);
+	}
+	td {
+		border-top: var(--border-width) solid var(--border);
 	}
 	th:first-child,
 	td:first-child {

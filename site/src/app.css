@@ -331,10 +331,6 @@ small {
 	gap: var(--gap-groups);
 	grid-column: 1;
 }
-/* The Details rows keep the inset of a list row's content. */
-.detail-surface {
-	padding: var(--inset);
-}
 .item-side {
 	display: grid;
 	gap: var(--gap-block);
@@ -347,10 +343,6 @@ small {
 	/* `alignSide` starts the card level with the main column's first card. Without JavaScript this offset assumes a
 	   first section with a heading and no intro line. */
 	margin-top: var(--inset-below-heading);
-}
-/* A render opens the main column without a heading, so the game card starts level with it. */
-.detail-layout:has(.answer > .item-model) .item-side {
-	margin-top: 0;
 }
 .unknown {
 	color: var(--text-warning);

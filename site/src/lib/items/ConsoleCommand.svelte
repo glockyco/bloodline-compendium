@@ -2,7 +2,8 @@
 	import Section from '../ui/Section.svelte';
 	/**
 	 * How to spawn the item with the game's console. The command sits behind a reveal, so a player who does not want
-	 * the shortcut never reads it, and a copy button spares typing the loot table's name.
+	 * the shortcut never reads it, and a copy button spares typing the loot table's name. An item that the console
+	 * cannot give says so, because a page without the section looks as if the command was forgotten.
 	 */
 	let {
 		command,

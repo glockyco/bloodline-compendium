@@ -8,17 +8,17 @@
 	import { onMount, tick } from 'svelte';
 	import EntityLink from '../ui/EntityLink.svelte';
 	import Section from '../ui/Section.svelte';
-	import { formatNumber, plural } from '../format.js';
+	import { formatNumber } from '../format.js';
 	import {
-		compareParts,
-		partPreview,
-		partSlug,
-		type PartComparison,
-		type PartRow
-	} from './parts.js';
+		compare,
+		comparisonPreview,
+		type Comparison,
+		type ComparisonKind,
+		type ComparisonRow
+	} from './comparison.js';
 	/**
-	 * The other parts of the same kind, grouped by what they gain over this one. The page carries the first rows for the
-	 * part's own level, and the rest loads when the reader asks for it or enters another level.
+	 * The other items of the same kind, grouped by what they gain over this one. The page carries the first rows, and the
+	 * rest loads when the reader asks for it or enters another level.
 	 */
 	let {
 		own,
@@ -28,33 +28,37 @@
 		first,
 		id
 	}: {
-		own: PartRow;
-		kind: string;
-		profession: string;
+		own: ComparisonRow;
+		kind: ComparisonKind;
+		/** The profession whose level decides what a reader can make, for a kind that is compared by level. */
+		profession?: string;
 		/** The level the first comparison is for. */
 		start: number;
-		first: PartComparison;
+		first: Comparison;
 		id: string;
 	} = $props();
-	let rows = $state<PartRow[]>();
+	let rows = $state<ComparisonRow[]>();
 	let open = $state<string | null>(null);
 	let failed = $state(false);
 	let ready = $state(false);
 	let table = $state<HTMLTableElement>();
-	const list = $derived(`/items/?category=weapon-part&weaponPart=${encodeURIComponent(kind)}`);
-	const level = $derived(profession in entered ? entered[profession] : start);
+	const level = $derived(profession && profession in entered ? entered[profession] : start);
 	const reached = $derived(level == null ? start : Math.max(1, Math.floor(level)));
-	const found = $derived(rows ? compareParts(own, rows, reached) : first);
-	const noun = $derived(kind.toLowerCase());
+	const found = $derived(rows ? compare(own, rows, kind, reached) : first);
+	const one = $derived(kind.one.toLowerCase());
+	const many = $derived(kind.many.toLowerCase());
+	const columns = $derived(3 + Number(Boolean(kind.figures[1])) + Number(kind.byLevel));
 	const summary = $derived(
 		[
 			!found.groups.length
-				? `No other ${noun} adds more damage or speed at this level.`
+				? kind.byLevel
+					? `No other ${one} adds more ${kind.words} at this level.`
+					: `Nothing else you can get is better in ${kind.words}.`
 				: found.worse
-					? `${plural(found.worse, `more ${noun} is`, `more ${noun}s are`)} worse in damage or speed and better in neither.`
+					? `${formatNumber(found.worse)} more ${found.worse === 1 ? 'is' : 'are'} worse in ${kind.words}${kind.figures[1] ? ' and better in neither' : ''}.`
 					: '',
 			found.higher
-				? `${plural(found.higher, `${noun} needs`, `${noun}s need`)} a higher level.`
+				? `${formatNumber(found.higher)} more ${found.higher === 1 ? 'needs' : 'need'} a higher level.`
 				: ''
 		]
 			.filter(Boolean)
@@ -63,7 +67,7 @@
 	async function load() {
 		if (rows) return;
 		try {
-			const response = await fetch(`/items/parts/${partSlug(kind)}.json`);
+			const response = await fetch(`/items/compare/${kind.slug}.json`);
 			if (!response.ok) throw Error(String(response.status));
 			rows = await response.json();
 			failed = false;
@@ -72,7 +76,7 @@
 		}
 	}
 	function enter(value: number | null) {
-		entered[profession] = value;
+		entered[profession!] = value;
 		open = null;
 		void load();
 	}
@@ -93,11 +97,11 @@
 	}
 	onMount(() => {
 		ready = true;
-		if (profession in entered) void load();
+		if (profession && profession in entered) void load();
 	});
 </script>
 
-{#snippet line(part: PartRow, current = false)}<tr class:current>
+{#snippet line(part: ComparisonRow, current = false)}<tr class:current>
 		<th scope="row">
 			<span class="name">
 				<span class="thumb">
@@ -123,65 +127,71 @@
 				</span>
 			</span>
 		</th>
-		<td>{formatNumber(part.damage)}</td>
-		<td>{formatNumber(part.speed)}</td>
-		<td>{part.level == null ? 'No recipe' : formatNumber(part.level)}</td>
+		<td>{formatNumber(part.first)}</td>
+		{#if kind.figures[1]}<td>{part.word ?? formatNumber(part.second)}</td>{/if}
+		{#if kind.byLevel}<td>{part.level == null ? 'No recipe' : formatNumber(part.level)}</td>{/if}
 		<td class="made wide">{@render made(part)}</td>
 	</tr>{/snippet}
-{#snippet made(part: PartRow)}{#each part.inputs as input, index (index)}{index
-			? ', '
-			: ''}{formatNumber(input.quantity)}&nbsp;<EntityLink
-			entity={{ ...input.item, kind: 'item', icon: null }}
-		/>{/each}{/snippet}
+{#snippet made(part: ComparisonRow)}{part.ways ??
+		''}{#each part.inputs ?? [] as input, index (index)}{index ? ', ' : ''}{formatNumber(
+			input.quantity
+		)}&nbsp;<EntityLink entity={{ ...input.item, kind: 'item', icon: null }} />{/each}{/snippet}
 
-<Section {id} title={`Other ${kind}s`}>
-	{#snippet action()}<label>
-			Your {profession} level
-			<input
-				type="number"
-				inputmode="numeric"
-				min="1"
-				disabled={!ready}
-				bind:value={() => level, enter}
-			/>
-		</label>{/snippet}
-	<table bind:this={table} aria-label={`Other ${noun}s`}>
+{#snippet levelField()}<label>
+		Your {profession} level
+		<input
+			type="number"
+			inputmode="numeric"
+			min="1"
+			disabled={!ready}
+			bind:value={() => level, enter}
+		/>
+	</label>{/snippet}
+
+<Section {id} title={`Other ${kind.many}`} action={profession ? levelField : undefined}>
+	<table bind:this={table} aria-label={`Other ${many}`}>
 		<thead>
 			<tr>
-				<th scope="col">{kind}</th><th scope="col">Damage</th><th scope="col">Speed</th><th
-					scope="col"
-				>
-					Level
-				</th><th scope="col" class="made wide">Made From</th>
+				<th scope="col">{kind.one}</th><th scope="col">
+					{kind.figures[0]}
+				</th>{#if kind.figures[1]}<th scope="col">{kind.figures[1]}</th>{/if}{#if kind.byLevel}<th
+						scope="col"
+					>
+						Level
+					</th>{/if}<th scope="col" class="made wide">
+					{kind.byLevel ? 'Made From' : 'How to Get It'}
+				</th>
 			</tr>
 		</thead>
 		<tbody>{@render line(own, true)}</tbody>
 		{#each found.groups as group (group.title)}
 			{@const all = open === group.title}
-			{@const shown = all ? group.rows : group.rows.slice(0, partPreview)}
+			{@const shown = all ? group.rows : group.rows.slice(0, comparisonPreview)}
 			<tbody data-group={group.title}>
 				<tr class="group">
-					<th colspan="5" scope="rowgroup">
+					<th colspan={columns} scope="rowgroup">
 						{group.title} <span>{formatNumber(group.count)}</span>
 					</th>
 				</tr>
 				{#each shown as part (part.key)}{@render line(part)}{/each}
-				{#if group.count > partPreview}<tr class="more">
-						<td colspan="5">
+				{#if group.count > comparisonPreview}<tr class="more">
+						<td colspan={columns}>
 							{#if ready}<button
 									type="button"
 									aria-expanded={all}
-									onclick={() => flip(group.title, partPreview)}
+									onclick={() => flip(group.title, comparisonPreview)}
 								>
-									{all ? 'Show Fewer' : `Show ${formatNumber(group.count - partPreview)} More`}<span
+									{all
+										? 'Show Fewer'
+										: `Show ${formatNumber(group.count - comparisonPreview)} More`}<span
 										class="sr-only"
 									>
 										in {group.title}
 									</span>
 								</button>{:else}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the item list with its filters set --><a
-									href={list}
+									href={kind.list}
 								>
-									Show {formatNumber(group.count - partPreview)} More
+									Show {formatNumber(group.count - comparisonPreview)} More
 								</a>{/if}
 						</td>
 					</tr>{/if}
@@ -191,7 +201,7 @@
 	<p aria-live="polite">
 		{failed ? 'The list did not load. Try again, or' : summary}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the item list with its filters set -->
-		<a href={list}>{failed ? `open all ${noun}s` : `All ${noun}s`}</a>
+		<a href={kind.list}>{failed ? `open all ${many}` : `All ${many}`}</a>
 	</p>
 </Section>
 

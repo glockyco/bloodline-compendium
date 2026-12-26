@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Related from '#lib/guides/Related.svelte';
 	import type { ComponentProps } from 'svelte';
-	import { alignSide } from '#lib/ui/align-side.js';
 	import SourceSections from '#lib/entity/SourceSections.svelte';
 	import UnconfirmedSources from '#lib/entity/UnconfirmedSources.svelte';
 	import RelationTable from '#lib/RelationTable.svelte';
@@ -10,13 +9,11 @@
 	import BugsSection from '#lib/entity/BugsSection.svelte';
 	import HarvestSection from '#lib/entity/HarvestSection.svelte';
 	import Section from '#lib/ui/Section.svelte';
-	import ItemTooltip from '#lib/items/ItemTooltip.svelte';
 	import ItemDetails from '#lib/items/ItemDetails.svelte';
 	import PaymentTables from './PaymentTables.svelte';
 	import ConsoleCommand from '#lib/items/ConsoleCommand.svelte';
-	import ItemModel from '#lib/items/ItemModel.svelte';
 	import OnHitEffects from '#lib/items/OnHitEffects.svelte';
-	import { detailRows } from '#lib/items/game-card.js';
+	import { pageRows } from '#lib/items/game-card.js';
 	import { sourceHeadings } from '#lib/labels.js';
 	import {
 		recipeKinds,
@@ -28,26 +25,24 @@
 	import { formatNumber } from '#lib/format.js';
 	import type { ItemPage, SourceKind } from '#lib/site-data.js';
 	import { statusSentence } from '#lib/items/describe.js';
-	import { isOpenLayout } from '#lib/items/layout.js';
 	import PartWeapons from '#lib/items/PartWeapons.svelte';
-	import PartComparison from '#lib/items/PartComparison.svelte';
+	import ItemComparison from '#lib/items/ItemComparison.svelte';
 	import type { PageData } from '../../routes/items/[slug]/$types.js';
 	let {
 		related,
 		item,
 		offer,
-		part,
+		compared,
 		idPrefix = ''
 	}: {
 		related: ComponentProps<typeof Related>['links'];
 		item: { uses: ItemUseRow[] } & ItemPage;
 		offer?: string | null;
-		/** The weapons the item goes into and how it compares, when it is a weapon part. */
-		part?: PageData['parts'][string];
+		/** How the item compares with others of its kind and, for a weapon part, the weapons it goes into. */
+		compared: PageData['comparisons'][string];
 		idPrefix?: string;
 	} = $props();
-	// Details keep mixed projectile hits together beside the game card.
-	const details = $derived(detailRows(item.facts, item.projectileGroups));
+	const { details, projectileGroups } = $derived(pageRows(item));
 	const confirmedSources = $derived(item.sources.filter((source) => !source.unconfirmed));
 	// Recipes show as recipe lines of their own, smithing first as the source sections order their kinds.
 	const recipes = $derived(
@@ -99,11 +94,11 @@
 	});
 	// An item without a confirmed way to get it says so, which every source section would otherwise answer.
 	const unsourced = $derived(!confirmedSources.length);
-	// Effects are worded, so they keep a section of their own below the figures at the top of an open page.
-	const effects = $derived(details.filter((row) => row.prose));
 	const sourcesTitle = $derived(recipes.length ? 'Other Ways to Get It' : 'How to Get It');
 	// Getting and using a material stand side by side when both are long. A short use comes first instead.
 	const sideBySide = $derived(uses.length > 10 && confirmedSources.length > 0);
+	// Gear is worn or wielded, and a recipe that takes it is the exception.
+	const gear = $derived(item.category.slug === 'weapon' || item.category.slug === 'armor');
 	function useLabel(kind: SourceKind): string {
 		return useHeadings[kind] ?? sourceHeadings[kind];
 	}
@@ -172,7 +167,7 @@
 				</p>{:else}<RelationTable
 					items={shownUses}
 					label="Used for"
-					previewRows={isOpenLayout(item) && sideBySide ? 14 : undefined}
+					previewRows={sideBySide ? 14 : undefined}
 					headings={['Item', 'Made or Earned By', 'Quantity']}
 					numeric={[false, true]}
 				>
@@ -200,84 +195,61 @@
 	<UnconfirmedSources sources={item.sources} {idPrefix} itemPage />
 	<BugsSection notes={item.notes} facts={item.facts} name={item.name} {idPrefix} />{/snippet}
 
-{#if isOpenLayout(item)}
-	<div class="open-page" data-pagefind-ignore="all">
-		{#if part}
-			{#if unsourced}<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
-					<p>{statusSentence[item.status]}</p>
-				</Section>{/if}
-			<div class:pair={part.weapons.length === 1 && recipes.length}>
-				{@render recipeSection()}
-				<PartWeapons weapons={part.weapons} id={idPrefix + 'used-in'} />
-			</div>
-			{#if part.own && part.comparison && part.profession && part.level != null}{#key part.own.key}<PartComparison
-						own={part.own}
-						kind={part.kind}
-						profession={part.profession}
-						start={part.level}
-						first={part.comparison}
-						id={idPrefix + 'comparison'}
-					/>{/key}{/if}
-			<SourceSections {offer} sources={item.sources} {idPrefix} itemPage grouped={sourcesTitle} />
-			{@render usedFor()}
-		{:else}
-			{#if effects.length}<Section id={idPrefix + 'details'} title="Details">
-					<ItemDetails rows={effects} wide />
-				</Section>{/if}
-			{#if !sideBySide}{@render usedFor()}{/if}
-			{#if unsourced}<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
-					<p>{statusSentence[item.status]}</p>
-				</Section>{:else}<div class:pair={sideBySide} class:long={sideBySide}>
-					<div class="column">
-						{@render recipeSection()}
-						<SourceSections
-							{offer}
-							sources={item.sources}
-							{idPrefix}
-							itemPage
-							grouped={sourcesTitle}
-						/>
-					</div>
-					{#if sideBySide}<div class="column">{@render usedFor()}</div>{/if}
-				</div>{/if}
-		{/if}
+{#snippet unknownSource()}<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
+		<p>{statusSentence[item.status]}</p>
+	</Section>{/snippet}
+{#snippet sources()}<SourceSections
+		{offer}
+		sources={item.sources}
+		{idPrefix}
+		itemPage
+		grouped={sourcesTitle}
+	/>{/snippet}
+{#snippet comparison()}{#if compared.comparison}{#key compared.comparison.own.key}<ItemComparison
+				{...compared.comparison}
+				id={idPrefix + 'comparison'}
+			/>{/key}{/if}{/snippet}
 
-		{@render rest()}
-	</div>
-{:else}
-	<div class="detail-layout" use:alignSide>
-		<div class="answer" data-main data-pagefind-ignore="all">
-			<ItemModel name={item.name} renders={item.renders} />
-			{#if details.length || item.projectileGroups?.length}<Section
-					id={idPrefix + 'details'}
-					title="Details"
-				>
-					<div class="surface detail-surface">
-						<ItemDetails
-							rows={details}
-							projectileGroups={item.projectileGroups}
-							charged={item.facts.find((fact) => fact.stat === 'chargedBodyHitDamage')}
-							wide
-						/>
-					</div>
-				</Section>{/if}
-			<OnHitEffects effects={item.onHitEffects} id={idPrefix + 'on-hit-effects'} />
-			<!-- The ways to get an item follow as their own sections, and only an item without one says so here. -->
-			{#if unsourced}<Section id={idPrefix + 'how-to-get-it'} title="How to Get It">
-					<p class="surface">{statusSentence[item.status]}</p>
-				</Section>{/if}
-		</div>
-		<aside class="item-side" data-side aria-label="Game card">
-			<ItemTooltip {item} details={false} />
-		</aside>
-		<div class="item-relations" data-main data-pagefind-ignore="all">
+<div class="open-page" data-pagefind-ignore="all">
+	{#if details.length || projectileGroups?.length}<Section
+			id={idPrefix + 'details'}
+			title="Details"
+		>
+			<ItemDetails
+				rows={details}
+				{projectileGroups}
+				charged={item.facts.find((fact) => fact.stat === 'chargedBodyHitDamage')}
+				wide
+			/>
+		</Section>{/if}
+	<OnHitEffects effects={item.onHitEffects} id={idPrefix + 'on-hit-effects'} />
+	{#if compared.weapons.length}
+		{#if unsourced}{@render unknownSource()}{/if}
+		<div class:pair={compared.weapons.length === 1 && recipes.length}>
 			{@render recipeSection()}
-			<SourceSections {offer} sources={item.sources} {idPrefix} itemPage />
-			{@render usedFor()}
-			{@render rest()}
+			<PartWeapons weapons={compared.weapons} id={idPrefix + 'used-in'} />
 		</div>
-	</div>
-{/if}
+		{@render comparison()}
+		{@render sources()}
+		{@render usedFor()}
+	{:else}
+		{#if !sideBySide && !gear}{@render usedFor()}{/if}
+		{#if unsourced}{@render unknownSource()}{:else}<div
+				class:pair={sideBySide}
+				class:long={sideBySide}
+			>
+				<div class="column">
+					{@render recipeSection()}
+					{@render sources()}
+				</div>
+				{#if sideBySide}<div class="column">{@render usedFor()}</div>{/if}
+			</div>{/if}
+		{@render comparison()}
+		{#if !sideBySide && gear}{@render usedFor()}{/if}
+	{/if}
+
+	{@render rest()}
+</div>
 
 <style>
 	.open-page,
@@ -335,6 +307,12 @@
 		.long :global(.use-filters) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
+	}
+	.open-page :global(.projectile-hits :is(th, td):first-child) {
+		padding-left: 0;
+	}
+	.open-page :global(.projectile-hits :is(th, td):last-child) {
+		padding-right: 0;
 	}
 	/* Stacked rows start and end at the page's edge like the rest. */
 	@container (width < 32rem) {
