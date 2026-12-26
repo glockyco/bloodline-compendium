@@ -152,13 +152,13 @@ export async function readMechanicScene(slug: string): Promise<Picture | null> {
 	return mechanics[slug] ? scene([mechanics[slug], '50% 45%']) : null;
 }
 
-/** The person where a player meets them, or else their place. */
+/** The place of a person whose portrait stands before it, or else a photo that shows them there. */
 export async function readPersonScene(person: {
+	portrait?: string | null;
 	photo?: string | null;
 	scene?: string | null;
 }): Promise<Picture | null> {
-	return (
-		(person.photo ? await scene([`guides/${person.photo}`, '50% 25%']) : null) ??
-		readPlaceScene([person.scene])
-	);
+	const photo =
+		person.photo && !person.portrait ? await scene([`guides/${person.photo}`, '50% 25%']) : null;
+	return photo ?? readPlaceScene([person.scene]);
 }

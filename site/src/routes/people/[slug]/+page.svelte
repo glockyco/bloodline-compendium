@@ -2,6 +2,7 @@
 	import { hasMultipleStages } from '#lib/guides/stages.js';
 	import GuideText from '#lib/guides/GuideText.svelte';
 	import GuideRole from '#lib/guides/GuideRole.svelte';
+	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -25,6 +26,7 @@
 
 {#snippet story()}<p><GuideText text={data.shop.story!} refs={data.refs} /></p>{/snippet}
 {#snippet picture()}<img
+		class="person"
 		src="/renders/people/{p.portrait}.webp"
 		alt=""
 		width="160"
@@ -42,7 +44,7 @@
 	<div class="guide">
 		<Lead
 			scene={data.scene}
-			picture={p.photo || !p.portrait ? undefined : picture}
+			picture={p.portrait ? picture : undefined}
 			about={data.shop.story ? story : undefined}
 		>
 			<h1 data-game>{p.entity.name}</h1>
@@ -136,6 +138,13 @@
 					{/each}
 				</Section>
 			{/if}
+			{#if p.portrait && p.photo}
+				<Section title="Where to Find {p.shortName}" id="where">
+					<div class="photo">
+						<GuidePhoto slug={p.photo} alt="{p.entity.name} in {p.place.name}" />
+					</div>
+				</Section>
+			{/if}
 			{#if data.shop.offers.length}
 				<Section title="Shop" id="shop" count={data.shop.offers.length}>
 					{#if unlock}<p>
@@ -176,6 +185,9 @@
 </EntityPage>
 
 <style>
+	.photo {
+		max-width: var(--size-hero-search);
+	}
 	.price {
 		white-space: nowrap;
 	}

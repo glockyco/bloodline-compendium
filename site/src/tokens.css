@@ -18,13 +18,48 @@
 	/* The game draws many weapons as thin dark lines, so an icon gets a fine light edge that no tile colour gives. */
 	--icon-edge: drop-shadow(0 0 0.5px rgb(255 255 255 / 75%))
 		drop-shadow(0 0 2px rgb(214 204 240 / 45%));
-	/* The light behind a thing that is cut out of its surroundings, and the edge that sets it off from the light. */
-	--subject-light: radial-gradient(closest-side, #6a5b8a, rgb(80 68 108 / 92%) 46%, transparent);
-	--subject-edge: drop-shadow(0 0 1px rgb(255 255 255 / 60%))
-		drop-shadow(0 0.6rem 0.9rem rgb(10 6 18 / 60%));
-	/* A scene fades out towards the words beside it and the sections below it. */
-	--scene-side: linear-gradient(to right, transparent, #000 40%);
-	--scene-end: linear-gradient(to bottom, #000 68%, transparent);
+	/* The arch behind a thing that is cut out of its surroundings, and the rim that sets the thing off from it. */
+	--arch-shape: polygon(
+		0% 100%,
+		0% 41%,
+		0.6% 36%,
+		2.4% 31%,
+		5.4% 26%,
+		9.6% 21%,
+		15% 16.2%,
+		21.5% 11.8%,
+		29% 7.9%,
+		37% 4.5%,
+		44% 1.8%,
+		50% 0%,
+		56% 1.8%,
+		63% 4.5%,
+		71% 7.9%,
+		78.5% 11.8%,
+		85% 16.2%,
+		90.4% 21%,
+		94.6% 26%,
+		97.6% 31%,
+		99.4% 36%,
+		100% 41%,
+		100% 100%
+	);
+	--arch-edge: linear-gradient(#e2c078, #8a6a35 60%, #3a2c33);
+	--arch-ground:
+		radial-gradient(90% 60% at 50% 42%, #8674ae, transparent), linear-gradient(#5f4f82, #33294a);
+	--subject-edge: drop-shadow(0 0 1px rgb(255 255 255 / 45%))
+		drop-shadow(0 0.6rem 0.6rem rgb(10 6 18 / 45%));
+	/* A thin weapon is mostly edge, so it needs more light than a broad thing. */
+	--subject-edge-thin: brightness(1.25) drop-shadow(0 0 1px rgb(255 255 255 / 70%))
+		drop-shadow(0 0.5rem 0.5rem rgb(10 6 18 / 40%));
+	/* A scene ends softly above the sections, and its top darkens under the breadcrumbs. */
+	--scene-end: linear-gradient(to bottom, #000 78%, transparent);
+	--scene-top: linear-gradient(
+		to bottom,
+		rgb(21 18 29 / 82%),
+		rgb(21 18 29 / 62%) 18%,
+		rgb(21 18 29 / 0%) 45%
+	);
 	--surface-backdrop: rgb(10 8 16 / 72%);
 	--surface-fade: rgb(21 18 29 / 0%);
 	--surface-veil: rgb(21 18 29 / 80%);
@@ -46,21 +81,16 @@
 		color-mix(in srgb, var(--border-control) 66%, var(--text-muted)),
 		var(--border-control)
 	);
-	/* A scene behind a figure hints at the place. It stays out of focus and dim, and darkest under the facts at the
-	   sides, so the figure and the text lead. */
-	--scene-focus: blur(5px) saturate(0.85) brightness(0.76);
-	--scene-overscan: 1.05;
-	--scene-shade:
-		radial-gradient(ellipse 30% 75% at 50% 48%, rgb(120 112 150 / 26%), rgb(120 112 150 / 0%)),
-		linear-gradient(
-			to right,
-			rgb(21 18 29 / 88%),
-			rgb(21 18 29 / 62%) 32%,
-			rgb(21 18 29 / 14%) 45%,
-			rgb(21 18 29 / 14%) 55%,
-			rgb(21 18 29 / 62%) 68%,
-			rgb(21 18 29 / 88%)
-		);
+	/* The facts about a creature stand on its scene, so the scene is dim, and darkest under them at the sides. */
+	--scene-dim: brightness(0.6) saturate(0.88);
+	--scene-shade: linear-gradient(
+		to right,
+		rgb(21 18 29 / 76%),
+		rgb(21 18 29 / 0%) 45%,
+		rgb(21 18 29 / 0%) 55%,
+		rgb(21 18 29 / 76%)
+	);
+	--scene-end-long: linear-gradient(to bottom, #000 70%, transparent);
 	/* The words of a list's head stand on the dark left of its photograph. */
 	--list-banner-shade: linear-gradient(
 		to right,
@@ -68,14 +98,6 @@
 		rgb(21 18 29 / 72%) 45%,
 		rgb(21 18 29 / 18%)
 	);
-	/* On a phone the facts stand under the figure, so the scene fades into the frame above them. */
-	--scene-shade-stacked: linear-gradient(to bottom, rgb(21 18 29 / 14%) 55%, rgb(21 18 29 / 80%));
-	/* A light rim and a soft shadow lift a dark figure off the scene. */
-	--figure-lift: drop-shadow(0 0 1px rgb(255 255 255 / 35%))
-		drop-shadow(0 0 14px rgb(10 8 16 / 55%));
-	--position-figure-ground: auto 22% -1%;
-	--size-figure-ground: 7%;
-	--figure-ground: radial-gradient(closest-side, rgb(10 8 16 / 70%), rgb(10 8 16 / 0%));
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;
@@ -207,12 +229,24 @@
 	--size-card-roomy: 17rem;
 	/* The narrowest icon tile, two to a phone screen. */
 	--size-tile: 9rem;
-	/* The opening of a page about one thing, and the scene that runs behind it and the breadcrumbs above it. */
-	--size-opening: clamp(14rem, 34vw, 21rem);
-	--size-scene: calc(var(--size-opening) + 7rem);
-	--size-scene-overlap: 8rem;
+	/* The opening of a page about one thing: the scene across the window, how much of it lies above the opening
+	   behind the breadcrumbs, and the arch that rises into it. */
+	--size-scene: 21rem;
+	--size-scene-above: 4.75rem;
+	--size-arch: 19rem;
+	--size-arch-height: 22.5rem;
+	--size-arch-rise: 9.5rem;
+	--size-arch-icon: 9rem;
+	--size-creature-scene: 34rem;
+	--inset-arch: 3.25rem var(--space-5) var(--space-5);
 	--size-window: 100vw;
-	--inset-scene: calc(var(--size-scene) - var(--size-scene-overlap));
+	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
+	--position-scene: calc(var(--size-scene-above) * -1);
+	--inset-arch-rise: var(--size-arch-rise);
+	--inset-arch-top: calc(var(--inset-scene) - var(--size-arch-rise));
+	--inset-arch-choice: calc(var(--size-control) + var(--inset-loose));
+	--inset-arch-edge: var(--marker-width);
+	--position-across: 55%;
 	--position-center: 50%;
 	--size-level-field: 4.5rem;
 	/* A profession level's badge beside the items it unlocks. */
@@ -264,6 +298,13 @@
 @media (width < 64rem) {
 	:root {
 		--size-item-side: 24rem;
+		--size-scene: 11.5rem;
+		--size-scene-above: 4.5rem;
+		--size-arch: 9.5rem;
+		--size-arch-height: 11.75rem;
+		--size-arch-rise: 5.25rem;
+		--size-arch-icon: 5.5rem;
+		--inset-arch: var(--space-5) var(--space-3) var(--space-3);
 	}
 }
 @media (width < 40rem) {

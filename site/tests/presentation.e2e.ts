@@ -181,22 +181,31 @@ for (const width of [1440, 390]) {
 }
 
 for (const width of [1440, 390])
-	test(`every kind of page starts its name and sections at one edge at ${width}px`, async ({
+	test(`every kind of page starts its name and sections at the same edges at ${width}px`, async ({
 		page
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
-		const edges: Record<string, number[]> = {};
+		const edges = new Set<number>();
+		const besideArch = new Set<number>();
 		for (const route of kinds) {
 			await page.goto(route);
-			edges[route] = await page.evaluate(() => {
+			const found = await page.evaluate(() => {
 				const left = (selector: string) => {
 					const element = document.querySelector(selector);
 					return element ? [Math.round(element.getBoundingClientRect().left)] : [];
 				};
-				// On a phone the name stands below the scene and on a desktop beside it, always at the page's own edge.
-				return [...left('main h1'), ...left('main article h2'), ...left('main .breadcrumbs li')];
+				return {
+					name: left('main h1'),
+					rest: [...left('main article h2'), ...left('main .breadcrumbs li')],
+					arched: document.querySelector('.lead .arch') !== null
+				};
 			});
-			expect(edges[route].length, route).toBeGreaterThan(1);
+			expect(found.name.length + found.rest.length, route).toBeGreaterThan(1);
+			// A name beside an arch starts further in, and every other name at the page's own edge.
+			for (const left of found.name) (found.arched ? besideArch : edges).add(left);
+			for (const left of found.rest) edges.add(left);
 		}
-		expect(new Set(Object.values(edges).flat()).size, JSON.stringify(edges)).toBe(1);
+		expect([...edges]).toHaveLength(1);
+		expect([...besideArch]).toHaveLength(1);
+		expect([...besideArch][0]).toBeGreaterThan([...edges][0]);
 	});

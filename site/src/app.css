@@ -314,11 +314,14 @@ small {
 .item-heading > .intro {
 	margin-top: var(--gap-line);
 }
+/* Its parts run on as one line of text, so a long one breaks between words and not into columns. */
 .identity {
-	display: flex;
-	gap: var(--gap-inline);
 	margin: 0;
+	text-wrap: wrap;
 	color: var(--text-muted);
+}
+.identity > [aria-hidden] {
+	margin-inline: var(--gap-inline);
 }
 .unknown {
 	color: var(--text-warning);

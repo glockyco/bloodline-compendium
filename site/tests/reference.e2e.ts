@@ -368,6 +368,8 @@ for (const width of [1440, 390]) {
 		await page.goto('/items/cinderpear/');
 		await page.waitForLoadState('networkidle');
 		const table = page.getByRole('table', { name: 'Gathered' });
+		// At the foot of the screen the hint would open upwards, over the table itself.
+		await table.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 		await table.getByRole('button', { name: 'Unknown' }).hover();
 		const hint = page.getByRole('tooltip');
 		await expect(hint).toHaveText('How often the orchard yields it is unknown.');

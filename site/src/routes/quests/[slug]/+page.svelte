@@ -60,6 +60,7 @@
 
 {#snippet summary()}<p><GuideText text={q.summary} refs={data.refs} /></p>{/snippet}
 {#snippet picture()}<img
+		class="person"
 		src="/renders/people/{p.portrait}.webp"
 		alt=""
 		width="160"
