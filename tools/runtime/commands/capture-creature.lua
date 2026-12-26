@@ -49,6 +49,7 @@ local idleClips = {
   Wolf_Skeleton = "/Game/PolyArtWolf/Animations/Common/Wolf_C_Idle01",
   WormMonster_Skeleton = "/Game/RPGMonsterWave2PA/Animation/WormMonster/WormMonster_IdleNormalAnim",
   Rabbit_Skeleton = "/Game/Rabbit/Animations/Common/Rabbit_C_Idle",
+  Raven_Skeleton = "/Game/Ravens_Crows/Animations/Common/Rav_C_Idle",
   Horse_Skeleton = "/Game/HorseAnimsetPro/Animations/Horse/Common/Horse_C_Idle_01",
 }
 
@@ -161,6 +162,8 @@ local function idleFor(body, kind, graph)
     path = "/Game/Animations/Ultrasword/GreatSword_Idle"
   elseif rig == "OwlWalkBake_Skeleton" and kind == "flying" then
     path = "/Game/Mounts/Owl/Anims/OwlFlyBake_Armature_Action"
+  elseif rig == "Raven_Skeleton" and kind == "flying" then
+    path = "/Game/Ravens_Crows/Animations/Common/Rav_C_Fly_Stand"
   elseif rig == modular and kind == "flying" then
     path = "/Game/GrimReaperSet/Animation/Flying_idle1"
   elseif rig == modular and kind == "swimming" then
