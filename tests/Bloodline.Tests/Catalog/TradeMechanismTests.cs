@@ -293,7 +293,7 @@ public sealed class TradeMechanismTests
                 },
             ]),
         };
-        var pages = CatalogBuilder.Build(records, [], []).Items.ToDictionary(item => item.Key);
+        var pages = new ItemProducer(records, null, null).Initial;
         var sources = new CraftingMechanism()
             .FindSources(new CatalogContext(records, pages, []))
             .ToDictionary(source => source.Key, source => source.Source);
