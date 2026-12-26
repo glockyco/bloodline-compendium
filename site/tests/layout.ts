@@ -95,8 +95,13 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 		)) {
 			if (!visible(element)) continue;
 			const padding = parseFloat(getComputedStyle(element).paddingLeft);
-			if (Math.abs(padding - inset) > tolerance)
-				problems.push(`${describe(element)} is inset ${padding}px instead of ${inset}px`);
+			// An open item page has no boxes, so its text and first cells start at the page's own edge.
+			const atEdge =
+				element.closest('.open-page') &&
+				(!element.matches('td, th') || element.matches(':first-child'));
+			const expected = atEdge ? 0 : inset;
+			if (Math.abs(padding - expected) > tolerance)
+				problems.push(`${describe(element)} is inset ${padding}px instead of ${expected}px`);
 		}
 		// A phone shows some tables as rows of labelled values, where a number follows its label instead of a column.
 		for (const cell of document.querySelectorAll('td.numeric, th.numeric')) {

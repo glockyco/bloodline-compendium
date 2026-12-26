@@ -28,6 +28,7 @@ test('filters items with counted facets, preserves URL state and sorts numeric v
 	await expect(page.locator('.entity-name')).toHaveText([
 		'Mosswoven Coat',
 		'Lanternedge',
+		'Mistglass Blade',
 		'Cinderpear'
 	]);
 	await page.getByRole('button', { name: 'Show 3 more without a known way to get them' }).click();
@@ -64,7 +65,7 @@ test('name filtering combines with facets and empty results can be cleared', asy
 	await expect(page.getByText('No items match these filters.', { exact: false })).toBeVisible();
 	await page.getByRole('button', { name: 'Clear all', exact: true }).click();
 	await expect(name).toHaveValue('');
-	await expect(page.locator('.entity-name')).toHaveCount(3);
+	await expect(page.locator('.entity-name')).toHaveCount(4);
 	await expect(page).toHaveURL('/items/');
 });
 
@@ -663,6 +664,7 @@ test('each public page has production identity, social metadata and generated br
 			'/planner/',
 			'/items/hollow-prism/',
 			'/items/lanternedge/',
+			'/items/mistglass-blade/',
 			'/items/mosswoven-coat/',
 			'/items/twin-lantern/',
 			'/disciplines/',
@@ -806,6 +808,19 @@ test('shows an item render above Details and switches the body where it has two'
 	await page.goto('/items/cinderpear/');
 	await expect(page.locator('figure.item-model')).toHaveCount(0);
 	await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+});
+
+test('compares a weapon part with the others its reader can make', async ({ page }) => {
+	await page.goto('/items/mistglass-blade/');
+	await expect(page.locator('main')).toContainText('One Handed Sword, together with a guard');
+	const table = page.getByRole('table', { name: 'Other blades' });
+	await expect(table).toContainText('Same or Better in Both');
+	await expect(table).toContainText('Plain Blade');
+	await expect(table).not.toContainText('Broad Blade');
+	const level = page.getByLabel('Your Weaponsmithing level');
+	await level.fill('12');
+	await expect(table).toContainText('More Damage, Slower');
+	await expect(table).toContainText('Broad Blade');
 });
 
 test('notes a known issue on the affected item and explains it on a linked, searchable page', async ({

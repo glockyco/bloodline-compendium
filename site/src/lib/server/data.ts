@@ -5,6 +5,7 @@ import { creatureKinds } from '#lib/items/acquisition.js';
 import { lowestLevel } from '#lib/creatures/levels.js';
 import { bustPortrait, firstPortrait, type CreatureReferences } from '#lib/creatures/portrait.js';
 import type {
+	CraftingData,
 	SiteBuild,
 	ItemIndex,
 	ItemPage,
@@ -85,6 +86,8 @@ export async function guideInterfaces(quest: GuideIndex['quests'][number]) {
 	return shots;
 }
 
+/** Weapon types and the parts they are assembled from. */
+export const readCrafting = () => json<CraftingData>('crafting.json');
 export const readGuides = () => json<GuideIndex>('guides.json');
 export const readBuild = () => json<SiteBuild>('build.json');
 export const readIndex = () => json<ItemIndex>('items.json');

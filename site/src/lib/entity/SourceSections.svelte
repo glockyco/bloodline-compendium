@@ -3,6 +3,8 @@
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import RelationTable from '#lib/RelationTable.svelte';
 	import Section from '#lib/ui/Section.svelte';
+	import LinkedText from '#lib/ui/LinkedText.svelte';
+	import { formatNumber } from '#lib/format.js';
 	import CreatureSources from './CreatureSources.svelte';
 	import SourcePreview from './SourcePreview.svelte';
 	import {
@@ -30,11 +32,14 @@
 		sources,
 		offer,
 		itemPage = false,
+		grouped,
 		idPrefix = ''
 	}: {
 		sources: Source[];
 		offer?: string | null;
 		itemPage?: boolean;
+		/** The title of one section that holds every kind as a group, instead of a section per kind. */
+		grouped?: string;
 		idPrefix?: string;
 	} = $props();
 	const confirmedSources = $derived(sources.filter((source) => !source.unconfirmed));
@@ -164,81 +169,127 @@
 	}
 </script>
 
-{#each groups as group (group.kind)}
+{#snippet body(group: (typeof groups)[number])}
 	{@const useCreatureLayout =
 		itemPage &&
 		creatureKinds.has(group.kind) &&
 		group.sources.every((source) => source.entity?.kind === 'creature')}
-	<Section
-		class="source-group"
-		id={idPrefix + 'source-' + group.kind}
-		title={sourceHeadings[group.kind]}
+	<SourcePreview
+		label={sourceHeadings[group.kind]}
 		count={group.sources.length}
-		line={group.kind === 'debuffKill' && group.sources.every((source) => source.odds)
-			? chanceKillIntro
-			: sourceIntros[group.kind]}
+		enabled={itemPage && creatureKinds.has(group.kind)}
 	>
-		<SourcePreview
-			label={sourceHeadings[group.kind]}
-			count={group.sources.length}
-			enabled={itemPage && creatureKinds.has(group.kind)}
-		>
-			{#snippet children(preview)}
-				{#if useCreatureLayout}
-					{@const rows = group.sources.map((source, index) => ({
-						source,
-						id: `${idPrefix}source-${group.kind}-${index + 1}`,
-						relationIds: [source.relationId, ...(source.alsoRelationIds ?? [])]
-					}))}
-					<CreatureSources {rows} {preview} />
-				{:else}
-					<RelationTable
-						items={group.sources}
-						revealIndex={offer
-							? group.sources.findIndex((source) => source.price?.relationId === offer)
-							: -1}
-						label={sourceHeadings[group.kind]}
-						headings={group.headings}
-						stackPairs={group.kind === 'containerLoot'}
-						embeddedPreview={preview}
-					>
-						{#snippet row(source, index)}{@const lost =
-								group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
-									class="group-heading"
-								>
-									<th colspan={group.headings.length} scope="colgroup">
-										{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span>
-									</th>
-								</tr>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
-									class="group-heading"
-								>
-									<th colspan={group.headings.length} scope="colgroup">
-										{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span
-												data-game
-											>
-												{placeOf(source)}
-											</span>{/if}
-									</th>
-								</tr>{/if}<SourceRow
-								{source}
-								showAmount={group.showAmount}
-								showSpawn={group.showSpawn}
-								showContext={group.showContext}
-								showUnit={!group.sharedUnit}
-								showPlaces={!lost && !group.byPlace && group.showPlaces}
-								placeFirst={group.kind === 'pickup'}
-								levelCondition={sourceLevels[group.kind]?.condition}
-								id={`${idPrefix}source-${group.kind}-${index + 1}`}
-								alsoRelationIds={source.alsoRelationIds}
-							/>{/snippet}
-					</RelationTable>
-				{/if}
-			{/snippet}
-		</SourcePreview>
-	</Section>
-{/each}
+		{#snippet children(preview)}
+			{#if useCreatureLayout}
+				{@const rows = group.sources.map((source, index) => ({
+					source,
+					id: `${idPrefix}source-${group.kind}-${index + 1}`,
+					relationIds: [source.relationId, ...(source.alsoRelationIds ?? [])]
+				}))}
+				<CreatureSources {rows} {preview} />
+			{:else}
+				<RelationTable
+					items={group.sources}
+					revealIndex={offer
+						? group.sources.findIndex((source) => source.price?.relationId === offer)
+						: -1}
+					label={sourceHeadings[group.kind]}
+					headings={group.headings}
+					stackPairs={group.kind === 'containerLoot'}
+					embeddedPreview={preview}
+				>
+					{#snippet row(source, index)}{@const lost =
+							group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
+								class="group-heading"
+							>
+								<th colspan={group.headings.length} scope="colgroup">
+									{placeUnknown}<span class="band-reason">{placeUnknownReasons[group.kind]}</span>
+								</th>
+							</tr>{:else if !lost && group.byPlace && (index === 0 || placeOf(group.sources[index - 1]) !== placeOf(source))}<tr
+								class="group-heading"
+							>
+								<th colspan={group.headings.length} scope="colgroup">
+									{#if source.places[0]}<EntityLink entity={source.places[0]} />{:else}<span
+											data-game
+										>
+											{placeOf(source)}
+										</span>{/if}
+								</th>
+							</tr>{/if}<SourceRow
+							{source}
+							showAmount={group.showAmount}
+							showSpawn={group.showSpawn}
+							showContext={group.showContext}
+							showUnit={!group.sharedUnit}
+							showPlaces={!lost && !group.byPlace && group.showPlaces}
+							placeFirst={group.kind === 'pickup'}
+							levelCondition={sourceLevels[group.kind]?.condition}
+							id={`${idPrefix}source-${group.kind}-${index + 1}`}
+							alsoRelationIds={source.alsoRelationIds}
+						/>{/snippet}
+				</RelationTable>
+			{/if}
+		{/snippet}
+	</SourcePreview>
+{/snippet}
+{#snippet all()}{#each groups as group (group.kind)}{@const line =
+			group.kind === 'debuffKill' && group.sources.every((source) => source.odds)
+				? chanceKillIntro
+				: sourceIntros[group.kind]}{#if grouped}<section
+				class="group"
+				aria-labelledby={idPrefix + 'source-' + group.kind}
+			>
+				<h3 id={idPrefix + 'source-' + group.kind}>
+					{sourceHeadings[group.kind]}{#if group.sources.length > 1}&nbsp;<span>
+							{formatNumber(group.sources.length)}
+						</span>{/if}
+				</h3>
+				{#if line}<p><LinkedText text={line} /></p>{/if}
+				{@render body(group)}
+			</section>{:else}<Section
+				class="source-group"
+				id={idPrefix + 'source-' + group.kind}
+				title={sourceHeadings[group.kind]}
+				count={group.sources.length}
+				{line}
+			>
+				{@render body(group)}
+			</Section>{/if}{/each}{/snippet}
+
+{#if grouped && groups.length}<Section
+		id={idPrefix + 'sources'}
+		title={grouped}
+		count={groups.reduce((sum, group) => sum + group.sources.length, 0)}
+	>
+		<div class="groups">{@render all()}</div>
+	</Section>{:else}{@render all()}{/if}
 
 <style>
+	.groups {
+		display: grid;
+		gap: var(--gap-groups);
+	}
+	.group {
+		display: grid;
+		gap: var(--gap-line);
+		min-width: 0;
+	}
+	h3 {
+		margin: 0;
+		color: var(--gold);
+		font-family: var(--font-body);
+		font-size: var(--type-meta);
+		font-weight: var(--weight-strong);
+	}
+	h3 span,
+	.group > p {
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+		font-weight: var(--weight-regular);
+	}
+	.group > p {
+		margin: 0;
+	}
 	.band-reason {
 		display: block;
 		font-weight: var(--weight-regular);

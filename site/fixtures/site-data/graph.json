@@ -1488,6 +1488,16 @@
 				"icon": null
 			},
 			"relations": []
+		},
+		{
+			"entity": {
+				"kind": "item",
+				"key": "/Invented/Items/MistglassBlade",
+				"name": "Mistglass Blade",
+				"slug": "mistglass-blade",
+				"icon": null
+			},
+			"relations": []
 		}
 	],
 	"relations": [

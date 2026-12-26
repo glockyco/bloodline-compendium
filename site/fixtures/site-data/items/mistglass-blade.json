@@ -1,0 +1,111 @@
+{
+	"slug": "mistglass-blade",
+	"name": "Mistglass Blade",
+	"type": "Blade",
+	"versionId": null,
+	"versionLabel": null,
+	"versionName": null,
+	"versions": [],
+	"uses": [],
+	"description": "A blade of clouded glass.",
+	"category": {
+		"slug": "weapon-part",
+		"name": "Weapon Part"
+	},
+	"icon": null,
+	"facts": [
+		{
+			"effect": null,
+			"label": "Value",
+			"number": 30,
+			"stat": "value",
+			"text": null,
+			"unit": "gold"
+		},
+		{
+			"effect": null,
+			"label": "Damage contribution",
+			"number": 19,
+			"stat": "damageContribution",
+			"text": null,
+			"unit": null
+		},
+		{
+			"effect": null,
+			"label": "Speed contribution",
+			"number": 1.025,
+			"stat": "speedContribution",
+			"text": null,
+			"unit": null
+		}
+	],
+	"sources": [
+		{
+			"kind": "smithing",
+			"unconfirmed": false,
+			"name": "Mistglass Blade",
+			"entity": {
+				"kind": "recipe",
+				"key": "recipe:mistglass",
+				"name": "Mistglass Blade",
+				"slug": null,
+				"icon": null
+			},
+			"places": [],
+			"amount": {
+				"min": 1,
+				"max": 1
+			},
+			"price": null,
+			"odds": null,
+			"spawn": null,
+			"inputs": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"quantity": 6,
+					"relationId": "fixture:mistglass:input"
+				}
+			],
+			"conditions": [],
+			"notes": [],
+			"quotes": [],
+			"events": [],
+			"triggers": [],
+			"settlement": false,
+			"relationId": "fixture:mistglass:made",
+			"recipe": {
+				"station": {
+					"kind": "activity",
+					"key": "anvil",
+					"name": "Anvil",
+					"slug": null,
+					"icon": null
+				},
+				"profession": {
+					"kind": "profession",
+					"key": "Profession:Weaponsmithing",
+					"name": "Weaponsmithing",
+					"slug": null,
+					"icon": null
+				},
+				"level": 8,
+				"experience": 35,
+				"output": 1,
+				"learned": null
+			}
+		}
+	],
+	"key": "/Invented/Items/MistglassBlade",
+	"kind": "item",
+	"relations": [],
+	"notes": [],
+	"status": "obtainable",
+	"renders": [],
+	"consoleCommand": null
+}

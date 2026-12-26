@@ -203,6 +203,9 @@
 	--size-card-roomy: 17rem;
 	/* The narrowest icon tile, two to a phone screen. */
 	--size-tile: 9rem;
+	/* The picture beside an item's name on a phone. */
+	--size-tile-phone: 6rem;
+	--size-level-field: 4.5rem;
 	/* A profession level's badge beside the items it unlocks. */
 	--size-level-badge: 4.5rem;
 	/* The narrowest item chip of a level, its icon and a name of a few words. */

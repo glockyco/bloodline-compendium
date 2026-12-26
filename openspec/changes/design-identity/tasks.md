@@ -2,7 +2,8 @@
 
 ## 1. Direction
 
-- [ ] 1.1 Build the item page in the new direction with real data for Iron Ingot, a weapon and an item without a source, at 1440 and 390 px, and have it approved before other pages follow
+- [ ] 1.1 Get the built pages of weapon parts and materials approved. They open with a small picture beside the name, figures and description, and continue without boxes or a summary, because a summary of a few sources reads as the full list
+- [ ] 1.3 Give weapons, armor, food and the other items this structure, each after a look at its own figures and game card. `site/src/lib/items/layout.ts` names the kinds that have it
 - [ ] 1.2 Turn the approved parts into shared components and tokens
 
 ## 2. Every kind of page

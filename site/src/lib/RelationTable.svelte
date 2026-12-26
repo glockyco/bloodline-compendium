@@ -10,6 +10,7 @@
 		stackOnMobile = true,
 		stackPairs = false,
 		collapse = true,
+		previewRows = 8,
 		revealIndex = -1,
 		embeddedPreview,
 		row
@@ -25,6 +26,8 @@
 		stackPairs?: boolean;
 		/** Whether a long table shows its first rows behind a button, which a table read as a whole turns off. */
 		collapse?: boolean;
+		/** How many rows a long table shows first, which a table beside a long list raises to fill its height. */
+		previewRows?: number;
 		/** Reveal the requested row when it lies beyond the preview. */
 		revealIndex?: number;
 		/** A section can share its preview across more than one list or table. */
@@ -34,8 +37,8 @@
 	const preview = $derived(
 		embeddedPreview
 			? Math.min(embeddedPreview.limit, items.length)
-			: collapse && items.length > 10
-				? 8
+			: collapse && items.length > previewRows + 2
+				? previewRows
 				: items.length
 	);
 	// Rows past the preview stay in the same table, so their columns line up with the rows above.
@@ -173,7 +176,7 @@
 		line-height: var(--leading-data);
 	}
 	/* Narrow panels, including item previews, stack labelled values without horizontal scrolling. */
-	@container (width < 40rem) {
+	@container (width < 32rem) {
 		/* A long heading such as "Chance per Item Gathered" wraps between its words, so it leaves the row's name its
 		   width. */
 		.relation-panel :global(thead .numeric) {

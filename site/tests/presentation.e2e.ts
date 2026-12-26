@@ -7,6 +7,7 @@ const routes = [
 	'/',
 	'/items/',
 	'/items/lanternedge/',
+	'/items/mistglass-blade/',
 	'/known-issues/',
 	'/about/',
 	'/professions/',

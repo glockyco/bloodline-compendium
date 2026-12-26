@@ -8,6 +8,7 @@ vi.mock('#lib/server/data.js', () => ({
 	readIndex: vi.fn(),
 	readGuides: vi.fn().mockResolvedValue({ people: [], quests: [] }),
 	readItem: vi.fn(),
+	readCrafting: vi.fn().mockResolvedValue({ weapons: [], parts: [] }),
 	readSharedMerchantNames: vi.fn(),
 	readCreatureSourceReferences: vi.fn().mockResolvedValue({})
 }));

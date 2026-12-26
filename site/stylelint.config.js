@@ -43,7 +43,7 @@ export default {
 		// but only at the breakpoints allowed below.
 		'unit-allowed-list': ['%', 'fr', 'deg', 'ms', 's', 'rem', 'px', 'em', 'ch', 'vw', 'vh', 'dvh'],
 		'declaration-property-unit-allowed-list': { '/.*/': ['%', 'fr', 'deg', 'ms', 's'] },
-		'media-feature-name-value-allowed-list': { width: ['40rem', '64rem'] },
+		'media-feature-name-value-allowed-list': { width: ['32rem', '40rem', '64rem'] },
 		// Components use the tokens and never define their own variables.
 		'property-disallowed-list': ['/^--/', 'letter-spacing'],
 		'declaration-property-value-disallowed-list': { 'text-transform': ['uppercase'] },
