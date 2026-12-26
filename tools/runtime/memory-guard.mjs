@@ -26,6 +26,12 @@ export function footprintGb(pid) {
     : undefined;
 }
 
+/** How much of the system's memory is free, in percent. */
+export function freePercent() {
+  const text = Bun.spawnSync(["memory_pressure", "-Q"]).stdout.toString();
+  return Number(text.match(/free percentage: (\d+)%/)?.[1] ?? 100);
+}
+
 if (import.meta.main) {
   const CHECK_MS = 1000;
   // The pressure level is 2 for most of a rendering run although memory is left, so only the critical level counts.
@@ -59,8 +65,7 @@ if (import.meta.main) {
         "kern.memorystatus_vm_pressure_level",
       ]).stdout.toString(),
     );
-    const memory = Bun.spawnSync(["memory_pressure", "-Q"]).stdout.toString();
-    const free = Number(memory.match(/free percentage: (\d+)%/)?.[1] ?? 100);
+    const free = freePercent();
     if (free < LOW_FREE_PERCENT || level >= CRITICAL_PRESSURE) {
       process.kill(pid, "SIGKILL");
       console.error(

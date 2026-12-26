@@ -340,7 +340,17 @@ local function render(subject)
       end
     end
   end
-  if #shown == 0 then error("The creature draws no visible mesh: " .. args.creature) end
+  if #shown == 0 then
+    local states = {}
+    for _, actor in ipairs(actors) do
+      for _, component in ipairs(components(actor, "/Script/Engine.MeshComponent")) do
+        local mesh = meshOf(component)
+        states[#states + 1] = component:GetFName():ToString() .. " (" .. (mesh and mesh:GetFName():ToString() or "no mesh")
+          .. (component:IsVisible() and "" or ", not visible") .. (component.bHiddenInGame and ", hidden in game" or "") .. ")"
+      end
+    end
+    error("The creature draws no visible mesh: " .. args.creature .. ". It has " .. table.concat(states, ", "))
+  end
   local body = subject.Mesh
   if valid(body) and body:IsA(skeletalComponent) and animationOf(body) and body:GetNumBones() == 0 then
     error("The spawned character has an animation instance but no skeletal mesh. Only its attachments draw.")

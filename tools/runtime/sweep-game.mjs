@@ -1,6 +1,11 @@
 // What the sweeps share that visit many levels in one render game.
 import { basename, join } from "node:path";
-import { footprintGb, GUARD_GB, guardGame } from "./memory-guard.mjs";
+import {
+  footprintGb,
+  freePercent,
+  GUARD_GB,
+  guardGame,
+} from "./memory-guard.mjs";
 import { lab } from "./renders.mjs";
 
 export const call = (...args) => JSON.parse(lab(...args));
@@ -12,6 +17,9 @@ export const check = (name, args) =>
   );
 
 let saves = 0;
+
+/** A render game takes about a third of the memory, so other work needs this much free before it starts. */
+const RENDER_START_FREE_PERCENT = 50;
 
 /**
  * Starts the game on a new save, after ending one that runs. A guard ends it when it uses more than endAboveGb. Render
@@ -25,6 +33,15 @@ export function startGame(mode, endAboveGb) {
     // Two games at once would not fit in memory.
     while (footprintGb(session.pid) !== undefined) Bun.sleepSync(500);
   }
+  if (mode === "render")
+    for (let told = false; freePercent() < RENDER_START_FREE_PERCENT;) {
+      if (!told)
+        console.log(
+          `Waiting for ${RENDER_START_FREE_PERCENT}% free memory, now ${freePercent()}%.`,
+        );
+      told = true;
+      Bun.sleepSync(5000);
+    }
   const { pid } = call("launch", mode);
   guardGame(pid, endAboveGb);
   lab("new-save", `sweep${Date.now().toString(36).slice(-6)}${saves++}`);
