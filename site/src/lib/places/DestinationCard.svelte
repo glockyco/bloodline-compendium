@@ -61,6 +61,7 @@
 		text-decoration: underline;
 		text-underline-offset: var(--underline-offset);
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 	}
 	/* The facts wrap whole and without separators, so no line ends or starts on a dot. */
 	.facts {
@@ -73,15 +74,5 @@
 	}
 	.facts span {
 		white-space: nowrap;
-	}
-	@media (width < 40rem) {
-		/* A name alone keeps room for two lines, so names in a row of cards end level. Facts under it end the card
-		   instead. */
-		.name {
-			overflow-wrap: anywhere;
-		}
-		.name:only-child {
-			min-block-size: calc(2 * var(--type-1) * var(--leading-data));
-		}
 	}
 </style>

@@ -177,6 +177,8 @@
 	/* From a section heading to its body, more than the blocks inside the body are from each other. */
 	--gap-heading: var(--space-4);
 	--gap-page: var(--space-7);
+	/* Between the parts of the home page, whose large pictures need more room around them than text does. */
+	--gap-part: var(--space-8);
 	/* The page's distance from the screen edge. */
 	--gutter: var(--space-6);
 
@@ -240,6 +242,7 @@
 	--size-creature-scene: 34rem;
 	--inset-arch-creature: 3.5rem var(--space-5) 0;
 	--inset-arch: 3.25rem var(--space-5) var(--space-5);
+	--inset-arch-card: var(--space-5) var(--space-3) var(--space-3);
 	--size-window: 100vw;
 	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
 	--position-scene: calc(var(--size-scene-above) * -1);
@@ -305,13 +308,14 @@
 		--size-arch-height: 11.75rem;
 		--size-arch-rise: 5.25rem;
 		--size-arch-icon: 5.5rem;
-		--inset-arch: var(--space-5) var(--space-3) var(--space-3);
+		--inset-arch: var(--inset-arch-card);
 	}
 }
 @media (width < 40rem) {
 	:root {
 		--gutter: var(--space-4);
 		--gap-page: var(--space-6);
+		--gap-part: var(--space-7);
 		--size-icon-title: 3.5rem;
 		--size-icon-tile: 2.25rem;
 		--size-icon-list: calc(

@@ -64,24 +64,14 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	);
 });
 
-test('home links its resource sample and shows only places with a scene', async ({ page }) => {
+test('home leads to every list once', async ({ page }) => {
 	await page.goto('/');
-	const resources = page.getByRole('region', { name: 'Resources' });
-	await expect(resources.getByRole('link', { name: 'All 1 Resources' })).toHaveAttribute(
-		'href',
-		'/resources/'
-	);
-	await expect(resources.getByRole('link', { name: /Ember orchard/i })).toHaveAttribute(
-		'href',
-		'/resources/ember-orchard/'
-	);
-	await expect(page.locator('.hero .actions').getByRole('link')).toHaveText([
-		'Browse Items',
-		'Browse Skills'
-	]);
-	const places = page.getByRole('region', { name: 'Places' });
-	await expect(places.getByRole('link', { name: 'Glass Reach', exact: true })).toBeVisible();
-	await expect(places.getByRole('link', { name: 'Ashford', exact: true })).toHaveCount(0);
+	const links = page.getByRole('navigation', { name: 'Lists' }).getByRole('link');
+	const paths = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+	expect(new Set(paths).size).toBe(paths.length);
+	expect(paths).toEqual(expect.arrayContaining(['/items/', '/places/', '/quests/', '/planner/']));
+	await links.filter({ hasText: 'Places' }).click();
+	await expect(page).toHaveURL('/places/');
 });
 
 test('lists places by what is there and reopens the chosen gallery without its table', async ({

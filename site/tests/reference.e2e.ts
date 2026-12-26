@@ -1021,11 +1021,9 @@ test('a place with a scene shows it on its page and in the preview of its links'
 	await expect(preview.locator('img')).toHaveCount(0);
 
 	// A place card already shows the scene, so its preview shows only what is there.
-	await page.goto('/');
-	await page
-		.getByRole('region', { name: 'Places' })
-		.getByRole('link', { name: 'Glass Reach' })
-		.hover();
+	await page.goto('/places/');
+	await page.getByRole('button', { name: 'Gallery' }).click();
+	await page.locator('#results').getByRole('link', { name: 'Glass Reach' }).hover();
 	await expect(preview).toContainText('Glass Reach');
 	await expect(preview.locator('img')).toHaveCount(0);
 });

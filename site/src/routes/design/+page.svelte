@@ -12,7 +12,6 @@
 	import Card from '#lib/ui/Card.svelte';
 	import CardGrid from '#lib/ui/CardGrid.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
-	import IconTile from '#lib/ui/IconTile.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
@@ -38,12 +37,6 @@
 			count: 7,
 			text: 'Supercalifragilisticexpialidociousness'
 		}
-	]);
-	const tiles = $derived([
-		{ name: 'Short', meta: '1 item', icon: icons[0] ?? null },
-		{ name: 'A Name Long Enough to Wrap in a Tile', meta: '12,345 items', icon: icons[1] ?? null },
-		{ name: 'No Icon', meta: '42 skills', icon: null },
-		{ name: 'Supercalifragilisticexpialidociousness', meta: '7 skills', icon: icons[2] ?? null }
 	]);
 	const stripItems = $derived(
 		Array.from({ length: 24 }, (_, index) => ({
@@ -115,14 +108,6 @@
 				</Card>
 			{/each}
 		</CardGrid>
-	</Section>
-
-	<Section id="tiles" title="Tiles" count={tiles.length}>
-		<ul class="tile-grid">
-			{#each tiles as tile (tile.name)}<li>
-					<IconTile href="#tiles" icon={tile.icon} name={tile.name} meta={tile.meta} />
-				</li>{/each}
-		</ul>
 	</Section>
 
 	<Section id="strips" title="Item Strips">

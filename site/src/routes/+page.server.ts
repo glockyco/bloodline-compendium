@@ -1,87 +1,72 @@
-import { creatureCardData } from '#lib/creatures/creature-card.js';
 import {
 	readCreatures,
 	readDisciplines,
 	readIndex,
+	readItem,
 	readKinds,
-	readPlaces,
-	readResources,
-	readSceneSlugs,
-	readSkills
+	readSceneSlugs
 } from '#lib/server/data.js';
-import { directory } from '#lib/server/guides.js';
-import { homeActions, homeSections } from '#lib/entity/home.js';
-import { itemHomeSection } from '#lib/items/home.js';
-import { disciplineHomeSection, homeSkills } from '#lib/skills/home.js';
-import {
-	sampleCreatures,
-	samplePeople,
-	samplePlaces,
-	sampleQuests,
-	sampleResources
-} from './home-world.js';
+import { firstPortrait } from '#lib/creatures/portrait.js';
+import { entityPath, kindPath } from '#lib/entities.js';
+import type { EntityKind } from '#lib/site-data.js';
+import type { Door } from './doors.js';
 import type { PageServerLoad } from './$types';
 
 export const load = (async () => {
-	const [
-		kinds,
-		index,
-		disciplines,
-		skills,
-		creatures,
-		places,
-		resources,
-		picturedPlaces,
-		grounds,
-		guides
-	] = await Promise.all([
-		readKinds(),
-		readIndex(),
-		readDisciplines(),
-		readSkills(),
-		readCreatures(),
-		readPlaces(),
-		readResources(),
-		readSceneSlugs('places'),
-		readSceneSlugs('grounds'),
-		directory()
-	]);
-	const skillCount = homeSkills(disciplines, skills).known;
-	const featuredPlaces = samplePlaces(places.places, picturedPlaces);
+	const [kinds, index, { disciplines }, { creatures }, people, grounds, places, quests] =
+		await Promise.all([
+			readKinds(),
+			readIndex(),
+			readDisciplines(),
+			readCreatures(),
+			readSceneSlugs('people'),
+			readSceneSlugs('grounds'),
+			readSceneSlugs('places'),
+			readSceneSlugs('guides')
+		]);
+
+	// Each picture is chosen by eye. When an update removes its subject, another of the same kind takes its place.
+	async function item(slug: string): Promise<string | null> {
+		const found =
+			index.items.find((entry) => entry.slug === slug) ?? index.items.find((entry) => entry.icon);
+		const render = found && (await readItem(found.slug)).renders[0];
+		if (render) return `/renders/${render.hash}-640.webp`;
+		return found?.icon ? `/icons/${found.icon}-160.webp` : null;
+	}
+	function creature(slug: string): string | null {
+		const pictured = creatures.filter((entry) => firstPortrait(entry));
+		const found = pictured.find((entry) => entry.slug === slug) ?? pictured[0];
+		return found ? `/renders/creatures/${firstPortrait(found)!.hash}.webp` : null;
+	}
+	function photo(folder: string, slugs: string[], slug: string): string | null {
+		const found = slugs.includes(slug) ? slug : slugs[0];
+		return found ? `/renders/${folder}/${found}.webp` : null;
+	}
+
+	const doors: [EntityKind, Door['shape'], string | null][] = [
+		['item', 'thing', await item('chapter-shield')],
+		['creature', 'thing', creature('armored-hill-troll')],
+		['character', 'person', photo('people', people, 'master-dorn')],
+		['skill', 'thing', await item('firebound-spellbook')],
+		['profession', 'thing', await item('forging-hammer')],
+		['resource', 'thing', await item('pickaxe')],
+		[
+			'place',
+			'scene',
+			grounds.length ? photo('grounds', grounds, 'helgasker') : photo('places', places, 'helgasker')
+		],
+		['questGuide', 'scene', photo('guides', quests, 'echoes-in-the-halls-gallery')]
+	];
 	return {
-		// The intro promises the skills the site shows a way to get, as the skill list counts them.
-		skillCount,
-		actions: homeActions(kinds, ['item', 'skill']),
-		sections: homeSections(kinds, {
-			item: (kinds) => itemHomeSection(index, kinds),
-			discipline: (kinds) => disciplineHomeSection(disciplines, skills, kinds)
+		// In the order of the skill window: melee, ranged, magic and the rest.
+		disciplines: disciplines.flatMap(({ key, name, slug, icon }) => {
+			const href = entityPath({ kind: 'discipline', key, name, slug, icon: null }, kinds);
+			return href && icon ? [{ href, name, icon }] : [];
 		}),
-		sceneSlugs: {
-			places: featuredPlaces.map(({ slug }) => slug),
-			grounds: grounds.filter((name) => featuredPlaces.some(({ slug }) => slug === name)),
-			events: []
-		},
-		world: {
-			creatures: sampleCreatures(creatures.creatures).map((creature) => creatureCardData(creature)),
-			places: featuredPlaces,
-			resources: sampleResources(resources.resources),
-			quests: sampleQuests(guides.quests).map(({ entity, photo, person }) => ({
-				entity,
-				picture: photo && `/renders/guides/${photo}.webp`,
-				line: `${person.entity.name}, ${person.place.name}`
-			})),
-			people: samplePeople(guides.people).map(({ entity, portrait, role }) => ({
-				entity,
-				picture: portrait && `/renders/people/${portrait}.webp`,
-				line: role
-			})),
-			counts: {
-				questGuide: guides.quests.length,
-				character: guides.people.length,
-				creature: creatures.creatures.length,
-				place: places.places.length,
-				resource: resources.resources.length
-			}
-		}
+		doors: doors.flatMap(([kind, shape, picture]): Door[] => {
+			const href = kindPath(kind, kinds);
+			const name = kinds.find((entry) => entry.kind === kind)?.searchFilter;
+			return href && name && picture ? [{ href, name, picture, shape }] : [];
+		})
 	};
 }) satisfies PageServerLoad;
