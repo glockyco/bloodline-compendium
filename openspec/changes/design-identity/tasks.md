@@ -8,9 +8,11 @@
 - [x] 1.4 Build the frame as shared components, remove the layouts it replaces (`.detail-layout`, `.text-layout`, `.item-side`), and let a browser test measure that the edges of all kinds line up
 - [x] 1.5 Shorten the footer, which fills up to a third of a short page
 
-- [x] 1.6 Open items, skills, resources, people and places with a scene from the game across the window (`site/src/lib/entity/Lead.svelte`)
+- [x] 1.6 Open every kind of page with a scene from the game across the window, and stand what is cut out of its surroundings in a pointed arch before it (`site/src/lib/entity/Lead.svelte`, `site/src/lib/ui/Arch.svelte`), because a thin or dark thing vanishes on a photo
 - [x] 1.7 Photograph places at eye level. Only the Dwarven Tradingpost keeps its overview from above, because it has no open ground to stand on
 - [ ] 1.8 Give the disciplines without a classroom photo a scene of their own, and show spells as they look when cast
+
+- [ ] 1.9 Take the portraits of Thimble, whom `people-portrait-sweep.mjs` now turns to the camera, and of the five people who do not stand in their level on a new save: Rostam, Orlen, Itzel Delgado, the Hallowed Eve Merchant and the Harvest Keeper
 
 ## 2. Every kind of page
 
