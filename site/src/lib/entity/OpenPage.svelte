@@ -48,6 +48,7 @@
 	}
 	/* Stacked rows start and end at the page's edge like the rest. */
 	@container (width < 32rem) {
+		.open-page :global(.relation-panel .group-heading th),
 		.open-page :global(.relation-panel .stacked tr > :is(th, td)) {
 			padding-inline: 0;
 		}

@@ -194,13 +194,10 @@
 	--size-name-search: 32rem;
 	--size-header-search: 22rem;
 	--size-profile: clamp(5rem, 24vw, 10rem);
-	--size-profile-height: clamp(8rem, 32vw, 12rem);
 	--size-profile-small: 5rem;
 	--size-profile-small-height: 6.25rem;
-	--size-guide-banner: clamp(10rem, 21vw, 16rem);
 	--size-list-banner: clamp(8rem, 14vw, 11rem);
 	--size-list-words: 34rem;
-	--inset-profile: calc(var(--size-profile) + var(--inset));
 	--inset-step: calc(var(--size-control) + var(--inset));
 	--layer-backdrop: -2;
 	--layer-shade: -1;
@@ -239,7 +236,6 @@
 	/* The compendium switcher's panel and the icon of its toggle, and the label column of the footer's link groups. */
 	--size-switcher: min(19rem, 90vw);
 	--size-icon-control: 1.125rem;
-	--size-footer-label: 11rem;
 	--size-screen: 100dvh;
 	--size-hero-min: 16rem;
 	--size-hero-max: 46rem;
@@ -254,8 +250,6 @@
 	/* A line under a table name with its inline icon starts under the name's text. */
 	--inset-icon-text: calc(var(--size-icon-inline) + var(--gap-inline));
 	--inset-ribbon: calc(var(--size-ribbon-notch) + var(--inset));
-	/* The game card beside the main column starts level with the first section's panel, below its heading. */
-	--inset-below-heading: calc(var(--type-section) * var(--leading-heading) + var(--gap-heading));
 	--position-below: 100%;
 
 	--duration-hover: 0.15s;

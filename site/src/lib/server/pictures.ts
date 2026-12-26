@@ -59,7 +59,8 @@ const workshops: Record<string, [string, string]> = {
 	smelting: ['guides/restoring-the-smithy-ingots', '60% 50%'],
 	'focus-crafting': ['guides/focus-fundamentals', '50% 45%'],
 	engineering: ['guides/an-explosive-start', '50% 50%'],
-	cooking: ['guides/the-basics-of-cooking', '50% 45%']
+	cooking: ['guides/the-basics-of-cooking', '50% 45%'],
+	farming: ['places/ravens-reach', '50% 55%']
 };
 
 /** Where each school of magic is taught or worked on, by its slug. */
@@ -113,7 +114,7 @@ export async function readItemScene(item: Pick<ItemPage, 'sources'>): Promise<Pi
 	);
 }
 
-/** Where a skill's discipline is taught, or else the college for magic and the arena for weapons. */
+/** Where a skill's discipline is taught. A skill that no discipline teaches has no scene. */
 export async function readSkillScene(
 	skill: Pick<SkillPage, 'sources'>,
 	category: string
@@ -121,13 +122,28 @@ export async function readSkillScene(
 	const slugs = skill.sources.flatMap((source) =>
 		source.kind === 'skillTree' && source.entity?.slug ? [source.entity.slug] : []
 	);
-	if (!slugs.length) return null;
+	return slugs.length ? readDisciplineScene(slugs, category) : null;
+}
+
+/** Where a discipline is taught, or else the college for magic and the arena for weapons. */
+export async function readDisciplineScene(
+	slugs: string[],
+	category: string
+): Promise<Picture | null> {
 	return firstScene([
 		...slugs.flatMap((slug) => (classrooms[slug] ? [classrooms[slug]] : [])),
 		category === 'magic'
 			? ['places/the-mage-s-college-main-hall', '50% 45%']
 			: ['grounds/harbingers-arena', '50% 45%']
 	]);
+}
+
+export async function readProfessionScene(slug: string): Promise<Picture | null> {
+	return workshops[slug] ? scene(workshops[slug]) : null;
+}
+
+export async function readMechanicScene(slug: string): Promise<Picture | null> {
+	return mechanics[slug] ? scene([mechanics[slug], '50% 45%']) : null;
 }
 
 /** The person where a player meets them, or else their place. */

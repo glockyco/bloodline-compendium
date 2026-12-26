@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { alignSide } from '#lib/ui/align-side.js';
 	import type { MechanicTable } from '#lib/site-data.js';
 	import Chance from '#lib/ui/Chance.svelte';
+	import Lead from '#lib/entity/Lead.svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -35,138 +36,135 @@
 	title={mechanic.name}
 	description={plainText(mechanic.intro)}
 >
-	<header class="page-heading">
+	<Lead scene={data.scene}>
 		<h1>{mechanic.name}</h1>
 		<p class="intro"><LinkedText text={mechanic.intro} /></p>
-	</header>
-	<div class="text-layout" use:alignSide>
-		<nav class="text-side panel" data-side aria-label="{mechanic.name} and other mechanics">
-			<section>
-				<h2>On This Page</h2>
-				<ol>
-					{#each mechanic.sections as section (section.heading)}<li>
-							<a href="#{section.anchor}">{section.heading}</a>
-						</li>{/each}
-				</ol>
-			</section>
-			{#if data.others.length}<section>
-					<h2>More Mechanics</h2>
-					<ul>
-						{#each data.others as other (other.key)}<li>
-								<EntityLink
-									entity={{
-										kind: 'mechanic',
-										key: other.key,
-										name: other.name,
-										slug: other.slug,
-										icon: null
-									}}
-								/>
-							</li>{/each}
-					</ul>
-				</section>{/if}
-		</nav>
-		<div class="sections text-main" data-main>
-			{#each mechanic.sections as section (section.heading)}<Section
-					id={section.anchor!}
-					title={section.heading}
-				>
-					{#each section.paragraphs as paragraph, index (index)}<p>
-							<LinkedText text={paragraph} />
-						</p>{/each}
-					{#if section.table}
-						{@const table = section.table}
-						{@const numeric = numericColumns(table)}
-						{@const chanceMatrix =
-							table.chanceContext && numeric.every((value, column) => !column || value)}
-						{#if table.chanceContext}
-							<p>{table.chanceContext}</p>
-						{/if}
-						<RelationTable
-							items={table.rows}
-							label={section.heading}
-							headings={table.headings}
-							numeric={numeric.slice(1)}
-							collapse={false}
-						>
-							{#snippet row(cells, index)}
-								{@const anchor = table.anchors?.[index]}
-								<tr id={anchor} class:anchor-target={anchor && page.url.hash === `#${anchor}`}>
-									{#each cells as cell, column (column)}
-										{@const chances = table.chanceColumns?.[column]?.[index]}
-										{@const cellLink = table.cellLinks?.[column]?.[index]}
-										{@const rowNote = column === 0 ? table.rowNotes?.[index] : undefined}
-										{@const showArrival = column === 0 && (chanceMatrix || table.arrivalLink)}
-										<td
-											class:numeric={numeric[column]}
-											class:event-description={table.anchors && column > 0 && !numeric[column]}
-											data-game={table.gameColumns?.includes(column) ? '' : undefined}
-										>
-											{#if chances}
-												<div>
-													{#if table.chanceContext && !numeric[column]}
-														<p class="chance-context">{table.chanceContext}</p>
-													{/if}
-													{#each chances as chance, entry (entry)}
-														{@const id = `${section.anchor}-${index}-${column}-${entry}`}
-														{#if chance.label}
-															<div class="labelled-chance">
-																{#if chance.labelAnchor}
-																	<a href={`#${chance.labelAnchor}`}>{chance.label}</a>
-																{:else}
-																	<span>{chance.label}</span>
-																{/if}
-																<Chance min={chance.value} {id} />
-															</div>
-														{:else}
-															<Chance min={chance.value} {id} />
-															{#if table.chanceContext}
-																<span class="matrix-terrain" aria-hidden="true">
-																	{table.headings[column]}
-																</span>
-															{/if}
-														{/if}
-													{/each}
-												</div>
-											{:else if cellLink && !cellLink.label}
-												<a href={`#${cellLink.anchor}`}>{cell}</a>
-											{:else if rowNote || cellLink || showArrival}
-												<div>
-													<LinkedText text={cell} />
-													{#if rowNote}<p class="event-note">{rowNote}</p>{/if}
-													{#if cellLink}
-														<p class="event-note">
-															<a href={`#${cellLink.anchor}`}>{cellLink.label}</a>
-														</p>
-													{/if}
-													{#if showArrival}
-														<div class="arrival-context">
-															{#if chanceMatrix}<p>{table.chanceContext}</p>{/if}
-															{#if table.arrivalLink}
-																<a href={`#${table.arrivalLink.anchor}`}>
-																	{table.arrivalLink.label}
-																</a>
-															{/if}
-														</div>
-													{/if}
-												</div>
-											{:else}
-												<LinkedText text={cell} />
-											{/if}
-										</td>
-									{/each}
-								</tr>
-							{/snippet}
-						</RelationTable>
+		{#if mechanic.sections.length > 2}<nav class="contents" aria-label="On This Page">
+				{#each mechanic.sections as section (section.heading)}<a href="#{section.anchor}">
+						{section.heading}
+					</a>{/each}
+			</nav>{/if}
+	</Lead>
+	<OpenPage>
+		{#each mechanic.sections as section (section.heading)}<Section
+				id={section.anchor!}
+				title={section.heading}
+			>
+				{#each section.paragraphs as paragraph, index (index)}<p>
+						<LinkedText text={paragraph} />
+					</p>{/each}
+				{#if section.table}
+					{@const table = section.table}
+					{@const numeric = numericColumns(table)}
+					{@const chanceMatrix =
+						table.chanceContext && numeric.every((value, column) => !column || value)}
+					{#if table.chanceContext}
+						<p>{table.chanceContext}</p>
 					{/if}
-				</Section>{/each}
-		</div>
-	</div>
+					<RelationTable
+						items={table.rows}
+						label={section.heading}
+						headings={table.headings}
+						numeric={numeric.slice(1)}
+						collapse={false}
+					>
+						{#snippet row(cells, index)}
+							{@const anchor = table.anchors?.[index]}
+							<tr id={anchor} class:anchor-target={anchor && page.url.hash === `#${anchor}`}>
+								{#each cells as cell, column (column)}
+									{@const chances = table.chanceColumns?.[column]?.[index]}
+									{@const cellLink = table.cellLinks?.[column]?.[index]}
+									{@const rowNote = column === 0 ? table.rowNotes?.[index] : undefined}
+									{@const showArrival = column === 0 && (chanceMatrix || table.arrivalLink)}
+									<td
+										class:numeric={numeric[column]}
+										class:event-description={table.anchors && column > 0 && !numeric[column]}
+										data-game={table.gameColumns?.includes(column) ? '' : undefined}
+									>
+										{#if chances}
+											<div>
+												{#if table.chanceContext && !numeric[column]}
+													<p class="chance-context">{table.chanceContext}</p>
+												{/if}
+												{#each chances as chance, entry (entry)}
+													{@const id = `${section.anchor}-${index}-${column}-${entry}`}
+													{#if chance.label}
+														<div class="labelled-chance">
+															{#if chance.labelAnchor}
+																<a href={`#${chance.labelAnchor}`}>{chance.label}</a>
+															{:else}
+																<span>{chance.label}</span>
+															{/if}
+															<Chance min={chance.value} {id} />
+														</div>
+													{:else}
+														<Chance min={chance.value} {id} />
+														{#if table.chanceContext}
+															<span class="matrix-terrain" aria-hidden="true">
+																{table.headings[column]}
+															</span>
+														{/if}
+													{/if}
+												{/each}
+											</div>
+										{:else if cellLink && !cellLink.label}
+											<a href={`#${cellLink.anchor}`}>{cell}</a>
+										{:else if rowNote || cellLink || showArrival}
+											<div>
+												<LinkedText text={cell} />
+												{#if rowNote}<p class="event-note">{rowNote}</p>{/if}
+												{#if cellLink}
+													<p class="event-note">
+														<a href={`#${cellLink.anchor}`}>{cellLink.label}</a>
+													</p>
+												{/if}
+												{#if showArrival}
+													<div class="arrival-context">
+														{#if chanceMatrix}<p>{table.chanceContext}</p>{/if}
+														{#if table.arrivalLink}
+															<a href={`#${table.arrivalLink.anchor}`}>
+																{table.arrivalLink.label}
+															</a>
+														{/if}
+													</div>
+												{/if}
+											</div>
+										{:else}
+											<LinkedText text={cell} />
+										{/if}
+									</td>
+								{/each}
+							</tr>
+						{/snippet}
+					</RelationTable>
+				{/if}
+			</Section>{/each}
+		{#if data.others.length}<Section id="more-mechanics" title="More Mechanics">
+				<p class="others">
+					{#each data.others as other (other.key)}<EntityLink
+							entity={{
+								kind: 'mechanic',
+								key: other.key,
+								name: other.name,
+								slug: other.slug,
+								icon: null
+							}}
+						/>{/each}
+				</p>
+			</Section>{/if}
+	</OpenPage>
 </EntityPage>
 
 <style>
-	.text-layout {
-		margin-top: var(--gap-section);
+	.intro {
+		margin-top: var(--gap-block);
+	}
+	.contents,
+	.others {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--gap-inline) var(--gap-section);
+		margin-top: var(--gap-block);
 	}
 	tr:target,
 	tr.anchor-target {

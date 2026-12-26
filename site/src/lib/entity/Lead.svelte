@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import EntityLink from '../ui/EntityLink.svelte';
 	import Hint from '../ui/Hint.svelte';
+	import type { EntityReference } from '../site-data.js';
 	import type { DetailRow } from '../items/game-card.js';
 	import type { Picture } from '../server/pictures.js';
 	/**
@@ -23,7 +25,7 @@
 		picture?: Snippet;
 		/** What stands under the picture, such as the choice of a body. */
 		under?: Snippet;
-		figures?: Pick<DetailRow, 'key' | 'label' | 'values'>[];
+		figures?: (Pick<DetailRow, 'key' | 'label' | 'values'> & { entity?: EntityReference })[];
 		/** The game's own words. */
 		description?: string | null;
 		children: Snippet;
@@ -39,6 +41,7 @@
 		{#if figures.length}<dl>
 				{#each figures as row (row.key)}<div>
 						<dt>{row.label}</dt>
+						{#if row.entity}<dd><EntityLink entity={row.entity} /></dd>{/if}
 						{#each row.values as value, index (index)}<dd>
 								{#if value.unknown ?? value.hint}<Hint
 										text={value.text}

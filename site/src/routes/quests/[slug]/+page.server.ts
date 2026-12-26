@@ -1,3 +1,4 @@
+import { readPlaceScene } from '#lib/server/pictures.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 import { guideReferences, directory } from '#lib/server/guides.js';
 import { guideInterfaces, readGuides } from '#lib/server/data.js';
@@ -20,7 +21,7 @@ export const { entries, load } = entityRoute({
 			boardPhoto,
 			approachPhoto,
 			stopPhotos,
-			scene,
+			scene: await readPlaceScene([scene]),
 			quest,
 			teachers: people
 				.flatMap(({ entity, role, lesson }) =>

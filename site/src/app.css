@@ -320,32 +320,6 @@ small {
 	margin: 0;
 	color: var(--text-muted);
 }
-.detail-layout {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) var(--size-item-side);
-	/* The side column spans both rows, and only the flexible row grows when it is the taller one. */
-	grid-template-rows: auto 1fr;
-	align-items: start;
-	gap: var(--gap-section);
-}
-.answer {
-	display: grid;
-	gap: var(--gap-groups);
-	grid-column: 1;
-}
-.item-side {
-	display: grid;
-	gap: var(--gap-block);
-	align-content: start;
-	grid-column: 2;
-	grid-row: 1 / span 2;
-	position: sticky;
-	top: var(--gap-block);
-	min-width: 0;
-	/* `alignSide` starts the card level with the main column's first card. Without JavaScript this offset assumes a
-	   first section with a heading and no intro line. */
-	margin-top: var(--inset-below-heading);
-}
 .unknown {
 	color: var(--text-warning);
 }
@@ -374,13 +348,6 @@ small {
 }
 .use-filters label {
 	gap: var(--gap-line);
-}
-.item-relations {
-	display: grid;
-	gap: var(--gap-section);
-	min-width: 0;
-	grid-column: 1;
-	grid-row: auto;
 }
 small {
 	display: block;
@@ -462,27 +429,8 @@ details[open] > summary .show-less {
 }
 
 /* Below desktop width a page reads as one column, because a side column narrows descriptions below a phone's
-   measure. A tablet keeps the answer first and the game card below it at a readable width. A phone shows the game
-   card first, so the item's purpose is on the first screen, then the answer and the details. */
+   measure. */
 @media (width < 64rem) {
-	.detail-layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.item-side {
-		grid-column: 1;
-		grid-row: auto;
-		position: static;
-		max-width: var(--size-item-side);
-		margin-top: 0;
-	}
-	.item-relations {
-		grid-row: 3;
-	}
-	/* Without an answer, as on a skill page whose sources answer it, the relations take the answer's row, so no empty
-	   row adds a second gap. */
-	.detail-layout:not(:has(> .answer)) .item-relations {
-		grid-row: 2;
-	}
 	.text-layout {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -490,14 +438,5 @@ details[open] > summary .show-less {
 		position: static;
 		grid-row: auto;
 		grid-column: 1;
-	}
-}
-@media (width < 40rem) {
-	.item-side {
-		grid-row: 1;
-		max-width: none;
-	}
-	.answer {
-		grid-row: 2;
 	}
 }

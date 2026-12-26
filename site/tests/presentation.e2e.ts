@@ -19,6 +19,20 @@ const routes = [
 	'/disciplines/emberlore/'
 ];
 
+/** One page of every kind. */
+const kinds = [
+	'/items/lanternedge/',
+	'/skills/cinder-flick/',
+	'/resources/ember-orchard/',
+	'/places/glass-reach/',
+	'/creatures/bramble-sentinel/',
+	'/disciplines/emberlore/',
+	'/professions/starsmithing/',
+	'/mechanics/skill-points/',
+	'/people/etta-vale/',
+	'/quests/a-lost-bell/'
+];
+
 for (const width of [390, 768, 1280]) {
 	test.describe(`layout at ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
@@ -110,7 +124,7 @@ test.describe('planted defects on the fixture page', () => {
 
 test('starts a side column level with the first card of the main column', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
-	for (const route of ['/mechanics/skill-points/', '/about/']) {
+	for (const route of ['/known-issues/', '/about/']) {
 		await page.goto(route);
 		await page.waitForLoadState('networkidle');
 		const [side, card] = await page.evaluate(() => {
@@ -165,3 +179,24 @@ for (const width of [1440, 390]) {
 		}
 	});
 }
+
+for (const width of [1440, 390])
+	test(`every kind of page starts its name and sections at one edge at ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		const edges: Record<string, number[]> = {};
+		for (const route of kinds) {
+			await page.goto(route);
+			edges[route] = await page.evaluate(() => {
+				const left = (selector: string) => {
+					const element = document.querySelector(selector);
+					return element ? [Math.round(element.getBoundingClientRect().left)] : [];
+				};
+				// On a phone the name stands below the scene and on a desktop beside it, always at the page's own edge.
+				return [...left('main h1'), ...left('main article h2'), ...left('main .breadcrumbs li')];
+			});
+			expect(edges[route].length, route).toBeGreaterThan(1);
+		}
+		expect(new Set(Object.values(edges).flat()).size, JSON.stringify(edges)).toBe(1);
+	});

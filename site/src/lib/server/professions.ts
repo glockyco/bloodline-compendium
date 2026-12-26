@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { readIndex, readKinds, readProfession, readProfessions } from './data.js';
+import { readProfessionScene } from './pictures.js';
 import { kindPath } from '../entities.js';
 import { listUrl } from '../items/search-lists.js';
 import type { EntityReference, ProfessionRow } from '../site-data.js';
@@ -80,6 +81,7 @@ export async function professionPage(slug: string, segment: string | null) {
 		: rows;
 	const levels = rows.map((row) => row.level).filter((level) => level != null);
 	return {
+		scene: await readProfessionScene(slug),
 		profession: {
 			...profession,
 			farming: rows.every((row) => row.kind === 'farming'),

@@ -6,7 +6,8 @@
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
-	import Portrait from '#lib/guides/Portrait.svelte';
+	import Lead from '#lib/entity/Lead.svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import Start from '#lib/guides/Start.svelte';
 	import Materials from '#lib/guides/Materials.svelte';
 	import { formatNumber } from '#lib/format.js';
@@ -15,6 +16,33 @@
 	const p = $derived(data.person),
 		q = $derived(data.quest);
 	const first = $derived(p.shortName);
+	const figure = (label: string, text: string) => ({
+		key: label,
+		label,
+		values: [{ text, unknown: null }]
+	});
+	const gold = (amount: number) => `${formatNumber(amount)} gold`;
+	// Everything the quest gives stands beside its name, because it decides whether a reader does it.
+	const rewards = $derived([
+		figure(hasMultipleStages(q) ? 'All stages' : 'Reward', gold(q.gold)),
+		...(q.extraGold
+			? [
+					figure(
+						q.extraGoldChoice ??
+							(hasMultipleStages(q) ? 'Final conversation' : 'Later in the conversation'),
+						gold(q.extraGold)
+					),
+					figure(q.extraGoldChoice ? 'Total with purse' : 'Total', gold(q.gold + q.extraGold))
+				]
+			: []),
+		// The amount in the quest's data. Lab hand-ins did not always raise experience by it, so the label promises
+		// nothing more.
+		figure('Listed experience', `${formatNumber(q.xp)} XP`),
+		...(q.gift ? [{ key: 'gift', label: 'Optional', values: [], entity: q.gift }] : []),
+		...(q.opensShop
+			? [{ key: 'shop', label: `Unlocks ${first}’s shop`, values: [], entity: p.entity }]
+			: [])
+	]);
 </script>
 
 {#snippet controls(step: string)}
@@ -30,6 +58,13 @@
 		/>{/if}
 {/snippet}
 
+{#snippet picture()}<img
+		src="/renders/people/{p.portrait}.webp"
+		alt=""
+		width="160"
+		height="200"
+	/>{/snippet}
+
 <EntityPage
 	entity={q.entity}
 	kinds={data.kinds}
@@ -39,87 +74,30 @@
 	game
 >
 	<div class="guide">
-		<header class="page-heading">
-			<div class="banner" class:scene={data.scene}>
-				{#if data.scene}<img
-						src="/renders/places/{data.scene}.webp"
-						alt=""
-						width="1600"
-						height="900"
+		<Lead scene={data.scene} picture={p.portrait ? picture : undefined} figures={rewards}>
+			<p class="role">Quest</p>
+			<h1 data-game>{q.entity.name}</h1>
+			<p class="giver">
+				From <EntityLink entity={p.entity} /> in <EntityLink entity={p.place} />{#if data.finish}.
+					Ends with <EntityLink entity={data.finish.entity} /> in <EntityLink
+						entity={data.finish.place}
 					/>{/if}
-				<div>
-					<p class="role">Quest</p>
-					<h1 data-game>{q.entity.name}</h1>
-				</div>
-			</div>
-			<p class="intro"><GuideText text={q.summary} refs={data.refs} /></p>
-		</header>
-		{#snippet contactSection(contact: typeof p, title: string, id: string)}
-			<Section {title} {id} class={id}>
-				<div class="companion">
-					<Portrait slug={contact.portrait} small />
-					<div class="stack">
-						<EntityLink entity={contact.entity} pictured={!!contact.portrait} /><EntityLink
-							entity={contact.place}
-						/>
-					</div>
-				</div>
-				{#if id === 'finish' && q.alternativeFinish}<p>
-						{q.alternativeFinish.eligible} can finish with <EntityLink
-							entity={q.alternativeFinish.person}
-						/> instead.
-					</p>{/if}
-			</Section>
-		{/snippet}
-		<div class="text-layout quest-layout" class:handoff={!!data.finish}>
-			{@render contactSection(p, data.finish ? 'Start' : 'Quest giver', 'giver')}
-			<Section title="Rewards" id="rewards" class="quest-rewards">
-				<table aria-label="Quest rewards">
-					<tbody>
-						<tr>
-							<th scope="row">{hasMultipleStages(q) ? 'All stages' : 'Quest completion'}</th><td>
-								{formatNumber(q.gold)} gold
-							</td>
-						</tr>
-						{#if q.extraGold}<tr>
-								<th scope="row">
-									{q.extraGoldChoice ??
-										(hasMultipleStages(q) ? 'Final conversation' : 'Later in the conversation')}
-								</th><td>
-									{formatNumber(q.extraGold)} gold
-								</td>
-							</tr><tr class="total">
-								<th scope="row">{q.extraGoldChoice ? 'Total with purse' : 'Total'}</th><td>
-									{formatNumber(q.gold + q.extraGold)} gold
-								</td>
-							</tr>{/if}
-						<!-- The amount in the quest's data. Lab hand-ins did not always raise experience by it, so the label promises
-						     nothing more. -->
-						<tr><th scope="row">Listed experience</th><td>{q.xp} XP</td></tr>
-						{#if q.gift}<tr>
-								<th scope="row">Optional</th><td><EntityLink entity={q.gift} icon /></td>
-							</tr>{/if}
-						{#if q.opensShop}<tr>
-								<th scope="row">Unlocks</th><td>
-									<EntityLink entity={p.entity}>{first}’s shop</EntityLink>
-								</td>
-							</tr>{/if}
-					</tbody>
-				</table>
-			</Section>
-			<Section id="walkthrough" title="Walkthrough" class="text-main">
-				<ol class="panel">
+			</p>
+			<p class="summary"><GuideText text={q.summary} refs={data.refs} /></p>
+		</Lead>
+		<OpenPage>
+			<Section id="walkthrough" title="Walkthrough">
+				<ol>
 					<li>
 						<h3>Talk to <EntityLink entity={p.entity} /></h3>
 						<p>
 							Start in <EntityLink entity={p.place} />. <Start quest={q} refs={data.refs} />
 						</p>
-						{#if data.photo && q.startPhotoAlt}<GuidePhoto
-								slug={data.photo}
-								alt={q.startPhotoAlt}
-							/>{:else if p.photo && !data.photo && !data.approachPhoto && !data.boardPhoto && !data.stopPhotos.some(Boolean)}
-							<GuidePhoto slug={p.photo} alt="{p.entity.name} in {p.place.name}" />
-						{/if}
+						{#if data.photo && q.startPhotoAlt}<div class="media">
+								<GuidePhoto slug={data.photo} alt={q.startPhotoAlt} />
+							</div>{:else if p.photo}<div class="media">
+								<GuidePhoto slug={p.photo} alt="{p.entity.name} in {p.place.name}" />
+							</div>{/if}
 					</li>
 					{#if q.approach}
 						<li>
@@ -130,11 +108,13 @@
 									refs={data.refs}
 								/>
 							</p>
-							{#if data.approachPhoto}<GuidePhoto
-									slug={data.approachPhoto}
-									alt={q.approach.heading}
-								/>{/if}
-							{@render controls('approach')}
+							{#if data.approachPhoto || data.interfaces.approach}<div class="media">
+									{#if data.approachPhoto}<GuidePhoto
+											slug={data.approachPhoto}
+											alt={q.approach.heading}
+										/>{/if}
+									{@render controls('approach')}
+								</div>{/if}
 						</li>
 					{/if}
 					<li>
@@ -144,16 +124,18 @@
 									entity={q.destination}
 								/>.{:else}<GuideText text={q.task} refs={data.refs} />{/if}
 						</p>
-						{#if data.photo && !q.startPhotoAlt}<GuidePhoto
-								slug={data.photo}
-								alt={q.taskHeading}
-							/>{/if}
 						{#if q.materials.length}<Materials
 								choice={!!q.alternativeStageKey}
 								materials={q.materials}
 								product={q.product}
 							/>{/if}
-						{@render controls('task')}
+						{#if (data.photo && !q.startPhotoAlt) || data.interfaces.task}<div class="media">
+								{#if data.photo && !q.startPhotoAlt}<GuidePhoto
+										slug={data.photo}
+										alt={q.taskHeading}
+									/>{/if}
+								{@render controls('task')}
+							</div>{/if}
 					</li>
 					{#each q.stops ?? [] as stop, i (stop.slug)}
 						{@const photo = data.stopPhotos[i]}
@@ -166,8 +148,10 @@
 								{/if}<GuideText text={stop.directions} refs={data.refs} />
 							</p>
 							{#if stop.received}<p>Received · <EntityLink entity={stop.received} icon /></p>{/if}
-							{#if photo}<GuidePhoto slug={photo} alt={stop.heading} />{/if}
-							{@render controls(stop.slug)}
+							{#if photo || data.interfaces[stop.slug]}<div class="media">
+									{#if photo}<GuidePhoto slug={photo} alt={stop.heading} />{/if}
+									{@render controls(stop.slug)}
+								</div>{/if}
 						</li>
 					{/each}
 					<li id="hand-in">
@@ -184,7 +168,12 @@
 							<p>
 								<EntityLink entity={p.place} /> · <GuideText text={q.finish} refs={data.refs} />
 							</p>{/if}
-						{@render controls('finish')}
+						{#if q.alternativeFinish}<p>
+								{q.alternativeFinish.eligible} can finish with <EntityLink
+									entity={q.alternativeFinish.person}
+								/> instead.
+							</p>{/if}
+						{#if data.interfaces.finish}<div class="media">{@render controls('finish')}</div>{/if}
 						{#each data.next as next (next.key)}<p>
 								{data.next.length > 1 ? 'Available job' : 'Next quest'} · <EntityLink
 									entity={next}
@@ -204,11 +193,13 @@
 						<GuideText text={q.board.subject} refs={data.refs} /> assignments
 					</h3>
 					<p><GuideText text={q.board.directions} refs={data.refs} /></p>
-					{#if data.boardPhoto}<GuidePhoto
-							slug={data.boardPhoto}
-							alt="{q.board.subject} assignment board"
-						/>{/if}
-					{@render controls('board')}
+					<div class="board">
+						{#if data.boardPhoto}<GuidePhoto
+								slug={data.boardPhoto}
+								alt="{q.board.subject} assignment board"
+							/>{/if}
+						{@render controls('board')}
+					</div>
 				{/if}
 				{#if data.teachers.length}
 					<h3>Choose a teacher</h3>
@@ -229,80 +220,55 @@
 					</table>
 				{/if}
 			</Section>
-			{#if data.finish}{@render contactSection(data.finish, 'Finish', 'finish')}{/if}
-		</div>
+		</OpenPage>
 	</div>
 </EntityPage>
 
 <style>
-	@media (width >= 64rem) {
-		.quest-layout {
-			grid-template-areas: 'steps giver' 'steps rewards';
-			grid-template-rows: auto 1fr;
-		}
-		.quest-layout.handoff {
-			grid-template-areas: 'steps giver' 'steps finish' 'steps rewards';
-			grid-template-rows: auto auto 1fr;
-		}
-		.quest-layout > :global(.text-main) {
-			grid-area: steps;
-		}
-		.quest-layout > :global(.giver) {
-			grid-area: giver;
-		}
-		.quest-layout > :global(.finish) {
-			grid-area: finish;
-		}
-		.quest-layout > :global(.quest-rewards) {
-			grid-area: rewards;
-		}
+	.giver {
+		color: var(--text-muted);
 	}
-
-	.banner {
-		position: relative;
-		isolation: isolate;
-		display: grid;
-		align-content: end;
-	}
-	.banner.scene {
-		min-height: var(--size-guide-banner);
-		overflow: hidden;
-		border-radius: var(--radius-2);
-	}
-	.scene img,
-	.scene::after {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		z-index: var(--layer-backdrop);
-	}
-	.scene::after {
-		content: '';
-		background: linear-gradient(transparent, var(--surface-veil) 65%, var(--surface));
-		z-index: var(--layer-shade);
-	}
-	.scene div {
-		padding: var(--inset-loose);
-		text-shadow: var(--shadow-text);
+	.summary {
+		margin-top: var(--gap-block);
+		color: var(--text-soft);
 	}
 	/* Leave a full group break after the walkthrough while keeping the heading with its directions. */
-	ol.panel ~ h3 {
+	ol ~ h3 {
 		margin-block-start: var(--gap-group-extra);
 	}
-	ol.panel {
+	ol {
 		padding: 0;
 		counter-reset: step;
 		list-style: none;
 	}
+	/* The board and what it shows stand beside each other, at the size of the pictures of the steps. */
+	.board {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: var(--gap-block) var(--gap-page);
+	}
+	/* A step's words and its pictures stand side by side, so the next step is never far below. */
 	li {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-auto-rows: max-content;
 		position: relative;
-		gap: var(--gap-inline);
-		padding: var(--inset-loose);
-		padding-left: var(--inset-step);
+		gap: var(--gap-inline) var(--gap-page);
+		padding: var(--inset-loose) 0 var(--inset-loose) var(--inset-step);
 		counter-increment: step;
+	}
+	li > :global(*) {
+		grid-column: 1;
+	}
+	li > .media {
+		grid-column: 2;
+		grid-row: 1 / span 12;
+		display: grid;
+		gap: var(--gap-block);
+	}
+	li:not(:has(> .media)) {
+		grid-template-columns: minmax(0, var(--size-measure));
 	}
 	li + li {
 		border-top: var(--border-width) solid var(--border);
@@ -311,7 +277,7 @@
 		content: counter(step);
 		position: absolute;
 		top: var(--inset-loose);
-		left: var(--inset);
+		left: 0;
 		width: var(--size-icon-row);
 		height: var(--size-icon-row);
 		border-radius: var(--radius-round);
@@ -321,11 +287,16 @@
 		place-items: center;
 	}
 	@media (width < 40rem) {
-		li {
-			padding-right: var(--inset);
+		.board {
+			grid-template-columns: minmax(0, 1fr);
 		}
-		.scene div {
-			padding: var(--inset);
+		li,
+		li:not(:has(> .media)) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		li > .media {
+			grid-column: 1;
+			grid-row: auto;
 		}
 	}
 </style>
