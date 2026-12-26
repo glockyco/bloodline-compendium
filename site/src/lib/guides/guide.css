@@ -50,3 +50,15 @@
 	display: grid;
 	gap: var(--gap-line);
 }
+/* On an open page a guide's tables stand without a box, as every other table there does. */
+.guide .open-page :is(table, tr) {
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+.guide .open-page :is(td, th):first-child {
+	padding-left: 0;
+}
+.guide .open-page :is(td, th):last-child {
+	padding-right: 0;
+}

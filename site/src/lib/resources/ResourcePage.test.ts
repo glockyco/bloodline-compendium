@@ -36,7 +36,11 @@ const resource: Resource = {
 
 const page = (overrides: Partial<Resource>) =>
 	render(ResourcePage, {
-		props: { resource: { ...resource, ...overrides }, kinds: kinds as EntityKindDefinition[] }
+		props: {
+			resource: { ...resource, ...overrides },
+			scene: null,
+			kinds: kinds as EntityKindDefinition[]
+		}
 	});
 
 it('does not make a guarantee about a harvest with unknown chances', () => {

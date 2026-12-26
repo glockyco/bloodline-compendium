@@ -205,6 +205,8 @@
 	--size-tile: 9rem;
 	/* Weapons and armor, which a player tells apart by their looks. */
 	--size-tile-gear: 14rem;
+	/* The photo of a place at the far edge of an opening. */
+	--size-lead-scene: 22rem;
 	/* The picture beside an item's name on a phone. */
 	--size-tile-phone: 6rem;
 	--size-level-field: 4.5rem;

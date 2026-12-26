@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Related from '#lib/guides/Related.svelte';
 	import type { ComponentProps } from 'svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import SourceSections from '#lib/entity/SourceSections.svelte';
 	import UnconfirmedSources from '#lib/entity/UnconfirmedSources.svelte';
 	import RelationTable from '#lib/RelationTable.svelte';
@@ -210,7 +211,7 @@
 				id={idPrefix + 'comparison'}
 			/>{/key}{/if}{/snippet}
 
-<div class="open-page" data-pagefind-ignore="all">
+<OpenPage>
 	{#if details.length || projectileGroups?.length}<Section
 			id={idPrefix + 'details'}
 			title="Details"
@@ -249,24 +250,13 @@
 	{/if}
 
 	{@render rest()}
-</div>
+</OpenPage>
 
 <style>
-	.open-page,
 	.column {
 		display: grid;
 		gap: var(--gap-section);
 		min-width: 0;
-	}
-	.open-page > div:not(.pair) {
-		display: grid;
-		gap: var(--gap-page);
-		min-width: 0;
-	}
-	.open-page {
-		container-type: inline-size;
-		gap: var(--gap-page);
-		margin-top: var(--gap-section);
 	}
 	.pair {
 		display: grid;
@@ -285,42 +275,9 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	/* The page has no boxes, so rows start at its edge and lines divide them. */
-	.open-page :global(:is(.relation-panel, .recipe, .surface, .sources)) {
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-	}
-	.open-page :global(.relation-panel :is(th, td):first-child),
-	.open-page :global(.sources > li) {
-		padding-left: 0;
-	}
-	.open-page :global(.relation-panel :is(th, td):last-child),
-	.open-page :global(.sources > li) {
-		padding-right: 0;
-	}
-	.open-page :global(:is(.more-toggle, .bug-rows li)) {
-		padding-inline: 0;
-	}
 	@container (width >= 64rem) {
 		.long :global(.use-filters) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-	}
-	.open-page :global(.projectile-hits :is(th, td):first-child) {
-		padding-left: 0;
-	}
-	.open-page :global(.projectile-hits :is(th, td):last-child) {
-		padding-right: 0;
-	}
-	/* Stacked rows start and end at the page's edge like the rest. */
-	@container (width < 32rem) {
-		.open-page :global(.relation-panel .stacked tr > :is(th, td)) {
-			padding-inline: 0;
-		}
-	}
-	.open-page :global(.relation-panel .group-heading th) {
-		background: none;
 	}
 </style>

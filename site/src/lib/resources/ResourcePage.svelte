@@ -2,7 +2,9 @@
 	import Related from '#lib/guides/Related.svelte';
 	import type { ComponentProps } from 'svelte';
 	import { untrack } from 'svelte';
-	import { alignSide } from '#lib/ui/align-side.js';
+	import Lead from '#lib/entity/Lead.svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
+	import SceneImage from '#lib/places/SceneImage.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import Chance from '#lib/ui/Chance.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -17,10 +19,13 @@
 	let {
 		related = [],
 		resource,
+		scene: pictured,
 		kinds
 	}: {
 		related?: ComponentProps<typeof Related>['links'];
 		resource: ResourcePage;
+		/** The place with the most of it that has a photo. */
+		scene: string | null;
 		kinds: EntityKindDefinition[];
 	} = $props();
 	const reference = $derived({
@@ -42,6 +47,26 @@
 				string
 			>
 		)[resource.category] ?? 'spot'
+	);
+	const figure = (label: string, text: string) => ({
+		key: label,
+		label,
+		values: [{ text, unknown: null }]
+	});
+	const figures = $derived(
+		harvest
+			? [
+					figure('Needs', `${harvest.profession} level ${formatNumber(harvest.level)}`),
+					figure(
+						'Yield',
+						`${formatNumber(harvest.itemsPerSpot)} ${harvest.itemsPerSpot === 1 ? 'item' : 'items'} per ${spot}`
+					),
+					figure(
+						'Experience',
+						`${formatNumber(harvest.experience)} per ${harvest.minigame ? 'hit' : 'harvest'}`
+					)
+				]
+			: []
 	);
 	const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 	// A spot gives several items only for trees and deposits, so only then does a column count them.
@@ -110,41 +135,20 @@
 	);
 </script>
 
-{#snippet facts()}
-	<dl class="facts">
-		<div>
-			<dt>Needs</dt>
-			<dd>{harvest!.profession} level {formatNumber(harvest!.level)}</dd>
-		</div>
-		<div>
-			<dt>Yield</dt>
-			<dd>
-				{formatNumber(harvest!.itemsPerSpot)}
-				{harvest!.itemsPerSpot === 1 ? 'item' : 'items'} per {spot}
-			</dd>
-		</div>
-		<div>
-			<dt>Experience</dt>
-			<dd>{formatNumber(harvest!.experience)} per {harvest!.minigame ? 'hit' : 'harvest'}</dd>
-		</div>
-	</dl>
-{/snippet}
-
+{#snippet levelField()}<label>
+		Your {harvest!.profession} level
+		<input type="number" inputmode="numeric" min={harvest!.bonusFrom} bind:value={level} />
+	</label>{/snippet}
 {#snippet bonus()}
-	{#if harvest && harvest.bonus.length}<div class="bonus">
-			<label>
-				Your {harvest.profession} Level
-				<input type="number" min={harvest.bonusFrom} bind:value={level} />
-			</label>
-			<p class="chance">
-				Bonus chance per hit <strong>{formatChance(bonusAt(level) ?? 0)}</strong>
+	{#if harvest && harvest.bonus.length}<Section id="bonus" title="Bonus Items" action={levelField}>
+			<p>
+				<strong>{formatChance(bonusAt(level) ?? 0)}</strong> chance per hit. A swing that hits the
+				green area can also give bonus items. The chance grows with your level and is certain from
+				level
+				{formatNumber(certainAt!)}. A swing that misses still gives its item, but no experience and
+				no bonus.
 			</p>
-			<p class="muted">
-				A swing that hits the green area can also give bonus items. The chance grows with your level
-				and is certain from level {formatNumber(certainAt!)}. A swing that misses still gives its
-				item, but no experience and no bonus.
-			</p>
-		</div>{/if}
+		</Section>{/if}
 {/snippet}
 
 {#snippet lootTable(
@@ -237,6 +241,14 @@
 		</Section>{/if}
 {/snippet}
 
+{#snippet picture()}<img
+		src={`/icons/${resource.icon}-160.webp`}
+		alt=""
+		width="160"
+		height="160"
+	/>{/snippet}
+{#snippet scene()}<SceneImage kind="places" slug={pictured} />{/snippet}
+
 <EntityPage
 	entity={reference}
 	{kinds}
@@ -245,91 +257,43 @@
 	icon={resource.icon ?? null}
 	detail={resource.category}
 >
-	<header class="item-heading">
-		<div>
-			<h1>{resource.name}</h1>
-			{#if !harvest && resource.category === 'Farming'}<p class="line">
-					Plant this on a farming plot.
-				</p>{/if}
-		</div>
-	</header>
-	{#if harvest}<div class="detail-layout" use:alignSide>
-			<div class="answer" data-main data-pagefind-ignore="all">{@render gives()}</div>
-			<aside class="item-side panel harvest" data-side aria-labelledby="harvest">
-				<h2 id="harvest">Harvest</h2>
-				{@render facts()}
-				{@render bonus()}
-			</aside>
-			<div class="item-relations" data-main data-pagefind-ignore="all">
-				{@render where()}{@render unconfirmed()}<Related links={related} />
-			</div>
-		</div>{:else}<div class="item-relations" data-pagefind-ignore="all">
-			{@render gives()}{@render where()}{@render unconfirmed()}<Related links={related} />
-		</div>{/if}
+	<Lead
+		picture={resource.icon ? picture : undefined}
+		{figures}
+		scene={pictured ? scene : undefined}
+	>
+		<h1>{resource.name}</h1>
+		<p class="identity">
+			{kindTitle}{#if !harvest && resource.category === 'Farming'}<span aria-hidden="true">
+					·
+				</span>Plant this on a farming plot{/if}
+		</p>
+	</Lead>
+	<OpenPage>
+		{@render gives()}{@render where()}{@render bonus()}{@render unconfirmed()}<Related
+			links={related}
+		/>
+	</OpenPage>
 </EntityPage>
 
 <style>
 	h1 {
 		margin: 0;
 	}
-	.line {
-		margin: var(--gap-line) 0 0;
-		color: var(--text-muted);
-	}
-	/* The Harvest panel lists each fact as a label and its value on one line. */
-	.harvest {
-		padding: var(--inset);
-	}
-	.harvest h2 {
-		margin: 0;
-		font-size: var(--type-sub);
-		line-height: var(--leading-heading);
-	}
-	.facts {
-		display: grid;
-		gap: var(--gap-line);
+	p {
 		margin: 0;
 	}
-	.facts div {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--gap-inline);
-	}
-	.facts dt {
-		color: var(--text-muted);
-	}
-	.facts dd {
-		margin: 0;
-		text-align: end;
-	}
-	.bonus {
-		display: grid;
-		gap: var(--gap-block);
-		padding-top: var(--gap-block);
-		border-top: var(--border-width) solid var(--border);
-	}
-	.bonus p {
-		margin: 0;
-	}
-	.bonus label {
+	label {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--gap-inline);
-	}
-	.bonus input {
-		width: var(--size-filter-control);
-	}
-	.chance {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--gap-inline);
-	}
-	.chance strong {
-		font-size: var(--type-sub);
-	}
-	.muted {
 		color: var(--text-muted);
+		font-size: var(--type-meta);
+	}
+	input {
+		width: var(--size-level-field);
+		color: var(--text);
+		font-size: var(--type-1);
+		text-align: center;
 	}
 </style>
