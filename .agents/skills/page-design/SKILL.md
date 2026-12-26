@@ -24,7 +24,11 @@ Decide the design yourself, build it with real data, look at it and show the fin
 
 ## Look at it
 
-Open the built pages with real data at 1440 and 390 pixels, on a short and a long example, and compare them with their siblings. Fix what you see before anyone else does. These are the defects that kept coming back:
+Open the built pages with real data at 1440 and 390 pixels, on a short and a long example, and compare them with their siblings.
+
+Judge the whole page first, zoomed out, because a page can be free of defects and still look restless. One strong picture opens it, with calm around it. Below that, things of one kind have one shape, and neighbouring sections don't each bring a treatment of their own. When everything is loud, remove sections, frames, captions and underlines instead of rearranging them.
+
+Then fix what you see before anyone else does. These are the defects that kept coming back:
 
 - Spacing that doesn't follow one system, a heading closer to the block above than to its own content, and text touching an edge.
 - Early line breaks, short last lines, a lone card on the last row, ragged rows and empty cells.

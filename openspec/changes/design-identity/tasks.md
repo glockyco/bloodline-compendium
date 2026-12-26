@@ -20,11 +20,12 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 
 - [x] 2.1 Resources and skills, which are the weakest kinds: show a picture or the skill's icon, what it does and where to go first
 - [x] 2.2 Places, creatures, people, quests, disciplines, professions and mechanics
-- [ ] 2.3 The home page, with one large feature, sections of different shape and the planner
+- [x] 2.3 The home page: every list once, as six figures in arches and two photographs, and the disciplines as a section
 - [x] 2.4 Open long lists in steps of 100 rows, because the item list was 102,000 pixels tall and its end out of reach
 - [ ] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
 - [x] 2.5 Show weapon parts by their own render in lists and recipes, because the game's 773 parts share 13 icons
 - [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it
+- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, starting with the place page, and test its edges
 
 ## 3. Details the audit named
 
