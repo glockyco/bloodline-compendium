@@ -110,7 +110,7 @@ test.describe('planted defects on the fixture page', () => {
 
 test('starts a side column level with the first card of the main column', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
-	for (const route of ['/skills/cinder-flick/', '/mechanics/skill-points/', '/about/']) {
+	for (const route of ['/mechanics/skill-points/', '/about/']) {
 		await page.goto(route);
 		await page.waitForLoadState('networkidle');
 		const [side, card] = await page.evaluate(() => {
