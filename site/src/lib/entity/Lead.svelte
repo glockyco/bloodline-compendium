@@ -14,6 +14,7 @@
 	 */
 	let {
 		scene = null,
+		tall = false,
 		picture,
 		under,
 		figures = [],
@@ -23,6 +24,8 @@
 	}: {
 		/** Where a player meets the thing. Without one the page opens with the arch. */
 		scene?: Picture | null;
+		/** Whether the scene is what the page is about, as on the page of a place. */
+		tall?: boolean;
 		/** The thing cut out of its surroundings. A scene that shows it already needs none. */
 		picture?: Snippet;
 		/** What stands under the picture, such as the choice of a body. */
@@ -36,7 +39,12 @@
 	} = $props();
 </script>
 
-<div class="lead" class:pictured={picture} class:staged={scene}>
+<div
+	class="lead"
+	class:pictured={picture}
+	class:staged={scene}
+	data-scene={tall ? 'tall' : undefined}
+>
 	{#if scene}<div class="scene" aria-hidden="true">
 			<img
 				src={scene.src}

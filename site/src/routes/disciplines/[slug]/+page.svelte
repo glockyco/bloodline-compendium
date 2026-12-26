@@ -6,7 +6,6 @@
 	import BugsSection from '#lib/entity/BugsSection.svelte';
 	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import CharacterCue from '#lib/planner/CharacterCue.svelte';
-	import { kindPath } from '#lib/entities.js';
 	import { disciplineContents, disciplineIntro } from '#lib/skills/describe.js';
 	let { data } = $props();
 	const discipline = $derived(data.discipline);
@@ -51,9 +50,7 @@
 	<Lead scene={data.scene} picture={discipline.icon ? picture : undefined} about={intro}>
 		<h1 data-game>{discipline.name}</h1>
 		<p class="identity">
-			<a href={kindPath(discipline.kind, data.kinds, '#' + discipline.category.slug)!}>
-				{discipline.category.name}
-			</a>
+			{discipline.category.name}
 		</p>
 		<CharacterCue
 			discipline={{

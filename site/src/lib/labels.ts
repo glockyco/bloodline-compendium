@@ -1,5 +1,4 @@
 import type { EntityKind, RelationCondition, SourceEventKind, SourceKind } from './site-data.js';
-import { differentItems, plural } from './format.js';
 export function titleCase(value: string): string {
 	return value
 		.replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -108,9 +107,8 @@ export const sourceColumns: Record<SourceKind, string> = {
 	event: 'Event'
 };
 /**
- * The sections of a place page, by the kind of thing they hold and in the order a visitor meets them, each with what
- * its tile counts, once and several times. A place's people, creatures and other things fill them, and a thing's
- * card says what it does there.
+ * The kinds of things a place holds, in the order a visitor meets them, each with its noun once and several times.
+ * The place list counts and filters by them.
  */
 export const placeSections: {
 	id: string;
@@ -143,20 +141,3 @@ export const placeSections: {
 	},
 	{ id: 'ground', title: 'On the Ground', kinds: ['pickup', 'place'], noun: ['item', 'items'] }
 ];
-
-/** What a thing does at a place, by the way it gives items, with how many items. */
-export const placeRoles: Partial<Record<SourceKind, (count: number) => string>> = {
-	shop: (count) => `Sells ${plural(count, 'item', 'items')}`,
-	currencyShop: (count) => `Sells ${plural(count, 'item', 'items')} for special currency`,
-	stable: (count) => `Sells ${plural(count, 'mount', 'mounts')}`,
-	dialogue: (count) => `Offers ${plural(count, 'item', 'items')} in dialogue`,
-	enemyDrop: (count) => `Can drop ${plural(count, 'item', 'items')}`,
-	pickpocketing: (count) => `Can carry ${differentItems(count)}`,
-	gathering: (count) => `Can give ${differentItems(count)}`,
-	fishing: (count) => `Can give ${differentItems(count)}`,
-	containerLoot: (count) => `Can hold ${differentItems(count)}`,
-	pickup: (count) => `Holds ${plural(count, 'item', 'items')}`,
-	reward: (count) => `Rewards ${plural(count, 'item', 'items')}`,
-	seasonalGift: (count) => `Gives ${plural(count, 'item', 'items')}`,
-	chiseling: (count) => `Chisels ${plural(count, 'item', 'items')}`
-};

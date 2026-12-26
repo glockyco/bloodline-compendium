@@ -25,7 +25,7 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 - [ ] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
 - [x] 2.5 Show weapon parts by their own render in lists and recipes, because the game's 773 parts share 13 icons
 - [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it
-- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, starting with the place page, and test its edges
+- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, and test its edges. The place page and the lists of people, quests, resources, disciplines, professions and mechanics use it, and the place page waits for approval
 
 ## 3. Details the audit named
 

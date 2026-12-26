@@ -5,13 +5,15 @@
 	import EntityList from '#lib/list/EntityList.svelte';
 	import ViewSwitch from '#lib/list/ViewSwitch.svelte';
 	import type { FixedDisplay, ListModel, ListRow } from '#lib/list/state.js';
-	import DestinationCard from '#lib/places/DestinationCard.svelte';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
+	import { scenePath } from '#lib/places/scenes.js';
 	import SceneImage from '#lib/places/SceneImage.svelte';
 	import { kindPath } from '#lib/entities.js';
 	import { formatNumber, plural } from '#lib/format.js';
 	import { placeSections } from '#lib/labels.js';
 	let { data } = $props();
-	let gallery = $state(false);
+	let gallery = $state(true);
 
 	type Place = (typeof data.places)[number];
 	type Row = Place & ListRow & Record<string, unknown>;
@@ -66,7 +68,7 @@
 	title="Places | The Bloodline Compendium"
 	description="All places in The Bloodline and their merchants, creatures and containers."
 />
-<ListHeader title="Places" picture={data.picture}>
+<ListHeader title="Places">
 	{#snippet actions()}<ViewSwitch bind:gallery label="Place view" />{/snippet}
 	{plural(data.places.length, 'place', 'places')}.
 </ListHeader>
@@ -97,30 +99,15 @@
 	</EntityList>
 </div>
 
-{#snippet galleryRows(results: Row[])}
-	<ul class="gallery">
-		{#each results as place (place.key)}<li>
-				<DestinationCard
-					entity={{ kind: 'place', key: place.key, name: place.name, slug: place.slug, icon: null }}
-					facts={facts(place)}
-				/>
-			</li>{/each}
-	</ul>
-{/snippet}
+{#snippet galleryRows(results: Row[])}<Gallery items={results} kind="photos" label="Places" whole>
+		{#snippet children(place)}<Figure
+				entity={{ kind: 'place', key: place.key, name: place.name, slug: place.slug, icon: null }}
+				picture={{ shape: 'photo', src: scenePath('places', place.slug, data.sceneSlugs) }}
+				line={facts(place).slice(0, 2).join(', ') || null}
+			/>{/snippet}
+	</Gallery>{/snippet}
 
 <style>
-	.gallery {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(var(--size-card-narrow), 46%), 1fr));
-		gap: var(--gap-block);
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
-	.gallery li {
-		display: grid;
-		min-width: 0;
-	}
 	/* Each row shows a small cut of the place's scene, as creature rows show a bust and item rows an icon. */
 	.entry {
 		display: flex;

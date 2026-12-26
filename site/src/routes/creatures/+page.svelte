@@ -88,7 +88,7 @@
 	description="All creatures in The Bloodline: levels, places and drops."
 />
 
-<ListHeader title="Creatures" picture={data.picture}>
+<ListHeader title="Creatures">
 	{#snippet actions()}<ViewSwitch bind:gallery label="Creature view" />{/snippet}
 	{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
 			data.placeCount,

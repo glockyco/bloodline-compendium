@@ -65,7 +65,7 @@
 	title="Items | The Bloodline Compendium"
 	description="All items in The Bloodline by category, type and stats, and the shops, recipes, drops and gathering spots that give them."
 />
-<ListHeader title="Items" picture={data.picture} />
+<ListHeader title="Items" />
 <EntityList
 	rows={index.items}
 	{model}

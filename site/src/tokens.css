@@ -91,13 +91,6 @@
 		rgb(21 18 29 / 76%)
 	);
 	--scene-end-long: linear-gradient(to bottom, #000 70%, transparent);
-	/* The words of a list's head stand on the dark left of its photograph. */
-	--list-banner-shade: linear-gradient(
-		to right,
-		rgb(21 18 29 / 94%),
-		rgb(21 18 29 / 72%) 45%,
-		rgb(21 18 29 / 18%)
-	);
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;
@@ -139,7 +132,9 @@
 	--leading-meta: 1.43;
 	--type-intro: 1.125rem;
 	--leading-intro: 1.55;
-	--type-section: var(--type-3);
+	--type-section: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+	/* The name under a picture, smaller than a subsection so that six fit beside each other. */
+	--type-figure: 1.125rem;
 	--type-sub: var(--type-2);
 	--leading-heading: 1.3;
 	/* Rows of data read tighter than prose. */
@@ -175,8 +170,8 @@
 	--gap-group-extra: calc(var(--gap-groups) - var(--gap-block));
 	--gap-section: var(--space-6);
 	/* From a section heading to its body, more than the blocks inside the body are from each other. */
-	--gap-heading: var(--space-4);
-	--gap-page: var(--space-7);
+	--gap-heading: var(--space-5);
+	--gap-page: var(--space-8);
 	/* Between the parts of the home page, whose large pictures need more room around them than text does. */
 	--gap-part: var(--space-8);
 	/* The page's distance from the screen edge. */
@@ -211,6 +206,7 @@
 	);
 	--size-version-slot: 7.5rem;
 	--size-icon-title: 5rem;
+	--size-icon-figure: 6.5rem;
 	--size-page: 75rem;
 	/* Lines of prose stay within the 45 to 90 characters that readers follow without losing their place, and under
 	   WCAG's 80. Wider content, such as tables, and side columns use the rest of the page. */
@@ -220,8 +216,6 @@
 	--size-profile: clamp(5rem, 24vw, 10rem);
 	--size-profile-small: 5rem;
 	--size-profile-small-height: 6.25rem;
-	--size-list-banner: clamp(8rem, 14vw, 11rem);
-	--size-list-words: 34rem;
 	--inset-step: calc(var(--size-control) + var(--inset));
 	--layer-backdrop: -2;
 	--layer-shade: -1;
@@ -234,6 +228,8 @@
 	/* The opening of a page about one thing: the scene across the window, how much of it lies above the opening
 	   behind the breadcrumbs, and the arch that rises into it. */
 	--size-scene: 21rem;
+	/* A place is its own picture, so its scene takes most of the first screen. */
+	--size-scene-tall: 34rem;
 	--size-scene-above: 4.75rem;
 	--size-arch: 19rem;
 	--size-arch-height: 22.5rem;
@@ -242,6 +238,7 @@
 	--size-creature-scene: 34rem;
 	--inset-arch-creature: 3.5rem var(--space-5) 0;
 	--inset-arch: 3.25rem var(--space-5) var(--space-5);
+	--inset-arch-figure: var(--space-6) 0 var(--space-2);
 	--inset-arch-card: var(--space-5) var(--space-3) var(--space-3);
 	--size-window: 100vw;
 	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
@@ -303,6 +300,7 @@
 	:root {
 		--size-item-side: 24rem;
 		--size-scene: 11.5rem;
+		--size-scene-tall: 18rem;
 		--size-scene-above: 4.5rem;
 		--size-arch: 9.5rem;
 		--size-arch-height: 11.75rem;
@@ -314,13 +312,20 @@
 @media (width < 40rem) {
 	:root {
 		--gutter: var(--space-4);
-		--gap-page: var(--space-6);
+		--gap-page: var(--space-7);
 		--gap-part: var(--space-7);
 		--size-icon-title: 3.5rem;
+		--size-icon-figure: 5.5rem;
 		--size-icon-tile: 2.25rem;
 		--size-icon-list: calc(
 			var(--type-1) * var(--leading-data) + var(--type-meta) * var(--leading-meta)
 		);
 		--size-relation-number: 5.5rem;
 	}
+}
+
+/* An opening whose scene is what the page is about. */
+[data-scene='tall'] {
+	--size-scene: var(--size-scene-tall);
+	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
 }

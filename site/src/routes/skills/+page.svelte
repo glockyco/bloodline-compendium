@@ -24,7 +24,7 @@
 	title="Skills | The Bloodline Compendium"
 	description="Find every skill of The Bloodline by name, discipline and way to get it, with its cost, cooldown and damage."
 />
-<ListHeader title="Skills" picture={data.picture} />
+<ListHeader title="Skills" />
 <EntityList
 	rows={index.skills}
 	{model}

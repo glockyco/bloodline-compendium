@@ -56,7 +56,7 @@ it('merges residents by identity and keeps objectives distinct from local hand-i
 		quests: [{ ...q, giver: p.entity, finisher: other.entity, autoCompletes: false }]
 	});
 	const { residents, jobs } = await placeGuides(p.place.slug!);
-	expect(jobs[0].label).toBe('Start with ' + p.entity.name + ' and finish with Other');
+	expect(jobs).toMatchObject([{ entity: q.entity, giver: p.entity.name }]);
 	const counts = placeCounts({ groups: [], lessons: [] }, [...residents, p]);
 	expect(counts.sections.find((s) => s.id === 'people')?.count).toBe(2);
 });

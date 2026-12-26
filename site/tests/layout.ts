@@ -11,7 +11,8 @@ import type { Page } from '@playwright/test';
  * - a comma in site text has no space after it,
  * - sibling sections of one column sit at different distances from each other,
  * - a link with a preview reaches past its text, so its preview opens away from what the reader points at,
- * - an entity link is not underlined in the link colour, or a name without a page takes the link colour.
+ * - an entity link is not underlined in the link colour, a figure's name is, or a name without a page takes the
+ *   link colour.
  */
 export async function layoutProblems(page: Page): Promise<string[]> {
 	// Search and other components render after load, and their text counts too.
@@ -164,8 +165,8 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 				problems.push(`${describe(link)} reaches past its text`);
 		}
 		// Every entity name looks one way: a link is underlined in the link colour, with or without its icon, and a
-		// name without a page never takes the link colour, so a reader can tell which names lead somewhere. A card
-		// that holds more than its name may underline the name alone.
+		// name without a page never takes the link colour, so a reader can tell which names lead somewhere. The name
+		// under a figure's picture is plain, because the whole figure is the link.
 		const sample = document.body.appendChild(document.createElement('a'));
 		sample.href = '/';
 		const linkColour = getComputedStyle(sample).color;
@@ -175,7 +176,10 @@ export async function layoutProblems(page: Page): Promise<string[]> {
 			const underlined = [link, ...link.querySelectorAll('*')].find((element) =>
 				getComputedStyle(element).textDecorationLine.includes('underline')
 			);
-			if (!underlined || getComputedStyle(underlined).color !== linkColour)
+			if (link.closest('[data-ui=figure]')) {
+				if (underlined || getComputedStyle(link).color === linkColour)
+					problems.push(`${describe(link)} is a figure whose name looks like a link in text`);
+			} else if (!underlined || getComputedStyle(underlined).color !== linkColour)
 				problems.push(`${describe(link)} is not underlined in the link colour`);
 		}
 		for (const name of document.querySelectorAll('main span[data-kind]')) {

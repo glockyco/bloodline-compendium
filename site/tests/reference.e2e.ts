@@ -1004,9 +1004,8 @@ test('a place with a scene shows it on its page and in the preview of its links'
 	await page.goto('/places/glass-reach/');
 	const scene = page.locator('.lead .scene img');
 	await expect(scene).toHaveAttribute('src', '/renders/places/glass-reach.webp');
-	// The scene leaves the overview on the first screen.
-	const overview = page.getByRole('list', { name: 'What is in Glass Reach' });
-	const box = (await overview.boundingBox())!;
+	// The scene is tall, but it leaves the start of the first section on the first screen.
+	const box = (await page.locator('article h2').first().boundingBox())!;
 	expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 	await page.goto('/places/ashford/');
 	await expect(page.locator('.lead .scene')).toHaveCount(0);

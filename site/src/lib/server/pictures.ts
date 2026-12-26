@@ -12,20 +12,6 @@ export interface Picture {
 	zoom?: number;
 }
 
-/** The place in the game that opens each list. */
-const lists = {
-	items: ['guides/restoring-the-smithy-blade', '46%'],
-	skills: ['guides/foundations-of-flame', '40%'],
-	places: ['grounds/khenmoore', '40%'],
-	creatures: ['grounds/elderglen-woods', '45%'],
-	resources: ['grounds/ravens-reach', '55%'],
-	disciplines: ['places/the-mage-s-college-main-hall', '45%'],
-	professions: ['guides/the-basics-of-cooking-2', '45%'],
-	people: ['guides/an-honest-mistake', '45%'],
-	quests: ['guides/the-forest-grave-board', '22%'],
-	mechanics: ['grounds/harbinger-stronghold', '45%']
-} as const;
-
 /** What each mechanic is about, by its slug. A mechanic without a picture keeps its text alone. */
 const mechanics: Record<string, string> = {
 	'discipline-levels': 'grounds/the-mage-s-college',
@@ -43,12 +29,6 @@ async function address(name: string): Promise<string | null> {
 		() => `/renders/${name}.webp`,
 		() => null
 	);
-}
-
-export async function readListPicture(list: keyof typeof lists): Promise<Picture | null> {
-	const [name, focus] = lists[list];
-	const src = await address(name);
-	return src ? { src, focus } : null;
 }
 
 export async function readMechanicPicture(slug: string): Promise<string | null> {

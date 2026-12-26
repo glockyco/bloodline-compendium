@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { PawPrint } from '@lucide/svelte';
-	import type { CreaturePortrait } from '#lib/site-data.js';
-	import { cropBox, type PortraitCrop } from './portrait.js';
+	import { cropBox, type BustPortrait, type PortraitCrop } from './portrait.js';
 
 	let {
 		image,
@@ -11,7 +10,7 @@
 		loading = 'lazy',
 		class: className
 	}: {
-		image: CreaturePortrait | null;
+		image: BustPortrait | null;
 		crop: PortraitCrop;
 		size: string;
 		alt?: string;

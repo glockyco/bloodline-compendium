@@ -1,42 +1,32 @@
 <script lang="ts">
 	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import Card from '#lib/ui/Card.svelte';
-	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
-	import { entityPath } from '#lib/entities.js';
-	import Portrait from '#lib/guides/Portrait.svelte';
-	const title = 'People',
-		intro = 'Teachers, quest givers and merchants of The Bloodline.';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
+	import Section from '#lib/ui/Section.svelte';
+	import { User } from '@lucide/svelte';
+	import { byTown } from '#lib/guides/order.js';
+	const intro = 'Teachers, quest givers and merchants of The Bloodline.';
 	let { data } = $props();
+	const towns = $derived(byTown(data.entries, ({ place }) => place));
 </script>
 
-<SeoHead title={title + ' | The Bloodline Compendium'} description={intro} />
-<ListHeader {title} picture={data.picture}>{intro}</ListHeader>
-<CardGrid rows={2} columns={balancedColumns(data.entries.length, 4)} label={title}>
-	{#each data.entries as entry (entry.entity.key)}
-		<Card href={entityPath(entry.entity, data.kinds)!}>
-			<div>
-				<Portrait slug={entry.portrait} small />
-				<h2 data-game>{entry.entity.name}</h2>
-			</div>
-			<p>{entry.role} · <span data-game>{entry.place.name}</span></p>
-		</Card>{/each}
-</CardGrid>
-
-<style>
-	h2,
-	p {
-		margin: 0;
-	}
-	h2 {
-		font-size: var(--type-sub);
-	}
-	p {
-		color: var(--text-soft);
-	}
-	div {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-block);
-	}
-</style>
+<SeoHead title="People | The Bloodline Compendium" description={intro} />
+<ListHeader title="People">{intro}</ListHeader>
+<div class="groups">
+	{#each towns as { town, members } (town)}<Section
+			id={members[0].place.slug!}
+			title={town}
+			count={members.length}
+		>
+			<Gallery items={members} kind="figures" label="People in {town}" whole>
+				{#snippet children({ entity, portrait, role })}<Figure
+						{entity}
+						picture={portrait
+							? { shape: 'person', src: `/renders/people/${portrait}.webp` }
+							: { shape: 'symbol', symbol: User }}
+						line={role}
+					/>{/snippet}
+			</Gallery>
+		</Section>{/each}
+</div>

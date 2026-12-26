@@ -215,6 +215,11 @@ label {
 	display: grid;
 	gap: var(--gap-inline);
 }
+/* The groups of a list page stand as far apart as the parts of any other page. */
+.groups {
+	display: grid;
+	gap: var(--gap-page);
+}
 /* A list page's title, above its filters or its first group. */
 .list-title {
 	margin-bottom: var(--gap-groups);
