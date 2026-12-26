@@ -214,7 +214,10 @@
 	main {
 		flex: 1 0 auto;
 	}
+	/* An opening's scene lies behind the breadcrumbs and the words, and never above the header's search. */
 	main.shell {
+		position: relative;
+		isolation: isolate;
 		width: 100%;
 		max-width: var(--size-page);
 		margin: 0 auto;

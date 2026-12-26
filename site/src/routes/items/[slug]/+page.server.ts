@@ -19,6 +19,7 @@ import {
 	readItem,
 	readSharedMerchantNames
 } from '#lib/server/data.js';
+import { readItemScene } from '#lib/server/pictures.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 import type { ItemPage } from '#lib/site-data.js';
 
@@ -99,6 +100,11 @@ export const { entries, load } = entityRoute({
 				versions: item.versions.map(pageVersion)
 			},
 			comparisons: await comparisons(versions),
+			scenes: Object.fromEntries(
+				await Promise.all(
+					versions.map(async (version) => [version.key, await readItemScene(version)] as const)
+				)
+			),
 			creatureReferences,
 			// Only the names this page's sources use, so the page data stays small.
 			sharedMerchantNames: shared.filter((name) => names.has(name))

@@ -67,7 +67,7 @@
 >
 	<EntityVersions {versions} name={item.name} bind:selected>
 		{#snippet heading()}
-			<ItemLead {item}>
+			<ItemLead {item} scene={data.scenes[item.key] ?? null}>
 				{@render name()}
 			</ItemLead>
 		{/snippet}

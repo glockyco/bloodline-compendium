@@ -1,4 +1,5 @@
 import { readCreatureSourceReferences, readSkill, readSkills } from '#lib/server/data.js';
+import { readSkillScene } from '#lib/server/pictures.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 
 export const { entries, load } = entityRoute({
@@ -14,7 +15,8 @@ export const { entries, load } = entityRoute({
 		return {
 			skill: { ...skill, relations: [] },
 			creatureReferences: await readCreatureSourceReferences([skill, ...skill.versions], true),
-			category: { slug: category.slug, name: category.name }
+			category: { slug: category.slug, name: category.name },
+			scene: await readSkillScene(skill, category.slug)
 		};
 	}
 });

@@ -4,6 +4,7 @@
 </script>
 
 <PlacePage
+	scene={data.scene}
 	guides={data.guides}
 	references={data.references}
 	place={data.place}

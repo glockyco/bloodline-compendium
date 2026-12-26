@@ -770,7 +770,7 @@ test('shows an item render beside its name and switches the body where it has tw
 }) => {
 	await page.goto('/items/mosswoven-coat/');
 	const lead = page.locator('.lead');
-	const render = lead.locator('img');
+	const render = lead.locator('.picture img');
 	await expect(render).toHaveAttribute('alt', 'Mosswoven Coat on the male body');
 	const male = await render.getAttribute('src');
 	await lead.getByRole('button', { name: 'Female' }).click();
@@ -782,7 +782,7 @@ test('shows an item render beside its name and switches the body where it has tw
 	expect(await render.getAttribute('src')).not.toBe(male);
 	// An item with one render shows no body choice, and its shared link previews that render.
 	await page.goto('/items/lanternedge/');
-	await expect(page.locator('.lead img')).toHaveAttribute('src', /^\/renders\//);
+	await expect(page.locator('.lead .picture img')).toHaveAttribute('src', /^\/renders\//);
 	await expect(page.getByRole('group', { name: 'Body' })).toHaveCount(0);
 	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
 		'content',
@@ -794,7 +794,10 @@ test('shows an item render beside its name and switches the body where it has tw
 	);
 	// An item without a render keeps its icon as the preview.
 	await page.goto('/items/cinderpear/');
-	await expect(page.locator('.lead img')).toHaveAttribute('src', /^\/icons\/.*-160\.webp$/);
+	await expect(page.locator('.lead .picture img')).toHaveAttribute(
+		'src',
+		/^\/icons\/.*-160\.webp$/
+	);
 	await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
 });
 
@@ -997,12 +1000,14 @@ test('a place with a scene shows it on its page and in the preview of its links'
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/places/glass-reach/');
-	const scene = page.locator('.place .scene img');
+	const scene = page.locator('.lead .scene img');
 	await expect(scene).toHaveAttribute('src', '/renders/places/glass-reach.webp');
-	// The scene stands between the title and the overview, in a band that keeps the overview on the first screen.
-	expect((await scene.boundingBox())!.height).toBeLessThanOrEqual(288);
+	// The scene leaves the overview on the first screen.
+	const overview = page.getByRole('list', { name: 'What is in Glass Reach' });
+	const box = (await overview.boundingBox())!;
+	expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 	await page.goto('/places/ashford/');
-	await expect(page.locator('.place .scene')).toHaveCount(0);
+	await expect(page.locator('.lead .scene')).toHaveCount(0);
 
 	await page.goto('/places/');
 	await page.getByRole('link', { name: 'Glass Reach', exact: true }).hover();

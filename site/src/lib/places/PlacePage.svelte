@@ -47,7 +47,8 @@
 	import PlaceCreatureCards from './PlaceCreatureCards.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
 	import { page } from '$app/state';
-	import SceneImage from './SceneImage.svelte';
+	import Lead from '#lib/entity/Lead.svelte';
+	import type { Picture } from '#lib/server/pictures.js';
 	import type { EntityKindDefinition, PlacePage } from '#lib/site-data.js';
 	/**
 	 * A place's page: who and what is there, each as one card that says what it does and shows the items it gives,
@@ -59,6 +60,7 @@
 		guides,
 		references,
 		place,
+		scene,
 		kinds,
 		categories,
 		portraits = {}
@@ -66,6 +68,8 @@
 		references: EntityReference[];
 		guides: Awaited<ReturnType<typeof placeGuides>>;
 		place: PlacePage;
+		/** The place as a visitor sees it. */
+		scene: Picture | null;
 		kinds: EntityKindDefinition[];
 		categories: { slug: string; plural: string }[];
 		/** The portrait's name by the key of each person and merchant who has one. */
@@ -236,7 +240,6 @@
 	const description = $derived(
 		`${place.name} in The Bloodline: who and what is there, and the items each sells, drops or gives.`
 	);
-	const pictured = $derived(page.data.sceneSlugs?.places.includes(place.slug) ?? false);
 </script>
 
 <EntityPage
@@ -247,14 +250,11 @@
 	icon={null}
 	detail="Place"
 >
-	<header class="item-heading">
-		<div>
-			<h1 data-game>{place.name}</h1>
-			{#if !tiles.length}<p class="line">Nothing here gives items.</p>{/if}
-		</div>
-	</header>
+	<Lead {scene}>
+		<h1 data-game>{place.name}</h1>
+		{#if !tiles.length}<p class="roles">Nothing here gives items.</p>{/if}
+	</Lead>
 	<div class="place" data-pagefind-ignore="all">
-		{#if pictured}<div class="scene"><SceneImage kind="places" slug={place.slug} /></div>{/if}
 		{#if tiles.length}<CardGrid rows={1} small fill label="What is in {place.name}">
 				{#each tiles as tile (tile.id)}<Card href="#{tile.id}">
 						<span class="tile" class:dense={tiles.length > 5}>
@@ -464,17 +464,7 @@
 	.place {
 		display: grid;
 		gap: var(--gap-section);
-	}
-	/* The place's scene opens the page in the frame its card gives it, cut to a band so the overview stays on the
-	   first screen. */
-	.scene {
-		overflow: hidden;
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-2);
-		background: var(--surface-panel);
-	}
-	.scene :global(img) {
-		max-height: var(--size-render);
+		margin-top: var(--gap-section);
 	}
 	.tile {
 		display: flex;

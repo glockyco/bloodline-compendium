@@ -5,6 +5,7 @@ import fixture from '../../../../fixtures/site-data/items/lanternedge.json';
 import type { ItemIndex, ItemPage } from '#lib/site-data.js';
 
 vi.mock('#lib/server/data.js', () => ({
+	dataDirectory: '/nowhere',
 	readIndex: vi.fn(),
 	readGuides: vi.fn().mockResolvedValue({ people: [], quests: [] }),
 	readItem: vi.fn(),

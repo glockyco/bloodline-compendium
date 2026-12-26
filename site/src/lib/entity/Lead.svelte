@@ -2,39 +2,37 @@
 	import type { Snippet } from 'svelte';
 	import Hint from '../ui/Hint.svelte';
 	import type { DetailRow } from '../items/game-card.js';
+	import type { Picture } from '../server/pictures.js';
 	/**
-	 * The opening of every page about one thing: its picture beside the name, the figures a reader compares and what the
-	 * game says about it. A thing or person that belongs to a place can show the place at the other edge.
+	 * The opening of every page about one thing: its name, the figures a reader compares and what the game says about it
+	 * on the calm ground of the page, and beside them a scene from the game across the rest of the window. A picture cut
+	 * out of its surroundings never stands on the scene itself, where a thin or dark one would vanish. It gets a violet
+	 * light of its own, and the scene begins behind its far side.
 	 */
 	let {
+		scene = null,
 		picture,
-		large = false,
-		fill = false,
 		under,
 		figures = [],
 		description,
-		scene,
 		children
 	}: {
+		/** Where a player meets the thing. Without one the light alone fills the space. */
+		scene?: Picture | null;
+		/** The thing cut out of its surroundings. A scene that shows it already needs none. */
 		picture?: Snippet;
-		/** Whether the picture is large, for what a player knows by its looks, such as gear and people. */
-		large?: boolean;
-		/** Whether the picture fills its tile, as a portrait with a ground of its own does. */
-		fill?: boolean;
 		/** What stands under the picture, such as the choice of a body. */
 		under?: Snippet;
 		figures?: Pick<DetailRow, 'key' | 'label' | 'values'>[];
 		/** The game's own words. */
 		description?: string | null;
-		scene?: Snippet;
 		children: Snippet;
 	} = $props();
 </script>
 
-<div class="lead">
-	{#if picture}<div class="look" class:large>
-			<div class="picture" class:fill>{@render picture()}</div>
-			{@render under?.()}
+<div class="lead" class:pictured={picture} class:bare={!picture && !scene}>
+	{#if scene}<div class="scene" aria-hidden="true">
+			<img src={scene.src} alt="" style:object-position={scene.focus} fetchpriority="high" />
 		</div>{/if}
 	<div class="words">
 		<div>{@render children()}</div>
@@ -53,68 +51,52 @@
 			</dl>{/if}
 		{#if description}<p data-game>{description}</p>{/if}
 	</div>
-	{#if scene}<div class="scene">{@render scene()}</div>{/if}
+	{#if picture}<div class="subject">
+			<div class="picture">{@render picture()}</div>
+			{@render under?.()}
+		</div>{/if}
 </div>
 
 <style>
 	.lead {
-		display: flex;
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
 		align-items: center;
-		gap: var(--gap-groups);
+		gap: var(--gap-page);
+		min-height: var(--size-opening);
 	}
-	.look {
-		display: grid;
-		flex: none;
-		gap: var(--gap-inline);
+	.pictured {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
 	}
-	.large .picture {
-		width: var(--size-tile-gear);
-		height: var(--size-tile-gear);
+	.bare {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
 	}
-	.picture {
-		display: grid;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-		flex: none;
-		width: var(--size-tile);
-		height: var(--size-tile);
-		padding: var(--inset);
-		border-radius: var(--radius-2);
-		background: var(--surface-icon);
-	}
-	.picture :global(img) {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-		filter: var(--icon-edge);
-	}
-	.picture.fill {
-		padding: 0;
-		overflow: hidden;
-	}
-	.fill :global(img) {
-		object-fit: cover;
-		object-position: center top;
-		filter: none;
-	}
+	/* The scene starts under the site's header and runs to the window's edge, behind the breadcrumbs. */
 	.scene {
-		flex: none;
-		width: var(--size-lead-scene);
-		margin-left: auto;
+		position: absolute;
+		z-index: var(--layer-backdrop);
+		top: 0;
+		left: var(--position-center);
 		overflow: hidden;
-		border-radius: var(--radius-2);
+		width: var(--size-window);
+		height: var(--size-scene);
+		translate: -50%;
+		pointer-events: none;
 	}
-	/* Below desktop width the place takes a line of its own, so it does not press on the name. */
-	@media (width < 64rem) {
-		.lead:has(> .scene) {
-			flex-wrap: wrap;
-		}
-		.scene {
-			flex: 1 1 100%;
-			margin-left: 0;
-		}
+	.scene img {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: 66%;
+		height: 100%;
+		object-fit: cover;
+		mask-image: var(--scene-side), var(--scene-end);
+		mask-composite: intersect;
+	}
+	.pictured .scene img {
+		width: 52%;
 	}
 	.words {
-		flex: 1 1 0;
 		display: grid;
 		gap: var(--gap-block);
 		min-width: 0;
@@ -141,17 +123,85 @@
 		margin: 0;
 		color: var(--text-soft);
 	}
-	@media (width < 40rem) {
+	.subject {
+		position: relative;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		justify-items: center;
+		gap: var(--gap-block);
+		height: var(--size-opening);
+	}
+	.subject::before {
+		content: '';
+		position: absolute;
+		z-index: var(--layer-shade);
+		top: var(--position-center);
+		left: var(--position-center);
+		width: min(calc(var(--size-opening) * 1.9), var(--size-window));
+		height: calc(var(--size-opening) * 1.4);
+		translate: -50% -50%;
+		background: var(--subject-light);
+	}
+	.picture {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		min-height: 0;
+	}
+	.picture :global(img) {
+		width: auto;
+		max-width: 100%;
+		height: 100%;
+		min-height: 0;
+		object-fit: contain;
+		filter: var(--subject-edge);
+	}
+	/* The game's own icon is a small square, which only blurs when it grows. */
+	.picture :global(img.icon) {
+		height: var(--size-tile);
+		border-radius: var(--radius-2);
+	}
+	/* A spear is a line when it stands upright, so a thin thing lies across, as the game's icons do. */
+	.picture :global(img.thin) {
+		position: absolute;
+		top: var(--position-center);
+		left: var(--position-center);
+		max-width: none;
+		height: calc(var(--size-opening) * 1.4);
+		rotate: 55deg;
+		translate: -50% -50%;
+	}
+	/* Below desktop width the picture heads the page and the words follow it. */
+	@media (width < 64rem) {
 		.lead {
-			align-items: start;
+			grid-template-columns: minmax(0, 1fr);
 			gap: var(--gap-block);
+			min-height: 0;
+			padding-top: var(--inset-scene);
 		}
-		.picture,
-		.large .picture {
-			width: var(--size-tile-phone);
-			height: var(--size-tile-phone);
-			padding: var(--inset-cell);
+		.pictured,
+		.bare {
+			padding-top: 0;
 		}
+		.subject {
+			grid-row: 1;
+		}
+		.scene img,
+		.pictured .scene img {
+			width: 100%;
+			mask-image: var(--scene-end);
+		}
+		/* The breadcrumbs stand on the scene here, so its top edge darkens under them. */
+		.scene::after {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			height: var(--size-scene-overlap);
+			background: linear-gradient(var(--surface-veil) 35%, var(--surface-fade));
+		}
+	}
+	@media (width < 40rem) {
 		dl {
 			gap: var(--gap-inline) var(--gap-block);
 		}

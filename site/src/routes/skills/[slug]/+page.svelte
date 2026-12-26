@@ -59,6 +59,7 @@
 </script>
 
 {#snippet picture()}<img
+		class="icon"
 		src={`/icons/${skill.icon}-160.webp`}
 		alt=""
 		width="160"
@@ -77,7 +78,12 @@
 >
 	<EntityVersions {versions} name={skill.name} bind:selected>
 		{#snippet heading()}
-			<Lead picture={skill.icon ? picture : undefined} {figures} description={skill.description}>
+			<Lead
+				scene={data.scene}
+				picture={skill.icon ? picture : undefined}
+				{figures}
+				description={skill.description}
+			>
 				<h1 data-game>{skill.name}</h1>
 				<p class="identity">
 					<a

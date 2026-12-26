@@ -4,7 +4,7 @@
 	import { untrack } from 'svelte';
 	import Lead from '#lib/entity/Lead.svelte';
 	import OpenPage from '#lib/entity/OpenPage.svelte';
-	import SceneImage from '#lib/places/SceneImage.svelte';
+	import type { Picture } from '#lib/server/pictures.js';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import Chance from '#lib/ui/Chance.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -19,13 +19,13 @@
 	let {
 		related = [],
 		resource,
-		scene: pictured,
+		scene,
 		kinds
 	}: {
 		related?: ComponentProps<typeof Related>['links'];
 		resource: ResourcePage;
 		/** The place with the most of it that has a photo. */
-		scene: string | null;
+		scene: Picture | null;
 		kinds: EntityKindDefinition[];
 	} = $props();
 	const reference = $derived({
@@ -242,12 +242,12 @@
 {/snippet}
 
 {#snippet picture()}<img
+		class="icon"
 		src={`/icons/${resource.icon}-160.webp`}
 		alt=""
 		width="160"
 		height="160"
 	/>{/snippet}
-{#snippet scene()}<SceneImage kind="places" slug={pictured} />{/snippet}
 
 <EntityPage
 	entity={reference}
@@ -257,11 +257,7 @@
 	icon={resource.icon ?? null}
 	detail={resource.category}
 >
-	<Lead
-		picture={resource.icon ? picture : undefined}
-		{figures}
-		scene={pictured ? scene : undefined}
-	>
+	<Lead picture={resource.icon ? picture : undefined} {figures} {scene}>
 		<h1>{resource.name}</h1>
 		<p class="identity">
 			{kindTitle}{#if !harvest && resource.category === 'Farming'}<span aria-hidden="true">

@@ -16,6 +16,8 @@ html[data-gallery-pending] [data-list-results] {
 	visibility: hidden;
 }
 body {
+	/* A scene is as wide as the window including its scrollbar. */
+	overflow-x: clip;
 	display: flex;
 	flex-direction: column;
 	min-height: var(--size-screen);

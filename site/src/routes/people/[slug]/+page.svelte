@@ -2,7 +2,6 @@
 	import { hasMultipleStages } from '#lib/guides/stages.js';
 	import GuideText from '#lib/guides/GuideText.svelte';
 	import GuideRole from '#lib/guides/GuideRole.svelte';
-	import GuidePhoto from '#lib/guides/GuidePhoto.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
@@ -30,16 +29,6 @@
 		width="160"
 		height="200"
 	/>{/snippet}
-{#snippet scene()}{#if p.photo}<GuidePhoto
-			slug={p.photo}
-			alt="{p.entity.name} in {p.place.name}"
-		/>{:else}<img
-			class="scene"
-			src="/renders/places/{p.scene}.webp"
-			width="640"
-			height="360"
-			alt=""
-		/>{/if}{/snippet}
 
 <EntityPage
 	entity={p.entity}
@@ -50,12 +39,7 @@
 	game
 >
 	<div class="guide">
-		<Lead
-			picture={p.portrait ? picture : undefined}
-			large
-			fill
-			scene={p.photo || p.scene ? scene : undefined}
-		>
+		<Lead scene={data.scene} picture={p.photo || !p.portrait ? undefined : picture}>
 			<p class="role"><GuideRole role={p.role} /></p>
 			<h1 data-game>{p.entity.name}</h1>
 			<EntityLink entity={p.place} />
@@ -205,10 +189,5 @@
 		max-width: var(--size-measure);
 		margin-top: var(--gap-block);
 		color: var(--text-soft);
-	}
-	.scene {
-		display: block;
-		width: 100%;
-		height: auto;
 	}
 </style>

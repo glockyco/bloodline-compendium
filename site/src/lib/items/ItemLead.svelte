@@ -1,16 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { Picture } from '../server/pictures.js';
 	import type { ItemPage, RenderBody } from '../site-data.js';
 	import Lead from '../entity/Lead.svelte';
 	import { pageRows } from './game-card.js';
 	/** The top of an item page: the picture beside the name, the figures and the game's description. */
-	let { item, children }: { item: ItemPage; children: Snippet } = $props();
+	let { item, scene, children }: { item: ItemPage; scene: Picture | null; children: Snippet } =
+		$props();
 	const bodyNames: Record<RenderBody, string> = { male: 'Male', female: 'Female' };
 	let body = $state<RenderBody>('male');
 	// The male body comes first, as character creation starts with it, and armor without body meshes has one render.
 	const render = $derived(item.renders.find((entry) => entry.body === body) ?? item.renders[0]);
-	/** Gear is told apart by its looks, so its picture is larger. */
-	const gear = $derived(item.category.slug === 'weapon' || item.category.slug === 'armor');
 	// A part's figures are what it adds to a weapon, which the bare words damage and speed would not say.
 	const labels: Record<string, string> = {
 		'Damage Contribution': 'Adds Damage',
@@ -22,13 +22,15 @@
 </script>
 
 {#snippet picture()}{#if render}<img
+			class:thin={render.width / render.height < 0.42}
 			src={`/renders/${render.hash}-320.webp`}
 			srcset={`/renders/${render.hash}-320.webp 320w, /renders/${render.hash}-640.webp 640w`}
-			sizes="15rem"
+			sizes="24rem"
 			alt={item.renders.length > 1 ? `${item.name} on the ${render.body} body` : ''}
 			width={render.width}
 			height={render.height}
 		/>{:else}<img
+			class="icon"
 			src={`/icons/${item.icon}-160.webp`}
 			alt=""
 			width="160"
@@ -46,7 +48,7 @@
 
 <Lead
 	picture={render || item.icon ? picture : undefined}
-	large={gear}
+	{scene}
 	under={item.renders.length > 1 ? bodies : undefined}
 	{figures}
 	description={item.description}
@@ -64,8 +66,8 @@
 		padding: var(--inset-line);
 		border: var(--border-width) solid var(--border);
 		border-radius: var(--radius-1);
-		background: none;
-		color: var(--text-muted);
+		background: var(--surface-veil);
+		color: var(--text-soft);
 		font-size: var(--type-meta);
 	}
 	button[aria-pressed='true'] {

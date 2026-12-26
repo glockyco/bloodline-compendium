@@ -1,5 +1,6 @@
 import { entityRoute } from '#lib/server/entity-route.js';
 import { guideReferences, directory, profileQuests } from '#lib/server/guides.js';
+import { readPersonScene } from '#lib/server/pictures.js';
 import { readGuides } from '#lib/server/data.js';
 export const { entries, load } = entityRoute({
 	name: 'Person',
@@ -15,6 +16,7 @@ export const { entries, load } = entityRoute({
 		return {
 			refs: await guideReferences(slug),
 			person,
+			scene: await readPersonScene(person),
 			shop,
 			examiner,
 			quests: profileQuests(quests, person.entity.key)
