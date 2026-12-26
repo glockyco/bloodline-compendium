@@ -224,7 +224,7 @@
 	},
 	{
 		"name": "Armor",
-		"intro": "Armor lowers the damage of enemy attacks up close and of falls, but not of arrows and other projectiles. Heavy pieces slow you down.",
+		"intro": "Armor lowers the damage from close attacks and falls, but not from arrows and other projectiles. Heavy pieces slow you down.",
 		"sections": [
 			{
 				"heading": "Damage",

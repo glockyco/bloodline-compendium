@@ -4,9 +4,9 @@
 	import Card from '#lib/ui/Card.svelte';
 	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
 	import { entityPath } from '#lib/entities.js';
-	const title = 'Quests',
-		intro = 'Find out where to start each quest, what to bring and how to collect the rewards.';
+	const title = 'Quests';
 	let { data } = $props();
+	const intro = $derived(`Walkthroughs for ${data.entries.length} quests in The Bloodline.`);
 </script>
 
 <SeoHead title={title + ' | The Bloodline Compendium'} description={intro} />

@@ -85,7 +85,7 @@
 
 <SeoHead
 	title="Creatures | The Bloodline Compendium"
-	description="Every creature in The Bloodline, with what it drops and where it lives."
+	description="All creatures in The Bloodline: levels, places and drops."
 />
 
 <ListHeader title="Creatures" picture={data.picture}>

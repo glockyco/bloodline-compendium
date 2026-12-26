@@ -40,11 +40,10 @@
 
 <SeoHead
 	title="Resources | The Bloodline Compendium"
-	description="Every tree, deposit, mushroom, herb and crop in The Bloodline, with what it gives, the level it needs and where it grows."
+	description="Trees, deposits, mushrooms, herbs and crops in The Bloodline: items, required levels and places."
 />
 <ListHeader title="Resources" picture={data.picture}>
-	Trees, deposits, mushrooms, herbs and crops, with what each gives, the level it needs and where it
-	grows.
+	Trees, deposits, mushrooms, herbs and crops you can gather.
 </ListHeader>
 {#snippet grid(group: (typeof groups)[number], tabbed: boolean)}
 	<CardGrid rows={2} columns={3} label={titles[group.category]}>

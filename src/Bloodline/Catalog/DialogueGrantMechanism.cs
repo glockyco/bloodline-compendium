@@ -284,7 +284,7 @@ internal sealed class DialogueGrantMechanism : ISourceMechanism
                         sourceNotes =
                         [
                             .. sourceNotes,
-                            "A character the game generates holds this conversation, so who and where is unknown.",
+                            "The game generates the character for this conversation, so the name and the place are unknown.",
                         ];
                     }
                     yield return new EntitySource(

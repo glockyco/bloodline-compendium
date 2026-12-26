@@ -5,6 +5,7 @@ import type {
 	SourceKind,
 	WeaponPart
 } from '../site-data.js';
+import { pluralName } from './acquisition.js';
 
 /** An item as a comparison row shows it, with the two figures its kind is judged by. */
 export interface ComparisonRow {
@@ -56,8 +57,8 @@ export interface ComparisonKind {
 	figures: [string, string?];
 	/** The titles for: no worse in both, more of the first only, more of the second only. */
 	titles: [string, string, string];
-	/** The figures as a sentence names them, such as damage or speed. */
-	words: string;
+	/** What the items left out of the table have, such as less damage. */
+	worse: string;
 	/** Whether a reader compares by the level a recipe needs. */
 	byLevel: boolean;
 }
@@ -123,11 +124,11 @@ export function partKind(name: string): ComparisonKind {
 	return {
 		slug: address(name),
 		one: name,
-		many: `${name}s`,
+		many: pluralName(name),
 		list: listOf('weapon-part', 'weaponPart', name),
 		figures: ['Damage', 'Speed'],
 		titles: ['Same or Better in Both', 'More Damage, Slower', 'Faster, Less Damage'],
-		words: 'damage or speed',
+		worse: 'with less damage, less speed or both',
 		byLevel: true
 	};
 }
@@ -191,7 +192,7 @@ export function itemKind(
 			list: listOf('weapon', 'weaponType', item.type),
 			figures: ['Damage', 'Speed'],
 			titles: ['Same or Better in Both', 'More Damage, Slower', 'Faster, Less Damage'],
-			words: 'damage or speed',
+			worse: 'with less damage, less speed or both',
 			byLevel: false
 		};
 	}
@@ -208,7 +209,7 @@ export function itemKind(
 			list: listOf('armor', 'armorSlot', item.type),
 			figures: ['Armor', 'Weight'],
 			titles: ['As Much Armor or More, No Heavier', 'More Armor, Heavier', 'Lighter, Less Armor'],
-			words: 'armor or weight',
+			worse: 'with less armor, more weight or both',
 			byLevel: false
 		};
 	if (item.category === 'food' && item.cells.heals?.number)
@@ -219,7 +220,7 @@ export function itemKind(
 			list: listOf('food', 'effect', 'Restore Health'),
 			figures: ['Heals'],
 			titles: ['Heals as Much or More', '', ''],
-			words: 'healing',
+			worse: 'with less healing',
 			byLevel: false
 		};
 	return null;

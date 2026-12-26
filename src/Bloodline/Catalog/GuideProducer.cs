@@ -118,7 +118,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "bishop-grove" =>
                             "Look for Bishop Grove on the upper balcony of the Chapter's Court. He chose Brom to help Father Linn. Bring him news of Brom to volunteer for the vacant post and learn the prayers of the Church of Arosa.",
                         "morrim-gearbeard" =>
-                            "Morrim handed the forge to his son Bomith when his hammer arm weakened. He still has experiments in mind. Look for him sitting beside the ladder under the gear sign.",
+                            "Morrim handed the forge to his son Bomith when his hammer arm weakened. Look for him sitting beside the ladder under the gear sign.",
                         "gina-carver" =>
                             "Gina is waiting by the red banner outside the tavern. Her brother Gil went looking for rare ore to sell. His last lead was a new cave in the Molten Crag.",
                         "father-linn" =>
@@ -132,15 +132,14 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "bomith-gearbeard" =>
                             "Ask Bomith about his shop, then ask to use his workbench. He supplies enough Blaststone for both lessons, so save what you have left after the first batch.",
                         "alina-crowe" =>
-                            "Alina has spent years trying to open a chest the Company carried home from a heist. Baird has his doubts about her expeditions. Find her at a desk beside a gap in the wall overlooking the wheat.",
+                            "Alina has spent years trying to open a chest the Company carried home from a heist. Find her at a desk beside a gap in the wall overlooking the wheat.",
                         "silas-quill" =>
-                            "Bundles of scrolls cover the table beside Silas. He calls himself a counterfeiter, a document specialist and a fraudster. He is particular about which papers you touch.",
+                            "Bundles of scrolls cover the table beside Silas. He calls himself a counterfeiter, a document specialist and a fraudster.",
                         "baird-fast-fingers" =>
-                            "Baird welcomes recruits as Footpads. He has two rules for the Company of Thieves. No killing, and no stealing in Brittlebean.",
-                        "eamon-flannery" =>
-                            "Eamon works on the fence beside the wheat fields. Ask him why the locals do their stealing elsewhere.",
+                            "Baird takes recruits into the Company of Thieves as Footpads. Members may not kill, and may not steal in Brittlebean.",
+                        "eamon-flannery" => "Eamon works on the fence beside the wheat fields.",
                         "father-cillian" =>
-                            "Father Cillian once served in the Sultan's palace. In Brittlebean he hears confessions in a church with a broken floor. Ask him why a priest of Arosa would help thieves.",
+                            "Father Cillian once served in the Sultan's palace. In Brittlebean he hears confessions in a church with a broken floor.",
                         "lorcan-kavanagh" =>
                             "Lorcan plans heists at a desk covered in papers beside the stairs. He starts new recruits on a small robbery before trusting them with work for Baird.",
                         "nessa-flannery" =>
@@ -216,7 +215,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         q.Entity,
                         q.Giver,
                         Find(EntityKind.Place, "The Molten Crag"),
-                        "Follow Gil's trail into a lava cave. Gina needs news of her brother. You can leave the mining tools at home.",
+                        "Follow Gil's trail into a lava cave and bring Gina news of her brother. You do not need mining tools.",
                         "Look for Gina beside the red banner outside the tavern. Ask what is wrong, then ask about her brother and offer to search.",
                         "Read Gil's journal",
                         "Follow the passage ahead to the lava. Look along the left wall for a skeleton on the dark ledge. Interact with the bones to open the journal and update the quest.",
@@ -240,7 +239,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         q.Entity,
                         q.Giver,
                         home,
-                        "Find out why Brom missed his first days at the church. Reporting back opens a path into the priesthood.",
+                        "Find out why Brom missed his first days at the church. After you report back, you can volunteer for the priesthood.",
                         "At the Church of Arosa, ask Father Linn why he is stressed. Agree to check on Brom.",
                         "Enter Brom's house",
                         "Between the stables and the graveyard, look for a timbered house with a round red chimney on the left. Use the door under the little peaked roof. The journal updates as you enter, before you inspect the remains.",
@@ -1043,7 +1042,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Pass Esophi's mana test to study with the College teachers.",
                         "Tell Esophi you want to join. Find the chamber on the left of the lower floor in the Main Hall.",
                         "Stay inside for 30 seconds",
-                        "Enter with at least 351 current mana. The chamber drains 350 over 30 seconds. A full bar of 350 still fails. Starting from 100 mana, ten points in Intelligence and one in Willpower give you 355. Wait for the bar to fill before entering. Stay by the crystal without using spells, wards or potions. If you run dry, step out and recover before trying again.",
+                        "Enter with at least 351 current mana. The chamber drains 350 over 30 seconds. A full bar of 350 still fails. Starting from 100 mana, ten points in Intelligence and one in Willpower give you 355. Wait for the bar to fill before entering. Stay by the crystal without using spells, wards or potions. If your mana runs out, step out and recover before trying again.",
                         "Wait for the crystal to turn green, then return to Esophi and ask if you are accepted. You can now choose a teacher.",
                         [],
                         gold,
@@ -1098,7 +1097,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         q.Entity,
                         q.Giver,
                         home,
-                        "Help Alina open a chest that has kept the Company guessing for years.",
+                        "Help Alina open a chest that nobody in the Company has been able to open.",
                         "Baird sends you to Alina when you join the Company. Check the journal for a request to speak with her.",
                         "Speak with Alina",
                         "Look for the open wall facing the wheat. Ask why Baird doubts her expeditions and agree to help. The first 15 gold arrives when she sends you to the cave.",
@@ -1197,7 +1196,7 @@ internal sealed partial class GuideProducer(PeopleQuestIndex evidence)
                         "Steal a jeweled family heirloom for Lorcan.",
                         "Ask Lorcan about the job and agree to bring back the shield.",
                         "Take the shield from the wall",
-                        "Crouch and take the stairs to the right of the dining table. Skip the locked balcony door on the landing. If you opened it, close it to clear the next flight. Climb to the loft. Follow the red rug to the white shield between two windows. Interact with the shield to take it, gem and all. Go back down both flights and out through the porch.",
+                        "Crouch and take the stairs to the right of the dining table. Skip the locked balcony door on the landing. If you opened it, close it to clear the next flight. Climb to the loft. Follow the red rug to the white shield between two windows. Interact with the shield to take it. The gem stays in the shield. Go back down both flights and out through the porch.",
                         "Hand over the whole shield. Lorcan removes the gem himself. Stay for your share and a promotion.",
                         [],
                         gold,

@@ -6,8 +6,7 @@
 	import { entityPath } from '#lib/entities.js';
 	import Portrait from '#lib/guides/Portrait.svelte';
 	const title = 'People',
-		intro =
-			'Meet teachers, quest givers and merchants. See where to find them and what they offer.';
+		intro = 'Teachers, quest givers and merchants of The Bloodline.';
 	let { data } = $props();
 </script>
 

@@ -75,11 +75,7 @@
 	const hasMost = $derived(places.some((place) => place.most > 0));
 	const harvestAction = $derived(harvest?.minigame ? 'swing' : 'harvest');
 	const givesLine = $derived(
-		loot.length === 1
-			? loot[0].chance === 1
-				? `Each ${harvestAction} gives this item.`
-				: undefined
-			: `Each ${harvestAction} can give one of these items.`
+		loot.length === 1 ? undefined : `Each ${harvestAction} can give one of these items.`
 	);
 	const placeHeadings = $derived(['Area', 'Average per Visit', ...(hasMost ? ['Most'] : [])]);
 	// A column of averages keeps one decimal on every row once any row needs it, so the digits line up.
@@ -114,13 +110,11 @@
 	const description = $derived(
 		!loot.length
 			? `${resource.name} in The Bloodline has no known harvests.`
-			: (places.length
-					? `Where to find ${resource.name} in The Bloodline and what you can gather there`
-					: `What you can gather from ${resource.name} in The Bloodline`) +
-					(harvest
-						? `, with the level you need and the experience you earn in ${harvest.profession}`
-						: '') +
-					(showValue(loot) ? '. See what each item is worth.' : '.')
+			: `${resource.name} in The Bloodline: ${[
+					...(places.length ? ['places'] : []),
+					'drop chances',
+					...(harvest ? [`required ${harvest.profession} level`, 'experience'] : [])
+				].join(', ')}.`
 	);
 	const kindTitle = $derived(
 		(

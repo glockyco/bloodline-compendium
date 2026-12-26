@@ -50,9 +50,9 @@
 						? index === scaling.passives.length - 1
 							? ' and '
 							: ', '
-						: ''}<EntityLink entity={entry.passive} />{/each}. Together they add up to {formatNumber(
+						: ''}<EntityLink entity={entry.passive} />{/each}. At full ranks, the total is {formatNumber(
 					Math.round(mostBonus * 1000) / 10
-				)}% more damage at full ranks.
+				)}% more damage.
 			</p>
 		</Section>{/if}
 	<HarvestSection harvests={skill.harvests ?? []} {idPrefix} />

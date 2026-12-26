@@ -19,7 +19,7 @@
 <Section {id} title="Used In" count={weapons.length > 1 ? weapons.length : undefined}>
 	{#if weapons.length === 1}{@const [first, second, third] = weapons[0].others}
 		<p>
-			<strong data-game>{weapons[0].name}</strong>, together with a {@render part(
+			<strong data-game>{weapons[0].name}</strong>, with a {@render part(
 				first,
 				first.toLowerCase()
 			)}, a {@render part(second, second.toLowerCase())} and a {@render part(
@@ -37,7 +37,7 @@
 				</li>{/each}
 		</ul>{/if}
 	<p class="rule">
-		The damage and speed of the four parts are added up. The smithing grade multiplies the result by
+		A weapon's damage and speed are the sum of its four parts. The smithing grade multiplies them by
 		0.8 for F, 1 for C and up to 1.3 for S.
 	</p>
 </Section>

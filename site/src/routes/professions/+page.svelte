@@ -12,11 +12,10 @@
 
 <SeoHead
 	title="Professions | The Bloodline Compendium"
-	description="Weaponsmithing, Cooking and every other profession in The Bloodline, with each recipe's level, ingredients and experience."
+	description="Weaponsmithing, Cooking and the other professions of The Bloodline: recipes by level, ingredients and experience."
 />
 <ListHeader title="Professions" picture={data.picture}>
-	Professions level up as you craft, cook and farm. Each one lists its recipes by level, with
-	ingredients and experience.
+	Professions level up as you craft, cook and farm.
 </ListHeader>
 <CardGrid rows={3} columns={balancedColumns(professions.length)} label="Professions">
 	{#each professions as profession (profession.key)}<Card

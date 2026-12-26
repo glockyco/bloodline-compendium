@@ -33,7 +33,7 @@
 		variant ? ownRows(defenceRows(variant, creature.portraits ?? [], page.data.links ?? {})) : []
 	);
 	const description = $derived(
-		`${creature.name} in The Bloodline: its health, armor and rewards at each level, its defences and attacks, what it drops with the chance of each item per kill, and where to find it.`
+		`${creature.name} in The Bloodline: health and armor by level, attacks, defences, drop chances and places.`
 	);
 </script>
 

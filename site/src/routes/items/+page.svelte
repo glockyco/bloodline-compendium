@@ -63,7 +63,7 @@
 
 <SeoHead
 	title="Items | The Bloodline Compendium"
-	description="Find The Bloodline items by name, category, type and stats. Compare values and open known shops, recipes, drops and gathering sources."
+	description="All items in The Bloodline by category, type and stats, and the shops, recipes, drops and gathering spots that give them."
 />
 <ListHeader title="Items" picture={data.picture} />
 <EntityList

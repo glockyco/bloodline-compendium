@@ -243,7 +243,9 @@
 			: [])
 	]);
 	const description = $derived(
-		`${place.name} in The Bloodline: who and what is there, and the items each sells, drops or gives.`
+		tiles.length
+			? `${place.name} in The Bloodline: ${tiles.map((tile) => tile.text).join(', ')}.`
+			: `${place.name}, a place in The Bloodline.`
 	);
 </script>
 

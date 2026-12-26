@@ -48,18 +48,20 @@
 	const one = $derived(kind.one.toLowerCase());
 	const many = $derived(kind.many.toLowerCase());
 	const columns = $derived(3 + Number(Boolean(kind.figures[1])) + Number(kind.byLevel));
+	const unlisted = $derived(
+		[
+			found.worse ? `${formatNumber(found.worse)} ${kind.worse}` : '',
+			found.higher ? `${formatNumber(found.higher)} for a higher level` : ''
+		]
+			.filter(Boolean)
+			.join(', and ')
+	);
 	const summary = $derived(
 		[
-			!found.groups.length
-				? kind.byLevel
-					? `No other ${one} adds more ${kind.words} at this level.`
-					: `Nothing else you can get is better in ${kind.words}.`
-				: found.worse
-					? `${formatNumber(found.worse)} more ${found.worse === 1 ? 'is' : 'are'} worse in ${kind.words}${kind.figures[1] ? ' and better in neither' : ''}.`
-					: '',
-			found.higher
-				? `${formatNumber(found.higher)} more ${found.higher === 1 ? 'needs' : 'need'} a higher level.`
-				: ''
+			found.groups.length
+				? ''
+				: `No other ${one} you can ${kind.byLevel ? 'make at this level' : 'get'} is as good.`,
+			unlisted ? `Not listed: ${unlisted}.` : ''
 		]
 			.filter(Boolean)
 			.join(' ')

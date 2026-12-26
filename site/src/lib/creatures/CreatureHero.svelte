@@ -185,8 +185,8 @@
 			<div class="foot">
 				<LevelStrip {picker} />
 				{#if shared}<p class="muted scope">
-						Some {pluralName(creature.name)} hit and take hits differently. These figures are for the
-						ones in the most places.
+						Attacks and defences differ between some {pluralName(creature.name)}. These figures are
+						for the ones found in the most places.
 					</p>{/if}
 			</div>
 		{/if}

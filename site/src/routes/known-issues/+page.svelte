@@ -18,14 +18,13 @@
 
 <SeoHead
 	title="Known Issues | The Bloodline Compendium"
-	description="Bugs in The Bloodline, each confirmed in the game, with what it affects and steps to reproduce it."
+	description="Bugs in The Bloodline and how to reproduce them. Each one was confirmed in the game."
 />
 <div data-pagefind-body>
 	<header class="page-heading">
 		<h1 data-pagefind-meta="title">Known Issues</h1>
 		<p class="intro">
-			Bugs in The Bloodline, each confirmed in the game, with what it affects and steps to reproduce
-			it.
+			Bugs in The Bloodline and how to reproduce them. Each one was confirmed in the game.
 		</p>
 	</header>
 	<div class="text-layout" use:alignSide>

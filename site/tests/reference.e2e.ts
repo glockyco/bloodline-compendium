@@ -805,7 +805,7 @@ test('shows an item render beside its name and switches the body where it has tw
 
 test('compares a weapon part with the others its reader can make', async ({ page }) => {
 	await page.goto('/items/mistglass-blade/');
-	await expect(page.locator('main')).toContainText('One Handed Sword, together with a guard');
+	await expect(page.locator('main')).toContainText('One Handed Sword, with a guard');
 	const table = page.getByRole('table', { name: 'Other blades' });
 	await expect(table).toContainText('Same or Better in Both');
 	await expect(table).toContainText('Plain Blade');

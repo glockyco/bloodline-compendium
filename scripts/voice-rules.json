@@ -40,8 +40,8 @@
     "reason": "Exclamation marks in the site's own text."
   },
   {
-    "pattern": "\\b(entit(y|ies)|relations?|coverage|mechanisms?|records?|(?<!\\barmor )weights?(?! reduction\\b)|(?<!\\bMining )picks?(?! up\\b)|relative chance)\\b",
-    "reason": "Pipeline words, such as a loot table's picks. Name the game's things and events instead. Picking up an item, the Mining Pick and armor weight are the game's own terms."
+    "pattern": "\\b(entit(y|ies)|relations?|coverage|mechanisms?|records?|(drop|loot|spawn|event) weights?|(?<!\\bMining )picks?(?! up\\b)|relative chance)\\b",
+    "reason": "Pipeline words, such as a loot table's picks. Name the game's things and events instead. Picking up an item and the Mining Pick are the game's own terms."
   },
   {
     "pattern": "\\b(sources? may be incomplete|may be unreachable|this reference|the reference|our data|the data)\\b",
@@ -55,5 +55,13 @@
   {
     "pattern": "(\\b[a-z]+n't\\b|\\b(it|you|they|we|that|there|what|here)'(s|re|ll|ve|d)\\b)",
     "reason": "Contractions. Write \"does not\" and \"it is\"."
+  },
+  {
+    "pattern": "\\b(who and what|(and|with) what (you|they|it|each)|with everything|see (what|where|how)|find out (what|where|how)|gem and all|together they)\\b",
+    "reason": "Sentences that announce the page instead of stating a fact, such as \"who and what is there\". Name the things."
+  },
+  {
+    "pattern": "(?<!Same or )\\bbetter in (neither|both)\\b|\\bworse in\\b",
+    "reason": "Twisted comparisons. Say what is more and what is less."
   }
 ]

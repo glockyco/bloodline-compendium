@@ -48,7 +48,7 @@
 <Section {id} title="Console Command">
 	<div class="surface console">
 		{#if !command}<p>The console's <code>AddItem</code> command cannot give this item.</p>
-		{:else}<p>Spawning an item with the console is a cheat that skips how the game hands it out.</p>
+		{:else}<p>This is a cheat. It adds the item to your inventory.</p>
 			<details>
 				<summary>Show the command</summary>
 				{@render body()}

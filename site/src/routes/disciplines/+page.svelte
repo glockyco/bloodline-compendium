@@ -53,11 +53,10 @@
 
 <SeoHead
 	title="Disciplines | The Bloodline Compendium"
-	description="Every discipline of The Bloodline's skill window, with its skills by level and its passives with their cost per rank."
+	description="The disciplines of The Bloodline: skills by level, passives and their cost per rank."
 />
 <ListHeader title="Disciplines" picture={data.picture}>
-	The {disciplines.length} disciplines of the skill window, each with its skills by level and its passives
-	with their cost per rank.
+	The {disciplines.length} disciplines of the skill window.
 </ListHeader>
 <!-- The game's skill window groups disciplines in these categories, one tab each. -->
 <Tabs

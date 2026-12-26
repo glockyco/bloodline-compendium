@@ -40,7 +40,7 @@
 		figure('Listed experience', `${formatNumber(q.xp)} XP`),
 		...(q.gift ? [{ key: 'gift', label: 'Optional', values: [], entity: q.gift }] : []),
 		...(q.opensShop
-			? [{ key: 'shop', label: `Unlocks ${first}’s shop`, values: [], entity: p.entity }]
+			? [{ key: 'shop', label: `Unlocks ${first}'s shop`, values: [], entity: p.entity }]
 			: [])
 	]);
 </script>

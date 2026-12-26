@@ -19,8 +19,7 @@
 	);
 	// Names such as Focuses are plural, so the sentence makes "discipline" its subject.
 	const description = $derived(
-		`The ${discipline.name} discipline is one of the ${discipline.category.name.toLowerCase()} disciplines in The Bloodline.` +
-			(contents ? ` It has ${contents}.` : '')
+		`The ${discipline.name} discipline of The Bloodline` + (contents ? ` has ${contents}.` : '.')
 	);
 	const reference = $derived({
 		kind: discipline.kind,

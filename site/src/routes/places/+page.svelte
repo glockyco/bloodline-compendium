@@ -64,11 +64,11 @@
 
 <SeoHead
 	title="Places | The Bloodline Compendium"
-	description="Every place in The Bloodline, with its merchants, creatures, containers and the items each gives."
+	description="All places in The Bloodline and their merchants, creatures and containers."
 />
 <ListHeader title="Places" picture={data.picture}>
 	{#snippet actions()}<ViewSwitch bind:gallery label="Place view" />{/snippet}
-	{plural(data.places.length, 'place', 'places')}, with who and what is there.
+	{plural(data.places.length, 'place', 'places')}.
 </ListHeader>
 <div class="place-results" data-list-results>
 	<EntityList
