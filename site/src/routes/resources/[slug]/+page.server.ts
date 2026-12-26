@@ -1,6 +1,6 @@
 import { relatedGuides } from '#lib/server/guides.js';
 import { readResource, readResources } from '#lib/server/data.js';
-import { readPlaceScene } from '#lib/server/pictures.js';
+import { readResourceScene } from '#lib/server/pictures.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 
 export const { entries, load } = entityRoute({
@@ -15,7 +15,7 @@ export const { entries, load } = entityRoute({
 		return {
 			related,
 			resource,
-			scene: await readPlaceScene(resource.places.map(({ place }) => place.slug))
+			scene: await readResourceScene(resource.places.map(({ place }) => place.slug))
 		};
 	}
 });

@@ -238,6 +238,7 @@
 	--size-arch-rise: 9.5rem;
 	--size-arch-icon: 9rem;
 	--size-creature-scene: 34rem;
+	--inset-arch-creature: 3.5rem var(--space-5) 0;
 	--inset-arch: 3.25rem var(--space-5) var(--space-5);
 	--size-window: 100vw;
 	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));

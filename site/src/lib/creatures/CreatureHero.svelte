@@ -40,12 +40,15 @@
 		variant ? defenceRows(variant, creature.portraits ?? [], page.data.links ?? {}) : []
 	);
 	/**
-	 * A place the creature lives in that has an eye-level photo, which it stands in front of. Its name picks among
+	 * A place the creature lives in that has a photo, which it stands in front of. Its name picks among
 	 * them, because the first by name would put most creatures in the same few places.
 	 */
 	const scenes = $derived(
 		(variant?.places ?? creature.places).filter(
-			({ slug }) => slug && page.data.sceneSlugs?.grounds?.includes(slug)
+			({ slug }) =>
+				slug &&
+				(page.data.sceneSlugs?.grounds?.includes(slug) ||
+					page.data.sceneSlugs?.places.includes(slug))
 		)
 	);
 	const scene = $derived(
@@ -98,9 +101,18 @@
 	});
 </script>
 
+{#snippet plaque()}{#if picker}<div class="plaque">
+			<CreatureVitals
+				level={picker.selected}
+				playerLevel={picker.invalid ? picker.selected.level : (picker.playerLevel ?? 1)}
+				armor={variant?.armor ?? null}
+				guard={variant?.guard ?? null}
+			/>
+		</div>{/if}{/snippet}
+
 <div class="top">
 	{#if scene}<div class="scene" aria-hidden="true">
-			<SceneImage kind="grounds" slug={scene.slug} />
+			<SceneImage kind="places" slug={scene.slug} />
 		</div>{/if}
 	<header class="page-heading">
 		<h1 data-game>{creature.name}</h1>
@@ -118,25 +130,16 @@
 	</header>
 	<section class="hero" class:lone={!variant} aria-label="{creature.name} at a Glance">
 		<div class="figure">
-			<Arch>
-				<div class="stand">
-					<CreatureStage
-						name={creature.name}
-						sets={creature.portraits ?? []}
-						hashes={variant?.portraitHashes}
-					/>
-				</div>
-				{#if picker}
-					<div class="plaque">
-						<CreatureVitals
-							level={picker.selected}
-							playerLevel={picker.invalid ? picker.selected.level : (picker.playerLevel ?? 1)}
-							armor={variant?.armor ?? null}
-							guard={variant?.guard ?? null}
+			{#if creature.portraits?.length}<Arch>
+					<div class="stand">
+						<CreatureStage
+							name={creature.name}
+							sets={creature.portraits}
+							hashes={variant?.portraitHashes}
 						/>
 					</div>
-				{/if}
-			</Arch>
+					{@render plaque()}
+				</Arch>{:else}{@render plaque()}{/if}
 		</div>
 		{#each glance as lane, side (side)}
 			<dl
@@ -246,16 +249,17 @@
 	}
 	.figure {
 		grid-area: figure;
+		align-self: center;
 		justify-self: center;
 		width: min(100%, var(--size-card));
 	}
-	/* The creature stands below the point of the arch. */
+	/* The picture keeps clear of the arch's point and sides, so no wing or horn crosses the edge. */
 	.stand {
-		padding-top: var(--inset-loose);
+		padding: var(--inset-arch-creature);
 	}
 	/* The game's badge and bars stand under the picture as a plaque of their own. */
 	.plaque {
-		padding: 0 var(--inset-loose) var(--inset);
+		padding: 0 var(--inset) var(--inset);
 	}
 	.plaque :global(.encounter-vitals) {
 		border: var(--border-width) solid var(--border-control);

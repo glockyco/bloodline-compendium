@@ -34,7 +34,7 @@ const mechanics: Record<string, string> = {
 	armor: 'grounds/harbingers-arena',
 	'blood-levels': 'events/lionsmane-battle-small',
 	'world-map-events': 'events/merchant-caravan',
-	'calendar-events': 'events/hallowed-bellkeeper'
+	'calendar-events': 'events/moonstone-meteorite'
 };
 
 /** A photograph's address, or null in a build that lacks it, as the fixtures do. */
@@ -93,18 +93,35 @@ async function firstScene(names: Scene[]): Promise<Picture | null> {
 }
 
 /** A place as someone standing there sees it, or else its overview. */
+/** Where the frame of a place's photo lies, when its middle misses what the place is known for. */
+const placeFocus: Record<string, string> = { 'harbingers-arena': '50% 90%' };
+
 export async function readPlaceScene(
 	slugs: (string | null | undefined)[]
 ): Promise<Picture | null> {
 	const known = [...new Set(slugs)].filter((slug) => slug != null);
 	return firstScene([
-		...known.map((slug): Scene => [`grounds/${slug}`, '50% 50%']),
+		...known.map((slug): Scene => [`grounds/${slug}`, placeFocus[slug] ?? '50% 50%']),
 		...known.map((slug): Scene => [`places/${slug}`, '50% 50%'])
 	]);
 }
 
-/** Where a player makes the item, or else where they get it. One without a known way has no scene. */
-export async function readItemScene(item: Pick<ItemPage, 'sources'>): Promise<Picture | null> {
+/** A room of the game that suits a kind of item, for one that no known place gives. */
+const kindScenes: Record<string, Scene> = {
+	potion: ['guides/potion-basics', '50% 55%'],
+	food: workshops.cooking,
+	weapon: workshops.weaponsmithing,
+	'weapon-part': workshops.weaponsmithing,
+	armor: workshops.weaponsmithing,
+	material: workshops.smelting,
+	mount: workshops.farming
+};
+const study: Scene = ['guides/basic-theory', '50% 60%'];
+
+/** Where a player makes the item, or else where they get it, or else a room that suits its kind. */
+export async function readItemScene(
+	item: Pick<ItemPage, 'sources' | 'category'>
+): Promise<Picture | null> {
 	const sources = item.sources.filter((source) => !source.unconfirmed);
 	const professions = sources
 		.filter((source) => recipeKinds.has(source.kind))
@@ -116,11 +133,12 @@ export async function readItemScene(item: Pick<ItemPage, 'sources'>): Promise<Pi
 		.flatMap((entity) => (entity?.kind === 'profession' && entity.slug ? [entity.slug] : []));
 	return (
 		(await firstScene(professions.flatMap((slug) => (workshops[slug] ? [workshops[slug]] : [])))) ??
-		(await readPlaceScene(sources.flatMap((source) => source.places.map((place) => place.slug))))
+		(await readPlaceScene(sources.flatMap((source) => source.places.map((place) => place.slug)))) ??
+		(await scene(kindScenes[item.category.slug] ?? study))
 	);
 }
 
-/** Where a skill's discipline is taught. A skill that no discipline teaches has no scene. */
+/** Where a skill's discipline is taught, or else where its kind of skill is. */
 export async function readSkillScene(
 	skill: Pick<SkillPage, 'sources'>,
 	category: string
@@ -128,7 +146,7 @@ export async function readSkillScene(
 	const slugs = skill.sources.flatMap((source) =>
 		source.kind === 'skillTree' && source.entity?.slug ? [source.entity.slug] : []
 	);
-	return slugs.length ? readDisciplineScene(slugs, category) : null;
+	return readDisciplineScene(slugs, category);
 }
 
 /** Where a discipline is taught, or else the college for magic and the arena for weapons. */
@@ -140,8 +158,13 @@ export async function readDisciplineScene(
 		...slugs.flatMap((slug) => (classrooms[slug] ? [classrooms[slug]] : [])),
 		category === 'magic'
 			? ['places/the-mage-s-college-main-hall', '50% 45%']
-			: ['grounds/harbingers-arena', '50% 45%']
+			: ['grounds/harbingers-arena', placeFocus['harbingers-arena']]
 	]);
+}
+
+/** Where a player gathers the resource, or else open farmland. */
+export async function readResourceScene(slugs: (string | null)[]): Promise<Picture | null> {
+	return (await readPlaceScene(slugs)) ?? scene(workshops.farming);
 }
 
 export async function readProfessionScene(slug: string): Promise<Picture | null> {
@@ -149,7 +172,9 @@ export async function readProfessionScene(slug: string): Promise<Picture | null>
 }
 
 export async function readMechanicScene(slug: string): Promise<Picture | null> {
-	return mechanics[slug] ? scene([mechanics[slug], '50% 45%']) : null;
+	return mechanics[slug]
+		? scene([mechanics[slug], slug === 'armor' ? placeFocus['harbingers-arena'] : '50% 45%'])
+		: null;
 }
 
 /** The place of a person whose portrait stands before it, or else a photo that shows them there. */

@@ -128,8 +128,8 @@
 		font-size: var(--type-1);
 		font-weight: var(--weight-strong);
 		font-variant-numeric: tabular-nums;
-		overflow-wrap: anywhere;
 		text-align: end;
+		white-space: nowrap;
 	}
 	.health {
 		background: var(--brand);

@@ -38,7 +38,7 @@
 	import IconSlot from '#lib/ui/IconSlot.svelte';
 	import Section from '#lib/ui/Section.svelte';
 	import Card from '#lib/ui/Card.svelte';
-	import { PawPrint, User, Users } from '@lucide/svelte';
+	import { BookOpen, PawPrint, User, Users } from '@lucide/svelte';
 	import CardGrid, { balancedColumns } from '#lib/ui/CardGrid.svelte';
 	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import ItemFinder from './ItemFinder.svelte';
@@ -289,6 +289,10 @@
 										/>
 									</svg>
 								{:else if tile.id === 'creatures'}<CreatureBust image={tile.portrait} size="100%" />
+								{:else if tile.id === 'lessons' && !tile.icon}<BookOpen
+										class="person-symbol"
+										aria-hidden="true"
+									/>
 								{:else}<IconSlot icon={tile.icon} size="pair" />{/if}
 							</span>
 							<span>{tile.text.replace(' ', '\u00a0')}</span>

@@ -94,7 +94,7 @@
 						)!}
 					>
 						{titleCase(data.category.name)}
-					</a>{#if tree?.entity}<span aria-hidden="true">·</span><EntityLink
+					</a>{#if tree?.entity}<span aria-hidden="true">·</span><wbr /><EntityLink
 							entity={tree.entity}
 						/>{/if}
 				</p>

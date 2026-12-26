@@ -45,7 +45,7 @@
 			href={kindPath(item.kind, data.kinds, `?category=${encodeURIComponent(item.category.slug)}`)!}
 		>
 			{titleCase(item.category.name)}
-		</a>{#if showType}<span aria-hidden="true">·</span><span data-game>
+		</a>{#if showType}<span aria-hidden="true">·</span><wbr /><span data-game>
 				{titleCase(item.type)}
 			</span>{/if}
 	</p>

@@ -49,7 +49,9 @@
 		>
 			<h1 data-game>{p.entity.name}</h1>
 			<p class="identity">
-				<GuideRole role={p.role} /><span aria-hidden="true">·</span><EntityLink entity={p.place} />
+				<GuideRole role={p.role} /><span aria-hidden="true">·</span><wbr /><EntityLink
+					entity={p.place}
+				/>
 			</p>
 		</Lead>
 		<OpenPage>
