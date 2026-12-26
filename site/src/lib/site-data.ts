@@ -35,6 +35,11 @@ export type EntityKind =
   | "pickup";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "RenderBody".
+ */
+export type RenderBody = "male" | "female";
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "ConditionKind".
  */
 export type ConditionKind =
@@ -162,11 +167,6 @@ export type Stat =
   | "staminaCost";
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "RenderBody".
- */
-export type RenderBody = "male" | "female";
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "ItemStatus".
  */
 export type ItemStatus = "obtainable" | "noKnownSource" | "notInNormalPlay";
@@ -243,22 +243,8 @@ export interface SiteRelease {
  * via the `definition` "CraftingData".
  */
 export interface CraftingData {
-  armorQualities: ArmorQuality[];
   parts: WeaponPart[];
-  qualities: QualityGrade[];
   weapons: WeaponFamily[];
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "ArmorQuality".
- */
-export interface ArmorQuality {
-  armorByClass: {
-    [k: string]: number;
-  };
-  level: number;
-  name: string;
   [k: string]: unknown;
 }
 /**
@@ -267,11 +253,23 @@ export interface ArmorQuality {
  */
 export interface WeaponPart {
   damage: number | null;
-  families: string[];
+  inputs: ItemAmount[];
   item: EntityReference;
   kind: string;
+  level: number | null;
+  profession: EntityReference | null;
+  render: ItemRender | null;
   speed: number | null;
-  value: number | null;
+  [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `SiteDataFiles`'s JSON-Schema
+ * via the `definition` "ItemAmount".
+ */
+export interface ItemAmount {
+  item: EntityReference;
+  quantity: number;
+  relationId?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -290,11 +288,13 @@ export interface EntityReference {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "QualityGrade".
+ * via the `definition` "ItemRender".
  */
-export interface QualityGrade {
-  grade: string;
-  multiplier: number;
+export interface ItemRender {
+  body: RenderBody;
+  hash: string;
+  height: number;
+  width: number;
   [k: string]: unknown;
 }
 /**
@@ -302,7 +302,6 @@ export interface QualityGrade {
  * via the `definition` "WeaponFamily".
  */
 export interface WeaponFamily {
-  id: string;
   name: string;
   partKinds: string[];
   [k: string]: unknown;
@@ -745,16 +744,6 @@ export interface PointCost {
 }
 /**
  * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "ItemAmount".
- */
-export interface ItemAmount {
-  item: EntityReference;
-  quantity: number;
-  relationId?: string | null;
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
  * via the `definition` "Price".
  */
 export interface Price {
@@ -1129,17 +1118,6 @@ export interface ProjectileGroup {
   count: number;
   headHitDamage: number | null;
   projectile: string;
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SiteDataFiles`'s JSON-Schema
- * via the `definition` "ItemRender".
- */
-export interface ItemRender {
-  body: RenderBody;
-  hash: string;
-  height: number;
-  width: number;
   [k: string]: unknown;
 }
 /**

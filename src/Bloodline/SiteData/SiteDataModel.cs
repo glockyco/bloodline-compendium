@@ -737,41 +737,32 @@ internal sealed record ItemAmount(EntityReference Item, int Quantity)
 }
 
 /// <summary>
-/// The crafting rules that tools and part pages use. Written as <c>crafting.json</c>.
+/// How weapons are assembled from parts, which part pages use. Written as <c>crafting.json</c>.
 /// </summary>
 internal sealed record CraftingData(
     IReadOnlyList<WeaponFamily> Weapons,
-    IReadOnlyList<WeaponPart> Parts,
-    IReadOnlyList<QualityGrade> Qualities,
-    IReadOnlyList<ArmorQuality> ArmorQualities
+    IReadOnlyList<WeaponPart> Parts
 );
 
-/// <summary>A crafted weapon family, such as Greatsword, and the part kinds it is assembled from, in order.</summary>
-internal sealed record WeaponFamily(string Id, string Name, IReadOnlyList<string> PartKinds);
+/// <summary>
+/// A weapon type of the crafting window, such as One Handed Sword, and the kinds of its four parts, in the window's order.
+/// </summary>
+internal sealed record WeaponFamily(string Name, IReadOnlyList<string> PartKinds);
 
 /// <summary>
-/// A weapon part with the part kind it fills, the weapon families it fits and what it adds to the finished weapon.
+/// A weapon part with the part kind it fills and what it adds to the finished weapon, null when the game's rows for it
+/// disagree. <see cref="Profession"/>, <see cref="Level"/> and <see cref="Inputs"/> are its recipe's, and a part without
+/// a recipe has no level.
 /// </summary>
 internal sealed record WeaponPart(
     EntityReference Item,
     string Kind,
-    IReadOnlyList<string> Families,
     double? Damage,
     double? Speed,
-    double? Value
-);
-
-/// <summary>A crafting quality grade, such as S, and the factor it applies to the finished weapon's stats.</summary>
-internal sealed record QualityGrade(string Grade, double Multiplier);
-
-/// <summary>
-/// An armorsmithing quality, such as Masterwork, the armorsmithing level it needs and the armor it gives for each
-/// armor class, such as Heavy.
-/// </summary>
-internal sealed record ArmorQuality(
-    string Name,
-    int Level,
-    IReadOnlyDictionary<string, double> ArmorByClass
+    ItemRender? Render,
+    EntityReference? Profession,
+    int? Level,
+    IReadOnlyList<ItemAmount> Inputs
 );
 
 /// <summary>
