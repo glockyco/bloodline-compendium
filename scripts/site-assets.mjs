@@ -40,26 +40,54 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     await rename(partial, path);
   }
 
-  for (const name of await readdir(join(dataDirectory, "icons"))) {
-    if (!name.endsWith(".png")) continue;
+  // The game's icons are square pictures. A weapon part's icon is its render instead, which loses its empty margin and
+  // lies across the square when it is long and thin, as the game draws its weapons.
+  const icons = (await readdir(join(dataDirectory, "icons"))).filter((name) =>
+    /\.(png|webp)$/.test(name),
+  );
+  const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+  const LONG_AND_THIN = 0.42;
+  async function iconImage(name) {
+    const source = join(dataDirectory, "icons", name);
+    if (name.endsWith(".png")) return sharp(source);
+    const { data, info } = await sharp(source)
+      .trim()
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    if (info.width / info.height >= LONG_AND_THIN) return sharp(data);
+    const across = await sharp(data)
+      .rotate(45, { background: transparent })
+      .png()
+      .toBuffer();
+    return sharp(await sharp(across).trim().png().toBuffer());
+  }
+  for (const name of icons) {
     for (const size of [48, 160])
-      await writeCached(`icons/${name.slice(0, -4)}-${size}.webp`, () =>
-        sharp(join(dataDirectory, "icons", name))
-          .resize(size, size, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 82 }),
+      await writeCached(
+        `icons/${name.replace(/\.\w+$/, "")}-${size}.webp`,
+        async () =>
+          (await iconImage(name))
+            .resize(
+              size,
+              size,
+              name.endsWith(".png")
+                ? { fit: "inside", withoutEnlargement: true }
+                : { fit: "contain", background: transparent },
+            )
+            .webp({ quality: 82 }),
       );
   }
 
   // A shared item link shows its icon. Chat apps draw small images beside the text, so the icon loses its empty margin
   // and sits on the site's icon slot colour (`--surface-slot`), which keeps dark icons visible on light and dark themes.
-  for (const name of await readdir(join(dataDirectory, "icons"))) {
-    if (!name.endsWith(".png")) continue;
-    const source = join(dataDirectory, "icons", name);
-    await writeCached(`share/${name}`, async () => {
-      const icon = await sharp(source)
+  for (const name of icons) {
+    await writeCached(`share/${name.replace(/\.\w+$/, "")}.png`, async () => {
+      const image = await iconImage(name);
+      const icon = await image
+        .clone()
         .trim()
         .toBuffer()
-        .catch(() => sharp(source).toBuffer());
+        .catch(() => image.toBuffer());
       return sharp({
         create: { width: 256, height: 256, channels: 4, background: "#261f37" },
       })

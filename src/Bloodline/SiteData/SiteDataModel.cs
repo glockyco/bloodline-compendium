@@ -200,7 +200,10 @@ internal sealed record ListCell(double? Number, string? Text);
 /// <summary>A category with its plural name for headings, such as Weapon and Weapons.</summary>
 internal sealed record CategorySummary(string Slug, string Name, string Plural, int Count);
 
-/// <summary>What the item list shows of an item. <see cref="Icon"/> is the hash of an icon in <c>icons/</c>.</summary>
+/// <summary>
+/// What the item list shows of an item. <see cref="Icon"/> is the hash of a picture in <c>icons/</c>: the game's icon, or
+/// a weapon part's render, because the parts share a dozen icons.
+/// </summary>
 internal sealed record ItemSummary(
     string Slug,
     string Name,

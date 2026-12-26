@@ -23,7 +23,8 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 - [ ] 2.3 The home page, with one large feature, sections of different shape and the planner
 - [x] 2.4 Open long lists in steps of 100 rows, because the item list was 102,000 pixels tall and its end out of reach
 - [ ] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
-- [ ] 2.5 Show weapon parts by their own render in lists and recipes, because the game's icons for them look alike, and show the picture of a person, creature, place or item wherever a row names it
+- [x] 2.5 Show weapon parts by their own render in lists and recipes, because the game's 773 parts share 13 icons
+- [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it
 
 ## 3. Details the audit named
 

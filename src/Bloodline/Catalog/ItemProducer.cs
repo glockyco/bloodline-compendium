@@ -118,10 +118,14 @@ internal sealed class ItemProducer
                 );
             var sources = CatalogContext.MergeSources(candidates[item.Key], context.ExcludedLevels);
             var confirmedSources = sources.Count(source => !source.Unconfirmed);
+            var itemRenders = renders?.GetValueOrDefault(item.Key) ?? [];
+            // The game draws hundreds of weapon parts with a dozen shared icons, so a part shows its own model instead.
+            if (item.Category.Name == ItemCategories.WeaponPart.Name && itemRenders.Count > 0)
+                icon = itemRenders[0].Hash;
             item = item with
             {
                 Icon = icon,
-                Renders = renders?.GetValueOrDefault(item.Key) ?? [],
+                Renders = itemRenders,
                 Sources = sources,
                 Status =
                     sources.Count > 0 && confirmedSources == 0
