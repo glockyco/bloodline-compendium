@@ -2,16 +2,21 @@
 
 ## 1. Direction
 
-- [ ] 1.1 Get the built pages of weapon parts and materials approved. They open with a small picture beside the name, figures and description, and continue without boxes or a summary, because a summary of a few sources reads as the full list
-- [ ] 1.3 Give weapons, armor, food and the other items this structure, each after a look at its own figures and game card. `site/src/lib/items/layout.ts` names the kinds that have it
-- [ ] 1.2 Turn the approved parts into shared components and tokens
+- [x] 1.1 Build the pages of weapon parts and materials and have them approved. They open with a small picture beside the name, figures and description, and continue without boxes or a summary, because a summary of a few sources reads as the full list
+- [ ] 1.2 Give weapons, armor, food and the other items this structure, with one comparison for parts, gear and healing food
+- [ ] 1.3 Settle one frame for every kind of page before another kind is rebuilt: the same edges, the same form of opening, the same order of a reader's questions, and one form each for facts, sources, tables, people and places. Draft it on five unlike pages (a sword, a creature, a place, a person and a skill) and have them approved side by side on one sheet, because pages that were each approved alone did not add up to one site in the Ardenfall Compendium
+- [ ] 1.4 Build the frame as shared components, remove the layouts it replaces (`.detail-layout`, `.text-layout`, `.item-side`), and let a browser test measure that the edges of all kinds line up
+- [ ] 1.5 Shorten the footer, which fills up to a third of a short page
 
 ## 2. Every kind of page
 
-- [ ] 2.1 Resources, which are the weakest kind: show the picture, the needed level and where to go first
-- [ ] 2.2 Skills, places, people, quests, disciplines, professions and mechanics
+Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never alone.
+
+- [ ] 2.1 Resources and skills, which are the weakest kinds: show a picture or the skill's icon, what it does and where to go first
+- [ ] 2.2 Places, creatures, people, quests, disciplines, professions and mechanics
 - [ ] 2.3 The home page, with one large feature, sections of different shape and the planner
-- [ ] 2.4 Lists: item and skill lists that do not load 1,900 rows at once, and quests grouped by town with follow-ups in order
+- [ ] 2.4 Lists: the item list is 102,000 pixels tall because it loads 1,900 rows at once. Show people, creatures and places by their picture and group quests by town with follow-ups in order
+- [ ] 2.5 Show the picture of a person, creature, place or item wherever a row names it
 
 ## 3. Details the audit named
 
