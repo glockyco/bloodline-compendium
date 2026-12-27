@@ -206,7 +206,6 @@
 	);
 	--size-version-slot: 7.5rem;
 	--size-icon-title: 5rem;
-	--size-icon-figure: 6.5rem;
 	--size-page: 75rem;
 	/* Lines of prose stay within the 45 to 90 characters that readers follow without losing their place, and under
 	   WCAG's 80. Wider content, such as tables, and side columns use the rest of the page. */
@@ -284,6 +283,8 @@
 	--size-filter-control: 8rem;
 	/* A line under a table name with its inline icon starts under the name's text. */
 	--inset-icon-text: calc(var(--size-icon-inline) + var(--gap-inline));
+	/* The text beside a face starts after it. */
+	--inset-face: calc(var(--size-icon-list) + var(--gap-block));
 	--inset-ribbon: calc(var(--size-ribbon-notch) + var(--inset));
 	--position-below: 100%;
 
@@ -315,7 +316,6 @@
 		--gap-page: var(--space-7);
 		--gap-part: var(--space-7);
 		--size-icon-title: 3.5rem;
-		--size-icon-figure: 5.5rem;
 		--size-icon-tile: 2.25rem;
 		--size-icon-list: calc(
 			var(--type-1) * var(--leading-data) + var(--type-meta) * var(--leading-meta)

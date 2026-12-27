@@ -12,8 +12,9 @@
 	import Card from '#lib/ui/Card.svelte';
 	import CardGrid from '#lib/ui/CardGrid.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
 	import Section from '#lib/ui/Section.svelte';
-	import ItemStrip from '#lib/entity/ItemStrip.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import { formatNumber } from '#lib/format.js';
 	let { data } = $props();
@@ -38,14 +39,11 @@
 			text: 'Supercalifragilisticexpialidociousness'
 		}
 	]);
-	const stripItems = $derived(
-		Array.from({ length: 24 }, (_, index) => ({
-			kind: 'item' as const,
-			key: `fixture:strip:${index}`,
-			name: `Item ${index + 1}`,
-			slug: null,
-			icon: icons[index % icons.length] ?? null
-		}))
+	/** Names of every length beside each other, one of them without an icon. */
+	const figures = $derived(
+		['Short', 'A Name Long Enough to Wrap', 'Supercalifragilisticexpialidocious', 'No Icon'].map(
+			(name, index) => ({ name, icon: icons[index] ?? null })
+		)
 	);
 	const rows = [
 		{ name: 'A merchant with an extraordinarily long name that must wrap', price: 1234567 },
@@ -110,11 +108,15 @@
 		</CardGrid>
 	</Section>
 
-	<Section id="strips" title="Item Strips">
-		<CardGrid rows={1} columns={4} label="Item strip fixtures">
-			<Card><ItemStrip items={stripItems} label="Test items" /></Card>
-			<Card><ItemStrip items={stripItems} shown={24} label="More test items" /></Card>
-		</CardGrid>
+	<Section id="figures" title="Figures">
+		<Gallery items={figures} kind="icons" label="Figure fixtures">
+			{#snippet children({ name, icon }: (typeof figures)[number])}<Figure
+					href="#figures"
+					{name}
+					picture={{ shape: 'icon', icon }}
+					line="One line under the name"
+				/>{/snippet}
+		</Gallery>
 	</Section>
 
 	<Section

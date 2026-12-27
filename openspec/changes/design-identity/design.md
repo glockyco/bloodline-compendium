@@ -26,9 +26,12 @@ On December 24 the Ardenfall Compendium had the same fault as our pages: every s
 
 Our pages share the opening, the section heading and the spacing tokens, but not this frame. Measured at 1440 pixels, sections stand 32 pixels apart with 24-pixel headings, where Ardenfall's stand 60 apart with 36-pixel headings. The place page shows the fault most: Elderglen has five kinds of framed boxes, and most of them hold rows of tiny icons.
 
-The place page and the lists use these parts:
+Every page of one thing and every list uses these parts:
 
-- `Figure` shows one thing with its picture, its name and at most one line: a person or creature in an arch, an item or resource as an icon tile, and a place, quest or event as a photograph. `Gallery` holds figures and alone knows how many stand on a line. `Section` holds every heading.
-- What has a picture is a figure and never a row of text, because a page of tables is calm but shows nothing of the game. Tables hold what has no picture, such as containers and how often an event comes.
-- A place page lists only the items that no other page lists: what people have, what lies around and what containers hold. A creature's drops and a resource's yield stand on their own pages.
-- A list opens with its title alone, because its entries are the pictures.
+- `Figure` shows one thing with its picture, its name and at most one line: a person or creature in an arch, an item or resource as an icon tile, and a place, quest or event as a photograph. What needs a hint or a link of its own, such as a chance or a condition, stands under the figure's link. `Gallery` holds figures and alone knows how many stand on a line, and its lines begin and end at the edges of the page. `Section` holds every heading.
+- `Table` is the only table outside the filterable lists. Its text begins and ends at the edges of the page. It alone paints a row, under the pointer, as the target of a link or as the item the page is about, and the paint reaches past the text by the shared inset.
+- What has a picture is a figure, because a page of tables is calm but shows nothing of the game. A table holds what a reader compares line by line, such as prices, chances and attacks, or what has no picture, such as containers. Rows that name a person or creature start with their face.
+- A place page lists only the items that no other page lists: what people have, what lies around and what containers hold. A creature's drops and a resource's yield stand on their own pages, and a person's page shows which quests start and end there without repeating their steps.
+- A list opens with its title alone, because its entries are the pictures. Places and creatures open as galleries, and their table with the counts is one click away.
+
+Two checks in `site/tests` hold this. `layout.ts` measures the room between text and the edge of whatever is painted behind it, also in the row under the pointer, because spacing tokens can each be valid and still add up to text at an edge. `presentation.e2e.ts` compares the edges of one page of every kind.

@@ -145,69 +145,58 @@ test('starts a side column level with the first card of the main column', async 
 	}
 });
 
-for (const width of [1440, 390]) {
-	test(`item strip controls match the tiles and gaps at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/design/');
-		await page.waitForLoadState('networkidle');
-		const strip = page.getByRole('list', { name: 'Test items', exact: true });
-		const toggle = strip.getByRole('button');
-		for (const label of ['+13', 'Less']) {
-			await expect(toggle).toHaveText(label);
-			const geometry = await strip.evaluate((list) => {
-				const tiles = [...list.querySelectorAll('[data-ui="slot"], button')].map((tile) =>
-					tile.getBoundingClientRect()
-				);
-				const tops = [...new Set(tiles.map((tile) => tile.top))];
-				const button = list.querySelector('button')!;
-				const text = document.createRange();
-				text.selectNodeContents(button);
-				const label = text.getBoundingClientRect();
-				const control = button.getBoundingClientRect();
-				return {
-					sizes: [...new Set(tiles.map(({ width, height }) => `${width}x${height}`))],
-					gaps: tops.slice(1).map((top, index) => top - tops[index] - tiles[0].height),
-					labelFits: label.width <= button.clientWidth,
-					labelOffset: Math.abs((control.left + control.right - label.left - label.right) / 2),
-					gap: parseFloat(getComputedStyle(list).rowGap)
-				};
-			});
-			expect(geometry.sizes).toHaveLength(1);
-			expect(geometry.labelFits).toBe(true);
-			expect(geometry.labelOffset).toBeLessThan(1);
-			expect(geometry.gaps).not.toHaveLength(0);
-			for (const gap of geometry.gaps) expect(gap).toBeCloseTo(geometry.gap);
-			await toggle.click();
-		}
-	});
-}
-
 for (const width of [1440, 390])
-	test(`every kind of page starts its name and sections at the same edges at ${width}px`, async ({
+	test(`every kind of page keeps its parts between the same two edges at ${width}px`, async ({
 		page
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
-		const edges = new Set<number>();
 		const besideArch = new Set<number>();
+		const frames = new Set<string>();
 		for (const route of kinds) {
 			await page.goto(route);
+			await page.waitForLoadState('networkidle');
 			const found = await page.evaluate(() => {
-				const left = (selector: string) => {
-					const element = document.querySelector(selector);
-					return element ? [Math.round(element.getBoundingClientRect().left)] : [];
-				};
+				const box = (element: Element) => element.getBoundingClientRect();
+				const frame = box(document.querySelector('.open-page')!);
+				const title = box(document.querySelector('main h1')!);
+				const starts = [
+					...document.querySelectorAll(
+						'main .breadcrumbs, main article h2, .open-page section > .body'
+					)
+				].map((element) => Math.round(box(element).left - frame.left));
+				// The first and last thing on a line of pictures, and the text of a table's outer cells.
+				const lines = [
+					...[...document.querySelectorAll('.open-page .gallery > ul')].map((list) => {
+						const first = list.querySelector('.picture')!;
+						const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+						const last = list.children[columns - 1]?.querySelector('.picture');
+						return [box(first).left, last ? box(last).right : null, 'pictures'] as const;
+					}),
+					...[...document.querySelectorAll('.open-page [data-ui=table] table')].map(
+						(table) => [box(table).left, box(table).right, 'table'] as const
+					)
+				];
 				return {
-					name: left('main h1'),
-					rest: [...left('main article h2'), ...left('main .breadcrumbs li')],
-					arched: document.querySelector('.lead .arch') !== null
+					frame: `${Math.round(frame.left)} to ${Math.round(frame.right)}`,
+					title: Math.round(title.left - frame.left),
+					arched: document.querySelector('.lead .arch') !== null,
+					starts,
+					beside: lines.flatMap(([left, right, what]) => [
+						...(Math.abs(left - frame.left) > 1 ? [`${what} start at ${left}`] : []),
+						...(right !== null && Math.abs(right - frame.right) > 1
+							? [`${what} end at ${right}`]
+							: [])
+					])
 				};
 			});
-			expect(found.name.length + found.rest.length, route).toBeGreaterThan(1);
+			frames.add(found.frame);
 			// A name beside an arch starts further in, and every other name at the page's own edge.
-			for (const left of found.name) (found.arched ? besideArch : edges).add(left);
-			for (const left of found.rest) edges.add(left);
+			if (found.arched) besideArch.add(found.title);
+			else expect(found.title, route).toBe(0);
+			expect(new Set(found.starts), route).toEqual(new Set([0]));
+			expect(found.beside, route).toEqual([]);
 		}
-		expect([...edges]).toHaveLength(1);
+		expect([...frames]).toHaveLength(1);
 		expect([...besideArch]).toHaveLength(1);
-		expect([...besideArch][0]).toBeGreaterThan([...edges][0]);
+		expect([...besideArch][0]).toBeGreaterThan(0);
 	});

@@ -1,4 +1,4 @@
-import { relatedGuides } from '#lib/server/guides.js';
+import { readPortraits, relatedGuides } from '#lib/server/guides.js';
 import { itemUseRow } from '#lib/items/acquisition.js';
 import {
 	compare,
@@ -106,6 +106,9 @@ export const { entries, load } = entityRoute({
 				)
 			),
 			creatureReferences,
+			portraits: await readPortraits(
+				versions.flatMap((version) => version.sources.map((source) => source.entity))
+			),
 			// Only the names this page's sources use, so the page data stays small.
 			sharedMerchantNames: shared.filter((name) => names.has(name))
 		};

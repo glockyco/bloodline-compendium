@@ -69,7 +69,16 @@ function touching(page: Page): Promise<string[]> {
 			if (!parent.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
 			const range = document.createRange();
 			range.selectNodeContents(node);
-			const lines = [...range.getClientRects()].filter((line) => line.width > 1);
+			// Only what a reader sees counts: a shortened title and a column that scrolls sideways end at their clip.
+			let [from, to] = [-Infinity, Infinity];
+			for (let clip: Element | null = parent; clip && clip !== main; clip = clip.parentElement)
+				if (getComputedStyle(clip).overflowX !== 'visible') {
+					const box = clip.getBoundingClientRect();
+					[from, to] = [Math.max(from, box.left), Math.min(to, box.right)];
+				}
+			const lines = [...range.getClientRects()].filter(
+				(line) => line.width > 1 && line.left >= from - 1 && line.right <= to + 1
+			);
 			if (!lines.length) continue;
 			for (
 				let element: Element | null = parent;
@@ -235,7 +244,7 @@ function staticProblems(page: Page): Promise<string[]> {
 			const underlined = [link, ...link.querySelectorAll('*')].find((element) =>
 				getComputedStyle(element).textDecorationLine.includes('underline')
 			);
-			if (link.closest('[data-ui=figure]')) {
+			if (link.matches('.figure-body')) {
 				if (underlined || getComputedStyle(link).color === linkColour)
 					problems.push(`${describe(link)} is a figure whose name looks like a link in text`);
 			} else if (!underlined || getComputedStyle(underlined).color !== linkColour)

@@ -22,10 +22,10 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 - [x] 2.2 Places, creatures, people, quests, disciplines, professions and mechanics
 - [x] 2.3 The home page: every list once, as six figures in arches and two photographs, and the disciplines as a section
 - [x] 2.4 Open long lists in steps of 100 rows, because the item list was 102,000 pixels tall and its end out of reach
-- [ ] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
+- [x] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
 - [x] 2.5 Show weapon parts by their own render in lists and recipes, because the game's 773 parts share 13 icons
-- [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it
-- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, and test its edges. The place page and the lists of people, quests, resources, disciplines, professions and mechanics use it, and the place page waits for approval
+- [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it. People and creatures in the sources of an item have their face. Places and containers in rows do not have a picture yet
+- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, and test its edges. All kinds use it and the test passes. The built creature, item and person pages wait for sign-off
 
 ## 3. Details the audit named
 

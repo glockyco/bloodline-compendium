@@ -8,6 +8,8 @@ declare global {
 		// interface Locals {}
 		interface PageData {
 			creatureReferences?: CreatureReferences;
+			/** The portrait's name by the key of each person and merchant the page names who has one. */
+			portraits?: Record<string, string>;
 			sceneSlugs?: { places: string[]; events: string[]; grounds?: string[] };
 		}
 		// interface PageState {}

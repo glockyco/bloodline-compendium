@@ -2,7 +2,8 @@
 	import type { Source } from '../site-data.js';
 	import { formatNumber } from '../format.js';
 	import EntityLink from '../ui/EntityLink.svelte';
-	import Ingredients from './Ingredients.svelte';
+	import Figure from '../ui/Figure.svelte';
+	import Gallery from '../ui/Gallery.svelte';
 	import Conditions from '../Conditions.svelte';
 	/** A recipe in full: what it consumes, where it is made, the profession it needs and what it gives. */
 	let { source, id }: { source: Source; id: string } = $props();
@@ -16,7 +17,18 @@
 </script>
 
 <div class="recipe" {id} data-relation-id={source.relationId} data-relation-direction="incoming">
-	<Ingredients inputs={source.inputs} />
+	<Gallery items={source.inputs} kind="icons" label="Ingredients">
+		{#snippet children({ item, quantity, relationId }: Source['inputs'][number])}<div
+				data-relation-id={relationId}
+				data-relation-direction={relationId ? 'incoming' : undefined}
+			>
+				<Figure
+					entity={item}
+					name={`${formatNumber(quantity)} ${item.name}`}
+					picture={{ shape: 'icon', icon: item.icon ?? null }}
+				/>
+			</div>{/snippet}
+	</Gallery>
 	<dl class="recipe-facts">
 		{#if recipe?.station}<div>
 				<dt>Made at</dt>

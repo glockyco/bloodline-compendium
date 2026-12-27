@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import SourceRow from '#lib/items/SourceRow.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import RelationTable from '#lib/RelationTable.svelte';
@@ -106,6 +107,7 @@
 					showSpawn,
 					showContext,
 					sharedUnit,
+					showFaces: sorted.some(portraitOf),
 					headings: [
 						sourceColumns[kind],
 						...(sourceLevels[kind] ? [sourceLevels[kind].heading] : []),
@@ -158,6 +160,7 @@
 		}
 		return rows;
 	}
+	const portraitOf = (source: Source) => page.data.portraits?.[source.entity?.key ?? ''] ?? null;
 	const placeUnknown = 'Location unknown';
 	function placeOf(source: Source): string | null {
 		if (source.places[0]) return source.places[0].name;
@@ -217,6 +220,7 @@
 								</th>
 							</tr>{/if}<SourceRow
 							{source}
+							face={group.showFaces ? portraitOf(source) : undefined}
 							showAmount={group.showAmount}
 							showSpawn={group.showSpawn}
 							showContext={group.showContext}

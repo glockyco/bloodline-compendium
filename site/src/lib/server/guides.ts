@@ -109,6 +109,21 @@ export function portraitName({ key, slug }: Pick<EntityReference, 'key' | 'slug'
 	return slug ?? key?.split('/').at(-1)?.replace(':PersistentLevel.', '.') ?? '';
 }
 
+/** The portraits of the people and merchants among the given things, by key. */
+export async function readPortraits(
+	things: Iterable<EntityReference | null | undefined>
+): Promise<Record<string, string>> {
+	const [known, guides] = await Promise.all([readSceneSlugs('people'), readGuides()]);
+	const pages = guideLinks(guides);
+	const found: Record<string, string> = {};
+	for (const thing of things) {
+		if (!thing?.key || !['person', 'merchant'].includes(thing.kind)) continue;
+		const name = portraitName(pages[`${thing.kind}:${thing.key}`] ?? thing);
+		if (known.includes(name)) found[thing.key] = name;
+	}
+	return found;
+}
+
 export async function placeGuides(slug: string) {
 	const [{ people, quests }, portraits, pictured] = await Promise.all([
 		readGuides(),

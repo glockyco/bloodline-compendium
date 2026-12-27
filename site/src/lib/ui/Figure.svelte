@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { EntityReference } from '#lib/site-data.js';
 	import CreaturePortrait from '#lib/creatures/CreaturePortrait.svelte';
 	import Arch from './Arch.svelte';
@@ -15,7 +16,9 @@
 		game = false,
 		picture,
 		line,
-		onclick
+		offer,
+		onclick,
+		more
 	}: {
 		/** The thing's page, with its preview. */
 		entity?: EntityReference;
@@ -26,7 +29,11 @@
 		game?: boolean;
 		picture: FigurePicture;
 		line?: string | null;
+		/** The offer that a link from a shop leads to on the thing's page. */
+		offer?: string | null;
 		onclick?: () => void;
+		/** What needs a hint or a link of its own, such as a chance or a condition. It stands under the figure's link. */
+		more?: Snippet;
 	} = $props();
 </script>
 
@@ -59,10 +66,13 @@
 	{#if line}<span class="line">{line}</span>{/if}{/snippet}
 
 <div class="figure" data-ui="figure">
-	{#if entity}<EntityLink {entity} class="figure-body" pictured>{@render content()}</EntityLink>
+	{#if entity}<EntityLink {entity} {offer} class="figure-body" pictured>
+			{@render content()}
+		</EntityLink>
 	{:else if href}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass addresses they resolved. -->
 		<a class="figure-body" {href} {onclick}>{@render content()}</a>
 	{:else}<div class="figure-body">{@render content()}</div>{/if}
+	{#if more}<div class="more">{@render more()}</div>{/if}
 </div>
 
 <style>
@@ -90,11 +100,27 @@
 		overflow-wrap: anywhere;
 		text-wrap: balance;
 	}
-	.line {
+	.line,
+	.more {
 		color: var(--text-muted);
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
+		text-align: center;
 		text-wrap: balance;
+	}
+	.more {
+		display: grid;
+		justify-items: center;
+		gap: var(--gap-line);
+		min-width: 0;
+		margin-top: var(--gap-line);
+	}
+	.more :global(:is(ul, details ul)) {
+		padding: 0;
+		list-style: none;
+	}
+	.more :global(li) {
+		line-height: inherit;
 	}
 	.picture {
 		display: block;
@@ -163,7 +189,6 @@
 	/* Some icons fill their square and some are cut out, so each stands on the same ground. */
 	.icon {
 		overflow: hidden;
-		width: var(--size-icon-figure);
 		aspect-ratio: 1;
 		border-radius: var(--radius-2);
 		background: var(--surface-icon);

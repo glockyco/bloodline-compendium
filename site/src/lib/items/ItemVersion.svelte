@@ -4,8 +4,8 @@
 	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import SourceSections from '#lib/entity/SourceSections.svelte';
 	import UnconfirmedSources from '#lib/entity/UnconfirmedSources.svelte';
-	import RelationTable from '#lib/RelationTable.svelte';
-	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
 	import Conditions from '#lib/Conditions.svelte';
 	import BugsSection from '#lib/entity/BugsSection.svelte';
 	import HarvestSection from '#lib/entity/HarvestSection.svelte';
@@ -96,40 +96,32 @@
 	// An item without a confirmed way to get it says so, which every source section would otherwise answer.
 	const unsourced = $derived(!confirmedSources.length);
 	const sourcesTitle = $derived(recipes.length ? 'Other Ways to Get It' : 'How to Get It');
-	// Getting and using a material stand side by side when both are long. A short use comes first instead.
-	const sideBySide = $derived(uses.length > 10 && confirmedSources.length > 0);
 	// Gear is worn or wielded, and a recipe that takes it is the exception.
 	const gear = $derived(item.category.slug === 'weapon' || item.category.slug === 'armor');
-	// The uses run about as far down as the sources beside them. A source row is taller than a use, and every kind of
-	// source has a heading and a head row.
-	const besideSources = $derived(
-		Math.max(
-			14,
-			Math.round(
-				Math.min(recipes.length, 5) * 3 +
-					[...Map.groupBy(confirmedSources, (source) => source.kind)]
-						.filter(([kind]) => !recipeKinds.has(kind))
-						.reduce((rows, [, found]) => rows + 2 + Math.min(found.length, 8) * 1.5, 0)
-			)
-		)
-	);
+	// A few uses say what an item is for and come first. Many are a list to search, so getting the item leads.
+	const usesFirst = $derived(!gear && uses.length <= 10);
 	function useLabel(kind: SourceKind): string {
 		return useHeadings[kind] ?? sourceHeadings[kind];
 	}
+	/** Where a use takes place and the level it needs. */
+	function useLine(use: ItemUseRow): string {
+		const where = use.profession?.name ?? useLabel(use.kind);
+		const level = use.level == null ? '' : ` ${formatNumber(use.level)}`;
+		return where + level;
+	}
 </script>
 
-{#snippet recipeSection()}{#if recipes.length}<div class="recipes">
-			<Section
-				id={idPrefix + 'recipes'}
-				title={recipes.length === 1 ? 'Recipe' : 'Recipes'}
-				count={recipes.length > 1 ? recipes.length : undefined}
-			>
-				{#each recipes as source, index (source.relationId)}<RecipeLine
-						{source}
-						id={`${idPrefix}recipe-${index + 1}`}
-					/>{/each}
-			</Section>
-		</div>{/if}{/snippet}
+{#snippet recipeSection()}{#if recipes.length}
+		<Section
+			id={idPrefix + 'recipes'}
+			title={recipes.length === 1 ? 'Recipe' : 'Recipes'}
+			count={recipes.length > 1 ? recipes.length : undefined}
+		>
+			{#each recipes as source, index (source.relationId)}<RecipeLine
+					{source}
+					id={`${idPrefix}recipe-${index + 1}`}
+				/>{/each}
+		</Section>{/if}{/snippet}
 {#snippet usedFor()}{#if uses.length}<Section
 			id={idPrefix + 'used-for'}
 			title="Used For"
@@ -176,31 +168,24 @@
 							/>
 						</label>{/if}
 				</div>{/if}
-			{#if !shownUses.length}<p class="surface muted">
+			{#if !shownUses.length}<p class="muted">
 					No use matches these filters. Change or clear a filter to see more.
-				</p>{:else}<RelationTable
-					items={shownUses}
-					label="Used for"
-					previewRows={sideBySide ? besideSources : undefined}
-					headings={['Item', 'Made or Earned By', 'Quantity']}
-					numeric={[false, true]}
-				>
-					{#snippet row(use, index)}<tr
-							id={`${idPrefix}use-${index + 1}`}
+				</p>{:else}<Gallery items={shownUses} kind="icons" label="Used for">
+					{#snippet children(use: ItemUseRow)}<div
 							data-relation-id={use.relationId}
 							data-relation-direction="outgoing"
 						>
-							<td>
-								<EntityLink entity={use.item} icon /><Conditions conditions={use.conditions} />
-							</td><td>
-								<span>
-									{#if use.profession}<EntityLink entity={use.profession} />{:else}{useLabel(
-											use.kind
-										)}{/if}{#if use.level != null}{`, level ${formatNumber(use.level)}`}{/if}
-								</span>
-							</td><td class="numeric">{formatNumber(use.quantity)}</td>
-						</tr>{/snippet}
-				</RelationTable>{/if}
+							<Figure
+								entity={use.item}
+								picture={{ shape: 'icon', icon: use.item.icon ?? null }}
+								line={useLine(use)}
+							>
+								{#snippet more()}<span>Uses {formatNumber(use.quantity)}</span><Conditions
+										conditions={use.conditions}
+									/>{/snippet}
+							</Figure>
+						</div>{/snippet}
+				</Gallery>{/if}
 		</Section>{/if}{/snippet}
 {#snippet rest()}<HarvestSection harvests={item.harvests ?? []} {idPrefix} />
 	{#if payments.length}<PaymentTables {payments} currency={item.name} {idPrefix} {offer} />{/if}
@@ -247,30 +232,16 @@
 		{@render sources()}
 		{@render usedFor()}
 	{:else}
-		{#if !sideBySide && !gear}{@render usedFor()}{/if}
-		{#if unsourced}{@render unknownSource()}{:else}<div
-				class:pair={sideBySide}
-				class:long={sideBySide}
-			>
-				<div class="column">
-					{@render recipeSection()}
-					{@render sources()}
-				</div>
-				{#if sideBySide}<div class="column">{@render usedFor()}</div>{/if}
-			</div>{/if}
+		{#if usesFirst}{@render usedFor()}{/if}
+		{#if unsourced}{@render unknownSource()}{:else}{@render recipeSection()}{@render sources()}{/if}
 		{@render comparison()}
-		{#if !sideBySide && gear}{@render usedFor()}{/if}
+		{#if !usesFirst}{@render usedFor()}{/if}
 	{/if}
 
 	{@render rest()}
 </OpenPage>
 
 <style>
-	.column {
-		display: grid;
-		gap: var(--gap-page);
-		min-width: 0;
-	}
 	.pair {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -280,17 +251,6 @@
 	@container (width < 40rem) {
 		.pair {
 			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	/* Two tables need more room side by side than a recipe and a sentence. */
-	@container (width < 64rem) {
-		.long {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	@container (width >= 64rem) {
-		.long :global(.use-filters) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

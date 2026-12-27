@@ -352,9 +352,6 @@
 	.lane .quiet .tile {
 		color: var(--text-muted);
 	}
-	.lane :global(a) {
-		color: inherit;
-	}
 	/* The second lane mirrors the first, so both keep their pictograms outward. */
 	.end > div {
 		grid-template-columns: minmax(0, 1fr) auto;

@@ -186,7 +186,7 @@ test('answers acquisition first and exposes facts, quantities and uncertainty', 
 	await expect(page.locator('section[aria-labelledby="sources"]')).toContainText('in 1 place');
 	await page.goto('/items/cinderpear/');
 	// A merchant that takes the item as payment is listed apart from the recipes that use it.
-	await expect(page.getByRole('table', { name: 'Used for' })).not.toContainText('Orris');
+	await expect(page.getByRole('list', { name: 'Used for' })).not.toContainText('Orris');
 	const shop = page.getByRole('table', { name: 'Orris the Collector' });
 	await expect(shop.getByRole('columnheader').last()).toContainText('Cinderpear');
 	await expect(shop.getByRole('rowheader')).toHaveText('Orris the Collector');
@@ -936,59 +936,32 @@ test('a creature page reads its figures and defences at one level, then its atta
 	await expect(behaviour).not.toContainText('run away');
 });
 
-test('limits creature places to eight until the reader opens the list, but always shows events', async ({
-	page
-}) => {
+test('shows every place of a creature, then its events', async ({ page }) => {
 	await page.goto('/creatures/bramble-sentinel/');
-	await page.waitForLoadState('networkidle');
 	const where = page.getByRole('region', { name: /^Where to Find It/ });
-	const show = where.getByRole('button', { name: 'Show 1 More Place', exact: true });
-	const places = where.locator('#creature-places').getByRole('listitem');
-	const event = where.getByText('Bramble Patrol');
-	await expect(places).toHaveCount(8);
-	await expect(places.first()).toHaveText('Alder Ridge');
-	await expect(event).toBeVisible();
-	await expect(where.getByRole('link', { name: 'Glass Reach' })).toHaveCount(0);
-	await expect(show).toHaveAttribute('aria-expanded', 'false');
-	await show.press('Enter');
-	const hide = where.getByRole('button', { name: 'Show Fewer Places' });
-	await expect(hide).toHaveAttribute('aria-expanded', 'true');
+	const places = where.getByRole('list', { name: 'Places' }).getByRole('listitem');
 	await expect(places).toHaveCount(9);
-	await expect(places.last().getByRole('link', { name: 'Glass Reach' })).toBeFocused();
-	for (const width of [1440, 390]) {
-		await page.setViewportSize({ width, height: 900 });
-		const first = await places.first().boundingBox();
-		const last = await places.last().boundingBox();
-		expect(last!.y).toBeGreaterThan(first!.y);
-		expect(last!.x).toBeCloseTo(first!.x);
-		expect(last!.width).toBeCloseTo(first!.width);
-	}
-	await expect(event).toBeVisible();
-	await hide.click();
-	await expect(places).toHaveCount(8);
-	await expect(show).toHaveAttribute('aria-expanded', 'false');
-	await expect(event).toBeVisible();
+	await expect(places.first()).toHaveText('Alder Ridge');
+	await expect(places.last().getByRole('link', { name: 'Glass Reach' })).toBeVisible();
+	await expect(where.getByText('Bramble Patrol')).toBeVisible();
 });
 
-test('a place revealed under a stationary pointer does not open a preview', async ({ page }) => {
+test('a link revealed under a stationary pointer does not open a preview', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/creatures/bramble-sentinel/');
 	await page.waitForLoadState('networkidle');
-	const show = page.getByRole('button', { name: 'Show 1 More Place', exact: true });
-	await show.scrollIntoViewIfNeeded();
-	const box = (await show.boundingBox())!;
+	// By its attribute, because a hidden list has no accessible name.
+	const places = page.locator('ul[aria-label="Places"]');
+	const link = places.getByRole('link', { name: 'Glass Reach' });
+	await link.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	const box = (await link.boundingBox())!;
 	const x = box.x + box.width / 2;
 	const y = box.y + box.height / 2;
 	await page.clock.install();
-	await page.mouse.click(x, y);
-	const place = page.getByRole('link', { name: 'Glass Reach', exact: true });
-	await expect(place).toBeVisible();
-	expect(
-		await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.pathname, {
-			x,
-			y
-		})
-	).toBe('/places/glass-reach/');
+	await places.evaluate((list) => (list.style.visibility = 'hidden'));
+	await page.mouse.move(x, y);
+	await places.evaluate((list) => (list.style.visibility = ''));
+	await expect(link).toBeVisible();
 	await page.clock.runFor(200);
 	const preview = page.locator('#entity-preview');
 	await expect(preview).toBeHidden();
@@ -1011,6 +984,8 @@ test('a place with a scene shows it on its page and in the preview of its links'
 	await expect(page.locator('.lead .scene')).toHaveCount(0);
 
 	await page.goto('/places/');
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Table' }).click();
 	await page.getByRole('link', { name: 'Glass Reach', exact: true }).hover();
 	const preview = page.locator('#entity-preview');
 	await expect(preview.locator('img[src="/renders/places/glass-reach.webp"]')).toBeVisible();
