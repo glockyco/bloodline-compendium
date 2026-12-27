@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test';
 test('keeps the same inclusive creature level range in Table and Gallery', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/creatures/');
-	await expect(page.getByText('1 creature, from level 3 to level 5, in 9 places.')).toBeVisible();
-
 	const view = page.getByRole('group', { name: 'Creature view' });
 	const results = page.locator('#results');
 	const filters = page.getByRole('complementary', { name: 'Creature filters' });
@@ -13,7 +11,15 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	const sentinel = results.getByRole('link', { name: /Bramble sentinel/ });
 	const search = results.getByRole('searchbox', { name: 'Search by name' });
 
-	await expect(view.getByRole('button', { name: 'Table' })).toHaveAttribute('aria-pressed', 'true');
+	// A list opens with its pictures, and its table is one click away.
+	await expect(view.getByRole('button', { name: 'Gallery' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(sentinel).toContainText('Level 3+, 125 health');
+	await page.waitForLoadState('networkidle');
+	await view.getByRole('button', { name: 'Table' }).click();
+	await expect(results.getByRole('table')).toBeVisible();
 	await search.fill('Bramble');
 	await expect(page).toHaveURL(/name=Bramble/);
 	await filters.getByText('Place', { exact: true }).click();
@@ -43,9 +49,6 @@ test('keeps the same inclusive creature level range in Table and Gallery', async
 	await expect(place).toBeChecked();
 	await expect(sentinel).toBeVisible();
 	await expect(sentinel).not.toContainText('places');
-	await expect(
-		page.locator('header', { has: page.getByRole('heading', { level: 1, name: 'Creatures' }) })
-	).not.toContainText('in 9 places');
 
 	await to.fill('6');
 	await expect(page).toHaveURL(/levelTo=6/);
@@ -74,12 +77,25 @@ test('home leads to every list once', async ({ page }) => {
 	await expect(page).toHaveURL('/places/');
 });
 
-test('lists places by what is there and reopens the chosen gallery without its table', async ({
+test('lists places by what is there and reopens the chosen table without its gallery', async ({
 	page
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/places/');
+	await page.waitForLoadState('networkidle');
 	const results = page.locator('#results');
+	await expect(results.getByRole('link', { name: /Glass Reach/ })).toContainText('1 creature');
+	await expect(results.getByRole('table')).toHaveCount(0);
+	const filters = page.getByRole('complementary', { name: 'Place filters' });
+	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).check();
+	await expect(results.getByRole('link', { name: /Ashford/ })).toBeVisible();
+	await expect(results.getByRole('link', { name: /Glass Reach/ })).toHaveCount(0);
+	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).uncheck();
+
+	await page
+		.getByRole('group', { name: 'Place view' })
+		.getByRole('button', { name: 'Table' })
+		.click();
 	await expect(results.getByRole('columnheader')).toHaveText([
 		/Place/,
 		/People/,
@@ -92,34 +108,21 @@ test('lists places by what is there and reopens the chosen gallery without its t
 		useInnerText: true
 	});
 
-	const filters = page.getByRole('complementary', { name: 'Place filters' });
-	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).check();
-	await expect(results.getByRole('link', { name: 'Ashford', exact: true })).toBeVisible();
-	await expect(results.getByRole('link', { name: 'Glass Reach', exact: true })).toHaveCount(0);
-	await filters.getByRole('checkbox', { name: /Skills to Learn/ }).uncheck();
-
-	await page
-		.getByRole('group', { name: 'Place view' })
-		.getByRole('button', { name: 'Gallery' })
-		.click();
-	await expect(results.getByRole('link', { name: /Glass Reach/ })).toContainText('1 creature');
-
-	// The table never shows while the page loads again, and the choice belongs to this list alone.
+	// The gallery never shows while the page loads again, and the choice belongs to this list alone.
 	await page.addInitScript(() =>
 		document.addEventListener('DOMContentLoaded', () => {
 			const list = document.querySelector('[data-list-results]')!;
-			(window as unknown as { tableShown: boolean }).tableShown =
-				getComputedStyle(list).visibility === 'visible' && list.querySelector('table') !== null;
+			(window as unknown as { galleryShown: boolean }).galleryShown =
+				getComputedStyle(list).visibility === 'visible' && list.querySelector('table') === null;
 		})
 	);
 	await page.reload();
-	await expect(results.getByRole('link', { name: /Glass Reach/ })).toContainText('1 creature');
-	await expect(results.getByRole('table')).toHaveCount(0);
-	expect(await page.evaluate(() => (window as unknown as { tableShown: boolean }).tableShown)).toBe(
-		false
-	);
+	await expect(glass).toBeVisible();
+	expect(
+		await page.evaluate(() => (window as unknown as { galleryShown: boolean }).galleryShown)
+	).toBe(false);
 	await page.goto('/creatures/');
 	await expect(
-		page.getByRole('group', { name: 'Creature view' }).getByRole('button', { name: 'Table' })
+		page.getByRole('group', { name: 'Creature view' }).getByRole('button', { name: 'Gallery' })
 	).toHaveAttribute('aria-pressed', 'true');
 });

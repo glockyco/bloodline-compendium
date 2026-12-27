@@ -3,16 +3,16 @@
 	import { page } from '$app/state';
 
 	/**
-	 * Switches a list between its table and its gallery, and keeps the choice in this browser for the next visit, per
-	 * list by the first segment of its address. The page shell hides a list whose saved view is the gallery until the
-	 * gallery stands, so the table never shows first.
+	 * Switches a list between its gallery and its table. A list opens with its pictures. The choice stays in this browser
+	 * for the next visit, per list by the first segment of its address. The page shell hides a list whose saved view is
+	 * the table until the table stands, so the gallery never shows first.
 	 */
-	let { gallery = $bindable(false), label }: { gallery?: boolean; label: string } = $props();
+	let { gallery = $bindable(true), label }: { gallery?: boolean; label: string } = $props();
 	const key = $derived(`list-view:${page.url.pathname.split('/')[1]}`);
 	onMount(async () => {
-		gallery = globalThis.localStorage.getItem(key) === 'gallery';
+		gallery = globalThis.localStorage.getItem(key) !== 'table';
 		await tick();
-		delete document.documentElement.dataset.galleryPending;
+		delete document.documentElement.dataset.tablePending;
 	});
 	function choose(next: boolean) {
 		gallery = next;
@@ -21,8 +21,8 @@
 </script>
 
 <div class="view-switch" role="group" aria-label={label}>
-	<button type="button" aria-pressed={!gallery} onclick={() => choose(false)}>Table</button>
 	<button type="button" aria-pressed={gallery} onclick={() => choose(true)}>Gallery</button>
+	<button type="button" aria-pressed={!gallery} onclick={() => choose(false)}>Table</button>
 </div>
 
 <style>

@@ -70,7 +70,6 @@
 />
 <ListHeader title="Places">
 	{#snippet actions()}<ViewSwitch bind:gallery label="Place view" />{/snippet}
-	{plural(data.places.length, 'place', 'places')}.
 </ListHeader>
 <div class="place-results" data-list-results>
 	<EntityList

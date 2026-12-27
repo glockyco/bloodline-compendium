@@ -375,9 +375,9 @@
 				>
 					{list.reveal ? reveal.hide : reveal.show(formatNumber(hiddenCount))}
 				</button>{/if}
+			{@render sortPicker()}
 		</div>
-		{@render sortPicker()}
-		{#if alternate && shownRows.length}{@render alternate(shownRows)}
+		{#if alternate && shownRows.length}<div class="pictures">{@render alternate(shownRows)}</div>
 		{:else if primary.length || !endGroup}{@render table(shownRows)}
 		{:else if !items.length}<div class="list">{@render empty()}</div>{/if}
 		{#if next}<div class="more">
@@ -907,6 +907,14 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gap-inline);
+	}
+	/* The sorting stands at the end of the bar, after the reveal where there is one. */
+	.bar > label:not(.reveal + label) {
+		margin-left: auto;
+	}
+	/* Pictures stand further from the controls than those from each other. */
+	.pictures {
+		margin-top: var(--gap-group-extra);
 	}
 	/* A desktop column names its unit under its heading, so its cells leave it out. */
 	.cell-unit {

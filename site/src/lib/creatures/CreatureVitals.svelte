@@ -7,14 +7,12 @@
 		level,
 		playerLevel,
 		armor,
-		guard,
-		compact = false
+		guard
 	}: {
 		level: Pick<LevelOutcome, 'level' | 'health'>;
 		playerLevel: number;
 		armor: number | null;
 		guard: number | null;
-		compact?: boolean;
 	} = $props();
 	const levelGap = $derived(level.level - playerLevel);
 	const levelText = $derived(formatNumber(level.level));
@@ -22,15 +20,15 @@
 	const protectionLabel = $derived(guard === null ? 'Armor' : 'Guard');
 </script>
 
-<div class="encounter-vitals" class:compact aria-live={compact ? undefined : 'polite'}>
-	<div class="badge" class:danger={levelGap >= 3} class:wide={level.level >= 100}>
+<div class="encounter-vitals" aria-live="polite">
+	<div class="badge" class:danger={levelGap >= 3}>
 		<span aria-hidden="true">{levelText}</span>
 		<span class="sr-only">Creature level {levelText}</span>
 	</div>
 	<dl class="bars">
 		<div class="bar health">
 			<dt>
-				<FightGlyph kind="Max health" size="1em" /> <span class:sr-only={compact}>Max health</span>
+				<FightGlyph kind="Max health" size="1em" /> <span>Max health</span>
 			</dt>
 			<dd>{formatNumber(level.health)}</dd>
 		</div>
@@ -38,7 +36,7 @@
 			<div class="bar protection">
 				<dt>
 					<FightGlyph kind={protectionLabel} size="1em" />
-					<span class:sr-only={compact} data-link-label>{protectionLabel}</span>
+					<span data-link-label>{protectionLabel}</span>
 				</dt>
 				<dd>{formatNumber(protection)}</dd>
 			</div>
@@ -55,31 +53,6 @@
 		padding: var(--inset);
 		border-top: var(--border-width) solid var(--border-control);
 		background: var(--surface-raised);
-	}
-	.compact {
-		gap: var(--gap-line);
-		padding: var(--inset-cell) var(--inset-line);
-	}
-	.compact:has(.badge.wide) {
-		padding-block: var(--inset-line);
-	}
-	.compact .badge {
-		width: var(--size-icon-inline);
-		font-size: var(--type-meta);
-	}
-	.compact .badge.wide {
-		width: calc(var(--size-icon-inline) + 2 * var(--inset-line));
-	}
-	.compact .bar {
-		min-height: 0;
-		padding-inline: var(--inset-line);
-	}
-	.compact .bar {
-		gap: 0;
-	}
-	.compact .bar dd {
-		font-size: var(--type-meta);
-		overflow-wrap: normal;
 	}
 	.badge {
 		display: grid;

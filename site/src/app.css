@@ -11,8 +11,8 @@
 * {
 	box-sizing: border-box;
 }
-/* Set by the page shell for a list whose saved view is its gallery, until `ViewSwitch.svelte` has shown it. */
-html[data-gallery-pending] [data-list-results] {
+/* Set by the page shell for a list whose saved view is its table, until `ViewSwitch.svelte` has shown it. */
+html[data-table-pending] [data-list-results] {
 	visibility: hidden;
 }
 body {
@@ -335,8 +335,10 @@ small {
 .unknown {
 	color: var(--text-warning);
 }
-/* Filters above a table: one row of labelled controls of one height, each label above its control. */
+/* Filters above pictures or a table: one row of labelled controls of one height, each label above its control. They
+   stand further from what they filter than from each other. */
 .use-filters {
+	margin-bottom: var(--gap-group-extra);
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-filter-control)), 1fr));
 	gap: var(--gap-block);
