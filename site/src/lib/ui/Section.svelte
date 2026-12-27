@@ -9,6 +9,7 @@
 	let {
 		id,
 		title,
+		href,
 		count,
 		line,
 		action,
@@ -17,6 +18,8 @@
 	}: {
 		id: string;
 		title: string;
+		/** The page of the entity the title names, such as the town that heads its people. */
+		href?: string;
 		count?: number;
 		/** One sentence that states what every row shares. It may link concepts as text written for the site does. */
 		line?: string | Snippet;
@@ -31,7 +34,10 @@
 	<header>
 		<div class="heading">
 			<h2 {id}>
-				{#if count === undefined}{title}{:else}{title.slice(0, lastSpace + 1)}<span
+				{#if href}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass addresses they resolved. -->
+					<a {href} data-game>{title}</a>{#if count !== undefined}&nbsp;<Count
+							value={count}
+						/>{/if}{:else if count === undefined}{title}{:else}{title.slice(0, lastSpace + 1)}<span
 						class="heading-end"
 					>
 						{title.slice(lastSpace + 1)}&nbsp;<Count value={count} />
@@ -67,6 +73,15 @@
 		margin: 0;
 		font-size: var(--type-section);
 		line-height: var(--leading-heading);
+	}
+	/* A heading that leads somewhere keeps its colour, and shows the link under the pointer. */
+	h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+	h2 a:hover {
+		color: var(--accent-hover);
+		text-decoration: underline;
 	}
 	.heading-end {
 		white-space: nowrap;

@@ -42,7 +42,7 @@ test('a profession page lists every recipe under the level that unlocks it, with
 		'3 Cinderpear',
 		'1 Hollow Prism'
 	]);
-	await expect(row.getByRole('cell').last()).toHaveText('40');
+	await expect(row.getByRole('cell').last()).toHaveText('40', { useInnerText: true });
 	await expect(
 		table.getByRole('row').filter({ has: page.getByRole('link', { name: 'Mosswoven Coat' }) })
 	).toContainText('Makes 2');

@@ -254,7 +254,9 @@
 					numeric={false}
 				>
 					{#snippet row({ name, items })}<tr>
-							<td class="container"><span class="relation-name" data-game>{name}</span></td>
+							<td class="container">
+								<span class="relation-name" data-game data-kind="container">{name}</span>
+							</td>
 							<td>
 								{#if items.length > 3}<details>
 										<summary>{plural(items.length, 'item', 'items')}</summary>

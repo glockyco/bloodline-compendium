@@ -97,7 +97,7 @@
 								height="48"
 							/>{/if}
 					</span>
-					{#if version.versionLabel}<span>{version.versionLabel}</span>{/if}
+					{#if version.versionLabel}<span data-link-label>{version.versionLabel}</span>{/if}
 				</button>
 			{/each}
 		</div>

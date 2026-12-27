@@ -74,8 +74,19 @@ async function comparisons(versions: ItemPage[]) {
 	);
 }
 
+/**
+ * An ingot has hundreds of uses in a handful of professions. The uses share one object per profession, which the page
+ * data then carries once instead of once per use.
+ */
 function pageVersion(item: ItemPage) {
-	return { ...item, relations: [], uses: item.uses.map(itemUseRow) };
+	const professions = new Map<string | null, ItemPage['uses'][number]['profession']>();
+	const uses = item.uses.map((use) => {
+		const row = itemUseRow(use);
+		if (!row.profession) return row;
+		if (!professions.has(row.profession.key)) professions.set(row.profession.key, row.profession);
+		return { ...row, profession: professions.get(row.profession.key) };
+	});
+	return { ...item, relations: [], uses };
 }
 
 export const { entries, load } = entityRoute({

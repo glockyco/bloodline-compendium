@@ -139,8 +139,9 @@
 			</td>{/if}
 		<td class="made wide">{@render made(part)}</td>
 	</tr>{/snippet}
-{#snippet made(part: ComparisonRow)}{part.ways ??
-		''}{#each part.inputs ?? [] as input, index (index)}{index ? ', ' : ''}{formatNumber(
+{#snippet made(part: ComparisonRow)}{#if part.ways}<span data-link-label>
+			{part.ways}
+		</span>{/if}{#each part.inputs ?? [] as input, index (index)}{index ? ', ' : ''}{formatNumber(
 			input.quantity
 		)}&nbsp;<EntityLink entity={{ ...input.item, kind: 'item', icon: null }} />{/each}{/snippet}
 

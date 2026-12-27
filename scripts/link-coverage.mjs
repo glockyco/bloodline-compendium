@@ -77,6 +77,17 @@ async function htmlFiles(directory, relative = "") {
   return files.sort();
 }
 
+/** Whether an element is the entry a name stands for, such as an event's row, whose anchor is made of the name. */
+function isEntryOf(id, name) {
+  return (
+    id ===
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+  );
+}
+
 /** Reads the built pages and returns the plain names per kind and the unlinked mentions per page. */
 export async function linkCoverage(directory) {
   const routes = JSON.parse(
@@ -170,13 +181,14 @@ export async function linkCoverage(directory) {
     const found = new Set();
     const here = hosted.get(path) ?? new Set();
     // Each block's text and the names it links.
-    function block(node) {
+    function block(node, entry = null) {
       const texts = [];
       const linked = new Set();
       const gameNames = [];
-      (function visit(child, top) {
+      (function visit(child, top, entry) {
         const attrs = attributes(child);
-        if (!top && blockTags.has(child.tagName)) return block(child);
+        entry = attrs.id ?? entry;
+        if (!top && blockTags.has(child.tagName)) return block(child, entry);
         // Text only a screen reader reads, such as "Details for" a row's name, is no place for a link.
         // A marked field or control label classifies its value. It does not name an entity.
         if (
@@ -208,15 +220,21 @@ export async function linkCoverage(directory) {
         }
         if (child.nodeName === "#text") texts.push(child.value);
         for (const grandchild of child.childNodes ?? [])
-          visit(grandchild, false);
-      })(node, true);
+          visit(grandchild, false, entry);
+      })(node, true, entry);
       for (const name of gameNames)
-        if (name !== self && !here.has(name) && !linked.has(name))
+        if (
+          name !== self &&
+          !isEntryOf(entry, name) &&
+          !here.has(name) &&
+          !linked.has(name)
+        )
           found.add(name);
       const text = texts.join("").replace(/\s+/g, " ");
       for (const match of text.matchAll(pattern)) {
         const name = match[0];
-        if (name === self || linked.has(name)) continue;
+        if (name === self || isEntryOf(entry, name) || linked.has(name))
+          continue;
         const before = text.slice(0, match.index);
         const after = text.slice(match.index + name.length);
         // A name joined to another capitalized word names something else, such as Arcane in Arcane Bolt.
