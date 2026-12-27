@@ -25,7 +25,7 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 - [x] 2.6 Lists: show people, creatures and places by their picture and group quests by town with follow-ups in order
 - [x] 2.5 Show weapon parts by their own render in lists and recipes, because the game's 773 parts share 13 icons
 - [ ] 2.7 Show the picture of a person, creature, place or item wherever a row names it. People and creatures in the sources of an item have their face. Places and containers in rows do not have a picture yet
-- [ ] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, and test its edges. All kinds use it and the test passes. The built creature, item and person pages wait for sign-off
+- [x] 2.8 Give all pages one frame, as [design.md](design.md#one-frame-for-all-pages) describes, and test its edges. The built creature, item and person pages and the lists of creatures and places were approved in sign-off 152
 
 ## 3. Details the audit named
 
