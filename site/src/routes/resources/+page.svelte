@@ -2,12 +2,9 @@
 	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Section from '#lib/ui/Section.svelte';
-	import Card from '#lib/ui/Card.svelte';
-	import CardGrid from '#lib/ui/CardGrid.svelte';
-	import Tabs from '#lib/ui/Tabs.svelte';
-	import IconSlot from '#lib/ui/IconSlot.svelte';
-	import { entityPath } from '#lib/entities.js';
-	import { resourceLine } from '#lib/resources/summary.js';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
+	import { formatNumber } from '#lib/format.js';
 	let { data } = $props();
 	// Categories in the order a player levels them, the gathering professions first.
 	const order = ['Woodcutting', 'Mining', 'Foraging', 'Farming', 'Gathering'];
@@ -22,13 +19,6 @@
 			}))
 			.filter((group) => group.resources.length)
 	);
-	const groupTabs = $derived(
-		groups.map((group) => ({
-			id: group.category.toLowerCase(),
-			label: titles[group.category],
-			count: group.resources.length
-		}))
-	);
 	const titles: Record<string, string> = {
 		Woodcutting: 'Trees',
 		Mining: 'Deposits',
@@ -40,57 +30,29 @@
 
 <SeoHead
 	title="Resources | The Bloodline Compendium"
-	description="Every tree, deposit, mushroom, herb and crop in The Bloodline, with what it gives, the level it needs and where it grows."
+	description="Trees, deposits, mushrooms, herbs and crops in The Bloodline: items, required levels and places."
 />
-<ListHeader title="Resources" picture={data.picture}>
-	Trees, deposits, mushrooms, herbs and crops, with what each gives, the level it needs and where it
-	grows.
+<ListHeader title="Resources">
+	Trees, deposits, mushrooms, herbs and crops you can gather.
 </ListHeader>
-{#snippet grid(group: (typeof groups)[number], tabbed: boolean)}
-	<CardGrid rows={2} columns={3} label={titles[group.category]}>
-		{#each group.resources as resource (resource.key)}<Card
-				href={entityPath(
-					{
-						kind: 'resource',
-						key: resource.key,
-						name: resource.name,
-						slug: resource.slug,
-						icon: null
-					},
-					data.kinds
-				)!}
-			>
-				<svelte:element this={tabbed ? 'h2' : 'h3'} class="card-head">
-					<IconSlot icon={resource.icon ?? null} />{resource.name}
-				</svelte:element>
-				<p class="card-line">{resourceLine(resource)}</p>
-			</Card>{/each}
-	</CardGrid>
-{/snippet}
-
-<Tabs tabs={groupTabs} label="Resource groups" initial={groupTabs[0].id}>
-	{#snippet panel(id, tabbed)}{@const group = groups.find(
-			(entry) => entry.category.toLowerCase() === id
-		)!}{#if tabbed}{@render grid(group, true)}{:else}<Section
-				id="{id}-heading"
-				title={titles[group.category]}
-				count={group.resources.length}
-			>
-				{@render grid(group, false)}
-			</Section>{/if}{/snippet}
-</Tabs>
-
-<style>
-	.card-head {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-block);
-		margin: 0;
-		font-size: var(--type-sub);
-		line-height: var(--leading-heading);
-	}
-	.card-line {
-		margin: 0;
-		color: var(--text-muted);
-	}
-</style>
+<div class="groups">
+	{#each groups as { category, resources } (category)}<Section
+			id={category.toLowerCase()}
+			title={titles[category]}
+			count={resources.length}
+		>
+			<Gallery items={resources} kind="icons" label={titles[category]} whole>
+				{#snippet children(resource)}<Figure
+						entity={{
+							kind: 'resource',
+							key: resource.key,
+							name: resource.name,
+							slug: resource.slug,
+							icon: null
+						}}
+						picture={{ shape: 'icon', icon: resource.icon ?? null }}
+						line={resource.level ? `Level ${formatNumber(resource.level)}` : null}
+					/>{/snippet}
+			</Gallery>
+		</Section>{/each}
+</div>

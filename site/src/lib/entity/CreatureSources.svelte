@@ -108,12 +108,9 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-2);
-		background: var(--surface-panel);
 	}
 	li {
-		padding: var(--inset-cell) var(--inset);
+		padding-block: var(--inset-cell);
 	}
 	li + li {
 		border-top: var(--border-width) solid var(--border);

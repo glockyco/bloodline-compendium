@@ -623,6 +623,45 @@ public sealed class CatalogTests
     }
 
     [Fact]
+    public void AWeaponPartShowsItsRenderAndAWeaponTheGamesIcon()
+    {
+        var blade = Item("/Game/Items/IronBlade.IronBlade_C", "Iron Blade");
+        var sword = Item();
+        var records = Records([blade, sword]) with
+        {
+            Tables =
+            [
+                new TableRecord(
+                    "/Game/BloodlinesAlpha/WeaponComponentTable.WeaponComponentTable",
+                    null,
+                    [
+                        new TableRow(
+                            "IronBlade",
+                            Parse(
+                                $$$"""{"Class":{"$ref":"{{{blade.Path}}}"},"Part":{"$enum":"WeaponParts::NewEnumerator3","display":"Blade"}}"""
+                            )
+                        ),
+                    ]
+                ),
+            ],
+        };
+        IReadOnlyList<ItemRender> Render(string hash) => [new(RenderBody.Male, hash, 64, 640)];
+        var items = CatalogBuilder
+            .Build(
+                records,
+                [],
+                renders: new Dictionary<string, IReadOnlyList<ItemRender>>
+                {
+                    [blade.Path] = Render("blade"),
+                    [sword.Path] = Render("sword"),
+                }
+            )
+            .Items.ToDictionary(item => item.Name);
+        Assert.Equal("blade", items["Iron Blade"].Icon);
+        Assert.Equal("aabb", items["Iron sword"].Icon);
+    }
+
+    [Fact]
     public void ListsNoSourceMissingIconUnknownFactAndUnreadPackage()
     {
         var item = Item();

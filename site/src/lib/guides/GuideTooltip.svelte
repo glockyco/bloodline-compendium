@@ -12,7 +12,7 @@
 	<GameCard name={preview.name} heading="p" icon={null} slot={false} lines={[]} description={null}>
 		<div class="body" class:profile={preview.kind === 'character'}>
 			{#if preview.picture && !pictured && preview.kind === 'questGuide'}<img
-					src="/renders/places/{preview.picture}.webp"
+					src={preview.picture}
 					width="640"
 					height="360"
 					alt=""

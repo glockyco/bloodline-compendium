@@ -9,6 +9,7 @@ for (const width of [1280, 390]) {
 			'/',
 			'/items/',
 			'/items/lanternedge/',
+			'/items/mistglass-blade/',
 			'/people/',
 			'/quests/',
 			'/people/etta-vale/',

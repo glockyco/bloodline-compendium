@@ -1,4 +1,5 @@
 import { readDiscipline, readDisciplines, readSkill } from '#lib/server/data.js';
+import { readDisciplineScene } from '#lib/server/pictures.js';
 import { entityRoute } from '#lib/server/entity-route.js';
 import type { Fact } from '#lib/site-data.js';
 
@@ -15,6 +16,7 @@ export const { entries, load } = entityRoute({
 			for (const slot of row.slots)
 				if (slot.skill.key && slot.skill.slug)
 					skillFacts[slot.skill.key] = (await readSkill(slot.skill.slug)).facts;
-		return { discipline, skillFacts };
+		const scene = await readDisciplineScene([slug], discipline.category.slug);
+		return { discipline, skillFacts, scene };
 	}
 });

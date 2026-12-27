@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 test('follow the quest and giver by keyboard with previews at both ends', async ({ page }) => {
 	await page.goto('/people/');
 	await page.getByRole('link', { name: /Etta Vale/ }).press('Enter');
-	const quest = page.getByRole('rowheader').getByRole('link', { name: 'A Lost Bell' });
+	const quest = page
+		.getByRole('region', { name: 'Quests' })
+		.getByRole('link', { name: /^A Lost Bell/ });
 	await quest.focus();
 	await expect(page.locator('#entity-preview')).toContainText('Recover the missing bell.');
 	await quest.press('Enter');
@@ -19,14 +21,11 @@ test('follow the quest and giver by keyboard with previews at both ends', async 
 test('follow the handoff from either character without a false return step', async ({ page }) => {
 	await page.goto('/people/iris-reed/');
 	const article = page.getByRole('article');
-	await expect(article.getByRole('row', { name: 'A Sealed Letter Finish' })).toBeVisible();
-	await article.getByRole('link', { name: 'A Sealed Letter' }).click();
-	await expect(article.getByRole('region', { name: 'Start', exact: true })).toContainText(
-		'Etta Vale'
-	);
-	await expect(article.getByRole('region', { name: 'Finish', exact: true })).toContainText(
-		'Iris Reed'
-	);
+	await expect(article.getByRole('link', { name: 'A Sealed Letter Ends here' })).toBeVisible();
+	await article.getByRole('link', { name: /^A Sealed Letter/ }).click();
+	const opening = page.locator('.lead');
+	await expect(opening).toContainText('Quest from Etta Vale');
+	await expect(opening).toContainText('It ends with Iris Reed');
 	const steps = article.getByRole('listitem');
 	await expect(steps).toHaveCount(4);
 	await expect(steps.nth(1)).toContainText('Cross the bridge');
@@ -34,8 +33,10 @@ test('follow the handoff from either character without a false return step', asy
 	await expect(steps.nth(2)).toContainText('Find the archive');
 	await expect(article.getByRole('list')).not.toContainText('Return to Etta');
 	await article.getByRole('list').getByRole('link', { name: 'Etta Vale' }).click();
-	await expect(article.getByRole('row', { name: 'A Sealed Letter Start' })).toBeVisible();
-	await expect(article.getByRole('row', { name: 'A Lost Bell Start and finish' })).toBeVisible();
+	await expect(article.getByRole('link', { name: 'A Sealed Letter Starts here' })).toBeVisible();
+	await expect(
+		article.getByRole('link', { name: 'A Lost Bell Starts and ends here' })
+	).toBeVisible();
 });
 
 test('find a contact by first name when the full-text module fails', async ({ page }) => {
@@ -67,48 +68,34 @@ test('return from an empty search to a useful guide without leaving search', asy
 	await expect(input).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('gold offers without payment IDs keep the condition on the right row', async ({ page }) => {
+test('gold offers without payment IDs keep the condition on the right item', async ({ page }) => {
 	await page.goto('/people/');
 	await page.getByRole('link', { name: /Iris Reed/ }).press('Enter');
-	const shop = page.getByRole('table', { name: 'Shop prices' });
-	await expect(shop.getByRole('row')).toHaveCount(2);
-	const fruit = shop.getByRole('row').filter({ hasText: 'Cinderpear' });
+	const shop = page.getByRole('list', { name: 'Shop' });
+	const offers = shop.locator(':scope > li');
+	await expect(offers).toHaveCount(2);
+	const fruit = offers.filter({ hasText: 'Cinderpear' });
 	await expect(fruit).toContainText('5 gold');
 	await expect(fruit).not.toContainText('A Lost Bell');
-	const prism = shop.getByRole('row').filter({ hasText: 'Hollow Prism' });
+	const prism = offers.filter({ hasText: 'Hollow Prism' });
 	await expect(prism).toContainText('12 gold');
 	await prism.getByRole('link', { name: 'A Lost Bell' }).press('Enter');
 	await expect(page).toHaveURL('/quests/a-lost-bell/');
 });
 
-test('quest contacts and rewards follow the reading order at each width', async ({ page }) => {
+test('a quest says who gives it and what it pays before its steps', async ({ page }) => {
 	await page.goto('/people/iris-reed/');
 	await page.getByRole('article').getByRole('link', { name: 'A Sealed Letter' }).click();
+	const opening = page.locator('.lead');
+	await expect(opening.locator('dt')).toContainText(['Reward', 'Listed experience']);
 	for (const width of [390, 1023, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 900 });
-		const headings = page.locator('article :is(#giver,#finish,#walkthrough,#rewards)');
-		await expect(headings).toHaveCount(4);
-		const [giver, rewards, walkthrough, finish] = await headings.evaluateAll((nodes) =>
-			nodes.map((el) => ({
-				id: el.id,
-				x: el.getBoundingClientRect().x,
-				y: el.getBoundingClientRect().y
-			}))
-		);
-		expect([giver.id, rewards.id, walkthrough.id, finish.id]).toEqual([
-			'giver',
-			'rewards',
-			'walkthrough',
-			'finish'
+		const [lead, steps] = await Promise.all([
+			opening.locator('.words').boundingBox(),
+			page.locator('#walkthrough').boundingBox()
 		]);
-		if (width < 1024) {
-			expect(giver.y).toBeLessThan(rewards.y);
-			expect(rewards.y).toBeLessThan(walkthrough.y);
-			expect(walkthrough.y).toBeLessThan(finish.y);
-		} else {
-			expect(giver.x).toBeGreaterThan(walkthrough.x);
-			expect(giver.y).toBeLessThan(finish.y);
-			expect(finish.y).toBeLessThan(rewards.y);
-		}
+		expect(lead!.y + lead!.height).toBeLessThanOrEqual(steps!.y);
+		// The walkthrough begins on the first screen.
+		expect(steps!.y).toBeLessThan(900);
 	}
 });

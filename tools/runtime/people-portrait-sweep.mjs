@@ -21,7 +21,6 @@ const directory = join(
 const manifestPath = join(directory, "people-portraits.json");
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 
-const { speakers } = await readJson(join(directory, "people-quests.json"));
 const { people } = await readJson(join(directory, "site", "guides.json"));
 const guided = new Set(people.map(({ entity }) => entity.key));
 const manifest = await readJson(manifestPath).catch((error) => {
@@ -29,20 +28,63 @@ const manifest = await readJson(manifestPath).catch((error) => {
   return {};
 });
 
+/** The asset paths a recorded value refers to. */
+function* references(value) {
+  if (value === null || typeof value !== "object") return;
+  if (typeof value.$ref === "string") yield value.$ref;
+  for (const inner of Object.values(value)) yield* references(inner);
+}
+
+// The catalog names a person by the placed actor, by its dialogue or by its class, so each of them leads to the actor.
+const actors = new Map();
+const records = join(directory, "records", "levels");
+for (const file of await readdir(records, { recursive: true })) {
+  if (!file.endsWith(".json")) continue;
+  const level = `/${file.slice(0, -".json".length)}`;
+  for (const actor of (await readJson(join(records, file))).actors) {
+    const found = {
+      actorClass: actor.class,
+      placement: `${level}:PersistentLevel.${actor.name}`,
+    };
+    for (const key of new Set([
+      found.placement,
+      actor.class,
+      ...references(actor.properties?.Dialogue),
+    ])) {
+      if (!actors.has(key)) actors.set(key, []);
+      actors.get(key).push(found);
+    }
+  }
+}
+
+const levelsOf = await readJson(join(directory, "place-levels.json"));
+// A spawner dresses someone else on every visit, and a stable is a building.
+const isNobody = (key) =>
+  /_Spawner\w*$|Spawner_C$|\.StableShop_Actor_C$/.test(key);
+// The camera stands this many degrees from the front of a character. This one's body faces away from its front.
+const yaws = new Map([
+  [
+    "/Game/Overworld/Villages/VillageBuildings/BanditEventsAndStructures/Fairy_Actor.Fairy_Actor_C:Thimble",
+    150,
+  ],
+]);
 const wanted = new Map();
 const unplaced = new Set();
 const places = join(directory, "site", "places");
 for (const file of await readdir(places)) {
   const place = await readJson(join(places, file));
   for (const { entity } of place.groups.flatMap(({ things }) => things)) {
-    if (!["person", "merchant"].includes(entity.kind) || guided.has(entity.key))
-      continue;
-    if (wanted.has(entity.key) || manifest[entity.key]?.file) continue;
-    const speaker = speakers.find(
-      (s) => s.person.key === entity.key && s.place?.name === place.name,
-    );
-    if (speaker) wanted.set(entity.key, { name: entity.name, ...speaker });
-    else unplaced.add(`${entity.name}, ${place.name}`);
+    const { key, kind, name } = entity;
+    if (!["person", "merchant"].includes(kind) || guided.has(key)) continue;
+    if (wanted.has(key) || manifest[key]?.file || isNobody(key)) continue;
+    // Some keys end in the person's name after the class.
+    const at = actors.get(key) ?? actors.get(key.replace(/_C:[^:]+$/, "_C"));
+    const own = levelsOf[place.slug] ?? [];
+    const actor =
+      at?.find(({ placement }) => own.includes(placement.split(":")[0])) ??
+      at?.find(({ placement }) => !placement.startsWith("/Game/DevTestMap:"));
+    if (actor) wanted.set(key, { key, name, ...actor });
+    else unplaced.add(`${name}, ${place.name}`);
   }
 }
 const levels = Map.groupBy(
@@ -52,10 +94,14 @@ const levels = Map.groupBy(
 console.log(
   `${wanted.size} people in ${levels.size} levels. Without a placed character: ${[...unplaced].join(". ") || "none"}`,
 );
-if (option === "--list") process.exit();
+if (option === "--list") {
+  for (const { name, placement } of wanted.values())
+    console.log(`${name}: ${placement}`);
+  process.exit();
+}
 
 /** Takes one portrait, records it or why it failed and says whether it was taken. */
-async function capture(level, { name, person, actorClass, placement }) {
+async function capture(level, { key, name, actorClass, placement }) {
   // The live path repeats the level's name before the placed actor.
   const live = placement.replace(":", `.${basename(level)}:`);
   try {
@@ -64,18 +110,19 @@ async function capture(level, { name, person, actorClass, placement }) {
       JSON.stringify({
         creature: actorClass,
         placement: live,
-        name: person.key.split(".").at(-1),
+        yaw: yaws.get(key),
+        name: key.split(".").at(-1).replaceAll(/\W+/g, "-"),
       }),
     );
-    manifest[person.key] = { name, file };
+    manifest[key] = { name, file };
   } catch (error) {
-    manifest[person.key] = {
+    manifest[key] = {
       name,
       failure: error.stderr?.trim() || error.message,
     };
   }
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-  const { failure } = manifest[person.key];
+  const { failure } = manifest[key];
   console.log(`${name}: ${failure ?? "taken"}`);
   return !failure;
 }

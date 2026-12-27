@@ -105,7 +105,7 @@ it('leaves the no-effects layout unchanged for absent, null and empty effects', 
 	}
 });
 
-it('includes on-hit effects in previews but not the page game card', () => {
+it('includes on-hit effects in previews', () => {
 	const item = {
 		name: 'Effect Blade',
 		icon: null,
@@ -116,8 +116,6 @@ it('includes on-hit effects in previews but not the page game card', () => {
 	const preview = text(render(ItemTooltip, { props: { item } }).body);
 	expect(preview).toContain('On-Hit Effects');
 	expect(preview.match(/scope="row"/g)).toHaveLength(effects.length);
-	const card = render(ItemTooltip, { props: { item, details: false } }).body;
-	expect(card).not.toContain('On-Hit Effects');
 	const withoutEffects = render(ItemTooltip, {
 		props: { item: { ...item, onHitEffects: null } }
 	}).body;

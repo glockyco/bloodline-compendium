@@ -22,9 +22,14 @@ const shown = (query = '') =>
 	);
 
 it('browses known items by default while name search finds every item', () => {
-	expect(names(shown())).toEqual(['Cinderpear', 'Lanternedge', 'Mosswoven Coat']);
+	expect(names(shown())).toEqual([
+		'Cinderpear',
+		'Lanternedge',
+		'Mistglass Blade',
+		'Mosswoven Coat'
+	]);
 	expect(names(shown('name=prism'))).toEqual(['Hollow Prism']);
-	expect(shown('unknown=1')).toHaveLength(6);
+	expect(shown('unknown=1')).toHaveLength(7);
 });
 
 it('keeps same-name versions as separate rows and matches their stored labels', () => {
@@ -79,10 +84,16 @@ it('combines stat filters with every or any and sorts missing values last', () =
 		'Lanternedge',
 		'Mosswoven Coat'
 	]);
-	expect(names(shown('sort=damage'))).toEqual(['Lanternedge', 'Cinderpear', 'Mosswoven Coat']);
+	expect(names(shown('sort=damage'))).toEqual([
+		'Lanternedge',
+		'Cinderpear',
+		'Mistglass Blade',
+		'Mosswoven Coat'
+	]);
 	expect(names(shown('sort=damage&dir=asc'))).toEqual([
 		'Lanternedge',
 		'Cinderpear',
+		'Mistglass Blade',
 		'Mosswoven Coat'
 	]);
 });

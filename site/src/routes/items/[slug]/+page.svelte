@@ -5,6 +5,7 @@
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityVersions from '#lib/entity/EntityVersions.svelte';
 	import ItemVersion from '#lib/items/ItemVersion.svelte';
+	import ItemLead from '#lib/items/ItemLead.svelte';
 	import { kindPath } from '#lib/entities.js';
 	import { titleCase } from '#lib/labels.js';
 	import { describeItem } from '#lib/items/describe.js';
@@ -37,6 +38,19 @@
 	);
 </script>
 
+{#snippet name()}
+	<h1 data-game>{item.name}</h1>
+	<p class="identity">
+		<a
+			href={kindPath(item.kind, data.kinds, `?category=${encodeURIComponent(item.category.slug)}`)!}
+		>
+			{titleCase(item.category.name)}
+		</a>{#if showType}<span aria-hidden="true">·</span><wbr /><span data-game>
+				{titleCase(item.type)}
+			</span>{/if}
+	</p>
+{/snippet}
+
 <EntityPage
 	entity={{ kind: item.kind, key: item.key, name: item.name, slug: item.slug, icon: item.icon }}
 	kinds={data.kinds}
@@ -53,25 +67,15 @@
 >
 	<EntityVersions {versions} name={item.name} bind:selected>
 		{#snippet heading()}
-			<h1 data-game>{item.name}</h1>
-			<p class="identity">
-				<a
-					href={kindPath(
-						item.kind,
-						data.kinds,
-						`?category=${encodeURIComponent(item.category.slug)}`
-					)!}
-				>
-					{titleCase(item.category.name)}
-				</a>{#if showType}<span aria-hidden="true">·</span><span data-game>
-						{titleCase(item.type)}
-					</span>{/if}
-			</p>
+			<ItemLead {item} scene={data.scenes[item.key] ?? null}>
+				{@render name()}
+			</ItemLead>
 		{/snippet}
 		{#snippet panel(version, idPrefix)}<ItemVersion
 				related={data.related}
 				{offer}
 				item={version}
+				compared={data.comparisons[version.key]}
 				{idPrefix}
 			/>{/snippet}
 	</EntityVersions>

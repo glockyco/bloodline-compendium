@@ -79,6 +79,6 @@
 	img {
 		width: 100%;
 		height: auto;
-		border-radius: var(--radius-1);
+		border-radius: var(--radius-2);
 	}
 </style>

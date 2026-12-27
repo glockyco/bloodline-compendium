@@ -23,6 +23,12 @@
 			"name": "Curio",
 			"plural": "Curios",
 			"count": 1
+		},
+		{
+			"slug": "weapon-part",
+			"name": "Weapon Part",
+			"plural": "Weapon Parts",
+			"count": 1
 		}
 	],
 	"items": [
@@ -184,6 +190,27 @@
 					"text": null
 				}
 			},
+			"placeSources": []
+		},
+		{
+			"slug": "mistglass-blade",
+			"name": "Mistglass Blade",
+			"type": "Blade",
+			"versionId": null,
+			"versionLabel": null,
+			"category": "weapon-part",
+			"value": 30,
+			"icon": null,
+			"key": "/Invented/Items/MistglassBlade",
+			"kind": "item",
+			"status": "obtainable",
+			"facets": {
+				"category": ["weapon-part"],
+				"source": ["smithing"],
+				"availability": ["obtainable"],
+				"weaponPart": ["Blade"]
+			},
+			"cells": {},
 			"placeSources": []
 		}
 	],

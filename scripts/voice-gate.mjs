@@ -8,7 +8,7 @@ const rules = JSON.parse(
 ).map((rule) => ({ ...rule, expression: new RegExp(rule.pattern, "iu") }));
 
 // Only the site's own words are checked, not game text or developer details. Labels for screen readers, image
-// descriptions, page titles and search descriptions follow the same rules but are not read here, so check them by hand.
+// descriptions and page titles follow the same rules but are not read here, so check them by hand.
 const skipped = new Set(["script", "style", "noscript", "template"]);
 
 function siteText(node, parts) {
@@ -27,14 +27,22 @@ function siteText(node, parts) {
   parts.push(" ");
 }
 
-function findBody(node) {
-  if (node.tagName === "body") return node;
+function find(node, matches) {
+  if (matches(node)) return node;
   for (const child of node.childNodes ?? []) {
-    const body = findBody(child);
-    if (body) return body;
+    const found = find(child, matches);
+    if (found) return found;
   }
   return null;
 }
+
+const textOf = (node) =>
+  node.nodeName === "#text"
+    ? node.value
+    : (node.childNodes ?? []).map(textOf).join("");
+
+const attribute = (node, name) =>
+  node.attrs?.find((entry) => entry.name === name)?.value;
 
 /** Fails when the site's own text on a built page uses a banned construction from voice-rules.json. */
 export async function voiceGate(directory) {
@@ -48,11 +56,21 @@ export async function voiceGate(directory) {
       if (entry.isDirectory()) await visit(file);
       else if (entry.isFile() && file.endsWith(".html")) {
         pages++;
-        const body = findBody(
-          parse(await readFile(join(directory, file), "utf8")),
-        );
+        const page = parse(await readFile(join(directory, file), "utf8"));
+        const body = find(page, (node) => node.tagName === "body");
         if (!body) continue;
-        const parts = [];
+        const description = find(
+          page,
+          (node) =>
+            node.tagName === "meta" &&
+            attribute(node, "name") === "description",
+        );
+        // Search engines show the description, so it follows the rules like the text of the page. The name of the page
+        // in it is the game's own.
+        const heading = find(body, (node) => node.tagName === "h1");
+        const name = heading ? textOf(heading).trim() : "";
+        const described = attribute(description ?? {}, "content") ?? "";
+        const parts = [name ? described.replaceAll(name, " ") : described, " "];
         siteText(body, parts);
         const text = parts.join("").replace(/\s+/g, " ");
         for (const rule of rules) {

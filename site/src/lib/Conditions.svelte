@@ -4,7 +4,7 @@
 	let { conditions }: { conditions: RelationCondition[] } = $props();
 </script>
 
-{#if conditions.length}<ul class="relation-conditions">
+{#if conditions.length}<ul class="relation-conditions" class:single={conditions.length === 1}>
 		{#each conditions as condition, index (index)}
 			{@const entity = condition.entity}
 			{@const nameIndex = entity ? condition.label.indexOf(entity.name) : -1}
@@ -21,3 +21,11 @@
 				{/if}
 			</li>{/each}
 	</ul>{/if}
+
+<style>
+	/* A mark sets several conditions apart. One alone needs none. */
+	.single {
+		padding: 0;
+		list-style: none;
+	}
+</style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Lead from '#lib/entity/Lead.svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
@@ -28,9 +30,20 @@
 	const icon = $derived(profession.icon);
 	const leveled = $derived(profession.minLevel != null);
 	const title = $derived(profession.farming ? 'Crops' : 'Recipes');
-	const levelName = (level: number | null) => (level == null ? 'None' : formatNumber(level));
 	const range = (min: number, max: number) =>
 		min === max ? formatNumber(min) : `${formatNumber(min)} to ${formatNumber(max)}`;
+	const figure = (label: string, text: string) => ({
+		key: label,
+		label,
+		values: [{ text, unknown: null }]
+	});
+	const figures = $derived([
+		...(profession.stations.length
+			? [figure('Made at', profession.stations.map(({ name }) => name).join(', '))]
+			: []),
+		...(leveled ? [figure('Levels', range(profession.minLevel!, profession.maxLevel!))] : [])
+	]);
+	const levelName = (level: number | null) => (level == null ? 'None' : formatNumber(level));
 	const bandPath = (segment: string | null) => (segment ? `${path}${segment}/` : path);
 	const group = (row: (typeof rows)[number]) => (leveled ? 'Level ' + levelName(row.level) : null);
 	const counts = $derived(
@@ -69,26 +82,11 @@
 	{description}
 	{icon}
 >
-	<header class="item-heading">
-		<div>
-			<h1>{profession.name}</h1>
-			<dl class="facts">
-				{#if profession.stations.length}<div>
-						<dt>Made at</dt>
-						<dd>
-							{#each profession.stations as station, index (station.key)}{index
-									? ', '
-									: ''}<EntityLink entity={station} />{/each}
-						</dd>
-					</div>{/if}
-				{#if leveled}<div>
-						<dt>Levels</dt>
-						<dd>{range(profession.minLevel!, profession.maxLevel!)}</dd>
-					</div>{/if}
-			</dl>
-		</div>
-	</header>
-	<div class="item-relations" data-pagefind-ignore="all">
+	<Lead scene={data.scene} {figures}>
+		<h1>{profession.name}</h1>
+		<p class="identity">Profession</p>
+	</Lead>
+	<OpenPage>
 		<Section id="recipes" {title} count={total}>
 			{#snippet action()}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the list's address is built from the kind registry. -->
@@ -114,6 +112,7 @@
 				{headings}
 				numeric={headings.slice(1).map((heading) => heading === 'Experience')}
 				collapse={false}
+				aside={hasInputs && hasExperience}
 			>
 				{#snippet row(entry, index)}{@const name =
 						group(entry)}{#if name != null && (index === 0 || group(rows[index - 1]) !== name)}<tr
@@ -141,32 +140,20 @@
 								class="numeric"
 								class:absent={entry.experience == null}
 							>
-								{entry.experience == null ? 'Unknown' : formatNumber(entry.experience)}
+								{#if entry.experience == null}Unknown{:else}{formatNumber(entry.experience)}<span
+										class="unit"
+									>
+										XP
+									</span>{/if}
 							</td>{/if}
 					</tr>{/snippet}
 			</RelationTable>
 		</Section>
-	</div>
+	</OpenPage>
 </EntityPage>
 
 <style>
 	h1 {
-		margin: 0;
-	}
-	.facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap-line) var(--gap-groups);
-		margin: var(--gap-line) 0 0;
-	}
-	.facts div {
-		display: flex;
-		gap: var(--gap-inline);
-	}
-	.facts dt {
-		color: var(--text-muted);
-	}
-	.facts dd {
 		margin: 0;
 	}
 	/* The bands read as tabs above the table, the current one marked as the header marks its page. */
@@ -195,6 +182,15 @@
 		border-color: var(--accent);
 		color: var(--text);
 		font-weight: var(--weight-strong);
+	}
+	/* The column's heading names the unit where there is one. */
+	.unit {
+		display: none;
+	}
+	@container (width < 32rem) {
+		.unit {
+			display: inline;
+		}
 	}
 	.group-count {
 		margin-left: var(--gap-inline);

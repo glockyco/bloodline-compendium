@@ -1,6 +1,6 @@
 <script
 	lang="ts"
-	generics="T extends { key: string; versionId?: string | null; versionLabel?: string | null; versionName?: string | null; icon: string | null }"
+	generics="T extends { key: string; versionId?: string | null; versionLabel?: string | null; versionName?: string | null; icon: string | null; renders?: { hash: string }[] }"
 >
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
@@ -85,14 +85,19 @@
 					onkeydown={(event) => navigateTabs(event, index)}
 				>
 					<span class="version-icon">
-						{#if version.icon}<img
+						{#if version.renders?.[0]}<img
+								src={`/renders/${version.renders[0].hash}-320.webp`}
+								alt=""
+								width="48"
+								height="48"
+							/>{:else if version.icon}<img
 								src={`/icons/${version.icon}-160.webp`}
 								alt=""
 								width="48"
 								height="48"
 							/>{/if}
 					</span>
-					{#if version.versionLabel}<span>{version.versionLabel}</span>{/if}
+					{#if version.versionLabel}<span data-link-label>{version.versionLabel}</span>{/if}
 				</button>
 			{/each}
 		</div>
@@ -137,6 +142,10 @@
 		font-size: var(--type-0);
 		line-height: var(--leading-meta);
 		text-align: center;
+	}
+	.version-tabs button:hover {
+		border-color: var(--border-control);
+		color: var(--text);
 	}
 	.version-tabs button[aria-selected='true'] {
 		border-color: var(--tooltip-frame);

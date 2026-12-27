@@ -117,3 +117,54 @@ export function detailRows(
 		];
 	});
 }
+
+// What a shield's blocks cost reads as one statement over several rows, so its numbers stay with the worded ones.
+const shieldStats = new Set(['extraFullBlocks', 'blockStaminaCost', 'shieldChargeDamage']);
+
+/**
+ * The rows of an item page. The figures stand at the top beside the name, starting with those the game prints on its
+ * card, and the details keep a section of their own because they need a sentence or belong together.
+ */
+export function pageRows(item: Pick<ItemPage, 'facts' | 'projectileGroups'>): {
+	figures: DetailRow[];
+	details: DetailRow[];
+	/** The damage table of a weapon whose shot is more than one plain projectile. */
+	projectileGroups: ItemPage['projectileGroups'];
+} {
+	const find = (stat: string) => item.facts.find((fact) => fact.stat === stat);
+	const { second } = cardLines(item.facts);
+	const card = (label: string, fact?: Fact | null): DetailRow[] =>
+		fact ? [{ key: fact.stat, label, values: [detailValue(fact)], prose: false }] : [];
+	const type = find('armorType');
+	const speed = find('speed');
+	const [group, ...more] = item.projectileGroups ?? [];
+	// One plain projectile does the damage the card prints, so only its headshot is left to say.
+	const plain = group && !more.length && group.count === 1 && !group.condition;
+	const projectileGroups = plain ? undefined : item.projectileGroups;
+	const lead = [
+		...card(type || find('armorRating') ? 'Armor' : 'Damage', second?.fact),
+		...(plain ? card('Headshot', find('headHitDamage')) : []),
+		...card('Speed', speed),
+		...card('Weight', type)
+	];
+	const shown = new Set(
+		[second?.fact, speed, type, plain ? find('headHitDamage') : null].filter((fact) => fact != null)
+	);
+	const rows = detailRows(
+		item.facts.filter((fact) => !shown.has(fact) && !(plain && fact.stat === 'projectilesPerShot')),
+		projectileGroups
+	);
+	const worded = (row: DetailRow) =>
+		[...shieldStats].some((stat) => row.key.startsWith(stat)) ||
+		(row.prose &&
+			row.key !== 'effects' &&
+			!row.key.startsWith('damageType') &&
+			!row.values.some((value) => value.text === 'Unknown'));
+	// What the item does comes before what it is worth.
+	const last = (row: DetailRow) => Number(row.key === 'sells-for');
+	return {
+		figures: [...lead, ...rows.filter((row) => !worded(row)).sort((a, b) => last(a) - last(b))],
+		details: rows.filter(worded),
+		projectileGroups
+	};
+}

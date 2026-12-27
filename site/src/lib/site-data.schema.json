@@ -16,29 +16,6 @@
       "title": "Amount",
       "type": "object"
     },
-    "ArmorQuality": {
-      "properties": {
-        "armorByClass": {
-          "additionalProperties": {
-            "type": "number"
-          },
-          "type": "object"
-        },
-        "level": {
-          "type": "integer"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "level",
-        "armorByClass"
-      ],
-      "title": "ArmorQuality",
-      "type": "object"
-    },
     "CategoryLink": {
       "properties": {
         "name": {
@@ -167,21 +144,9 @@
     },
     "CraftingData": {
       "properties": {
-        "armorQualities": {
-          "items": {
-            "$ref": "#/$defs/ArmorQuality"
-          },
-          "type": "array"
-        },
         "parts": {
           "items": {
             "$ref": "#/$defs/WeaponPart"
-          },
-          "type": "array"
-        },
-        "qualities": {
-          "items": {
-            "$ref": "#/$defs/QualityGrade"
           },
           "type": "array"
         },
@@ -194,9 +159,7 @@
       },
       "required": [
         "weapons",
-        "parts",
-        "qualities",
-        "armorQualities"
+        "parts"
       ],
       "title": "CraftingData",
       "type": "object"
@@ -3479,22 +3442,6 @@
       "title": "PublishedIssue",
       "type": "object"
     },
-    "QualityGrade": {
-      "properties": {
-        "grade": {
-          "type": "string"
-        },
-        "multiplier": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "grade",
-        "multiplier"
-      ],
-      "title": "QualityGrade",
-      "type": "object"
-    },
     "QuestGuide": {
       "properties": {
         "alternativeFinish": {
@@ -4736,9 +4683,6 @@
     },
     "WeaponFamily": {
       "properties": {
-        "id": {
-          "type": "string"
-        },
         "name": {
           "type": "string"
         },
@@ -4750,7 +4694,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "partKinds"
       ],
@@ -4765,9 +4708,9 @@
             "null"
           ]
         },
-        "families": {
+        "inputs": {
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/ItemAmount"
           },
           "type": "array"
         },
@@ -4777,13 +4720,33 @@
         "kind": {
           "type": "string"
         },
-        "speed": {
+        "level": {
           "type": [
-            "number",
+            "integer",
             "null"
           ]
         },
-        "value": {
+        "profession": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "render": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemRender"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speed": {
           "type": [
             "number",
             "null"
@@ -4793,10 +4756,12 @@
       "required": [
         "item",
         "kind",
-        "families",
         "damage",
         "speed",
-        "value"
+        "render",
+        "profession",
+        "level",
+        "inputs"
       ],
       "title": "WeaponPart",
       "type": "object"

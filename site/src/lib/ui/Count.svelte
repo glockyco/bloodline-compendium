@@ -7,10 +7,6 @@
 
 <style>
 	.count {
-		display: inline-block;
-		padding: 0 var(--inset-cell);
-		border-radius: var(--radius-round);
-		background: var(--surface-raised);
 		color: var(--text-muted);
 		font-family: var(--font-body);
 		font-size: var(--type-1);
@@ -18,6 +14,5 @@
 		line-height: var(--leading-snug);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		vertical-align: middle;
 	}
 </style>

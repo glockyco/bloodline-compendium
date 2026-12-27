@@ -1,5 +1,7 @@
 <script lang="ts">
 	import EntityPage from '#lib/entity/EntityPage.svelte';
+	import Lead from '#lib/entity/Lead.svelte';
+	import { factValue } from '#lib/stats.js';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import EntityVersions from '#lib/entity/EntityVersions.svelte';
 	import SkillVersion from '#lib/skills/SkillVersion.svelte';
@@ -35,6 +37,18 @@
 				: []
 		)
 	);
+	const figures = $derived(
+		skill.facts.map((fact) => ({
+			key: fact.stat,
+			label: fact.tooltipLabel ?? fact.label,
+			values: [
+				{
+					text: factValue(fact) ?? 'Unknown',
+					unknown: factValue(fact) ? null : (fact.unknown ?? null)
+				}
+			]
+		}))
+	);
 	const reference = $derived({
 		kind: skill.kind,
 		key: skill.key,
@@ -43,6 +57,14 @@
 		icon: skill.icon
 	});
 </script>
+
+{#snippet picture()}<img
+		class="icon"
+		src={`/icons/${skill.icon}-160.webp`}
+		alt=""
+		width="160"
+		height="160"
+	/>{/snippet}
 
 <EntityPage
 	entity={reference}
@@ -56,21 +78,28 @@
 >
 	<EntityVersions {versions} name={skill.name} bind:selected>
 		{#snippet heading()}
-			<h1 data-game>{skill.name}</h1>
-			<p class="identity">
-				<a
-					href={kindPath(
-						skill.kind,
-						data.kinds,
-						`?category=${encodeURIComponent(data.category.slug)}`
-					)!}
-				>
-					{titleCase(data.category.name)}
-				</a>{#if tree?.entity}<span aria-hidden="true">·</span><EntityLink
-						entity={tree.entity}
-					/>{/if}
-			</p>
-			<CharacterCue skill={{ key: data.skill.key, trees }} />
+			<Lead
+				scene={data.scene}
+				picture={skill.icon ? picture : undefined}
+				{figures}
+				description={skill.description}
+			>
+				<h1 data-game>{skill.name}</h1>
+				<p class="identity">
+					<a
+						href={kindPath(
+							skill.kind,
+							data.kinds,
+							`?category=${encodeURIComponent(data.category.slug)}`
+						)!}
+					>
+						{titleCase(data.category.name)}
+					</a>{#if tree?.entity}<span aria-hidden="true">·</span><wbr /><EntityLink
+							entity={tree.entity}
+						/>{/if}
+				</p>
+				<CharacterCue skill={{ key: data.skill.key, trees }} />
+			</Lead>
 		{/snippet}
 		{#snippet panel(version, idPrefix)}<SkillVersion skill={version} {idPrefix} />{/snippet}
 	</EntityVersions>

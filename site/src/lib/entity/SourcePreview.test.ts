@@ -64,7 +64,7 @@ it('stacks container locations above their chances on phones even with only two 
 	const { body } = render(SourceSections, {
 		props: { sources: [{ ...container, amount: { min: 1, max: 1 }, spawn: null }], itemPage: true }
 	});
-	expect(body).toMatch(/<table[^>]+class="[^"]*stacked[^"]*"[^>]+aria-label="Found in Containers"/);
+	expect(body).toMatch(/<table(?=[^>]+aria-label="Found in Containers")[^>]+class="[^"]*stacked/);
 	expect(body.match(/scope="col"/g)).toHaveLength(2);
 	expect(body).toContain('Chance per Container');
 });

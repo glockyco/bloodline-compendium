@@ -1,5 +1,5 @@
 // Usage: bun tools/runtime/memory-guard.mjs <pid> <limit in GB>
-// Ends the lab game when its footprint passes the limit, when the system stays short of memory for a minute or when the
+// Ends the lab game when its footprint passes the limit, when the system has too little free memory or when the
 // battery runs low. It stops when the game does. A sweep runs it beside
 // itself, because its own calls to the lab block, so a single place could otherwise fill the memory unnoticed.
 import { fileURLToPath } from "node:url";
@@ -26,11 +26,18 @@ export function footprintGb(pid) {
     : undefined;
 }
 
+/** How much of the system's memory is free, in percent. */
+export function freePercent() {
+  const text = Bun.spawnSync(["memory_pressure", "-Q"]).stdout.toString();
+  return Number(text.match(/free percentage: (\d+)%/)?.[1] ?? 100);
+}
+
 if (import.meta.main) {
   const CHECK_MS = 1000;
-  const PRESSURE_CHECKS = 60;
+  // The pressure level is 2 for most of a rendering run although memory is left, so only the critical level counts.
+  const CRITICAL_PRESSURE = 4;
+  const LOW_FREE_PERCENT = 25;
   const LOW_BATTERY_PERCENT = 25;
-  let pressured = 0;
   const [pid, limit] = process.argv.slice(2).map(Number);
   if (!pid || !limit)
     throw new Error("Name the process and limit: memory-guard.mjs <pid> <GB>");
@@ -51,7 +58,6 @@ if (import.meta.main) {
       console.error(`Ended the game at ${charge}% battery charge.`);
       break;
     }
-    // 1 is normal, 2 a warning and 4 critical.
     const level = Number(
       Bun.spawnSync([
         "sysctl",
@@ -59,10 +65,12 @@ if (import.meta.main) {
         "kern.memorystatus_vm_pressure_level",
       ]).stdout.toString(),
     );
-    pressured = level > 1 ? pressured + 1 : 0;
-    if (pressured >= PRESSURE_CHECKS) {
+    const free = freePercent();
+    if (free < LOW_FREE_PERCENT || level >= CRITICAL_PRESSURE) {
       process.kill(pid, "SIGKILL");
-      console.error("Ended the game after a minute of memory pressure.");
+      console.error(
+        `Ended the game at ${free}% free memory and pressure level ${level}.`,
+      );
       break;
     }
     await Bun.sleep(CHECK_MS);

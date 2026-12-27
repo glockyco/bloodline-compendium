@@ -11,11 +11,13 @@
 * {
 	box-sizing: border-box;
 }
-/* Set by the page shell for a list whose saved view is its gallery, until `ViewSwitch.svelte` has shown it. */
-html[data-gallery-pending] [data-list-results] {
+/* Set by the page shell for a list whose saved view is its table, until `ViewSwitch.svelte` has shown it. */
+html[data-table-pending] [data-list-results] {
 	visibility: hidden;
 }
 body {
+	/* A scene is as wide as the window including its scrollbar. */
+	overflow-x: clip;
 	display: flex;
 	flex-direction: column;
 	min-height: var(--size-screen);
@@ -32,11 +34,6 @@ a:hover {
 :focus-visible {
 	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-offset);
-}
-/* Tables clip outside the first and last cells. Keep the whole arrival marker inside the row. */
-tr[data-offer]:focus {
-	outline: var(--focus-width) solid var(--focus);
-	outline-offset: calc(-1 * var(--focus-width));
 }
 /* Parents own the space between their children, so text elements carry no outer margins. */
 p,
@@ -213,6 +210,11 @@ label {
 	display: grid;
 	gap: var(--gap-inline);
 }
+/* The groups of a list page stand as far apart as the parts of any other page. */
+.groups {
+	display: grid;
+	gap: var(--gap-page);
+}
 /* A list page's title, above its filters or its first group. */
 .list-title {
 	margin-bottom: var(--gap-groups);
@@ -272,13 +274,22 @@ small {
 }
 .breadcrumbs ol {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--gap-inline) var(--gap-block);
+	gap: var(--gap-block);
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
-/* A separator ends the line of the entry before it, so a wrapped breadcrumb never starts a line with one. */
+.breadcrumbs li {
+	flex: none;
+}
+/* The page's own name stands in full right below, so here a long one is cut and the opening keeps its place. */
+.breadcrumbs li[aria-current] {
+	overflow: hidden;
+	flex: 0 1 auto;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 .breadcrumbs li:not(:last-child)::after {
 	content: '/';
 	margin-left: var(--gap-block);
@@ -312,81 +323,37 @@ small {
 .item-heading > .intro {
 	margin-top: var(--gap-line);
 }
+/* Its parts run on as one line of text, so a long one breaks between words and not into columns. */
 .identity {
-	display: flex;
-	gap: var(--gap-inline);
 	margin: 0;
+	text-wrap: wrap;
 	color: var(--text-muted);
 }
-.detail-layout {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) var(--size-item-side);
-	/* The side column spans both rows, and only the flexible row grows when it is the taller one. */
-	grid-template-rows: auto 1fr;
-	align-items: start;
-	gap: var(--gap-section);
-}
-.answer {
-	display: grid;
-	gap: var(--gap-groups);
-	grid-column: 1;
-}
-/* The Details rows keep the inset of a list row's content. */
-.detail-surface {
-	padding: var(--inset);
-}
-.item-side {
-	display: grid;
-	gap: var(--gap-block);
-	align-content: start;
-	grid-column: 2;
-	grid-row: 1 / span 2;
-	position: sticky;
-	top: var(--gap-block);
-	min-width: 0;
-	/* `alignSide` starts the card level with the main column's first card. Without JavaScript this offset assumes a
-	   first section with a heading and no intro line. */
-	margin-top: var(--inset-below-heading);
-}
-/* A render opens the main column without a heading, so the game card starts level with it. */
-.detail-layout:has(.answer > .item-model) .item-side {
-	margin-top: 0;
+.identity > [aria-hidden] {
+	margin-inline: var(--gap-inline);
 }
 .unknown {
 	color: var(--text-warning);
 }
-/* Row dividers span the surface, so each entry carries the inset instead of the list. */
-.bug-rows {
-	list-style: none;
-	padding: 0;
-}
-.bug-rows li + li {
-	border-top: var(--border-width) solid var(--border);
-}
-.bug-rows li {
-	display: grid;
-	gap: var(--gap-line);
-	padding: var(--inset-cell) var(--inset);
-	text-decoration: none;
-}
-.bug-rows small {
-	margin: 0;
-}
-/* Filters above a table: one row of labelled controls of one height, each label above its control. */
+/* Filters above pictures or a table: one row of labelled controls of one height, each label above its control. They
+   stand further from what they filter than from each other. */
 .use-filters {
+	margin-bottom: var(--gap-group-extra);
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-filter-control)), 1fr));
 	gap: var(--gap-block);
 }
+/* Two controls stand on a phone's line, and one left over takes the whole line. */
+@media (width < 40rem) {
+	.use-filters {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.use-filters > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
 .use-filters label {
 	gap: var(--gap-line);
-}
-.item-relations {
-	display: grid;
-	gap: var(--gap-section);
-	min-width: 0;
-	grid-column: 1;
-	grid-row: auto;
 }
 small {
 	display: block;
@@ -434,11 +401,11 @@ small {
 	line-height: var(--leading-meta);
 }
 /* Without JavaScript, a list's or table's entries past its preview show while the disclosure after it is open. */
-:has(+ .more-entries:not([open])) > .more {
+:has(+ .more-entries:not([open])) .more {
 	display: none;
 }
 .more-entries summary {
-	padding: var(--inset-cell) var(--inset);
+	padding: var(--inset-cell) 0;
 	color: var(--accent);
 }
 .more-entries summary:hover {
@@ -468,27 +435,8 @@ details[open] > summary .show-less {
 }
 
 /* Below desktop width a page reads as one column, because a side column narrows descriptions below a phone's
-   measure. A tablet keeps the answer first and the game card below it at a readable width. A phone shows the game
-   card first, so the item's purpose is on the first screen, then the answer and the details. */
+   measure. */
 @media (width < 64rem) {
-	.detail-layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.item-side {
-		grid-column: 1;
-		grid-row: auto;
-		position: static;
-		max-width: var(--size-item-side);
-		margin-top: 0;
-	}
-	.item-relations {
-		grid-row: 3;
-	}
-	/* Without an answer, as on a skill page whose sources answer it, the relations take the answer's row, so no empty
-	   row adds a second gap. */
-	.detail-layout:not(:has(> .answer)) .item-relations {
-		grid-row: 2;
-	}
 	.text-layout {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -496,14 +444,5 @@ details[open] > summary .show-less {
 		position: static;
 		grid-row: auto;
 		grid-column: 1;
-	}
-}
-@media (width < 40rem) {
-	.item-side {
-		grid-row: 1;
-		max-width: none;
-	}
-	.answer {
-		grid-row: 2;
 	}
 }

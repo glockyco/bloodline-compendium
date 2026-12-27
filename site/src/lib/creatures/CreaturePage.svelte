@@ -2,6 +2,7 @@
 	import Related from '#lib/guides/Related.svelte';
 	import type { ComponentProps } from 'svelte';
 	import { page } from '$app/state';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import type { CreaturePage, EntityKindDefinition } from '#lib/site-data.js';
 	import CreatureHero from './CreatureHero.svelte';
@@ -32,7 +33,7 @@
 		variant ? ownRows(defenceRows(variant, creature.portraits ?? [], page.data.links ?? {})) : []
 	);
 	const description = $derived(
-		`${creature.name} in The Bloodline: its health, armor and rewards at each level, its defences and attacks, what it drops with the chance of each item per kill, and where to find it.`
+		`${creature.name} in The Bloodline: health and armor by level, attacks, defences, drop chances and places.`
 	);
 </script>
 
@@ -58,8 +59,8 @@
 			onlevel={(level) => (selection = { slug: creature.slug, level })}
 		/>
 	{/key}<Related links={related} />
-	<div class="item-relations" data-pagefind-ignore="all">
+	<OpenPage>
 		{#key creature.slug}<CreatureTail {creature} {variant} {level} {own} />{/key}
 		<BugsSection notes={creature.notes ?? []} name={creature.name} />
-	</div>
+	</OpenPage>
 </EntityPage>

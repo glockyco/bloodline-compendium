@@ -1,10 +1,13 @@
-import { readListPicture } from '#lib/server/pictures.js';
 import { placeGuides } from '#lib/server/guides.js';
 import { placeCounts } from '#lib/places/counts.js';
 import { readPlace, readPlaces, readSceneSlugs } from '#lib/server/data.js';
 
 export async function load() {
-	const [index, scenes] = await Promise.all([readPlaces(), readSceneSlugs('places')]);
+	const [index, scenes, grounds] = await Promise.all([
+		readPlaces(),
+		readSceneSlugs('places'),
+		readSceneSlugs('grounds')
+	]);
 	const places = await Promise.all(
 		index.places.map(async ({ key, name, slug }) => {
 			const place = await readPlace(slug);
@@ -20,8 +23,7 @@ export async function load() {
 		})
 	);
 	return {
-		picture: await readListPicture('places'),
 		places,
-		sceneSlugs: { places: scenes, events: [] as string[] }
+		sceneSlugs: { places: scenes, grounds, events: [] as string[] }
 	};
 }

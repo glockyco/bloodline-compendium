@@ -42,7 +42,7 @@ test('a profession page lists every recipe under the level that unlocks it, with
 		'3 Cinderpear',
 		'1 Hollow Prism'
 	]);
-	await expect(row.getByRole('cell').last()).toHaveText('40');
+	await expect(row.getByRole('cell').last()).toHaveText('40', { useInnerText: true });
 	await expect(
 		table.getByRole('row').filter({ has: page.getByRole('link', { name: 'Mosswoven Coat' }) })
 	).toContainText('Makes 2');
@@ -71,7 +71,7 @@ test('a mechanic page links what it explains, and section intros link the mechan
 }) => {
 	await page.goto('/mechanics/skill-points/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skill Points');
-	await expect(page.locator('.intro').getByRole('link', { name: 'discipline' })).toHaveAttribute(
+	await expect(page.locator('.lead').getByRole('link', { name: 'discipline' })).toHaveAttribute(
 		'href',
 		'/disciplines/emberlore/'
 	);

@@ -162,7 +162,11 @@ async function travel(level, alreadyOpened = false) {
   for (let attempt = 0; attempt < 30; ++attempt) {
     await Bun.sleep(attempt === 0 ? 1800 : 400);
     const probe = call("probe");
-    if (probe.world === world && probe.pawn) return probe;
+    if (probe.world === world && probe.pawn) {
+      // A level fades in from black, and its pictures reach their final brightness after about four seconds.
+      await Bun.sleep(4500);
+      return probe;
+    }
   }
   throw new Error(`Did not enter ${world} with a live pawn`);
 }

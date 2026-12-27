@@ -63,7 +63,7 @@
       "effect": "Some rings, amulets, belts, wings and packs, such as Bonecaller's Band and Pactborn Wings, show an armor value in their tooltips but add no armor when worn.",
       "workaround": null,
       "steps": [
-        { "action": "Equip a piece of body armor that adds armor, such as a Cloth Hood, and open the character sheet.", "result": "Armor rises. Note the new total." },
+        { "action": "Equip a piece of body armor that adds armor, such as a [Cloth Hood](item:cloth-hood), and open the character sheet.", "result": "Armor rises. Note the new total." },
         { "action": "Hover Bonecaller's Band in the inventory.", "result": "The tooltip shows ARMOR: 1." },
         { "action": "Equip Bonecaller's Band.", "result": "Armor on the character sheet does not change." }
       ],
@@ -123,19 +123,19 @@
       "notes": {
         "/Game/BloodlinesAlpha/Interactables/Armor/Knees/Knee_Armor_01.Knee_Armor_01_C": {
           "effect": "Equipping Broad Knee Guards leaves Armor unchanged, although the tooltip shows ARMOR: 7.",
-          "workaround": "After equipping the guards, put on or take off another piece of armor, such as a Cloth Hood."
+          "workaround": "After equipping the guards, put on or take off another piece of armor, such as a [Cloth Hood](item:cloth-hood)."
         },
         "/Game/BloodlinesAlpha/Interactables/Armor/Knees/Knee_Armor_StandardCaps.Knee_Armor_StandardCaps_C": {
           "effect": "Equipping Standard Cap Guards leaves Armor unchanged, although the tooltip shows ARMOR: 6.",
-          "workaround": "After equipping the guards, put on or take off another piece of armor, such as a Cloth Hood."
+          "workaround": "After equipping the guards, put on or take off another piece of armor, such as a [Cloth Hood](item:cloth-hood)."
         }
       },
-      "workaround": "After equipping the guards, put on or take off another piece of armor, such as a Cloth Hood.",
+      "workaround": "After equipping the guards, put on or take off another piece of armor, such as a [Cloth Hood](item:cloth-hood).",
       "steps": [
         { "action": "Close any tutorial pop-ups. Open the character sheet and take off all armor.", "result": "Armor shows 0." },
         { "action": "Equip Broad Knee Guards.", "result": "Their tooltip shows ARMOR: 7, but Armor stays at 0." },
-        { "action": "Put on another piece of armor, such as a Cloth Hood.", "result": "Armor updates to count the guards. With a Cloth Hood, it rises to 10." },
-        { "action": "Take off the Cloth Hood.", "result": "Armor drops to 7. The guards' armor still counts." }
+        { "action": "Put on another piece of armor, such as a [Cloth Hood](item:cloth-hood).", "result": "Armor updates to count the guards. With a Cloth Hood, it rises to 10." },
+        { "action": "Take off the [Cloth Hood](item:cloth-hood).", "result": "Armor drops to 7. The guards' armor still counts." }
       ],
       "expected": "Armor shows 7 once the knee guards are equipped.",
       "observed": "In issue-knees-short-1125 and issue-knees-armed-1125, Armor stayed at 0 after equipping the guards alone or with a sword. Adding a Cloth Hood raised it to 10 with Broad Knee Guards or 9 with Standard Cap Guards. Swapping guards alone left the old total in place. In design-facts (2026-11-25T20-49-18-980Z), Armor stayed at 3 when Broad Knee Guards went on after a Cloth Hood. Removing and replacing the hood gave 7 and 10. Equipping the guards alone left Armor at 0, and adding Leather Pants raised it to 7.",

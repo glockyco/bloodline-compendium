@@ -79,11 +79,12 @@
 <EntityPreviews />
 <footer class="site-footer">
 	<div class="footer-inner">
-		<h2>The Bloodline Compendium</h2>
+		<h2 class="sr-only">The Bloodline Compendium</h2>
 		<section aria-labelledby="footer-site">
 			<h3 id="footer-site">This Site</h3>
-			<ul>
+			<ul class="site-links">
 				{#each browse as entry (entry.path)}<li><a href={entry.path}>{entry.label}</a></li>{/each}
+				<li><a href={resolve('planner/')}>Character Planner</a></li>
 				<li><a href={resolve('known-issues/')}>Known Issues</a></li>
 				<li><a href={resolve('about/')}>About</a></li>
 			</ul>
@@ -110,7 +111,7 @@
 				</li>
 			</ul>
 		</section>
-		<section class="others-band" aria-labelledby="footer-others">
+		<section aria-labelledby="footer-others">
 			<h3 id="footer-others">Other Compendiums</h3>
 			<ul class="others">
 				{#each otherCompendiums as compendium (compendium.icon)}
@@ -214,7 +215,10 @@
 	main {
 		flex: 1 0 auto;
 	}
+	/* An opening's scene lies behind the breadcrumbs and the words, and never above the header's search. */
 	main.shell {
+		position: relative;
+		isolation: isolate;
 		width: 100%;
 		max-width: var(--size-page);
 		margin: 0 auto;
@@ -224,44 +228,38 @@
 		border-top: var(--border-width) solid var(--border);
 		color: var(--text-muted);
 	}
-	/* The footer is quieter than the page. Each group of links is a band with its label beside it. */
+	/* The footer is quieter and shorter than the page: columns of links, then what the site says about itself. */
 	.footer-inner {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr 2fr;
+		gap: var(--gap-section) var(--gap-groups);
 		max-width: var(--size-page);
 		margin: 0 auto;
-		padding: var(--inset-loose) var(--gutter) var(--gap-groups);
+		padding: var(--inset-loose) var(--gutter);
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
-	.footer-inner h2 {
-		margin-bottom: var(--gap-inline);
-		color: var(--text);
-		font-size: var(--type-2);
-	}
-	.footer-inner section {
-		display: grid;
-		grid-template-columns: var(--size-footer-label) minmax(0, 1fr);
-		align-items: baseline;
-		gap: var(--gap-inline) var(--gap-groups);
-		padding: var(--gap-block) 0;
-		border-bottom: var(--border-width) solid var(--border);
-	}
 	.footer-inner h3 {
+		margin-bottom: var(--gap-line);
 		color: var(--text);
 		font-size: var(--type-1);
 	}
 	.footer-inner ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--gap-groups);
 		padding: 0;
 		list-style: none;
 	}
 	.footer-inner li {
 		line-height: inherit;
 	}
+	.footer-inner .site-links,
+	.footer-inner .others {
+		columns: 2;
+		column-gap: var(--gap-groups);
+	}
 	.site-footer a {
 		display: inline-flex;
 		align-items: center;
+		gap: var(--gap-inline);
 		min-height: var(--size-chip);
 		color: var(--text-soft);
 		text-decoration: none;
@@ -270,54 +268,28 @@
 		color: var(--text);
 		text-decoration: underline;
 	}
-	/* The other compendiums as equal cards with their logos, two in a row and full-width rows on phones. Their
-	   label sits at the middle of the cards rather than on the baseline of their names. */
-	.footer-inner .others-band {
-		align-items: center;
-	}
-	.footer-inner .others {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--gap-block);
-	}
-	.others a {
-		gap: var(--gap-inline);
-		width: 100%;
-		min-height: var(--size-control);
-		padding: 0 var(--inset);
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-1);
-		background: var(--surface-panel);
-		color: var(--text);
-		white-space: nowrap;
-		transition:
-			border-color var(--duration-hover),
-			background-color var(--duration-hover);
-	}
-	.others a:hover {
-		border-color: var(--border-control);
-		background: var(--surface-raised);
-		text-decoration: none;
-	}
 	.others img {
 		flex: none;
 		width: var(--size-icon-row);
 		height: var(--size-icon-row);
 	}
 	.notes {
-		display: grid;
-		gap: var(--gap-line);
+		display: flex;
+		flex-wrap: wrap;
+		grid-column: 1 / -1;
+		gap: var(--gap-line) var(--gap-section);
 		padding-top: var(--gap-block);
+		border-top: var(--border-width) solid var(--border);
 	}
 	.notes p {
 		line-height: inherit;
 		text-wrap: pretty;
 	}
-	/* Below desktop width the search takes a row of its own under the brand and navigation, and the footer's
-	   labels go above their links. */
+	/* Below desktop width the search takes a row of its own under the brand and navigation, and the footer
+	   has two columns. */
 	@media (width < 64rem) {
-		.footer-inner section {
-			grid-template-columns: minmax(0, 1fr);
+		.footer-inner {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.bar {
 			flex-wrap: wrap;
@@ -337,8 +309,8 @@
 	}
 	/* On phones the Browse button and compendium switcher share the brand's row. Search sits below them. */
 	@media (width < 40rem) {
-		.footer-inner .others {
-			grid-template-columns: minmax(0, 1fr);
+		.footer-inner section:is(:first-of-type, :last-of-type) {
+			grid-column: 1 / -1;
 		}
 		.site-footer a {
 			min-height: var(--size-control);

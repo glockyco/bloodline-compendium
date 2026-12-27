@@ -1,5 +1,16 @@
-import { readListPicture } from '#lib/server/pictures.js';
-import { directory } from '#lib/server/guides.js';
+import { directory, questPhoto } from '#lib/server/guides.js';
+
 export async function load() {
-	return { picture: await readListPicture('quests'), entries: (await directory()).quests };
+	const { quests } = await directory();
+	return {
+		entries: await Promise.all(
+			quests.map(async (quest) => ({
+				entity: quest.entity,
+				previous: quest.previous,
+				giver: quest.person.entity.name,
+				town: quest.person.place,
+				photo: await questPhoto(quest)
+			}))
+		)
+	};
 }

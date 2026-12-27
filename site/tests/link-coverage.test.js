@@ -73,3 +73,14 @@ it('counts names without a page by their kind', async () => {
 		}
 	);
 });
+
+it('accepts the name of the entry that a row is, but not in another row', async () => {
+	await site(
+		'<table><tr id="golden-talon-wand-shaft"><td>Golden Talon Wand Shaft</td></tr></table>',
+		(result) => expect(result.unlinked.has('/items/core/')).toBe(false)
+	);
+	await site(
+		'<table><tr id="other-shaft"><td>Golden Talon Wand Shaft</td></tr></table>',
+		(result) => expect(result.unlinked.get('/items/core/')).toEqual(['Golden Talon Wand Shaft'])
+	);
+});

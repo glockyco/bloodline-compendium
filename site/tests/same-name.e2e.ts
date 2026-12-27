@@ -12,7 +12,7 @@ test('server renders every version with one plain page title', async ({ page }) 
 	const tabs = page.getByRole('tablist', { name: 'Twin Lantern' });
 	await expect(tabs.getByRole('tab')).toHaveText(['12 Damage', '24 Damage']);
 	await expect(page.getByRole('tabpanel')).toHaveCount(1);
-	await expect(page.getByRole('complementary', { name: 'Game card' })).toContainText('Damage: 12');
+	await expect(page.locator('.lead')).toContainText(/Damage\s*12/);
 });
 
 test('opens a linked version and switches the whole view with keyboard tabs', async ({ page }) => {
@@ -20,13 +20,13 @@ test('opens a linked version and switches the whole view with keyboard tabs', as
 	const first = page.getByRole('tab', { name: '12 Damage', exact: true });
 	const second = page.getByRole('tab', { name: '24 Damage', exact: true });
 	await expect(second).toHaveAttribute('aria-selected', 'true');
-	await expect(page.getByRole('complementary', { name: 'Game card' })).toContainText('Damage: 24');
+	await expect(page.locator('.lead')).toContainText(/Damage\s*24/);
 	await second.focus();
 	await second.press('ArrowRight');
 	await expect(first).toBeFocused();
 	await expect(first).toHaveAttribute('aria-selected', 'true');
 	await expect(page).toHaveURL(/#twin_lantern_a$/);
-	await expect(page.getByRole('complementary', { name: 'Game card' })).toContainText('Damage: 12');
+	await expect(page.locator('.lead')).toContainText(/Damage\s*12/);
 	await first.press('End');
 	await expect(second).toBeFocused();
 	await expect(page).toHaveURL(/#twin_lantern_b$/);
@@ -70,7 +70,7 @@ test('the first version works without JavaScript', async ({ browser }) => {
 	const page = await context.newPage();
 	await page.goto(path);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Twin Lantern');
-	await expect(page.getByRole('complementary', { name: 'Game card' })).toContainText('Damage: 12');
+	await expect(page.locator('.lead')).toContainText(/Damage\s*12/);
 	await expect(page.getByRole('tabpanel')).toHaveCount(1);
 	await context.close();
 });

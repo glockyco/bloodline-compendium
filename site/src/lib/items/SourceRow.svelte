@@ -9,6 +9,7 @@
 	import Conditions from '../Conditions.svelte';
 	import Chance from '../ui/Chance.svelte';
 	import Hint from '../ui/Hint.svelte';
+	import Face from '../ui/Face.svelte';
 	let {
 		source,
 		showAmount = false,
@@ -19,6 +20,7 @@
 		showUnit = true,
 		levelCondition,
 		alsoRelationIds = [],
+		face,
 		id
 	}: {
 		source: Source;
@@ -37,6 +39,8 @@
 		levelCondition?: RelationCondition['kind'];
 		/** Further relations this row stands for, when rows that read the same are shown as one. */
 		alsoRelationIds?: string[];
+		/** The portrait of who gives the item, or null for someone without one. Rows that name no person leave it out. */
+		face?: string | null;
 		id: string;
 	} = $props();
 	const level = $derived(
@@ -76,79 +80,85 @@
 	data-relation-direction="incoming"
 >
 	<td class="source-identity">
-		{#snippet placeList()}{#if places.length}{#each places as place, index (index)}{index
-						? ', '
-						: ''}<EntityLink entity={place} />{/each}{:else if source.settlement}Your settlement{:else}Location
-				unknown{#if placeUnknownReasons[source.kind]}{`. ${placeUnknownReasons[source.kind]}`}{/if}{/if}{/snippet}
-		{#snippet inputLinks()}{#each source.inputs as input, index (index)}{index ? ', ' : ''}<span
-					data-relation-id={input.relationId}
-					data-relation-direction={input.relationId ? 'incoming' : undefined}
-				>
-					{input.quantity > 1 ? `${formatNumber(input.quantity)} × ` : ''}<EntityLink
-						entity={input.item}
-					/>
-				</span>{/each}{/snippet}
-		{#each alsoRelationIds as also (also)}<span
-				data-relation-id={also}
-				data-relation-direction="incoming"
-			></span>{/each}
-		<span class="relation-name">
-			{#if placeFirst && (places.length || source.settlement || !events.length)}{@render placeList()}{:else}<EntityLink
-					entity={source.entity}
+		<div class:faced={face !== undefined}>
+			{#if face !== undefined}<Face
+					portrait={face}
+					stall={source.entity.kind === 'building'}
 				/>{/if}
-		</span>
-		<Conditions {conditions} />
-		<!-- Random loot and crops stand nowhere in particular, so only ways that stand somewhere miss a place. -->
-		{#if summarized}{#if places.length}<p class="source-places">
-					{places.length === 1 ? 'In 1 area' : `In ${formatNumber(places.length)} areas`}
-				</p>{/if}{:else if showPlaces && !placeFirst && (places.length || source.settlement || (placedKinds.has(source.kind) && !events.length))}<p
-				class="source-places"
-			>
-				{@render placeList()}
-			</p>{/if}
-		{#each eventLines as line (line.kind)}<p class="source-places">
-				{eventLabels[line.kind][line.events.length === 1 ? 0 : 1] +
-					' '}{#each line.events as event, index (event.name)}{index > 0 ? ' ' : ''}<span
-						class="source-event"
+			{#snippet placeList()}{#if places.length}{#each places as place, index (index)}{index
+							? ', '
+							: ''}<EntityLink entity={place} />{/each}{:else if source.settlement}Your settlement{:else}Location
+					unknown{#if placeUnknownReasons[source.kind]}{`. ${placeUnknownReasons[source.kind]}`}{/if}{/if}{/snippet}
+			{#snippet inputLinks()}{#each source.inputs as input, index (index)}{index ? ', ' : ''}<span
+						data-relation-id={input.relationId}
+						data-relation-direction={input.relationId ? 'incoming' : undefined}
 					>
-						<EntityLink entity={event.page}>{event.name}</EntityLink>{index ===
-						line.events.length - 1
-							? ''
-							: ','}
-					</span>{/each}
-			</p>{/each}
-		{#each source.triggers ?? [] as trigger (trigger)}<p class="source-places">
-				<LinkedText text={trigger} />
-			</p>{/each}
-		<!-- What a challenge or person asks for is how to get the reward, so it shows without opening the details. -->
-		{#if source.kind === 'reward' && source.inputs.length}<p class="source-places">
-				Needs {@render inputLinks()}
-			</p>{/if}
-		{#if (source.kind !== 'reward' && source.inputs.length) || (!summarized && source.notes.length) || source.quotes?.length}
-			<details class="row-details">
-				<summary>
-					Details <span class="sr-only">for <span data-game>{source.name}</span></span>
-				</summary>
-				{#if source.kind !== 'reward' && source.inputs.length}
-					<p class="detail-label">Required items</p>
-					<ul>
-						{#each source.inputs as input, index (index)}<li
-								data-relation-id={input.relationId}
-								data-relation-direction={input.relationId ? 'incoming' : undefined}
-							>
-								{formatNumber(input.quantity)} × <EntityLink entity={input.item} icon />
-							</li>{/each}
-					</ul>
-				{/if}
-				{#each source.quotes ?? [] as quote, index (index)}<p class="quote">
-						{quote.player ? 'You say' : 'They say'}
-						"<span data-game>{quote.text}</span>"
-					</p>{/each}
-				{#if !summarized && source.notes.length}<ul>
-						{#each source.notes as note, index (index)}<li>{note}</li>{/each}
-					</ul>{/if}
-			</details>
-		{/if}
+						{input.quantity > 1 ? `${formatNumber(input.quantity)} × ` : ''}<EntityLink
+							entity={input.item}
+						/>
+					</span>{/each}{/snippet}
+			{#each alsoRelationIds as also (also)}<span
+					data-relation-id={also}
+					data-relation-direction="incoming"
+				></span>{/each}
+			<span class="relation-name">
+				{#if placeFirst && (places.length || source.settlement || !events.length)}{@render placeList()}{:else}<EntityLink
+						entity={source.entity}
+					/>{/if}
+			</span>
+			<Conditions {conditions} />
+			<!-- Random loot and crops stand nowhere in particular, so only ways that stand somewhere miss a place. -->
+			{#if summarized}{#if places.length}<p class="source-places">
+						{places.length === 1 ? 'In 1 area' : `In ${formatNumber(places.length)} areas`}
+					</p>{/if}{:else if showPlaces && !placeFirst && (places.length || source.settlement || (placedKinds.has(source.kind) && !events.length))}<p
+					class="source-places"
+				>
+					{@render placeList()}
+				</p>{/if}
+			{#each eventLines as line (line.kind)}<p class="source-places">
+					{eventLabels[line.kind][line.events.length === 1 ? 0 : 1] +
+						' '}{#each line.events as event, index (event.name)}{index > 0 ? ' ' : ''}<span
+							class="source-event"
+						>
+							<EntityLink entity={event.page}>{event.name}</EntityLink>{index ===
+							line.events.length - 1
+								? ''
+								: ','}
+						</span>{/each}
+				</p>{/each}
+			{#each source.triggers ?? [] as trigger (trigger)}<p class="source-places">
+					<LinkedText text={trigger} />
+				</p>{/each}
+			<!-- What a challenge or person asks for is how to get the reward, so it shows without opening the details. -->
+			{#if source.kind === 'reward' && source.inputs.length}<p class="source-places">
+					Needs {@render inputLinks()}
+				</p>{/if}
+			{#if (source.kind !== 'reward' && source.inputs.length) || (!summarized && source.notes.length) || source.quotes?.length}
+				<details class="row-details">
+					<summary>
+						Details <span class="sr-only">for <span data-game>{source.name}</span></span>
+					</summary>
+					{#if source.kind !== 'reward' && source.inputs.length}
+						<p class="detail-label">Required items</p>
+						<ul>
+							{#each source.inputs as input, index (index)}<li
+									data-relation-id={input.relationId}
+									data-relation-direction={input.relationId ? 'incoming' : undefined}
+								>
+									{formatNumber(input.quantity)} × <EntityLink entity={input.item} icon />
+								</li>{/each}
+						</ul>
+					{/if}
+					{#each source.quotes ?? [] as quote, index (index)}<p class="quote">
+							{quote.player ? 'You say' : 'They say'}
+							"<span data-game>{quote.text}</span>"
+						</p>{/each}
+					{#if !summarized && source.notes.length}<ul>
+							{#each source.notes as note, index (index)}<li>{note}</li>{/each}
+						</ul>{/if}
+				</details>
+			{/if}
+		</div>
 	</td>
 	{#if levelCondition}<td class="numeric">
 			{#if level?.value == null}<span class="muted">
@@ -208,6 +218,18 @@
 </tr>
 
 <style>
+	/* The lines beside a face start at one edge, however many there are. */
+	.faced {
+		position: relative;
+		align-content: center;
+		min-height: var(--size-icon-list);
+		padding-left: var(--inset-face);
+	}
+	.faced > :global(.face) {
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
 	.source-event {
 		display: inline-block;
 		max-width: 100%;

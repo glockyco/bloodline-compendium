@@ -31,6 +31,8 @@ internal sealed record CatalogResult(
     public IReadOnlyDictionary<string, string[]> PlaceLevels { get; init; } =
         new Dictionary<string, string[]>();
 
+    public CraftingData Crafting { get; init; } = new([], []);
+
     public MechanicOutput Mechanics { get; init; } = new(new MechanicIndex([]), []);
 
     /// <summary>The link targets that text written for the site uses, as <c>links.json</c>.</summary>
@@ -250,6 +252,7 @@ internal static class CatalogBuilder
             PeopleQuests = peopleQuests,
             Guides = guides.Publish(graphResult.Graph),
             Claims = [.. items.Claims, .. skillClaims.Claims],
+            Crafting = WeaponAssembly.Produce(context, items.Items),
             Readings = context.Readings,
             Tooltips = items.Tooltips,
             Issues = issues,

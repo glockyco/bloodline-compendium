@@ -18,6 +18,48 @@
 	/* The game draws many weapons as thin dark lines, so an icon gets a fine light edge that no tile colour gives. */
 	--icon-edge: drop-shadow(0 0 0.5px rgb(255 255 255 / 75%))
 		drop-shadow(0 0 2px rgb(214 204 240 / 45%));
+	/* The arch behind a thing that is cut out of its surroundings, and the rim that sets the thing off from it. */
+	--arch-shape: polygon(
+		0% 100%,
+		0% 41%,
+		0.6% 36%,
+		2.4% 31%,
+		5.4% 26%,
+		9.6% 21%,
+		15% 16.2%,
+		21.5% 11.8%,
+		29% 7.9%,
+		37% 4.5%,
+		44% 1.8%,
+		50% 0%,
+		56% 1.8%,
+		63% 4.5%,
+		71% 7.9%,
+		78.5% 11.8%,
+		85% 16.2%,
+		90.4% 21%,
+		94.6% 26%,
+		97.6% 31%,
+		99.4% 36%,
+		100% 41%,
+		100% 100%
+	);
+	--arch-edge: linear-gradient(#e2c078, #8a6a35 60%, #3a2c33);
+	--arch-ground:
+		radial-gradient(90% 60% at 50% 42%, #8674ae, transparent), linear-gradient(#5f4f82, #33294a);
+	--subject-edge: drop-shadow(0 0 1px rgb(255 255 255 / 45%))
+		drop-shadow(0 0.6rem 0.6rem rgb(10 6 18 / 45%));
+	/* A thin weapon is mostly edge, so it needs more light than a broad thing. */
+	--subject-edge-thin: brightness(1.25) drop-shadow(0 0 1px rgb(255 255 255 / 70%))
+		drop-shadow(0 0.5rem 0.5rem rgb(10 6 18 / 40%));
+	/* A scene ends softly above the sections, and its top darkens under the breadcrumbs. */
+	--scene-end: linear-gradient(to bottom, #000 78%, transparent);
+	--scene-top: linear-gradient(
+		to bottom,
+		rgb(21 18 29 / 82%),
+		rgb(21 18 29 / 62%) 18%,
+		rgb(21 18 29 / 0%) 45%
+	);
 	--surface-backdrop: rgb(10 8 16 / 72%);
 	--surface-fade: rgb(21 18 29 / 0%);
 	--surface-veil: rgb(21 18 29 / 80%);
@@ -39,36 +81,16 @@
 		color-mix(in srgb, var(--border-control) 66%, var(--text-muted)),
 		var(--border-control)
 	);
-	/* A scene behind a figure hints at the place. It stays out of focus and dim, and darkest under the facts at the
-	   sides, so the figure and the text lead. */
-	--scene-focus: blur(5px) saturate(0.85) brightness(0.76);
-	--scene-overscan: 1.05;
-	--scene-shade:
-		radial-gradient(ellipse 30% 75% at 50% 48%, rgb(120 112 150 / 26%), rgb(120 112 150 / 0%)),
-		linear-gradient(
-			to right,
-			rgb(21 18 29 / 88%),
-			rgb(21 18 29 / 62%) 32%,
-			rgb(21 18 29 / 14%) 45%,
-			rgb(21 18 29 / 14%) 55%,
-			rgb(21 18 29 / 62%) 68%,
-			rgb(21 18 29 / 88%)
-		);
-	/* The words of a list's head stand on the dark left of its photograph. */
-	--list-banner-shade: linear-gradient(
+	/* The facts about a creature stand on its scene, so the scene is dim, and darkest under them at the sides. */
+	--scene-dim: brightness(0.6) saturate(0.88);
+	--scene-shade: linear-gradient(
 		to right,
-		rgb(21 18 29 / 94%),
-		rgb(21 18 29 / 72%) 45%,
-		rgb(21 18 29 / 18%)
+		rgb(21 18 29 / 76%),
+		rgb(21 18 29 / 0%) 45%,
+		rgb(21 18 29 / 0%) 55%,
+		rgb(21 18 29 / 76%)
 	);
-	/* On a phone the facts stand under the figure, so the scene fades into the frame above them. */
-	--scene-shade-stacked: linear-gradient(to bottom, rgb(21 18 29 / 14%) 55%, rgb(21 18 29 / 80%));
-	/* A light rim and a soft shadow lift a dark figure off the scene. */
-	--figure-lift: drop-shadow(0 0 1px rgb(255 255 255 / 35%))
-		drop-shadow(0 0 14px rgb(10 8 16 / 55%));
-	--position-figure-ground: auto 22% -1%;
-	--size-figure-ground: 7%;
-	--figure-ground: radial-gradient(closest-side, rgb(10 8 16 / 70%), rgb(10 8 16 / 0%));
+	--scene-end-long: linear-gradient(to bottom, #000 70%, transparent);
 	--slot-edge: rgb(255 255 255 / 4%);
 	--focus: #f2c46d;
 	--error: #ffb4b4;
@@ -110,7 +132,9 @@
 	--leading-meta: 1.43;
 	--type-intro: 1.125rem;
 	--leading-intro: 1.55;
-	--type-section: var(--type-3);
+	--type-section: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+	/* The name under a picture, smaller than a subsection so that six fit beside each other. */
+	--type-figure: 1.125rem;
 	--type-sub: var(--type-2);
 	--leading-heading: 1.3;
 	/* Rows of data read tighter than prose. */
@@ -146,8 +170,12 @@
 	--gap-group-extra: calc(var(--gap-groups) - var(--gap-block));
 	--gap-section: var(--space-6);
 	/* From a section heading to its body, more than the blocks inside the body are from each other. */
-	--gap-heading: var(--space-4);
-	--gap-page: var(--space-7);
+	--gap-heading: var(--space-5);
+	--gap-page: var(--space-8);
+	/* Between the parts of the home page, whose large pictures need more room around them than text does. */
+	--gap-part: var(--space-8);
+	/* How far a name under a picture may reach into the gap beside it, so that a long word stays whole. */
+	--gap-figure-name: calc(var(--gap-block) / 2);
 	/* The page's distance from the screen edge. */
 	--gutter: var(--space-6);
 
@@ -187,13 +215,8 @@
 	--size-name-search: 32rem;
 	--size-header-search: 22rem;
 	--size-profile: clamp(5rem, 24vw, 10rem);
-	--size-profile-height: clamp(8rem, 32vw, 12rem);
 	--size-profile-small: 5rem;
 	--size-profile-small-height: 6.25rem;
-	--size-guide-banner: clamp(10rem, 21vw, 16rem);
-	--size-list-banner: clamp(8rem, 14vw, 11rem);
-	--size-list-words: 34rem;
-	--inset-profile: calc(var(--size-profile) + var(--inset));
 	--inset-step: calc(var(--size-control) + var(--inset));
 	--layer-backdrop: -2;
 	--layer-shade: -1;
@@ -203,6 +226,31 @@
 	--size-card-roomy: 17rem;
 	/* The narrowest icon tile, two to a phone screen. */
 	--size-tile: 9rem;
+	/* The opening of a page about one thing: the scene across the window, how much of it lies above the opening
+	   behind the breadcrumbs, and the arch that rises into it. */
+	--size-scene: 21rem;
+	/* A place is its own picture, so its scene takes most of the first screen. */
+	--size-scene-tall: 34rem;
+	--size-scene-above: 4.75rem;
+	--size-arch: 19rem;
+	--size-arch-height: 22.5rem;
+	--size-arch-rise: 9.5rem;
+	--size-arch-icon: 9rem;
+	--size-creature-scene: 34rem;
+	--inset-arch-creature: 3.5rem var(--space-5) 0;
+	--inset-arch: 3.25rem var(--space-5) var(--space-5);
+	--inset-arch-figure: var(--space-6) 0 var(--space-2);
+	--inset-arch-card: var(--space-5) var(--space-3) var(--space-3);
+	--size-window: 100vw;
+	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
+	--position-scene: calc(var(--size-scene-above) * -1);
+	--inset-arch-rise: var(--size-arch-rise);
+	--inset-arch-top: calc(var(--inset-scene) - var(--size-arch-rise));
+	--inset-arch-choice: calc(var(--size-control) + var(--inset-loose));
+	--inset-arch-edge: var(--marker-width);
+	--position-across: 55%;
+	--position-center: 50%;
+	--size-level-field: 4.5rem;
 	/* A profession level's badge beside the items it unlocks. */
 	--size-level-badge: 4.5rem;
 	/* The narrowest item chip of a level, its icon and a name of a few words. */
@@ -224,7 +272,6 @@
 	/* The compendium switcher's panel and the icon of its toggle, and the label column of the footer's link groups. */
 	--size-switcher: min(19rem, 90vw);
 	--size-icon-control: 1.125rem;
-	--size-footer-label: 11rem;
 	--size-screen: 100dvh;
 	--size-hero-min: 16rem;
 	--size-hero-max: 46rem;
@@ -238,9 +285,9 @@
 	--size-filter-control: 8rem;
 	/* A line under a table name with its inline icon starts under the name's text. */
 	--inset-icon-text: calc(var(--size-icon-inline) + var(--gap-inline));
+	/* The text beside a face starts after it. */
+	--inset-face: calc(var(--size-icon-list) + var(--gap-block));
 	--inset-ribbon: calc(var(--size-ribbon-notch) + var(--inset));
-	/* The game card beside the main column starts level with the first section's panel, below its heading. */
-	--inset-below-heading: calc(var(--type-section) * var(--leading-heading) + var(--gap-heading));
 	--position-below: 100%;
 
 	--duration-hover: 0.15s;
@@ -255,12 +302,22 @@
 @media (width < 64rem) {
 	:root {
 		--size-item-side: 24rem;
+		--size-scene: 11.5rem;
+		--size-scene-tall: 18rem;
+		--size-scene-above: 4.5rem;
+		--size-arch: 9.5rem;
+		--size-arch-height: 11.75rem;
+		--size-arch-rise: 5.25rem;
+		--size-arch-icon: 5.5rem;
+		--inset-arch: var(--inset-arch-card);
 	}
 }
 @media (width < 40rem) {
 	:root {
 		--gutter: var(--space-4);
-		--gap-page: var(--space-6);
+		--gap-page: var(--space-7);
+		--gap-part: var(--space-7);
+		--type-figure: clamp(0.875rem, 4.1vw, 1rem);
 		--size-icon-title: 3.5rem;
 		--size-icon-tile: 2.25rem;
 		--size-icon-list: calc(
@@ -268,4 +325,10 @@
 		);
 		--size-relation-number: 5.5rem;
 	}
+}
+
+/* An opening whose scene is what the page is about. */
+[data-scene='tall'] {
+	--size-scene: var(--size-scene-tall);
+	--inset-scene: calc(var(--size-scene) - var(--size-scene-above));
 }

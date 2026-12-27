@@ -2,16 +2,18 @@
 	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import CreatureBust from '#lib/creatures/CreatureBust.svelte';
-	import CreatureGalleryCard from '#lib/creatures/CreatureGalleryCard.svelte';
 	import { kindPath } from '#lib/entities.js';
 	import { formatNumber, plural } from '#lib/format.js';
 	import EntityList from '#lib/list/EntityList.svelte';
 	import type { FixedDisplay, ListModel, ListRow } from '#lib/list/state.js';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
+	import Figure from '#lib/ui/Figure.svelte';
+	import Gallery from '#lib/ui/Gallery.svelte';
+	import { PawPrint } from '@lucide/svelte';
 	import ViewSwitch from '#lib/list/ViewSwitch.svelte';
 
 	let { data } = $props();
-	let gallery = $state(false);
+	let gallery = $state(true);
 
 	type Row = (typeof data.creatures)[number] & ListRow & { base: number | null };
 	const rows = $derived(
@@ -59,21 +61,6 @@
 			{ id: 'level', label: 'Creature Level', categories: [], labels: {}, values: [] }
 		]
 	});
-	const levelSummary = $derived.by(() => {
-		let lowest = Infinity;
-		let highest = -Infinity;
-		for (const { levels } of data.creatures) {
-			for (const level of levels) {
-				lowest = Math.min(lowest, level);
-				highest = Math.max(highest, level);
-			}
-		}
-		return lowest === Infinity
-			? ''
-			: lowest === highest
-				? `, at level ${formatNumber(lowest)}`
-				: `, from level ${formatNumber(lowest)} to level ${formatNumber(highest)}`;
-	});
 	const endGroup = { title: 'Not Placed Anywhere', contains: (row: Row) => row.unconfirmed };
 	const phoneFacts = (row: Row) =>
 		`${row.base === null ? 'Level unknown' : `Level ${level(row)}`} · ${plural(row.places, 'place', 'places')} · ${plural(row.drops, 'drop', 'drops')}`;
@@ -85,16 +72,11 @@
 
 <SeoHead
 	title="Creatures | The Bloodline Compendium"
-	description="Every creature in The Bloodline, with what it drops and where it lives."
+	description="All creatures in The Bloodline: levels, places and drops."
 />
 
-<ListHeader title="Creatures" picture={data.picture}>
+<ListHeader title="Creatures">
 	{#snippet actions()}<ViewSwitch bind:gallery label="Creature view" />{/snippet}
-	{plural(data.creatures.length, 'creature', 'creatures')}{levelSummary}{#if !gallery}, in {plural(
-			data.placeCount,
-			'place',
-			'places'
-		)}{/if}.
 </ListHeader>
 
 <div class="bestiary-results" data-list-results>
@@ -126,24 +108,19 @@
 	</EntityList>
 </div>
 
-{#snippet galleryRows(shown: Row[])}
-	<ul class="gallery">
-		{#each shown as creature (creature.key)}<li><CreatureGalleryCard {creature} /></li>{/each}
-	</ul>
-{/snippet}
+{#snippet galleryRows(shown: Row[])}<Gallery items={shown} kind="figures" label="Creatures" whole>
+		{#snippet children({ key, name, slug, image, vitals }: Row)}<Figure
+				entity={{ kind: 'creature', key, name, slug, icon: null }}
+				picture={image
+					? { shape: 'creature', portrait: image }
+					: { shape: 'symbol', symbol: PawPrint }}
+				line={vitals
+					? `Level ${formatNumber(vitals.level.level)}+, ${formatNumber(vitals.level.health)} health`
+					: 'Level unknown'}
+			/>{/snippet}
+	</Gallery>{/snippet}
 
 <style>
-	.gallery {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(var(--size-tile), 46%), 1fr));
-		gap: var(--gap-block);
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
-	.gallery li {
-		min-width: 0;
-	}
 	.entry {
 		display: flex;
 		align-items: center;

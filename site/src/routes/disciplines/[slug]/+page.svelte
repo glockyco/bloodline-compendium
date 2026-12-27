@@ -1,10 +1,11 @@
 <script lang="ts">
+	import Lead from '#lib/entity/Lead.svelte';
+	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import DisciplineTables from '#lib/skills/DisciplineTables.svelte';
 	import BugsSection from '#lib/entity/BugsSection.svelte';
 	import LinkedText from '#lib/ui/LinkedText.svelte';
 	import CharacterCue from '#lib/planner/CharacterCue.svelte';
-	import { kindPath } from '#lib/entities.js';
 	import { disciplineContents, disciplineIntro } from '#lib/skills/describe.js';
 	let { data } = $props();
 	const discipline = $derived(data.discipline);
@@ -17,8 +18,7 @@
 	);
 	// Names such as Focuses are plural, so the sentence makes "discipline" its subject.
 	const description = $derived(
-		`The ${discipline.name} discipline is one of the ${discipline.category.name.toLowerCase()} disciplines in The Bloodline.` +
-			(contents ? ` It has ${contents}.` : '')
+		`The ${discipline.name} discipline of The Bloodline` + (contents ? ` has ${contents}.` : '.')
 	);
 	const reference = $derived({
 		kind: discipline.kind,
@@ -29,6 +29,15 @@
 	});
 </script>
 
+{#snippet intro()}<p><LinkedText text={disciplineIntro(discipline)} /></p>{/snippet}
+{#snippet picture()}<img
+		class="icon"
+		src={`/icons/${discipline.icon}-160.webp`}
+		alt=""
+		width="160"
+		height="160"
+	/>{/snippet}
+
 <EntityPage
 	entity={reference}
 	kinds={data.kinds}
@@ -38,15 +47,10 @@
 	icon={discipline.icon ?? null}
 	detail={discipline.category.name}
 >
-	<header class="item-heading">
+	<Lead scene={data.scene} picture={discipline.icon ? picture : undefined} about={intro}>
 		<h1 data-game>{discipline.name}</h1>
 		<p class="identity">
-			<a href={kindPath(discipline.kind, data.kinds, '#' + discipline.category.slug)!}>
-				{discipline.category.name}
-			</a>
-		</p>
-		<p class="intro">
-			<LinkedText text={disciplineIntro(discipline)} />
+			{discipline.category.name}
 		</p>
 		<CharacterCue
 			discipline={{
@@ -57,9 +61,9 @@
 				)
 			}}
 		/>
-	</header>
-	<div class="item-relations" data-pagefind-ignore="all">
+	</Lead>
+	<OpenPage>
 		<DisciplineTables {discipline} skillFacts={data.skillFacts} />
 		<BugsSection notes={discipline.notes} name={discipline.name} />
-	</div>
+	</OpenPage>
 </EntityPage>

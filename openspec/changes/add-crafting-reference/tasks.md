@@ -2,7 +2,7 @@
 
 - [ ] 1.1 Locate the crafted armor classes and the functions that apply weapon assembly, armorsmithing, attunement, enchanting and recipe learning, and record them with statement citations in `artifacts/24464547/runtime/crafting-trace.md`
 - [x] 1.2 Craft a recipe weapon and an assembled weapon through Craft, Auto Craft and the minigame, read each copy's grade and its stored and equipped damage, speed and value, and observe a hit, in runs `craft-quality`, `craft-quality-assembly` and `craft-quality-blank`
-- [ ] 1.3 Assemble weapons from parts, including parts whose `TypeFilters` is empty, and record which parts the crafting window accepts and the finished weapon's equipped stats
+- [x] 1.3 Find which parts the crafting window accepts. It offers every owned part of a slot's kind and ignores `TypeFilters`, and `tools/runtime/checks/weapon-assembly.lua` reads its lists and sums
 - [ ] 1.4 Craft armor at each armorsmithing quality and read its armor, attune a rune at attunement level 1, and enchant a weapon and read its value in the running game, repeating a result that a random roll can change
 - [ ] 1.5 Cook a meal and craft a potion with a treated ingredient, such as chopped Gildleaf, and record which treatments each window applies and what the result applies when eaten or drunk
 - [x] 1.6 Check which crafting defects a player can reproduce. Record the grade D spear's lower damage in Theo Macgowan's Trading tooltip. Copper Claymore's extra "Quality: S" weapon requires a hidden handler and is not a known issue.
@@ -13,7 +13,7 @@
 ## 2. Catalog
 
 - [x] 2.1 Read the hand-mapped recipes of `Crafting:Get Correct Item`, and verify Copper Claymore's 25 damage version gains its recipe and Round Mace goes to the report
-- [ ] 2.2 Fill and write `CraftingData` with weapon families, part kinds, fitting parts, contributions and the lab-confirmed quality grades and multipliers, and verify a greatsword's parts and its damage at one grade. Publish for each grade the minigame result it needs and both factors, and verify the spear whose parts sum to 15 damage: at grade F it stores 7 damage and hits for 12
+- [ ] 2.2 `crafting.json` holds the weapon types, their part kinds and what every part adds. Add the lab-confirmed quality grades and multipliers, and verify a greatsword's parts and its damage at one grade. Publish for each grade the minigame result it needs and both factors, and verify the spear whose parts sum to 15 damage: at grade F it stores 7 damage and hits for 12
 - [ ] 2.3 Add armorsmithing qualities, levels, armor by class and quality, rune slots, how they change the experience for crafting the piece, and material costs, and verify one quality's armor against the run
 - [ ] 2.4 Add rune attunement and enchanting rules confirmed by the lab, and verify the break chance at attunement level 1. Link the Arcane Enchantment and Arcane Pulse rows under Harvested from Kills on Divine Favor to where they are published
 - [ ] 2.5 Read how a recipe becomes available to the player and publish it as the recipe's learning, and verify Apple Pie

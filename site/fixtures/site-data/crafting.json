@@ -1,6 +1,109 @@
 {
-	"weapons": [],
-	"parts": [],
-	"qualities": [],
-	"armorQualities": []
+	"weapons": [
+		{
+			"name": "One Handed Sword",
+			"partKinds": ["Blade", "Guard", "Grip", "Pommel"]
+		}
+	],
+	"parts": [
+		{
+			"item": {
+				"kind": "item",
+				"key": "/Invented/Items/MistglassBlade",
+				"name": "Mistglass Blade",
+				"slug": "mistglass-blade",
+				"icon": null
+			},
+			"kind": "Blade",
+			"damage": 19,
+			"speed": 1.025,
+			"render": null,
+			"profession": {
+				"kind": "profession",
+				"key": "Profession:Weaponsmithing",
+				"name": "Weaponsmithing",
+				"slug": null,
+				"icon": null
+			},
+			"level": 8,
+			"inputs": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"quantity": 4
+				}
+			]
+		},
+		{
+			"item": {
+				"kind": "item",
+				"key": "plain",
+				"name": "Plain Blade",
+				"slug": null,
+				"icon": null
+			},
+			"kind": "Blade",
+			"damage": 19,
+			"speed": 1.025,
+			"render": null,
+			"profession": {
+				"kind": "profession",
+				"key": "Profession:Weaponsmithing",
+				"name": "Weaponsmithing",
+				"slug": null,
+				"icon": null
+			},
+			"level": 4,
+			"inputs": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"quantity": 4
+				}
+			]
+		},
+		{
+			"item": {
+				"kind": "item",
+				"key": "broad",
+				"name": "Broad Blade",
+				"slug": null,
+				"icon": null
+			},
+			"kind": "Blade",
+			"damage": 25,
+			"speed": 0.85,
+			"render": null,
+			"profession": {
+				"kind": "profession",
+				"key": "Profession:Weaponsmithing",
+				"name": "Weaponsmithing",
+				"slug": null,
+				"icon": null
+			},
+			"level": 12,
+			"inputs": [
+				{
+					"item": {
+						"kind": "item",
+						"key": "/Invented/Items/Cinderpear",
+						"name": "Cinderpear",
+						"slug": "cinderpear",
+						"icon": "cinderpear"
+					},
+					"quantity": 4
+				}
+			]
+		}
+	]
 }

@@ -33,14 +33,14 @@
 	];
 	const entries = {
 		...guideDestinations,
-		place: { line: 'Areas and what you find there', icon: MapPin },
+		place: { line: 'Towns, camps and dungeons', icon: MapPin },
 		creature: { line: 'Levels, attacks and drops', icon: PawPrint },
-		resource: { line: 'Plants, ore and where to gather them', icon: Pickaxe },
+		resource: { line: 'Trees, ore, herbs and crops', icon: Pickaxe },
 		mechanic: { line: 'Combat, progression and world events', icon: Cog },
-		discipline: { line: 'Skill trees and what they unlock', icon: Network },
-		skill: { line: 'Abilities, damage and effects', icon: Zap },
+		discipline: { line: 'Melee, ranged and magic skill trees', icon: Network },
+		skill: { line: 'Damage, costs and cooldowns', icon: Zap },
 		profession: { line: 'Crafting and gathering levels', icon: Hammer },
-		planner: { line: 'Plan levels, attributes and skill points', icon: ClipboardList },
+		planner: { line: 'Levels, attributes and skill points', icon: ClipboardList },
 		item: { line: 'Weapons, armor and materials', icon: Package }
 	} as const;
 	const destinations = $derived([

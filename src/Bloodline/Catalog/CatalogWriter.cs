@@ -23,6 +23,7 @@ internal static class CatalogWriter
             CanonicalJson.Write(Path.Combine(staging, "guides.json"), catalog.Guides);
             CanonicalJson.Write(Path.Combine(staging, "issues.json"), catalog.Issues);
             CanonicalJson.Write(Path.Combine(staging, "links.json"), catalog.Links);
+            CanonicalJson.Write(Path.Combine(staging, "crafting.json"), catalog.Crafting);
             Directory.CreateDirectory(Path.Combine(staging, "items"));
             Directory.CreateDirectory(Path.Combine(staging, "icons"));
             Directory.CreateDirectory(Path.Combine(staging, "renders"));
@@ -89,6 +90,10 @@ internal static class CatalogWriter
             {
                 CanonicalJson.Write(Path.Combine(staging, "skills", skill.Slug + ".json"), skill);
             }
+            var renders = catalog
+                .Items.SelectMany(item => item.Renders)
+                .Select(render => render.Hash)
+                .ToHashSet(StringComparer.Ordinal);
             foreach (
                 var icon in catalog
                     .Items.Select(item => item.Icon)
@@ -103,17 +108,16 @@ internal static class CatalogWriter
                     .Distinct(StringComparer.Ordinal)
             )
             {
+                // A weapon part's icon is its render. Every other icon is a texture of the game.
+                var (directory, extension) = renders.Contains(icon)
+                    ? (layout.RendersDirectory, ".webp")
+                    : (layout.IconsDirectory, ".png");
                 File.Copy(
-                    Path.Combine(layout.IconsDirectory, icon + ".png"),
-                    Path.Combine(staging, "icons", icon + ".png")
+                    Path.Combine(directory, icon + extension),
+                    Path.Combine(staging, "icons", icon + extension)
                 );
             }
-            foreach (
-                var render in catalog
-                    .Items.SelectMany(item => item.Renders)
-                    .Select(render => render.Hash)
-                    .Distinct(StringComparer.Ordinal)
-            )
+            foreach (var render in renders)
             {
                 File.Copy(
                     Path.Combine(layout.RendersDirectory, render + ".webp"),

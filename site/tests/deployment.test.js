@@ -1,14 +1,17 @@
 import { expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
 	assertDeployment,
+	assertPublicCommit,
+	awaitScripts,
 	requiredFiles,
 	securityHeaders,
-	smokeDeployment
+	smokeDeployment,
+	stageRelease
 } from '../../scripts/deploy.mjs';
 import { graphFile, writePublication } from './fixtures/publication.js';
 
@@ -113,6 +116,13 @@ it('smokes real HTTP responses, retries old builds and rejects broken content, s
 				fault === 'search' ? 'text/html' : 'application/javascript'
 			);
 			response.end('export const search = true;');
+		} else if (url.pathname.startsWith('/_app/immutable/')) {
+			response.statusCode = 404;
+			response.setHeader(
+				'cache-control',
+				fault === 'kept' ? 'public, max-age=31536000, immutable' : 'public, max-age=600'
+			);
+			response.end('Page not found');
 		} else if (url.pathname.startsWith('/missing-')) {
 			response.statusCode = fault === '404' ? 200 : 404;
 			response.end('Page not found');
@@ -135,6 +145,7 @@ it('smokes real HTTP responses, retries old builds and rejects broken content, s
 			'status',
 			'search',
 			'404',
+			'kept',
 			...Object.keys(securityHeaders)
 		]) {
 			await expect(
@@ -144,4 +155,109 @@ it('smokes real HTTP responses, retries old builds and rejects broken content, s
 	} finally {
 		await new Promise((done) => server.close(done));
 	}
+});
+
+async function withFiles(trees, action) {
+	const root = await mkdtemp(join(tmpdir(), 'bloodline-release-'));
+	try {
+		for (const [tree, files] of Object.entries(trees))
+			for (const [file, text] of Object.entries(files)) {
+				await mkdir(dirname(join(root, tree, file)), { recursive: true });
+				await writeFile(join(root, tree, file), text);
+			}
+		await action(root);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+}
+
+it('stages new files beside the published pages before the new pages, which keep the published scripts', async () => {
+	await withFiles(
+		{
+			live: {
+				_headers: 'old',
+				'index.html': 'old page',
+				'icons/a.webp': 'old icon',
+				'_app/immutable/chunks/old.js': 'old',
+				'pagefind/index/old.pf_index': 'old'
+			},
+			next: {
+				_headers: 'new',
+				'index.html': 'new page',
+				'items/b/index.html': 'new page',
+				'items/b/__data.json': 'new data',
+				'icons/a.webp': 'new icon',
+				'icons/b.webp': 'new icon',
+				'_app/immutable/chunks/new.js': 'new',
+				'pagefind/index/new.pf_index': 'new'
+			}
+		},
+		async (root) => {
+			const { first, second } = await stageRelease(
+				join(root, 'live'),
+				join(root, 'next'),
+				join(root, 'release')
+			);
+			const read = (directory, file) =>
+				readFile(join(directory, file), 'utf8').catch(() => undefined);
+			expect(await read(first, 'index.html')).toBe('old page');
+			expect(await read(first, 'icons/a.webp')).toBe('old icon');
+			expect(await read(first, 'icons/b.webp')).toBe('new icon');
+			expect(await read(first, '_app/immutable/chunks/new.js')).toBe('new');
+			expect(await read(first, '_app/immutable/chunks/old.js')).toBe('old');
+			expect(await read(first, '_headers')).toBe('new');
+			expect(await read(first, 'items/b/index.html')).toBeUndefined();
+			expect(await read(first, 'items/b/__data.json')).toBeUndefined();
+			expect(await read(second, 'index.html')).toBe('new page');
+			expect(await read(second, 'icons/a.webp')).toBe('new icon');
+			expect(await read(second, '_app/immutable/chunks/old.js')).toBe('old');
+			expect(await read(second, 'pagefind/index/old.pf_index')).toBe('old');
+		}
+	);
+});
+
+it('waits for scripts that arrive late and names the ones that never do', async () => {
+	await withFiles(
+		{ next: { '_app/immutable/chunks/late.js': 'late', '_app/immutable/entry/start.js': 'start' } },
+		async (root) => {
+			let refusals = 2;
+			const server = createServer((request, response) => {
+				if (request.url.includes('late.js') && refusals-- > 0) response.statusCode = 404;
+				response.end();
+			});
+			await new Promise((done) => server.listen(0, '127.0.0.1', done));
+			const origin = 'http://127.0.0.1:' + server.address().port;
+			try {
+				await awaitScripts(origin, join(root, 'next'), { timeout: 5000, interval: 1 });
+				expect(refusals).toBeLessThan(0);
+				refusals = Infinity;
+				await expect(
+					awaitScripts(origin, join(root, 'next'), { timeout: 20, interval: 1 })
+				).rejects.toThrow('late.js');
+			} finally {
+				await new Promise((done) => server.close(done));
+			}
+		}
+	);
+});
+
+it('publishes only commits that are on the main branch of GitHub', async () => {
+	await stage(async ({ repo, build }) => {
+		await withFiles({ remote: { empty: '' } }, async (root) => {
+			const git = (...args) => execFileSync('git', args, { cwd: repo });
+			execFileSync('git', ['init', '-q', '--bare', join(root, 'origin.git')]);
+			git('remote', 'add', 'origin', join(root, 'origin.git'));
+			git('push', '-q', 'origin', 'HEAD:refs/heads/main');
+			expect(() => assertPublicCommit(repo, build.commit)).not.toThrow();
+			git(
+				...['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid'],
+				...['commit', '-q', '--allow-empty', '-m', 'local only']
+			);
+			const local = execFileSync('git', ['rev-parse', 'HEAD'], {
+				cwd: repo,
+				encoding: 'utf8'
+			}).trim();
+			expect(() => assertPublicCommit(repo, local)).toThrow('is not on GitHub');
+		});
+	});
 });

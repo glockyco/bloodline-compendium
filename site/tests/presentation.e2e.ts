@@ -7,6 +7,7 @@ const routes = [
 	'/',
 	'/items/',
 	'/items/lanternedge/',
+	'/items/mistglass-blade/',
 	'/known-issues/',
 	'/about/',
 	'/professions/',
@@ -16,6 +17,20 @@ const routes = [
 	'/mechanics/',
 	'/mechanics/skill-points/',
 	'/disciplines/emberlore/'
+];
+
+/** One page of every kind. */
+const kinds = [
+	'/items/lanternedge/',
+	'/skills/cinder-flick/',
+	'/resources/ember-orchard/',
+	'/places/glass-reach/',
+	'/creatures/bramble-sentinel/',
+	'/disciplines/emberlore/',
+	'/professions/starsmithing/',
+	'/mechanics/skill-points/',
+	'/people/etta-vale/',
+	'/quests/a-lost-bell/'
 ];
 
 for (const width of [390, 768, 1280]) {
@@ -32,9 +47,9 @@ for (const width of [390, 768, 1280]) {
 test('keeps a wrapping section count beside the final word', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 900 });
 	await page.goto('/items/lanternedge/');
-	const heading = page.getByRole('heading', { name: /^Delivered by Settlements/ });
+	const heading = page.getByRole('heading', { name: /^Other Ways to Get It/ });
 	await heading.evaluate((element) => {
-		element.style.maxWidth = '230px';
+		element.style.maxWidth = '180px';
 	});
 	const geometry = await heading.evaluate((element) => {
 		const end = element.querySelector('.heading-end')!;
@@ -82,20 +97,22 @@ test.describe('planted defects on the fixture page', () => {
 			expect((await layoutProblems(page)).join('\n')).toContain(message);
 		});
 
-	test('reports a cell off the shared inset and a comma without a space', async ({ page }) => {
+	test('reports text at the edge of its painted row and a comma without a space', async ({
+		page
+	}) => {
 		await page.goto('/items/lanternedge/');
 		// Hydration can rebuild server-rendered nodes, so plant text only after enhancement is visible.
 		await expect(
 			page.getByRole('button', { name: 'Show 5 More in Sold by', exact: true })
 		).toBeVisible();
-		await page.addStyleTag({ content: '.relation-panel td { padding-left: 2px !important; }' });
+		await page.addStyleTag({ content: 'tbody tr > :first-child::before { inset: 0 !important; }' });
 		const places = page.locator('.source-places').first();
 		await places.evaluate((element) => {
 			element.textContent = 'Glass Reach,Amber Coast';
 		});
 		const problems = (await layoutProblems(page)).join('\n');
 		await expect(places).toHaveText('Glass Reach,Amber Coast');
-		expect(problems).toContain('instead of');
+		expect(problems).toContain('under the pointer');
 		expect(problems).toContain('comma without a space');
 	});
 
@@ -109,7 +126,7 @@ test.describe('planted defects on the fixture page', () => {
 
 test('starts a side column level with the first card of the main column', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
-	for (const route of ['/items/lanternedge/', '/mechanics/skill-points/', '/about/']) {
+	for (const route of ['/known-issues/', '/about/']) {
 		await page.goto(route);
 		await page.waitForLoadState('networkidle');
 		const [side, card] = await page.evaluate(() => {
@@ -128,39 +145,58 @@ test('starts a side column level with the first card of the main column', async 
 	}
 });
 
-for (const width of [1440, 390]) {
-	test(`item strip controls match the tiles and gaps at ${width}px`, async ({ page }) => {
+for (const width of [1440, 390])
+	test(`every kind of page keeps its parts between the same two edges at ${width}px`, async ({
+		page
+	}) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/design/');
-		await page.waitForLoadState('networkidle');
-		const strip = page.getByRole('list', { name: 'Test items', exact: true });
-		const toggle = strip.getByRole('button');
-		for (const label of ['+13', 'Less']) {
-			await expect(toggle).toHaveText(label);
-			const geometry = await strip.evaluate((list) => {
-				const tiles = [...list.querySelectorAll('[data-ui="slot"], button')].map((tile) =>
-					tile.getBoundingClientRect()
-				);
-				const tops = [...new Set(tiles.map((tile) => tile.top))];
-				const button = list.querySelector('button')!;
-				const text = document.createRange();
-				text.selectNodeContents(button);
-				const label = text.getBoundingClientRect();
-				const control = button.getBoundingClientRect();
+		const besideArch = new Set<number>();
+		const frames = new Set<string>();
+		for (const route of kinds) {
+			await page.goto(route);
+			await page.waitForLoadState('networkidle');
+			const found = await page.evaluate(() => {
+				const box = (element: Element) => element.getBoundingClientRect();
+				const frame = box(document.querySelector('.open-page')!);
+				const title = box(document.querySelector('main h1')!);
+				const starts = [
+					...document.querySelectorAll(
+						'main .breadcrumbs, main article h2, .open-page section > .body'
+					)
+				].map((element) => Math.round(box(element).left - frame.left));
+				// The first and last thing on a line of pictures, and the text of a table's outer cells.
+				const lines = [
+					...[...document.querySelectorAll('.open-page .gallery > ul')].map((list) => {
+						const first = list.querySelector('.picture')!;
+						const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+						const last = list.children[columns - 1]?.querySelector('.picture');
+						return [box(first).left, last ? box(last).right : null, 'pictures'] as const;
+					}),
+					...[...document.querySelectorAll('.open-page [data-ui=table] table')].map(
+						(table) => [box(table).left, box(table).right, 'table'] as const
+					)
+				];
 				return {
-					sizes: [...new Set(tiles.map(({ width, height }) => `${width}x${height}`))],
-					gaps: tops.slice(1).map((top, index) => top - tops[index] - tiles[0].height),
-					labelFits: label.width <= button.clientWidth,
-					labelOffset: Math.abs((control.left + control.right - label.left - label.right) / 2),
-					gap: parseFloat(getComputedStyle(list).rowGap)
+					frame: `${Math.round(frame.left)} to ${Math.round(frame.right)}`,
+					title: Math.round(title.left - frame.left),
+					arched: document.querySelector('.lead .arch') !== null,
+					starts,
+					beside: lines.flatMap(([left, right, what]) => [
+						...(Math.abs(left - frame.left) > 1 ? [`${what} start at ${left}`] : []),
+						...(right !== null && Math.abs(right - frame.right) > 1
+							? [`${what} end at ${right}`]
+							: [])
+					])
 				};
 			});
-			expect(geometry.sizes).toHaveLength(1);
-			expect(geometry.labelFits).toBe(true);
-			expect(geometry.labelOffset).toBeLessThan(1);
-			expect(geometry.gaps).not.toHaveLength(0);
-			for (const gap of geometry.gaps) expect(gap).toBeCloseTo(geometry.gap);
-			await toggle.click();
+			frames.add(found.frame);
+			// A name beside an arch starts further in, and every other name at the page's own edge.
+			if (found.arched) besideArch.add(found.title);
+			else expect(found.title, route).toBe(0);
+			expect(new Set(found.starts), route).toEqual(new Set([0]));
+			expect(found.beside, route).toEqual([]);
 		}
+		expect([...frames]).toHaveLength(1);
+		expect([...besideArch]).toHaveLength(1);
+		expect([...besideArch][0]).toBeGreaterThan(0);
 	});
-}

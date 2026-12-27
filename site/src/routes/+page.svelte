@@ -1,21 +1,30 @@
 <script lang="ts">
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Search from '#lib/Search.svelte';
-	import ReleaseInfo from '#lib/ReleaseInfo.svelte';
-	import ButtonLink from '#lib/ui/ButtonLink.svelte';
-	import IconTile from '#lib/ui/IconTile.svelte';
-	import Section from '#lib/ui/Section.svelte';
-	import { formatNumber } from '#lib/format.js';
-	import HomeSampleGrid from './HomeSampleGrid.svelte';
-	import HomeWorld from './HomeWorld.svelte';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { browseKinds, kindPath } from '#lib/entities.js';
+	import HomeDoor from './HomeDoor.svelte';
 	let { data } = $props();
+	const things = $derived(data.doors.filter(({ shape }) => shape !== 'scene'));
+	const scenes = $derived(data.doors.filter(({ shape }) => shape === 'scene'));
+	const disciplinesPath = $derived(kindPath('discipline', page.data.kinds)!);
+	const more = $derived([
+		...browseKinds(page.data.kinds)
+			.filter(
+				({ path }) => path !== disciplinesPath && !data.doors.some(({ href }) => href === path)
+			)
+			.map(({ label, path }) => ({ href: path, label })),
+		{ href: resolve('planner/'), label: 'Character Planner' },
+		{ href: resolve('known-issues/'), label: 'Known Issues' }
+	]);
 </script>
 
 <!-- Players search for a wiki, so the title and description say it. The name stays The Bloodline Compendium, and no text
      suggests that this is the official wiki. -->
 <SeoHead
 	title="The Bloodline Compendium | Wiki and Reference"
-	description="Where to get every item and skill in The Bloodline, what they do and their stats. A fan-made wiki generated from the game's files."
+	description="Where to get every item and skill in The Bloodline. A fan-made wiki generated from the game's files."
 	website
 />
 
@@ -34,49 +43,37 @@
 	<div class="hero-body">
 		<h1 id="title">The Bloodline Compendium</h1>
 		<p class="lede">
-			The Bloodline is a sandbox fantasy RPG where nearly everything you do has a level, with {formatNumber(
-				data.skillCount
-			)} skills to unlock. This wiki is generated from the game's files.
+			A fan-made wiki for The Bloodline, the sandbox fantasy RPG by Shieldbearer Studios.
 		</p>
 		<div class="hero-search">
 			<Search variant="hero" placeholder="Search items, skills and more" />
 		</div>
-		<div class="actions">
-			{#each data.actions as action, index (action.href)}
-				<ButtonLink href={action.href} secondary={index > 0}>{action.label}</ButtonLink>
-			{/each}
-		</div>
-		<p class="links">
-			<a href="https://store.steampowered.com/app/1159290/The_Bloodline/" rel="external">
-				The Bloodline on Steam
-			</a>
-		</p>
-		<ReleaseInfo release={data.release} />
 	</div>
 </section>
 
-<div class="content">
-	{#each data.sections as section (section.kind)}<Section id={section.id} title={section.title}>
-			{#snippet action()}<a href={section.all.href}>{section.all.text}</a>{/snippet}
-			<HomeSampleGrid
-				items={section.tiles}
-				key={(tile) => tile.href}
-				columns={section.kind === 'item' ? [2, 3, 4] : [2, 3, 3]}
-			>
-				{#snippet card(tile)}
-					<IconTile
-						href={tile.href}
-						icon={tile.icon}
-						name={tile.name}
-						meta={tile.meta}
-						game={tile.game}
-					/>
-				{/snippet}
-			</HomeSampleGrid>
-		</Section>
-		{#if section.kind === 'item'}<HomeWorld {...data.world} />{/if}
-	{/each}
-</div>
+<nav class="content" aria-label="Lists">
+	<ul class="things">
+		{#each things as door (door.href)}<li><HomeDoor {...door} /></li>{/each}
+	</ul>
+	<ul class="scenes">
+		{#each scenes as door (door.href)}<li><HomeDoor {...door} /></li>{/each}
+	</ul>
+	{#if data.disciplines.length}<section aria-labelledby="disciplines">
+			<h2 id="disciplines"><a href={disciplinesPath}>Disciplines</a></h2>
+			<ul class="disciplines">
+				{#each data.disciplines as { href, name, icon } (href)}<li>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the server resolves every address. -->
+						<a {href}>
+							<img src={`/icons/${icon}-160.webp`} alt="" width="160" height="160" loading="lazy" />
+							<span data-game>{name}</span>
+						</a>
+					</li>{/each}
+			</ul>
+		</section>{/if}
+	<ul class="more">
+		{#each more as { href, label } (href)}<li><a {href}>{label}</a></li>{/each}
+	</ul>
+</nav>
 
 <style>
 	.hero {
@@ -128,25 +125,79 @@
 	.hero-search {
 		max-width: var(--size-hero-search);
 	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--gap-block);
-		margin: var(--gap-groups) 0;
-	}
-
 	.content {
 		display: grid;
-		gap: var(--gap-section);
+		gap: var(--gap-part);
 		max-width: var(--size-page);
 		margin: 0 auto;
-		padding: var(--gap-section) var(--gutter) var(--gap-page);
+		padding: var(--gap-part) var(--gutter);
 	}
-	.links {
-		margin: 0 0 var(--gap-block);
+	ul {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.things {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: var(--gap-groups);
+	}
+	.scenes {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gap-groups);
+	}
+	h2 {
+		margin: 0 0 var(--gap-section);
+		font-size: var(--type-4);
+		line-height: var(--leading-title);
+		text-align: center;
+	}
+	h2 a,
+	.disciplines a {
+		color: var(--text);
+		text-decoration: none;
+	}
+	h2 a:hover,
+	.disciplines a:hover {
+		color: var(--accent-hover);
+	}
+	.disciplines {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: var(--gap-section) var(--gap-block);
+	}
+	.disciplines a {
+		display: grid;
+		justify-items: center;
+		gap: var(--gap-inline);
+		line-height: var(--leading-title);
+		text-align: center;
+		text-wrap: balance;
+	}
+	.disciplines img {
+		width: var(--size-icon-title);
+		height: var(--size-icon-title);
+		border-radius: var(--radius-2);
+	}
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--gap-block) var(--gap-section);
 	}
 
+	@media (width < 40rem) {
+		.things {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--gap-groups) var(--gap-block);
+		}
+		.scenes {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.disciplines {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--gap-groups) var(--gap-block);
+		}
+	}
 	@media (width < 64rem) {
 		.art {
 			aspect-ratio: auto;

@@ -4,10 +4,11 @@
 </script>
 
 <PlacePage
+	scene={data.scene}
 	guides={data.guides}
-	references={data.references}
 	place={data.place}
 	kinds={data.kinds}
 	categories={data.categories}
 	portraits={data.portraits}
+	resourceIcons={data.resourceIcons}
 />

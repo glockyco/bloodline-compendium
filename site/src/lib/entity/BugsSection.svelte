@@ -26,7 +26,7 @@
 
 {#if bugs.length}
 	<Section id={idPrefix + 'bugs'} title="Bugs" count={bugs.length}>
-		<ul class="surface bug-rows">
+		<ul class="bugs">
 			{#each bugs as row (row.kind === 'issue' ? row.issue : row.fact.stat)}
 				<li>
 					{#if row.kind === 'issue'}<span>{@render named(row.sentence)}</span>
@@ -49,3 +49,21 @@
 		</ul>
 	</Section>
 {/if}
+
+<style>
+	.bugs {
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		gap: var(--gap-line);
+		padding-block: var(--inset-cell);
+	}
+	li + li {
+		border-top: var(--border-width) solid var(--border);
+	}
+	small {
+		margin: 0;
+	}
+</style>

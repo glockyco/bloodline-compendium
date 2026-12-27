@@ -83,7 +83,7 @@ export interface CreaturePreview {
 
 type SummaryKind = 'contractBoard' | 'resource' | 'profession' | 'mechanic';
 
-/** A place's preview: what a visitor finds there, and the slug of its scene where the catalog has one. */
+/** A place's preview: what a visitor finds there, and the address of its picture where the site has one. */
 export interface PlacePreview {
 	kind: 'place';
 	name: string;

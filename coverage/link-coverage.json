@@ -1,6 +1,6 @@
 {
   "plain": {
-    "activity": 14,
+    "activity": 9,
     "building": 21,
     "calendarEvent": 1,
     "challenge": 15,
@@ -12,17 +12,16 @@
     "recipe": 9
   },
   "unlinked": {
-    "activity": 208,
-    "creature": 36,
+    "activity": 1,
+    "creature": 35,
     "creature or person": 1,
     "discipline": 6,
     "item": 84,
     "item or recipe": 1,
     "item or resource": 5,
-    "mechanic": 13,
+    "mechanic": 6,
     "person": 17,
-    "place": 71,
-    "quest": 1,
-    "skill": 10
+    "place": 69,
+    "skill": 9
   }
 }

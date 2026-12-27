@@ -2,7 +2,8 @@
 	import Section from '../ui/Section.svelte';
 	/**
 	 * How to spawn the item with the game's console. The command sits behind a reveal, so a player who does not want
-	 * the shortcut never reads it, and a copy button spares typing the loot table's name.
+	 * the shortcut never reads it, and a copy button spares typing the loot table's name. An item that the console
+	 * cannot give says so, because a page without the section looks as if the command was forgotten.
 	 */
 	let {
 		command,
@@ -45,9 +46,9 @@
 {/snippet}
 
 <Section {id} title="Console Command">
-	<div class="surface console">
+	<div class="console">
 		{#if !command}<p>The console's <code>AddItem</code> command cannot give this item.</p>
-		{:else}<p>Spawning an item with the console is a cheat that skips how the game hands it out.</p>
+		{:else}<p>This is a cheat. It adds the item to your inventory.</p>
 			<details>
 				<summary>Show the command</summary>
 				{@render body()}

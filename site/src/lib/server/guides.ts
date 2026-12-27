@@ -1,3 +1,4 @@
+import { readPlaceScene } from './pictures.js';
 import { readGraph, readGuides, readSceneSlugs } from './data.js';
 import type { EntityReference, GuideIndex } from '../site-data.js';
 
@@ -54,7 +55,8 @@ export async function directory() {
 				destination,
 				approach,
 				board,
-				stops
+				stops,
+				previous
 			}) => {
 				const person = contact(giver);
 				const boardSlug = entity.slug + '-board';
@@ -64,6 +66,7 @@ export async function directory() {
 				return {
 					entity,
 					summary,
+					previous: previous ?? null,
 					person,
 					finish,
 					alternate,
@@ -73,20 +76,26 @@ export async function directory() {
 					}),
 					boardPhoto: board && photos.includes(boardSlug) ? boardSlug : null,
 					approachPhoto: approach && photos.includes(approachSlug) ? approachSlug : null,
-					detail: finish
-						? person.entity.name +
-							' → ' +
-							finish.entity.name +
-							(alternate ? ' or ' + alternate.entity.name : '') +
-							' · ' +
-							person.place.name
-						: person.entity.name + ' · ' + person.place.name,
+					detail: person.entity.name + ' · ' + person.place.name,
 					photo: photos.includes(entity.slug!) ? entity.slug : null,
 					scene: scenes.includes(destination.slug!) ? destination.slug : null
 				};
 			}
 		)
 	};
+}
+/** The photo of a quest: its task shows it best, then another of its steps, then who gives it, then its place. */
+export async function questPhoto(
+	quest: Awaited<ReturnType<typeof directory>>['quests'][number]
+): Promise<string | null> {
+	const photo =
+		quest.photo ??
+		quest.stopPhotos.find((name) => name) ??
+		quest.approachPhoto ??
+		quest.person.photo;
+	return photo
+		? `/renders/guides/${photo}.webp`
+		: ((await readPlaceScene([quest.scene]))?.src ?? null);
 }
 export function placeRole(start: boolean, finish: boolean, objective: boolean) {
 	if (start && finish) return 'Start and finish';
@@ -100,11 +109,32 @@ export function portraitName({ key, slug }: Pick<EntityReference, 'key' | 'slug'
 	return slug ?? key?.split('/').at(-1)?.replace(':PersistentLevel.', '.') ?? '';
 }
 
+/** The portraits of the people and merchants among the given things, by key. */
+export async function readPortraits(
+	things: Iterable<EntityReference | null | undefined>
+): Promise<Record<string, string>> {
+	const [known, guides] = await Promise.all([readSceneSlugs('people'), readGuides()]);
+	const pages = guideLinks(guides);
+	const found: Record<string, string> = {};
+	for (const thing of things) {
+		if (!thing?.key || !['person', 'merchant'].includes(thing.kind)) continue;
+		const name = portraitName(pages[`${thing.kind}:${thing.key}`] ?? thing);
+		if (known.includes(name)) found[thing.key] = name;
+	}
+	return found;
+}
+
 export async function placeGuides(slug: string) {
-	const [{ people, quests }, portraits] = await Promise.all([
+	const [{ people, quests }, portraits, pictured] = await Promise.all([
 		readGuides(),
-		readSceneSlugs('people')
+		readSceneSlugs('people'),
+		directory()
 	]);
+	const photos = new Map(
+		await Promise.all(
+			pictured.quests.map(async (quest) => [quest.entity.key, await questPhoto(quest)] as const)
+		)
+	);
 	const residents = people
 		.filter((p) => p.place.slug === slug)
 		.map(({ entity, role }) => ({
@@ -124,23 +154,11 @@ export async function placeGuides(slug: string) {
 			q.destination.slug === slug || !!q.stops?.some((stop) => stop.destination.slug === slug)
 		);
 		if (!role) return [];
-		const contact = role === 'Finish' ? finish! : q.giver;
-		const label =
-			role === 'Objective'
-				? 'From ' + contact.name
-				: role === 'Finish'
-					? 'Report to ' + contact.name
-					: role === 'Start'
-						? 'Start with ' + contact.name
-						: finish && finish.key !== contact.key
-							? 'Start with ' + contact.name + ' and finish with ' + finish.name
-							: contact.name;
 		return [
 			{
 				entity: q.entity,
-				label,
-				summary: q.summary,
-				contacts: finish ? [q.giver, finish] : [q.giver]
+				giver: q.giver.name,
+				photo: photos.get(q.entity.key) ?? null
 			}
 		];
 	});

@@ -6,6 +6,7 @@
 	import Hint from '#lib/ui/Hint.svelte';
 	import CreatureStage from './CreatureStage.svelte';
 	import CreatureVitals from './CreatureVitals.svelte';
+	import Arch from '#lib/ui/Arch.svelte';
 	import SceneImage from '#lib/places/SceneImage.svelte';
 	import DefenceCell from './DefenceCell.svelte';
 	import FightGlyph from './FightGlyph.svelte';
@@ -14,8 +15,8 @@
 	import { defenceRows, LevelPicker, type DefenceRow } from './hero.svelte.js';
 
 	/**
-	 * The top of a creature page: the creature on its picture's backing across the page, the
-	 * picture in the middle with the game's badge and bars under it, every defence once as a tile on both sides, a
+	 * The top of a creature page: a place it lives in across the window, the creature in its arch in the
+	 * middle with the game's badge and bars under it, every defence once as a tile on both sides, a
 	 * label over its value and what qualifies the value under it, and the level controls with experience and gold
 	 * along the foot. A creature's own defences stand in Behaviour.
 	 */
@@ -39,12 +40,15 @@
 		variant ? defenceRows(variant, creature.portraits ?? [], page.data.links ?? {}) : []
 	);
 	/**
-	 * A place the creature lives in that has an eye-level photo, which it stands in front of. Its name picks among
+	 * A place the creature lives in that has a photo, which it stands in front of. Its name picks among
 	 * them, because the first by name would put most creatures in the same few places.
 	 */
 	const scenes = $derived(
 		(variant?.places ?? creature.places).filter(
-			({ slug }) => slug && page.data.sceneSlugs?.grounds?.includes(slug)
+			({ slug }) =>
+				slug &&
+				(page.data.sceneSlugs?.grounds?.includes(slug) ||
+					page.data.sceneSlugs?.places.includes(slug))
 		)
 	);
 	const scene = $derived(
@@ -97,7 +101,19 @@
 	});
 </script>
 
+{#snippet plaque()}{#if picker}<div class="plaque">
+			<CreatureVitals
+				level={picker.selected}
+				playerLevel={picker.invalid ? picker.selected.level : (picker.playerLevel ?? 1)}
+				armor={variant?.armor ?? null}
+				guard={variant?.guard ?? null}
+			/>
+		</div>{/if}{/snippet}
+
 <div class="top">
+	{#if scene}<div class="scene" aria-hidden="true">
+			<SceneImage kind="places" slug={scene.slug} />
+		</div>{/if}
 	<header class="page-heading">
 		<h1 data-game>{creature.name}</h1>
 		{#if creature.unconfirmed}<p class="muted">
@@ -113,25 +129,17 @@
 		</nav>
 	</header>
 	<section class="hero" class:lone={!variant} aria-label="{creature.name} at a Glance">
-		{#if scene}<div class="scene" aria-hidden="true">
-				<SceneImage kind="grounds" slug={scene.slug} />
-			</div>{/if}
 		<div class="figure">
-			<CreatureStage
-				name={creature.name}
-				sets={creature.portraits ?? []}
-				hashes={variant?.portraitHashes}
-			/>
-			{#if picker}
-				<div class="plaque">
-					<CreatureVitals
-						level={picker.selected}
-						playerLevel={picker.invalid ? picker.selected.level : (picker.playerLevel ?? 1)}
-						armor={variant?.armor ?? null}
-						guard={variant?.guard ?? null}
-					/>
-				</div>
-			{/if}
+			{#if creature.portraits?.length}<Arch>
+					<div class="stand">
+						<CreatureStage
+							name={creature.name}
+							sets={creature.portraits}
+							hashes={variant?.portraitHashes}
+						/>
+					</div>
+					{@render plaque()}
+				</Arch>{:else}{@render plaque()}{/if}
 		</div>
 		{#each glance as lane, side (side)}
 			<dl
@@ -177,8 +185,8 @@
 			<div class="foot">
 				<LevelStrip {picker} />
 				{#if shared}<p class="muted scope">
-						Some {pluralName(creature.name)} hit and take hits differently. These figures are for the
-						ones in the most places.
+						Attacks and defences differ between some {pluralName(creature.name)}. These figures are
+						for the ones found in the most places.
 					</p>{/if}
 			</div>
 		{/if}
@@ -188,6 +196,7 @@
 <style>
 	.top {
 		display: grid;
+		position: relative;
 		gap: var(--gap-groups);
 		margin-block-end: var(--gap-section);
 	}
@@ -198,25 +207,26 @@
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
-	/* The picture's backing runs across the frame, behind the picture and the facts beside it. */
 	.hero {
 		display: grid;
 		grid-template-columns:
 			minmax(0, 1fr) minmax(var(--size-card-narrow), min(var(--size-filter-sheet), 30%))
 			minmax(0, 1fr);
 		grid-template-areas: 'start figure end' 'foot foot foot';
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-2);
-		background: var(--surface-portrait);
+		column-gap: var(--gap-groups);
 	}
-	/* A place the creature lives in stands behind it, and the plain backing shows where no photograph exists. */
+	/* A place the creature lives in runs across the window, from the site's header to the foot of the facts. */
 	.scene {
 		position: absolute;
-		inset: 0;
 		z-index: var(--layer-backdrop);
+		top: var(--position-scene);
+		bottom: 0;
+		left: var(--position-center);
+		overflow: hidden;
+		width: var(--size-window);
+		translate: -50%;
+		mask-image: var(--scene-end-long);
+		pointer-events: none;
 	}
 	.scene::after {
 		content: '';
@@ -227,24 +237,10 @@
 	.scene :global(img) {
 		height: 100%;
 		aspect-ratio: auto;
-		filter: var(--scene-focus);
-		scale: var(--scene-overscan);
+		filter: var(--scene-dim);
 	}
-	.scene + .figure :global(.subject) {
-		position: relative;
-		isolation: isolate;
-	}
-	.scene + .figure :global(.subject img) {
-		filter: var(--figure-lift);
-	}
-	.scene + .figure :global(.subject::before) {
-		content: '';
-		position: absolute;
-		z-index: var(--layer-shade);
-		inset: var(--position-figure-ground);
-		height: var(--size-figure-ground);
-		border-radius: var(--radius-round);
-		background: var(--figure-ground);
+	.figure :global(.subject img) {
+		filter: var(--subject-edge);
 	}
 	/* A creature without combat facts shows its picture alone. */
 	.hero.lone {
@@ -253,15 +249,18 @@
 		justify-content: center;
 	}
 	.figure {
-		display: grid;
 		grid-area: figure;
-		grid-template-rows: minmax(0, 1fr);
-		grid-auto-rows: auto;
-		padding-block-start: var(--inset-loose);
+		align-self: center;
+		justify-self: center;
+		width: min(100%, var(--size-card));
+	}
+	/* The picture keeps clear of the arch's point and sides, so no wing or horn crosses the edge. */
+	.stand {
+		padding: var(--inset-arch-creature);
 	}
 	/* The game's badge and bars stand under the picture as a plaque of their own. */
 	.plaque {
-		padding: 0 var(--inset-loose) var(--inset);
+		padding: 0 var(--inset) var(--inset);
 	}
 	.plaque :global(.encounter-vitals) {
 		border: var(--border-width) solid var(--border-control);
@@ -269,10 +268,9 @@
 	}
 	.foot {
 		grid-area: foot;
-		background: var(--surface-panel);
 	}
 	.scope {
-		padding: 0 var(--inset-loose) var(--inset);
+		padding-bottom: var(--inset);
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
@@ -285,7 +283,7 @@
 		align-items: center;
 		gap: var(--gap-block);
 		min-width: 0;
-		padding: var(--inset-loose);
+		padding-block: var(--inset-loose);
 	}
 	.start {
 		grid-area: start;
@@ -355,9 +353,6 @@
 	.lane .quiet .tile {
 		color: var(--text-muted);
 	}
-	.lane :global(a) {
-		color: inherit;
-	}
 	/* The second lane mirrors the first, so both keep their pictograms outward. */
 	.end > div {
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -374,22 +369,10 @@
 	/* Below desktop width the picture heads the frame and the facts stand under it in one column, so a note has
 	   the frame's width and the facts read as one list. */
 	@media (width < 64rem) {
-		.hero:has(> .scene) {
-			background: var(--surface-panel);
-		}
-		/* The photo covers the figure alone, because the whole tall frame would show only a blurred strip of it. */
+		/* The scene ends with the figure, because the facts stand below it in a long column. */
 		.scene {
-			position: relative;
-			inset: auto;
-			grid-area: figure;
-			overflow: hidden;
-		}
-		.scene :global(img) {
-			position: absolute;
-			inset: 0;
-		}
-		.scene::after {
-			background: var(--scene-shade-stacked);
+			bottom: auto;
+			height: var(--size-creature-scene);
 		}
 		.hero {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -408,11 +391,7 @@
 		}
 		.lane {
 			grid-template-rows: none;
-			padding: var(--inset);
-		}
-		.plaque,
-		.scope {
-			padding-inline: var(--inset);
+			padding-block: var(--inset);
 		}
 		.start {
 			padding-block-end: 0;

@@ -1,4 +1,10 @@
+<script module lang="ts">
+	// How far a reader has opened each list, by its address, so that Back returns to the same length and position.
+	const opened = $state<Record<string, number>>({});
+</script>
+
 <script lang="ts" generics="R extends ListRow">
+	import { ChevronDown } from '@lucide/svelte';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -162,31 +168,21 @@
 			Number(Boolean(list.name)) +
 			Number(Boolean(rangeChip))
 	);
-	// The first rows render at once and the rest follow in small batches while the browser is idle, so a long list never
-	// delays a click, such as leaving the page before every row is built.
-	let built = $state(60);
-	$effect(() => {
-		const total = primary.length;
-		let count = 60;
-		built = count;
-		let handle: number | undefined;
-		const idle = (run: () => void) =>
-			typeof requestIdleCallback === 'function'
-				? requestIdleCallback(run, { timeout: 200 })
-				: (setTimeout(run, 16) as unknown as number);
-		const cancel = (id: number) =>
-			typeof cancelIdleCallback === 'function' ? cancelIdleCallback(id) : clearTimeout(id);
-		const grow = () => {
-			count = Math.min(total, count + 40);
-			built = count;
-			if (count < total) handle = idle(grow);
-		};
-		if (total > count) handle = idle(grow);
-		return () => {
-			if (handle !== undefined) cancel(handle);
-		};
-	});
-	const shownRows = $derived(primary.slice(0, built));
+	// A long list shows a part and opens in steps, because all of it would put the page's end out of reach. One that a
+	// single step would nearly finish shows whole.
+	const step = 100;
+	const address = $derived(currentUrl.pathname + (mounted ? currentUrl.search : ''));
+	const limit = $derived(primary.length <= 2 * step ? primary.length : (opened[address] ?? step));
+	const shownRows = $derived(primary.slice(0, limit));
+	const next = $derived(Math.min(step, primary.length - shownRows.length));
+	let results: HTMLElement;
+	async function showMore() {
+		const before = shownRows.length;
+		opened[address] = before + step;
+		await tick();
+		// Reading continues at the first row that was not there before.
+		results.querySelectorAll<HTMLElement>('.entity-name')[before]?.focus({ preventScroll: true });
+	}
 	const count = (n: number) => `${formatNumber(n)} ${n === 1 ? noun.one : noun.many}`;
 
 	function apply(next: ListState, nextRange = range) {
@@ -282,7 +278,7 @@
 			</button>
 		</div>
 	</dialog>
-	<div class="results" id="results" tabindex="-1">
+	<div class="results" id="results" tabindex="-1" bind:this={results}>
 		<div class="search-row">
 			<input
 				type="search"
@@ -380,17 +376,25 @@
 				>
 					{list.reveal ? reveal.hide : reveal.show(formatNumber(hiddenCount))}
 				</button>{/if}
+			{@render sortPicker()}
 		</div>
-		{@render sortPicker()}
-		{#if alternate && shownRows.length}{@render alternate(shownRows)}
+		{#if alternate && shownRows.length}<div class="pictures">{@render alternate(shownRows)}</div>
 		{:else if primary.length || !endGroup}{@render table(shownRows)}
 		{:else if !items.length}<div class="list">{@render empty()}</div>{/if}
+		{#if next}<div class="more">
+				<button type="button" disabled={!mounted} onclick={showMore}>
+					Show {formatNumber(next)} More
+				</button>
+				<span>
+					{formatNumber(shownRows.length)} of {count(primary.length)}
+				</span>
+			</div>{/if}
 		{#if endGroup && endRows.length}
 			<details class="end-group" bind:open={endOpen}>
 				<summary>
 					<span>{endGroup.title}</span>
 					<span class="count">{formatNumber(endRows.length)}</span>
-					<span class="chevron" aria-hidden="true"></span>
+					<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 				</summary>
 				{#if endOpen}
 					{#if alternate}{@render alternate(endRows)}{:else}{@render table(endRows)}{/if}
@@ -527,7 +531,7 @@
 		<summary>
 			<span class="title">{group.facet.label}</span>{#if selected.length}<span class="picked">
 					{selected.length}
-				</span>{/if}<span class="chevron" aria-hidden="true"></span>
+				</span>{/if}<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 		</summary>
 		<!-- The field stays while it holds text, so a narrowing that hides every value can always be cleared. -->
 		{#if group.options.length > 10 || needle}<input
@@ -569,7 +573,7 @@
 			<summary>
 				<span class="title">Stats</span>{#if list.stats.length}<span class="picked">
 						{list.stats.length}
-					</span>{/if}<span class="chevron" aria-hidden="true"></span>
+					</span>{/if}<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 			</summary>
 			{#each list.stats as filter, position (filter.column)}
 				{@const label = model.columns.find((column) => column.id === filter.column)?.label}
@@ -749,6 +753,14 @@
 	.clear {
 		color: var(--accent);
 	}
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--gap-inline) var(--gap-block);
+		color: var(--text-muted);
+		font-size: var(--type-meta);
+	}
 	/* Hidden entries matter to few readers, so the reveal is a quiet link at the end of the bar. */
 	.reveal {
 		margin-left: auto;
@@ -897,6 +909,14 @@
 		align-items: center;
 		gap: var(--gap-inline);
 	}
+	/* The sorting stands at the end of the bar, after the reveal where there is one. */
+	.bar > label:not(.reveal + label) {
+		margin-left: auto;
+	}
+	/* Pictures stand further from the controls than those from each other. */
+	.pictures {
+		margin-top: var(--gap-group-extra);
+	}
 	/* A desktop column names its unit under its heading, so its cells leave it out. */
 	.cell-unit {
 		display: none;
@@ -939,16 +959,12 @@
 	summary::-webkit-details-marker {
 		display: none;
 	}
-	.chevron {
-		width: var(--size-chevron);
-		height: var(--size-chevron);
+	summary > :global(.chevron) {
 		margin-left: auto;
-		border-right: var(--marker-width) solid var(--text-muted);
-		border-bottom: var(--marker-width) solid var(--text-muted);
-		transform: rotate(45deg) scale(0.6);
+		color: var(--text-muted);
 	}
-	details[open] > summary .chevron {
-		transform: rotate(225deg) scale(0.6);
+	details[open] > summary > :global(.chevron) {
+		rotate: 180deg;
 	}
 	.picked {
 		padding: 0 var(--inset-cell);
