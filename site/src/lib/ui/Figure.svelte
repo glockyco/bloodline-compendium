@@ -97,6 +97,7 @@
 		font-family: var(--font-heading);
 		font-size: var(--type-figure);
 		line-height: var(--leading-title);
+		margin-inline: calc(-1 * var(--gap-figure-name));
 		overflow-wrap: anywhere;
 		text-wrap: balance;
 	}

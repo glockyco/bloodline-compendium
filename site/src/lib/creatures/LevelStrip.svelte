@@ -108,7 +108,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--gap-block) var(--gap-groups);
-		padding: var(--inset) var(--inset-loose);
+		padding-block: var(--inset);
 		border-top: var(--border-width) solid var(--border);
 	}
 	.field {
@@ -117,7 +117,7 @@
 		gap: var(--gap-inline);
 	}
 	button,
-	input {
+	.strip input {
 		min-height: var(--size-control-compact);
 		padding-block: 0;
 		background: var(--surface);
@@ -205,9 +205,6 @@
 		}
 	}
 	@media (width < 40rem) {
-		.strip {
-			padding-inline: var(--inset);
-		}
 		.field {
 			flex: 1 1 100%;
 			justify-content: space-between;

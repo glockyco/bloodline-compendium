@@ -45,16 +45,15 @@
 		display: block;
 		flex: none;
 		overflow: hidden;
-		border: var(--border-width) solid var(--tooltip-frame);
-		border-radius: var(--radius-round);
-		background: radial-gradient(ellipse at 50% 43%, var(--text-soft), var(--tooltip-muted));
+		border-radius: var(--radius-1);
+		background: var(--surface-portrait);
 	}
 	.bestiary-bust > :global(svg) {
 		display: block;
 		width: 50%;
 		height: 100%;
 		margin-inline: auto;
-		color: var(--surface-panel);
+		color: var(--text-soft);
 	}
 	img {
 		position: absolute;

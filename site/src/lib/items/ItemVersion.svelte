@@ -103,11 +103,12 @@
 	function useLabel(kind: SourceKind): string {
 		return useHeadings[kind] ?? sourceHeadings[kind];
 	}
-	/** Where a use takes place and the level it needs. */
-	function useLine(use: ItemUseRow): string {
-		const where = use.profession?.name ?? useLabel(use.kind);
-		const level = use.level == null ? '' : ` ${formatNumber(use.level)}`;
-		return where + level;
+	/** The level a use needs and how many of the item it takes. */
+	function needs(use: ItemUseRow): string {
+		const uses = `uses ${formatNumber(use.quantity)}`;
+		return use.level == null
+			? uses.charAt(0).toUpperCase() + uses.slice(1)
+			: `Level ${formatNumber(use.level)}, ${uses}`;
 	}
 </script>
 
@@ -178,9 +179,9 @@
 							<Figure
 								entity={use.item}
 								picture={{ shape: 'icon', icon: use.item.icon ?? null }}
-								line={useLine(use)}
+								line={use.profession?.name ?? useLabel(use.kind)}
 							>
-								{#snippet more()}<span>Uses {formatNumber(use.quantity)}</span><Conditions
+								{#snippet more()}<span>{needs(use)}</span><Conditions
 										conditions={use.conditions}
 									/>{/snippet}
 							</Figure>

@@ -14,6 +14,7 @@
 		previewRows = 8,
 		revealIndex = -1,
 		embeddedPreview,
+		pictured = false,
 		row
 	}: {
 		items: T[];
@@ -33,6 +34,8 @@
 		revealIndex?: number;
 		/** A section can share its preview across more than one list or table. */
 		embeddedPreview?: { limit: number; shown: boolean };
+		/** Whether each row starts with a picture taller than a line. */
+		pictured?: boolean;
 		row: Snippet<[T, number]>;
 	} = $props();
 	const preview = $derived(
@@ -74,6 +77,7 @@
 <div class="relation" class:more={preview === 0 && embeddedPreview !== undefined}>
 	<Table
 		{label}
+		{pictured}
 		stacked={stackOnMobile && (headings.length > 2 || (stackPairs && headings.length === 2))}
 		style={labels}
 	>

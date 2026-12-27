@@ -213,6 +213,7 @@
 			minmax(0, 1fr) minmax(var(--size-card-narrow), min(var(--size-filter-sheet), 30%))
 			minmax(0, 1fr);
 		grid-template-areas: 'start figure end' 'foot foot foot';
+		column-gap: var(--gap-groups);
 	}
 	/* A place the creature lives in runs across the window, from the site's header to the foot of the facts. */
 	.scene {
@@ -269,7 +270,7 @@
 		grid-area: foot;
 	}
 	.scope {
-		padding: 0 var(--inset-loose) var(--inset);
+		padding-bottom: var(--inset);
 		font-size: var(--type-meta);
 		line-height: var(--leading-meta);
 	}
@@ -282,7 +283,7 @@
 		align-items: center;
 		gap: var(--gap-block);
 		min-width: 0;
-		padding: var(--inset-loose);
+		padding-block: var(--inset-loose);
 	}
 	.start {
 		grid-area: start;
@@ -390,11 +391,7 @@
 		}
 		.lane {
 			grid-template-rows: none;
-			padding: var(--inset);
-		}
-		.plaque,
-		.scope {
-			padding-inline: var(--inset);
+			padding-block: var(--inset);
 		}
 		.start {
 			padding-block-end: 0;

@@ -227,9 +227,6 @@
 		width: var(--size-level-field);
 		text-align: center;
 	}
-	.wide {
-		padding-left: var(--gap-section);
-	}
 	.phone {
 		display: none;
 	}
@@ -291,6 +288,10 @@
 	@media (width < 40rem) {
 		.wide {
 			display: none;
+		}
+		/* The column before the hidden one ends the row. */
+		tr > :is(th, td):nth-last-child(2) {
+			padding-right: 0;
 		}
 		.phone {
 			display: block;

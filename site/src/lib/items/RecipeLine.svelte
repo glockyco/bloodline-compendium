@@ -39,7 +39,7 @@
 				<dd>
 					<EntityLink
 						entity={recipe.profession}
-					/>{#if recipe.level != null}{`, level ${formatNumber(recipe.level)}`}{/if}
+					/>{#if recipe.level != null}{`, level\u00a0${formatNumber(recipe.level)}`}{/if}
 				</dd>
 			</div>{/if}
 		<div>
@@ -60,7 +60,7 @@
 <style>
 	.recipe {
 		display: grid;
-		gap: var(--gap-block);
+		gap: var(--gap-groups);
 	}
 	/* Each fact is a field, its label above its value, as wide as its value, so a profession and its level stay on
 	   one line. */
@@ -83,6 +83,13 @@
 	}
 	.recipe-facts dd {
 		line-height: var(--leading-data);
+	}
+	/* A phone holds two facts on a line, so none is left alone. */
+	@media (width < 40rem) {
+		.recipe-facts {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	.recipe-notes {
 		margin: 0;

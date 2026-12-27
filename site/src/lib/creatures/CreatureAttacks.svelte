@@ -42,8 +42,8 @@
 		row.ignoresArmor ? [...row.notes, 'Armor does not reduce it'] : row.notes;
 	const columns = $derived(
 		[
-			{ label: 'Damage', value: damage, numeric: true },
-			{ label: 'Range', value: (row: Row) => row.reach ?? '', numeric: false }
+			{ label: 'Damage', value: damage },
+			{ label: 'Range', value: (row: Row) => row.reach ?? '' }
 		].filter((column) => rows.some((row) => column.value(row)))
 	);
 	const none = (value: string) => value || 'None';
@@ -74,18 +74,14 @@
 			items={rows}
 			label="Attacks of {name}"
 			headings={['Attack', ...columns.map(({ label }) => label)]}
-			numeric={columns.map(({ numeric }) => numeric)}
 			collapse={false}
 		>
 			{#snippet row(attack, index)}<tr>
-					<td>
+					<td class="attack">
 						{attack.name}{#if notes(attack).length}<p class="source-places">
 								<LinkedText text={notes(attack).join('. ') + '.'} />
 							</p>{/if}
-					</td>{#each columns as column (column.label)}<td
-							class="value"
-							class:numeric={column.numeric}
-						>
+					</td>{#each columns as column (column.label)}<td class="numeric">
 							{#if attack.unknown && column.label === 'Damage'}<Hint
 									text="Unknown"
 									hint="Its ordinary hits have not been measured yet."
@@ -97,8 +93,8 @@
 	</Section>{/if}
 
 <style>
-	/* A value stays on one line beside the attack's name, which wraps instead. */
-	td.value {
-		white-space: nowrap;
+	/* The attack takes the room its values leave, so they stand at the right edge on every page. */
+	.attack {
+		width: 100%;
 	}
 </style>

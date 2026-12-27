@@ -16,6 +16,8 @@
 	let { data } = $props();
 	const p = $derived(data.person);
 	const unlock = $derived(data.quests.find((quest) => quest.opensShop));
+	const trades = $derived(data.shop.offers.some((offer) => offer.price.rule === 'trading'));
+	const hasNote = $derived(unlock || trades || data.shop.access?.length);
 	type Offer = (typeof data.shop.offers)[number];
 </script>
 
@@ -27,6 +29,14 @@
 		width="160"
 		height="200"
 	/>{/snippet}
+
+{#snippet shopNote()}
+	{#if unlock}<p>
+			Complete <EntityLink entity={unlock.entity} /> and speak to {p.shortName} again.
+			{#if unlock.finisher}Finish the welcome conversation, then ask to see the goods.{/if}
+		</p>{:else}<Conditions conditions={data.shop.access} />{/if}
+	{#if trades}<p>Prices are for 0 respect in the merchant's city. More respect lowers them.</p>{/if}
+{/snippet}
 
 <EntityPage
 	entity={p.entity}
@@ -44,14 +54,12 @@
 		>
 			<h1 data-game>{p.entity.name}</h1>
 			<p class="identity">
-				<GuideRole role={p.role} /><span aria-hidden="true">·</span><wbr /><EntityLink
-					entity={p.place}
-				/>
+				<GuideRole role={p.role} /> in <EntityLink entity={p.place} />
 			</p>
 		</Lead>
 		<OpenPage>
 			{#if data.shop.lesson}
-				<Section title={data.guided ? 'Enrollment' : 'First assignment'} id="lesson">
+				<Section title={data.guided ? 'Enrollment' : 'First Assignment'} id="lesson">
 					{#if !data.guided}
 						<h3 data-game>{data.shop.lesson.title}</h3>
 						<p><GuideText text={data.shop.lesson.task} refs={data.refs} /></p>{/if}
@@ -81,20 +89,12 @@
 				</Section>
 			{/if}
 			{#if data.shop.offers.length}
-				<Section title="Shop" id="shop" count={data.shop.offers.length}>
-					{#if unlock}<p>
-							Complete <EntityLink entity={unlock.entity} /> and speak to {p.shortName} again.
-							{#if unlock.finisher}
-								Finish the welcome conversation, then ask to see the goods.{/if}
-						</p>
-						{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
-								Prices are for 0 respect in the merchant's city. More respect lowers them.
-							</p>{/if}
-					{:else}<Conditions
-							conditions={data.shop.access}
-						/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
-								Prices are for 0 respect in the merchant's city. More respect lowers them.
-							</p>{/if}{/if}
+				<Section
+					title="Shop"
+					id="shop"
+					count={data.shop.offers.length}
+					line={hasNote ? shopNote : undefined}
+				>
 					<Gallery items={data.shop.offers} kind="icons" label="Shop">
 						{#snippet children({ item, price, conditions }: Offer)}<Figure
 								entity={item}

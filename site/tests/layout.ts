@@ -9,6 +9,7 @@ import type { Page } from '@playwright/test';
  * - text touches the edge of the colour or frame painted behind it, also in the row under the pointer,
  * - a numeric cell or heading in a column of a table is not right-aligned,
  * - a comma in site text has no space after it,
+ * - a name under a picture breaks inside a word on a window as wide as a phone's, or a face leaves its row,
  * - sibling sections of one column sit at different distances from each other,
  * - a link with a preview reaches past its text, so its preview opens away from what the reader points at,
  * - an entity link is not underlined in the link colour, a figure's name is, or a name without a page takes the
@@ -217,6 +218,25 @@ function staticProblems(page: Page): Promise<string[]> {
 				problems.push(
 					`${describe(parent)} spaces its sections ${[...new Set(gaps)].join(', ')}px apart`
 				);
+		}
+		// The invented page holds a word that fits no picture.
+		if (!location.pathname.startsWith('/design'))
+			for (const name of document.querySelectorAll('main [data-ui=figure] .name')) {
+				const words = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+				for (let node = words.nextNode(); node; node = words.nextNode())
+					for (const word of node.textContent!.matchAll(/[^\s-]+/g)) {
+						const range = document.createRange();
+						range.setStart(node, word.index);
+						range.setEnd(node, word.index + word[0].length);
+						if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1)
+							problems.push(`${describe(name)} breaks inside "${word[0]}"`);
+					}
+			}
+		for (const face of document.querySelectorAll('main td .face')) {
+			if (!visible(face)) continue;
+			const [inner, row] = [face, face.closest('tr')!].map((e) => e.getBoundingClientRect());
+			if (inner.top < row.top - tolerance || inner.bottom > row.bottom + tolerance)
+				problems.push(`a face leaves its row ${describe(face.closest('tr')!)}`);
 		}
 		for (const link of document.querySelectorAll('a[data-preview]')) {
 			if (!visible(link) || link.getClientRects().length !== 1) continue;

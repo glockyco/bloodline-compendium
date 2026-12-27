@@ -343,6 +343,15 @@ small {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-filter-control)), 1fr));
 	gap: var(--gap-block);
 }
+/* Two controls stand on a phone's line, and one left over takes the whole line. */
+@media (width < 40rem) {
+	.use-filters {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.use-filters > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
 .use-filters label {
 	gap: var(--gap-line);
 }

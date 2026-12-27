@@ -58,7 +58,7 @@
 				</label>{/if}
 			{#if givers.length > 1}<label>
 					<span class="field-label">From</span><select bind:value={giver}>
-						<option value="">Everyone</option>
+						<option value="">All</option>
 						{#each givers as name (name)}<option value={name}>{name}</option>{/each}
 					</select>
 				</label>{/if}

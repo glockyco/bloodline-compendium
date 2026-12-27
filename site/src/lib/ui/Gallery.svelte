@@ -96,13 +96,20 @@
 		ul {
 			gap: var(--gap-groups) var(--gap-block);
 		}
-		.figures,
-		.icons {
+		.figures {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.icons {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 		.photos,
 		.photos.few {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@container (width < 32rem) {
+		.icons {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 </style>

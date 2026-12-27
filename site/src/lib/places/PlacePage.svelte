@@ -81,6 +81,8 @@
 		picture: FigurePicture;
 		line: string | null;
 		giver: string | null;
+		/** How many people of this name the figure stands for. */
+		count: number;
 	}
 	const people = $derived.by(() => {
 		const profiles = new Map(guides.residents.map((resident) => [resident.entity.key, resident]));
@@ -96,7 +98,8 @@
 			name: entity.name,
 			picture: face(entity.key),
 			line: role,
-			giver: null
+			giver: null,
+			count: 1
 		}));
 		// The game places many civilians who offer the same, so one figure stands for all of them.
 		const others = [
@@ -116,7 +119,8 @@
 					roles.some(({ kind }) => kind === 'stable')
 				),
 				line: tradeLine(roles, plurals),
-				giver: isTrader(same[0]) ? entity.name : null
+				giver: isTrader(same[0]) ? entity.name : null,
+				count: same.length
 			};
 		});
 		// Faces lead, and those without a portrait end the row.
@@ -126,6 +130,7 @@
 				a.name.localeCompare(b.name, 'en')
 		);
 	});
+	const peopleCount = $derived(people.reduce((sum, { count }) => sum + count, 0));
 	const creatures = $derived(ofKind('creature'));
 	const resources = $derived(ofKind('resource'));
 	const boards = $derived(ofKind('contractBoard'));
@@ -154,7 +159,7 @@
 	const counts = $derived(
 		(
 			[
-				[people.length, 'person', 'people'],
+				[peopleCount, 'person', 'people'],
 				[guides.jobs.length, 'quest', 'quests'],
 				[creatures.length, 'creature', 'creatures'],
 				[resources.length, 'resource', 'resources'],
@@ -189,7 +194,7 @@
 		{#if !counts.length}<p>Nothing here gives items.</p>{/if}
 	</Lead>
 	<OpenPage>
-		{#if people.length}<Section id="people" title="People" count={people.length}>
+		{#if people.length}<Section id="people" title="People" count={peopleCount}>
 				<Gallery items={people} kind="figures" label="People in {place.name}">
 					{#snippet children({
 						entity,
@@ -307,18 +312,13 @@
 				</RelationTable>
 			</Section>{/if}
 		{#if place.events.length}<Section id="events" title="Events" count={place.events.length}>
-				<RelationTable
-					items={place.events}
-					label="Events"
-					headings={['Event', 'How Often']}
-					numeric={false}
-				>
+				<RelationTable items={place.events} label="Events" headings={['Event', 'How Often']}>
 					{#snippet row({ event, chance, description })}<tr>
 							<td>
 								<EntityLink entity={event.page}>{event.name}</EntityLink>
 								<small data-game>{description}</small>
 							</td>
-							<td>{formatDays(chance)}</td>
+							<td class="numeric">{formatDays(chance)}</td>
 						</tr>{/snippet}
 				</RelationTable>
 			</Section>{/if}

@@ -23,7 +23,7 @@ export function fightLines(fight: CreatureFight | null): string[] | null {
 	const attacks = variant.attacks.length + Number(variant.ordinaryHit !== 'none');
 	return [
 		...(lowest
-			? [`Level ${formatNumber(lowest.level)}+ · ${formatNumber(lowest.health)} max health`]
+			? [`Level ${formatNumber(lowest.level)}+`, `${formatNumber(lowest.health)} health`]
 			: []),
 		...(variant.guard !== null
 			? [`Guard ${formatNumber(variant.guard)}`]

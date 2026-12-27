@@ -221,10 +221,13 @@
 	/* The lines beside a face start at one edge, however many there are. */
 	.faced {
 		position: relative;
+		align-content: center;
+		min-height: var(--size-icon-list);
 		padding-left: var(--inset-face);
 	}
 	.faced > :global(.face) {
 		position: absolute;
+		top: 0;
 		left: 0;
 	}
 	.source-event {

@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts" generics="R extends ListRow">
+	import { ChevronDown } from '@lucide/svelte';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -393,7 +394,7 @@
 				<summary>
 					<span>{endGroup.title}</span>
 					<span class="count">{formatNumber(endRows.length)}</span>
-					<span class="chevron" aria-hidden="true"></span>
+					<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 				</summary>
 				{#if endOpen}
 					{#if alternate}{@render alternate(endRows)}{:else}{@render table(endRows)}{/if}
@@ -530,7 +531,7 @@
 		<summary>
 			<span class="title">{group.facet.label}</span>{#if selected.length}<span class="picked">
 					{selected.length}
-				</span>{/if}<span class="chevron" aria-hidden="true"></span>
+				</span>{/if}<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 		</summary>
 		<!-- The field stays while it holds text, so a narrowing that hides every value can always be cleared. -->
 		{#if group.options.length > 10 || needle}<input
@@ -572,7 +573,7 @@
 			<summary>
 				<span class="title">Stats</span>{#if list.stats.length}<span class="picked">
 						{list.stats.length}
-					</span>{/if}<span class="chevron" aria-hidden="true"></span>
+					</span>{/if}<ChevronDown class="chevron" size="var(--size-chevron)" aria-hidden="true" />
 			</summary>
 			{#each list.stats as filter, position (filter.column)}
 				{@const label = model.columns.find((column) => column.id === filter.column)?.label}
@@ -958,16 +959,12 @@
 	summary::-webkit-details-marker {
 		display: none;
 	}
-	.chevron {
-		width: var(--size-chevron);
-		height: var(--size-chevron);
+	summary > :global(.chevron) {
 		margin-left: auto;
-		border-right: var(--marker-width) solid var(--text-muted);
-		border-bottom: var(--marker-width) solid var(--text-muted);
-		transform: rotate(45deg) scale(0.6);
+		color: var(--text-muted);
 	}
-	details[open] > summary .chevron {
-		transform: rotate(225deg) scale(0.6);
+	details[open] > summary > :global(.chevron) {
+		rotate: 180deg;
 	}
 	.picked {
 		padding: 0 var(--inset-cell);

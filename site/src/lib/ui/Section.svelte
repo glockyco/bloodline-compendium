@@ -19,7 +19,7 @@
 		title: string;
 		count?: number;
 		/** One sentence that states what every row shares. It may link concepts as text written for the site does. */
-		line?: string;
+		line?: string | Snippet;
 		action?: Snippet;
 		class?: string;
 		children: Snippet;
@@ -39,7 +39,8 @@
 			</h2>
 			{#if action}<div class="action">{@render action()}</div>{/if}
 		</div>
-		{#if line}<p class="line"><LinkedText text={line} /></p>{/if}
+		{#if typeof line === 'string'}<p class="line"><LinkedText text={line} /></p>
+		{:else if line}<div class="line">{@render line()}</div>{/if}
 	</header>
 	<div class="body">{@render children()}</div>
 </section>

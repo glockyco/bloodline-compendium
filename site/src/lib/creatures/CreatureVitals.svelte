@@ -21,7 +21,7 @@
 </script>
 
 <div class="encounter-vitals" aria-live="polite">
-	<div class="badge" class:danger={levelGap >= 3}>
+	<div class="badge" class:danger={levelGap >= 3} class:long={level.level >= 100}>
 		<span aria-hidden="true">{levelText}</span>
 		<span class="sr-only">Creature level {levelText}</span>
 	</div>
@@ -68,6 +68,10 @@
 		font-size: var(--type-2);
 		font-weight: var(--weight-strong);
 		line-height: var(--leading-display);
+	}
+	/* Three digits keep clear of the ring. */
+	.badge.long {
+		font-size: var(--type-1);
 	}
 	.badge.danger {
 		color: var(--brand-hover);

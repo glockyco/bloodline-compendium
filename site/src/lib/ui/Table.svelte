@@ -170,6 +170,9 @@
 			padding: 0;
 			border: 0;
 		}
+		.table :global(.stacked.pictured tbody tr:not(.group-heading) > :is(th, td)) {
+			padding-block: 0;
+		}
 		.table :global(.stacked tr > :first-child) {
 			flex-basis: 100%;
 		}

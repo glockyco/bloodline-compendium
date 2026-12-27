@@ -200,6 +200,7 @@
 					headings={group.headings}
 					stackPairs={group.kind === 'containerLoot'}
 					embeddedPreview={preview}
+					pictured={group.showFaces}
 				>
 					{#snippet row(source, index)}{@const lost =
 							group.bandFrom != null && index >= group.bandFrom}{#if index === group.bandFrom}<tr
