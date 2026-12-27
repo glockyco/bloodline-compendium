@@ -172,10 +172,6 @@
 		padding: 0;
 		list-style: none;
 	}
-	.issue :global(.more-toggle) {
-		display: block;
-		padding-inline: 0;
-	}
 	dd {
 		color: var(--text-soft);
 	}

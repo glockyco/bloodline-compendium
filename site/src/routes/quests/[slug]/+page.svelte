@@ -6,6 +6,7 @@
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
+	import Table from '#lib/ui/Table.svelte';
 	import Lead from '#lib/entity/Lead.svelte';
 	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import Start from '#lib/guides/Start.svelte';
@@ -211,7 +212,7 @@
 				{/if}
 				{#if data.teachers.length}
 					<h3>Choose a teacher</h3>
-					<table aria-label="College teachers">
+					<Table label="College teachers">
 						<tbody>
 							{#each data.teachers as teacher (teacher.entity.key)}
 								<tr>
@@ -225,7 +226,7 @@
 								</tr>
 							{/each}
 						</tbody>
-					</table>
+					</Table>
 				{/if}
 			</Section>
 		</OpenPage>

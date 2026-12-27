@@ -49,10 +49,6 @@
 	.recipe {
 		display: grid;
 		gap: var(--gap-block);
-		padding: var(--inset);
-		border: var(--border-width) solid var(--border);
-		border-radius: var(--radius-2);
-		background: var(--surface-panel);
 	}
 	/* Each fact is a field, its label above its value, as wide as its value, so a profession and its level stay on
 	   one line. */

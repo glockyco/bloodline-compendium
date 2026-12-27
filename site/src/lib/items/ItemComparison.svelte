@@ -8,6 +8,7 @@
 	import { onMount, tick } from 'svelte';
 	import EntityLink from '../ui/EntityLink.svelte';
 	import Section from '../ui/Section.svelte';
+	import Table from '../ui/Table.svelte';
 	import { formatNumber } from '../format.js';
 	import {
 		compare,
@@ -93,7 +94,7 @@
 		await tick();
 		// Reading continues at the first row that was not there before.
 		table
-			?.querySelectorAll(`[data-group="${title}"] tr:not(.group)`)
+			?.querySelectorAll(`[data-group="${title}"] tr:not(.group-heading)`)
 			[shown]?.querySelector('a')
 			?.focus();
 	}
@@ -103,7 +104,9 @@
 	});
 </script>
 
-{#snippet line(part: ComparisonRow, current = false)}<tr class:current>
+{#snippet line(part: ComparisonRow, current = false)}<tr
+		aria-current={current ? 'true' : undefined}
+	>
 		<th scope="row">
 			<span class="name">
 				<span class="thumb">
@@ -129,9 +132,11 @@
 				</span>
 			</span>
 		</th>
-		<td>{formatNumber(part.first)}</td>
-		{#if kind.figures[1]}<td>{part.word ?? formatNumber(part.second)}</td>{/if}
-		{#if kind.byLevel}<td>{part.level == null ? 'No recipe' : formatNumber(part.level)}</td>{/if}
+		<td class="numeric">{formatNumber(part.first)}</td>
+		{#if kind.figures[1]}<td class="numeric">{part.word ?? formatNumber(part.second)}</td>{/if}
+		{#if kind.byLevel}<td class="numeric">
+				{part.level == null ? 'No recipe' : formatNumber(part.level)}
+			</td>{/if}
 		<td class="made wide">{@render made(part)}</td>
 	</tr>{/snippet}
 {#snippet made(part: ComparisonRow)}{part.ways ??
@@ -151,16 +156,17 @@
 	</label>{/snippet}
 
 <Section {id} title={`Other ${kind.many}`} action={profession ? levelField : undefined}>
-	<table bind:this={table} aria-label={`Other ${many}`}>
+	<Table bind:element={table} label={`Other ${many}`} pictured>
 		<thead>
 			<tr>
-				<th scope="col">{kind.one}</th><th scope="col">
+				<th scope="col">{kind.one}</th><th scope="col" class="numeric">
 					{kind.figures[0]}
-				</th>{#if kind.figures[1]}<th scope="col">{kind.figures[1]}</th>{/if}{#if kind.byLevel}<th
-						scope="col"
-					>
-						Level
-					</th>{/if}<th scope="col" class="made wide">
+				</th>{#if kind.figures[1]}<th scope="col" class="numeric">
+						{kind.figures[1]}
+					</th>{/if}{#if kind.byLevel}<th scope="col" class="numeric"> Level </th>{/if}<th
+					scope="col"
+					class="made wide"
+				>
 					{kind.byLevel ? 'Made From' : 'How to Get It'}
 				</th>
 			</tr>
@@ -170,13 +176,13 @@
 			{@const all = open === group.title}
 			{@const shown = all ? group.rows : group.rows.slice(0, comparisonPreview)}
 			<tbody data-group={group.title}>
-				<tr class="group">
+				<tr class="group-heading">
 					<th colspan={columns} scope="rowgroup">
 						{group.title} <span>{formatNumber(group.count)}</span>
 					</th>
 				</tr>
 				{#each shown as part (part.key)}{@render line(part)}{/each}
-				{#if group.count > comparisonPreview}<tr class="more">
+				{#if group.count > comparisonPreview}<tr class="controls">
 						<td colspan={columns}>
 							{#if ready}<button
 									type="button"
@@ -199,7 +205,7 @@
 					</tr>{/if}
 			</tbody>
 		{/each}
-	</table>
+	</Table>
 	<p aria-live="polite">
 		{failed ? 'The list did not load. Try again, or' : summary}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the item list with its filters set -->
@@ -221,45 +227,13 @@
 		width: var(--size-level-field);
 		text-align: center;
 	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-variant-numeric: tabular-nums;
-	}
-	:is(th, td) {
-		padding: var(--inset-line) var(--inset) var(--inset-line) 0;
-		border-top: var(--border-width) solid var(--border);
-		font-weight: var(--weight-regular);
-		line-height: var(--leading-data);
-		text-align: left;
-		vertical-align: middle;
-	}
-	td:not(.made, [colspan]),
-	thead th:not(:first-child, .made) {
-		text-align: right;
-		white-space: nowrap;
-	}
-	thead th {
-		border-top: 0;
-		font-weight: var(--weight-strong);
-		color: var(--text-muted);
-		font-size: var(--type-meta);
-	}
 	.wide {
 		padding-left: var(--gap-section);
 	}
 	.phone {
 		display: none;
 	}
-	.current {
-		background: var(--surface-raised);
-		box-shadow: inset var(--marker-width) 0 var(--gold);
-	}
-	/* The marker runs along the row's edge, which the picture's slot would cover. */
-	.current .thumb {
-		background: none;
-	}
-	.current th {
+	[aria-current] th {
 		font-weight: var(--weight-strong);
 	}
 	.name {
@@ -290,14 +264,11 @@
 		height: 118%;
 		transform: rotate(45deg);
 	}
-	.group th {
+	.group-heading th {
 		padding-top: var(--gap-block);
 		border-top: 0;
-		color: var(--gold);
-		font-size: var(--type-meta);
-		font-weight: var(--weight-strong);
 	}
-	.group span {
+	.group-heading span {
 		color: var(--text-muted);
 		font-weight: var(--weight-regular);
 	}
@@ -310,7 +281,7 @@
 	button:hover {
 		text-decoration: underline;
 	}
-	.more td {
+	.controls td {
 		padding-block: var(--inset-cell);
 	}
 	p {
@@ -328,9 +299,6 @@
 		}
 		.name {
 			gap: var(--gap-inline);
-		}
-		:is(th, td) {
-			padding-right: var(--inset-cell);
 		}
 	}
 </style>

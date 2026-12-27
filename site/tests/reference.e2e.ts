@@ -822,7 +822,7 @@ test('notes a known issue on the affected item and explains it on a linked, sear
 	await page.goto('/items/mosswoven-coat/');
 	const note = page.getByRole('region', { name: 'Bugs 1', exact: true });
 	await expect(note.getByRole('heading', { name: 'Bugs 1' })).toBeVisible();
-	await expect(note.locator('ul.surface > li')).toHaveCount(1);
+	await expect(note.locator('ul.bugs > li')).toHaveCount(1);
 	await expect(note.locator('li > span')).toHaveText([
 		'Wearing the Mosswoven Coat adds no armor, although the tooltip shows ARMOR: 8.',
 		'Workaround: Wear another coat.'

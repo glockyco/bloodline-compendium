@@ -7,6 +7,7 @@
 	import EntityPage from '#lib/entity/EntityPage.svelte';
 	import EntityLink from '#lib/ui/EntityLink.svelte';
 	import Section from '#lib/ui/Section.svelte';
+	import Table from '#lib/ui/Table.svelte';
 	import Lead from '#lib/entity/Lead.svelte';
 	import OpenPage from '#lib/entity/OpenPage.svelte';
 	import Start from '#lib/guides/Start.svelte';
@@ -162,14 +163,14 @@
 						/>{#if data.shop.offers.some((o) => o.price.rule === 'trading')}<p>
 								Prices are for 0 respect in the merchant's city. More respect lowers them.
 							</p>{/if}{/if}
-					<table aria-label="Shop prices">
+					<Table label="Shop prices">
 						<tbody>
 							{#each data.shop.offers as { item, price, conditions } (price.relationId ?? item.key)}
 								<tr>
 									<th scope="row">
 										<EntityLink entity={item} offer={price.relationId} icon />
 										{#if conditions}<Conditions {conditions} />{/if}
-									</th><td class:price={!price.currency}>
+									</th><td class="numeric">
 										{formatNumber(payPrice(price))}
 										{#if price.currency}<EntityLink
 												entity={price.currency}
@@ -180,7 +181,7 @@
 								</tr>
 							{/each}
 						</tbody>
-					</table>
+					</Table>
 				</Section>{/if}
 		</OpenPage>
 	</div>
@@ -189,9 +190,6 @@
 <style>
 	.photo {
 		max-width: var(--size-hero-search);
-	}
-	.price {
-		white-space: nowrap;
 	}
 	.quest {
 		display: grid;

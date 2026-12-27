@@ -3,6 +3,7 @@
 	import type { Fact, ItemPage } from '../site-data.js';
 	import { formatNumber } from '../format.js';
 	import Hint from '../ui/Hint.svelte';
+	import Table from '../ui/Table.svelte';
 	let {
 		rows,
 		wide = false,
@@ -35,75 +36,44 @@
 			</div>{/each}
 	</dl>{/if}
 {#if projectileGroups?.length}
-	<div class="projectile-hits">
-		<table>
-			<caption>Damage</caption>
-			<thead>
+	<Table label="Damage per Projectile">
+		<thead>
+			<tr>
+				<th scope="col">Projectile</th><th scope="col" class="numeric">Body Damage</th><th
+					scope="col"
+					class="numeric"
+				>
+					Headshot Damage
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each projectileGroups as group, index (index)}
 				<tr>
-					<th scope="col">Projectile</th><th scope="col">Body</th><th scope="col">Headshot</th>
+					<td>
+						{group.condition ? `${group.condition}: ` : ''}{formatNumber(group.count)}
+						{group.condition ? 'extra ' : ''}{group.projectile}
+					</td>
+					<td class="numeric">
+						{group.bodyHitDamage == null
+							? 'Unknown'
+							: `${formatNumber(group.bodyHitDamage)}${group.count > 1 ? ' each' : ''}`}
+					</td>
+					<td class="numeric">
+						{group.headHitDamage == null
+							? 'Unknown'
+							: `${formatNumber(group.headHitDamage)}${group.count > 1 ? ' each' : ''}`}
+					</td>
 				</tr>
-			</thead>
-			<tbody>
-				{#each projectileGroups as group, index (index)}
-					<tr>
-						<td>
-							{group.condition ? `${group.condition}: ` : ''}{formatNumber(group.count)}
-							{group.condition ? 'extra ' : ''}{group.projectile}
-						</td>
-						<td>
-							{group.bodyHitDamage == null
-								? 'Unknown'
-								: `${formatNumber(group.bodyHitDamage)}${group.count > 1 ? ' each' : ''}`}
-						</td>
-						<td>
-							{group.headHitDamage == null
-								? 'Unknown'
-								: `${formatNumber(group.headHitDamage)}${group.count > 1 ? ' each' : ''}`}
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
+			{/each}
+		</tbody>
+	</Table>
 	{#if charged}<p>
 			{charged.label}: {charged.number == null ? 'Unknown' : formatNumber(charged.number)} on the body
 		</p>{/if}
 {/if}
 
 <style>
-	.projectile-hits {
-		overflow-x: auto;
-	}
-	.details + .projectile-hits {
-		margin-top: var(--gap-block);
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-variant-numeric: tabular-nums;
-	}
-	caption {
-		text-align: left;
-		margin-bottom: var(--gap-line);
-	}
-	th,
-	td {
-		padding: var(--gap-line);
-		text-align: right;
-		vertical-align: top;
-	}
-	th {
-		color: var(--text-muted);
-		font-size: var(--type-meta);
-		font-weight: var(--weight-regular);
-	}
-	td {
-		border-top: var(--border-width) solid var(--border);
-	}
-	th:first-child,
-	td:first-child {
-		text-align: left;
-	}
 	.details {
 		display: grid;
 		gap: var(--gap-line);

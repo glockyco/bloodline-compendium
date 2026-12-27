@@ -167,10 +167,6 @@
 		gap: var(--gap-inline) var(--gap-groups);
 		margin-top: var(--gap-block);
 	}
-	tr:target,
-	tr.anchor-target {
-		background: var(--surface-raised);
-	}
 	@container (width < 40rem) {
 		.event-description {
 			flex-direction: column;

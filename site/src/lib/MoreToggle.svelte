@@ -66,7 +66,7 @@
 	.more-toggle {
 		justify-self: start;
 		min-height: var(--size-control);
-		padding: var(--inset);
+		padding: var(--inset) 0;
 		border: 0;
 		background: none;
 		color: var(--accent);

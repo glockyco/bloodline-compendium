@@ -46,7 +46,7 @@
 {/snippet}
 
 <Section {id} title="Console Command">
-	<div class="surface console">
+	<div class="console">
 		{#if !command}<p>The console's <code>AddItem</code> command cannot give this item.</p>
 		{:else}<p>This is a cheat. It adds the item to your inventory.</p>
 			<details>

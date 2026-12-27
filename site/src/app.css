@@ -35,11 +35,6 @@ a:hover {
 	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-offset);
 }
-/* Tables clip outside the first and last cells. Keep the whole arrival marker inside the row. */
-tr[data-offer]:focus {
-	outline: var(--focus-width) solid var(--focus);
-	outline-offset: calc(-1 * var(--focus-width));
-}
 /* Parents own the space between their children, so text elements carry no outer margins. */
 p,
 h1,
@@ -340,23 +335,6 @@ small {
 .unknown {
 	color: var(--text-warning);
 }
-/* Row dividers span the surface, so each entry carries the inset instead of the list. */
-.bug-rows {
-	list-style: none;
-	padding: 0;
-}
-.bug-rows li + li {
-	border-top: var(--border-width) solid var(--border);
-}
-.bug-rows li {
-	display: grid;
-	gap: var(--gap-line);
-	padding: var(--inset-cell) var(--inset);
-	text-decoration: none;
-}
-.bug-rows small {
-	margin: 0;
-}
 /* Filters above a table: one row of labelled controls of one height, each label above its control. */
 .use-filters {
 	display: grid;
@@ -412,11 +390,11 @@ small {
 	line-height: var(--leading-meta);
 }
 /* Without JavaScript, a list's or table's entries past its preview show while the disclosure after it is open. */
-:has(+ .more-entries:not([open])) > .more {
+:has(+ .more-entries:not([open])) .more {
 	display: none;
 }
 .more-entries summary {
-	padding: var(--inset-cell) var(--inset);
+	padding: var(--inset-cell) 0;
 	color: var(--accent);
 }
 .more-entries summary:hover {

@@ -76,7 +76,6 @@
 		width: 25%;
 	}
 	.on-hit-table :global(:is(th, td)) {
-		padding-inline: var(--inset-cell);
 		overflow-wrap: anywhere;
 	}
 </style>

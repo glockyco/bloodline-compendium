@@ -22,38 +22,4 @@
 		gap: var(--gap-page);
 		margin-top: var(--gap-section);
 	}
-	/* The page has no boxes, so rows start at its edge and lines divide them. */
-	.open-page :global(:is(.relation-panel, .recipe, .surface:not(.drop), .sources)) {
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-	}
-	.open-page :global(.relation-panel :is(th, td):first-child),
-	.open-page :global(.sources > li) {
-		padding-left: 0;
-	}
-	.open-page :global(.relation-panel :is(th, td):last-child),
-	.open-page :global(.sources > li) {
-		padding-right: 0;
-	}
-	.open-page :global(:is(.more-toggle, .bug-rows li)) {
-		padding-inline: 0;
-	}
-	.open-page :global(.projectile-hits :is(th, td):first-child) {
-		padding-left: 0;
-	}
-	.open-page :global(.projectile-hits :is(th, td):last-child) {
-		padding-right: 0;
-	}
-	/* Stacked rows start and end at the page's edge like the rest. */
-	@container (width < 32rem) {
-		.open-page :global(.relation-panel .stacked tr.group-heading > th),
-		.open-page :global(.relation-panel .stacked tr > :is(th, td)) {
-			padding-inline: 0;
-		}
-	}
-	.open-page :global(.relation-panel .group-heading th) {
-		background: none;
-	}
 </style>
