@@ -29,7 +29,7 @@ Judge each kind on the sheet with all the others, at 1440 and 390 pixels, never 
 
 ## 3. Details the audit named
 
-- [ ] 3.1 Shorten long pages on phones, such as Weaponsmithing at 22,000 px and Wolfden Priory at 17,000 px
+- [x] 3.1 Shorten long pages on phones. Figures brought Wolfden Priory from 17,000 to 7,400 pixels, and recipe rows without labels brought Weaponsmithing from 21,600 to about 15,500
 - [x] 3.2 Link the planner from the home page, the footer and the discipline pages
 - [x] 3.3 Retake tight, dark or aerial photos
 - [ ] 3.4 Serve the logos of the other compendiums from the site itself

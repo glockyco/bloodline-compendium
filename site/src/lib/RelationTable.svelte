@@ -15,6 +15,7 @@
 		revealIndex = -1,
 		embeddedPreview,
 		pictured = false,
+		aside = false,
 		row
 	}: {
 		items: T[];
@@ -36,6 +37,8 @@
 		embeddedPreview?: { limit: number; shown: boolean };
 		/** Whether each row starts with a picture taller than a line. */
 		pictured?: boolean;
+		/** Whether a phone keeps the last value beside the name and shows the others under both, without labels. */
+		aside?: boolean;
 		row: Snippet<[T, number]>;
 	} = $props();
 	const preview = $derived(
@@ -78,6 +81,7 @@
 	<Table
 		{label}
 		{pictured}
+		{aside}
 		stacked={stackOnMobile && (headings.length > 2 || (stackPairs && headings.length === 2))}
 		style={labels}
 	>

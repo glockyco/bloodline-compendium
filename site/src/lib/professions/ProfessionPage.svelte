@@ -112,6 +112,7 @@
 				{headings}
 				numeric={headings.slice(1).map((heading) => heading === 'Experience')}
 				collapse={false}
+				aside={hasInputs && hasExperience}
 			>
 				{#snippet row(entry, index)}{@const name =
 						group(entry)}{#if name != null && (index === 0 || group(rows[index - 1]) !== name)}<tr
@@ -139,7 +140,11 @@
 								class="numeric"
 								class:absent={entry.experience == null}
 							>
-								{entry.experience == null ? 'Unknown' : formatNumber(entry.experience)}
+								{#if entry.experience == null}Unknown{:else}{formatNumber(entry.experience)}<span
+										class="unit"
+									>
+										XP
+									</span>{/if}
 							</td>{/if}
 					</tr>{/snippet}
 			</RelationTable>
@@ -177,6 +182,15 @@
 		border-color: var(--accent);
 		color: var(--text);
 		font-weight: var(--weight-strong);
+	}
+	/* The column's heading names the unit where there is one. */
+	.unit {
+		display: none;
+	}
+	@container (width < 32rem) {
+		.unit {
+			display: inline;
+		}
 	}
 	.group-count {
 		margin-left: var(--gap-inline);

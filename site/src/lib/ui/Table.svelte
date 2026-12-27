@@ -9,6 +9,7 @@
 	let {
 		label,
 		stacked = false,
+		aside = false,
 		pictured = false,
 		style,
 		element = $bindable(),
@@ -17,6 +18,8 @@
 		label: string;
 		/** Whether a phone shows each row as labelled values, one to a line. */
 		stacked?: boolean;
+		/** Whether a stacked row keeps its last value beside the name and shows the others under both, without labels. */
+		aside?: boolean;
 		/** Whether each row starts with a picture taller than a line, on which its other cells centre. */
 		pictured?: boolean;
 		style?: string;
@@ -27,7 +30,7 @@
 </script>
 
 <div class="table" data-ui="table">
-	<table bind:this={element} class:stacked class:pictured aria-label={label} {style}>
+	<table bind:this={element} class:stacked class:aside class:pictured aria-label={label} {style}>
 		{@render children()}
 	</table>
 </div>
@@ -248,6 +251,25 @@
 		}
 		/* A value the row lacks or the game does not tell has no unit to carry. */
 		.table :global(.stacked td.absent::after) {
+			content: none;
+		}
+		/* Values that explain themselves need no label and no line of their own. */
+		.table :global(.stacked.aside tr) {
+			align-items: center;
+		}
+		.table :global(.stacked.aside tr > :first-child) {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+		.table :global(.stacked.aside td:nth-child(n + 2)) {
+			order: 1;
+		}
+		.table :global(.stacked.aside td:nth-child(n + 2):last-child) {
+			flex: none;
+			order: 0;
+			margin-left: var(--gap-block);
+		}
+		.table :global(.stacked.aside td:nth-child(n + 2)::before) {
 			content: none;
 		}
 	}
