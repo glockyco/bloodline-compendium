@@ -109,16 +109,22 @@
 	.text-layout {
 		margin-top: var(--gap-section);
 	}
-	/* Each other compendium as an equal link card, two in a row with the logo above the name, and full-width
-	   rows on phones, styled like the site's other link cards. */
+	/* Each other compendium as a link card with the logo above the name, styled like the site's other link cards.
+	   The five stand as three and two that fill the width, and as rows on phones. */
 	.compendiums {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 		gap: var(--gap-block);
 		max-width: none;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.compendiums li {
+		grid-column: span 2;
+	}
+	.compendiums li:nth-child(n + 4) {
+		grid-column: span 3;
 	}
 	.compendiums li {
 		display: grid;
@@ -152,6 +158,9 @@
 	@media (width < 40rem) {
 		.compendiums {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.compendiums li:nth-child(n) {
+			grid-column: auto;
 		}
 		.compendiums a {
 			flex-direction: row;
