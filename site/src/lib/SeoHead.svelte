@@ -47,7 +47,7 @@
 						url: SITE_ORIGIN + '/og-default.png',
 						width: 1200,
 						height: 630,
-						alt: 'The Bloodline Compendium book emblem',
+						alt: 'The Bloodline Compendium, with its book emblem',
 						large: true
 					}
 	);

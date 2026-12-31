@@ -233,7 +233,15 @@ export async function writeSiteAssets({ site, dataDirectory, fixtures }) {
     sharp({
       create: { width: 1200, height: 630, channels: 4, background: night },
     })
-      .composite([{ input: await sharp(emblem).resize(460, 460).toBuffer() }])
+      .composite([
+        {
+          input: await sharp(emblem).resize(340, 340).toBuffer(),
+          left: 100,
+          top: 145,
+        },
+        // The name is artwork in the heading font Young Serif, because sharp draws text only in installed fonts.
+        { input: join(site, "brand/wordmark.png"), left: 480, top: 215 },
+      ])
       .png(),
   );
 
