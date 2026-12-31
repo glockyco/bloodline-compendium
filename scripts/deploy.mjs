@@ -163,9 +163,13 @@ export async function awaitScripts(
       missing.map(async (file) => {
         const url = new URL(scripts + "/" + file, origin);
         url.searchParams.set("smoke", Date.now() + "-" + Math.random());
-        const response = await fetch(url).catch(() => null);
-        await response?.arrayBuffer();
-        return response?.status === 200;
+        // A stalled request would otherwise hold the release past its deadline.
+        return fetch(url, { signal: AbortSignal.timeout(10000) })
+          .then(async (response) => {
+            await response.arrayBuffer();
+            return response.status === 200;
+          })
+          .catch(() => false);
       }),
     );
     missing = missing.filter((_, index) => !found[index]);
