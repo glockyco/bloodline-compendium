@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-export function assertProductionBuild(build, repo) {
+/** The commit that a production build comes from. Nothing may be changed beside it. */
+export function productionCommit(repo) {
   const changes = execFileSync(
     "git",
     ["status", "--porcelain", "--untracked-files=all"],
@@ -7,20 +8,24 @@ export function assertProductionBuild(build, repo) {
   ).trim();
   if (changes)
     throw new Error("Production requires a clean working tree:\n" + changes);
-  const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+  return execFileSync("git", ["rev-parse", "HEAD"], {
     cwd: repo,
     encoding: "utf8",
   }).trim();
+}
+/** Fails unless a finished production build comes from the commit that is checked out. */
+export function assertProductionBuild(build, repo) {
+  const commit = productionCommit(repo);
   if (build.dirty !== false)
     throw new Error(
-      "Site data was generated from a dirty working tree. Regenerate it from HEAD.",
+      "The site was built from a dirty working tree. Build it again from HEAD.",
     );
   if (build.commit !== commit)
     throw new Error(
-      "Site data commit " +
+      "The built site's commit " +
         build.commit +
         " differs from HEAD " +
         commit +
-        ". Regenerate the site data.",
+        ". Build it again.",
     );
 }

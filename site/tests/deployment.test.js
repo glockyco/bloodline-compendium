@@ -9,6 +9,7 @@ import {
 	assertPublicCommit,
 	awaitScripts,
 	requiredFiles,
+	scriptsOf,
 	securityHeaders,
 	smokeDeployment,
 	stageRelease
@@ -228,11 +229,14 @@ it('waits for scripts that arrive late and names the ones that never do', async 
 			await new Promise((done) => server.listen(0, '127.0.0.1', done));
 			const origin = 'http://127.0.0.1:' + server.address().port;
 			try {
-				await awaitScripts(origin, join(root, 'next'), { timeout: 5000, interval: 1 });
+				await awaitScripts(origin, await scriptsOf(join(root, 'next')), {
+					timeout: 5000,
+					interval: 1
+				});
 				expect(refusals).toBeLessThan(0);
 				refusals = Infinity;
 				await expect(
-					awaitScripts(origin, join(root, 'next'), { timeout: 20, interval: 1 })
+					awaitScripts(origin, await scriptsOf(join(root, 'next')), { timeout: 20, interval: 1 })
 				).rejects.toThrow('late.js');
 			} finally {
 				await new Promise((done) => server.close(done));

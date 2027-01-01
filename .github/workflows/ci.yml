@@ -1,6 +1,7 @@
 name: Checks
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -15,31 +16,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
-        with:
-          # Preserve the patched SDK and shell closure for the store cache.
-          extra-conf: |
-            keep-env-derivations = true
-            keep-outputs = true
-      # Nix 3.25.0 also breaks same-version restores (cache-nix-action#372).
-      # Store database schemas can change across Nix releases. Both exact and
-      # prefix restores must use the installed Nix version, not just the flake.
-      - name: Identify the Nix store cache namespace
-        id: nix-cache
-        shell: bash
-        run: |
-          version="$(nix --version)"
-          echo "Nix version: $version"
-          version_hash="$(printf '%s' "$version" | sha256sum | cut -d ' ' -f 1)"
-          echo "prefix=nix-v2-${{ runner.os }}-${{ runner.arch }}-$version_hash-" >> "$GITHUB_OUTPUT"
-      # The patched SDK is built locally rather than served by the nixpkgs cache.
-      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
-        with:
-          primary-key: ${{ steps.nix-cache.outputs.prefix }}${{ hashFiles('flake.lock', 'flake.nix') }}
-          restore-prefixes-first-match: ${{ steps.nix-cache.outputs.prefix }}
-          gc-max-store-size-linux: 4G
-      - name: Install locked dependencies
-        run: nix develop -c bash -euc 'dotnet tool restore && dotnet restore --locked-mode && bun install --frozen-lockfile'
+      - uses: ./.github/actions/setup
+      - name: Install locked .NET dependencies
+        run: nix develop -c bash -euc 'dotnet tool restore && dotnet restore --locked-mode'
       - name: Check .NET
         run: nix develop -c bash -euc 'dotnet csharpier check . && dotnet build --no-restore && dotnet test --no-build'
       - name: Check contracts and tracked files
@@ -58,6 +37,10 @@ jobs:
           name: e2e-traces
           path: site/test-results
           retention-days: 14
+
+  site:
+    name: Site
+    uses: ./.github/workflows/build-site.yml
 
   # Checks what Renovate cannot: release-age gates for lock file maintenance and
   # versions that must change together across files.

@@ -1,0 +1,62 @@
+name: Build the site
+# Builds the site from the data that published-data.json names and checks every page of it. Checks and Deploy both use this.
+on:
+  workflow_call:
+    inputs:
+      keep:
+        description: Whether to keep the site and its two uploads for Deploy
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      BLOODLINE_SITE_DATA: ${{ github.workspace }}/artifacts/published/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Download the published data
+        run: nix develop -c bun scripts/published-data.mjs install artifacts/published
+      - name: Build the site
+        run: nix develop -c bun run --cwd site build
+      - name: Install Chromium
+        run: nix develop -c bun run --cwd site playwright install --with-deps chromium
+      - name: Check the pages in Chromium
+        run: |
+          nix develop -c bash -euc '
+            bun scripts/review-server.mjs site/.stage/production 8787 &
+            bun run --cwd site layout:check "$BLOODLINE_SITE_DATA" http://127.0.0.1:8787
+            bun run --cwd site offers:check "$BLOODLINE_SITE_DATA" http://127.0.0.1:8787
+            bun run --cwd site pages:check http://127.0.0.1:8787
+          '
+      - name: Pack the site
+        if: inputs.keep
+        run: nix develop -c bun scripts/deploy.mjs pack "$RUNNER_TEMP/packed"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.keep
+        with:
+          name: site
+          path: ${{ runner.temp }}/packed/site.tar
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.keep
+        with:
+          name: live-site
+          path: ${{ runner.temp }}/packed/site.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.keep
+        with:
+          name: expected
+          path: ${{ runner.temp }}/packed/expected.json
+          if-no-files-found: error

@@ -58,6 +58,8 @@ export default defineConfig({
 			adapter: adapter(),
 			// The 404 page is served at whatever address was missing, where relative asset paths would not resolve.
 			paths: { relative: false },
+			// Without a name, every build gets the time as its version, and no two builds of a commit are equal.
+			version: { name: process.env.BLOODLINE_COMMIT },
 			prerender: {
 				handleHttpError: ({ path, message }) => {
 					if (generatedImage.test(path)) return;

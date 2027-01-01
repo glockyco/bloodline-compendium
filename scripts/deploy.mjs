@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { constants } from "node:fs";
 import {
   copyFile,
@@ -6,16 +7,17 @@ import {
   mkdir,
   readFile,
   readdir,
-  rename,
   rm,
   stat,
+  writeFile,
 } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { assetGate } from "./asset-gate.mjs";
-import { assertProductionBuild } from "./provenance.mjs";
+import { assertProductionBuild, productionCommit } from "./provenance.mjs";
 import { publicationGate } from "./publication-gate.mjs";
+import { download } from "./published-data.mjs";
 
 export const securityHeaders = {
   "x-content-type-options": "nosniff",
@@ -150,14 +152,17 @@ export function assertPublicCommit(repo, commit) {
     throw new Error("Commit " + commit + " is not on GitHub's main branch.");
 }
 
+/** The scripts of a build, relative to their folder. */
+export const scriptsOf = (directory) => listFiles(join(directory, scripts));
+
 /** Waits until the origin serves every script of a build, so that no page can request one too early. */
 export async function awaitScripts(
   origin,
-  directory,
+  files,
   { timeout = 120000, interval = 5000 } = {},
 ) {
   const deadline = Date.now() + timeout;
-  let missing = await listFiles(join(directory, scripts));
+  let missing = files;
   while (true) {
     const found = await Promise.all(
       missing.map(async (file) => {
@@ -230,42 +235,57 @@ async function smokeOnce(origin, expected, deadline) {
   }
 }
 
+/** Downloads the published site, which each deployment leaves in the release live-site. */
+async function fetchLive(directory) {
+  const archive = directory + ".tar.gz";
+  await mkdir(dirname(directory), { recursive: true });
+  await download("live-site", "site.tar.gz", archive);
+  await rm(directory, { recursive: true, force: true });
+  await mkdir(directory);
+  execFileSync("tar", ["-xzf", archive, "-C", directory]);
+  await rm(archive);
+}
+
+const usage =
+  "Usage: deploy.mjs production [--direct | --dry-run], deploy.mjs preview [--dry-run], deploy.mjs smoke <origin>, or deploy.mjs pack <folder>";
+
 async function main() {
-  const [mode, option] = process.argv.slice(2);
+  const [mode, option, ...others] = process.argv.slice(2);
+  const options = {
+    production: [undefined, "--direct", "--dry-run"],
+    preview: [undefined, "--dry-run"],
+  }[mode];
   if (
-    !["preview", "production", "smoke"].includes(mode) ||
-    (mode !== "smoke" && option && option !== "--dry-run") ||
-    process.argv.length > 4 ||
-    (mode === "smoke" && !option)
-  ) {
-    throw new Error(
-      "Usage: deploy.mjs preview|production [--dry-run], or deploy.mjs smoke <origin>",
-    );
-  }
+    others.length ||
+    !(options
+      ? options.includes(option)
+      : ["smoke", "pack"].includes(mode) && option)
+  )
+    throw new Error(usage);
   const root = resolve(import.meta.dirname, "..");
   const site = join(root, "site");
+  if (mode === "production" && !option) return deployOnGitHub(root);
+  const production = join(site, ".stage/production");
   const expected = await assertDeployment(
-    join(site, ".stage/production"),
+    production,
     root,
     join(site, ".stage/graph.json"),
   );
   console.log(expected.report.report);
   console.log(expected.graph.report);
+  if (mode === "pack") return pack(site, expected, resolve(option));
   if (mode === "smoke") {
     await smokeDeployment(option, expected);
     console.log("Deployment smoke passed at " + option);
     return;
   }
-  if (mode === "production") {
-    await release(site, expected, option);
-    return;
-  }
-  const output = wrangler(
-    site,
-    ["versions", "upload", "--preview-alias", "staging"],
-    option,
-  );
-  if (option) return;
+  const dry = option === "--dry-run" ? [option] : [];
+  if (mode === "production") return deployFromHere(site, expected, dry);
+  const output = wrangler(site, [
+    ...["versions", "upload", "--preview-alias", "staging"],
+    ...dry,
+  ]);
+  if (dry.length) return;
   const origin = output.match(
     /https:\/\/staging-[a-z0-9.-]+\.workers\.dev\b/i,
   )?.[0];
@@ -277,27 +297,97 @@ async function main() {
   console.log("Deployment smoke passed at " + origin);
 }
 
-async function release(site, expected, option) {
+/**
+ * Packs a finished build for the workflow that publishes it: the two uploads with their configuration, the files
+ * that the next deployment needs, and what the check of the live site expects.
+ */
+async function pack(site, expected, target) {
+  const live = join(site, ".stage/live");
+  const production = join(site, ".stage/production");
+  await fetchLive(live);
+  const uploads = join(site, ".stage/uploads");
+  const staged = await stageRelease(live, production, uploads);
+  const config = Bun.JSONC.parse(
+    await readFile(join(site, "wrangler.jsonc"), "utf8"),
+  );
+  for (const [name, directory] of Object.entries(staged)) {
+    config.assets.directory = "./" + relative(uploads, directory);
+    await writeFile(
+      join(uploads, name + ".json"),
+      JSON.stringify(config, null, 2),
+    );
+  }
+  await mkdir(target, { recursive: true });
+  const tar = (...args) => execFileSync("tar", args, { stdio: "inherit" });
+  tar("-cf", join(target, "site.tar"), "-C", uploads, ".");
+  await rm(uploads, { recursive: true });
+  tar("-czf", join(target, "site.tar.gz"), "-C", production, ".");
+  const { build, pages } = expected;
+  await writeFile(
+    join(target, "expected.json"),
+    JSON.stringify({ build, pages, scripts: await scriptsOf(production) }),
+  );
+}
+
+/** Lets GitHub build and upload the newest commit of main, then checks the live site from here. */
+async function deployOnGitHub(root) {
+  const commit = productionCommit(root);
+  const run = (...args) =>
+    execFileSync("gh", args, { cwd: root, encoding: "utf8" });
+  execFileSync("git", ["fetch", "--quiet", "origin", "main"], { cwd: root });
+  const main = execFileSync("git", ["rev-parse", "origin/main"], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+  if (commit !== main)
+    throw new Error(
+      "Commit " + commit + " is not the newest one of main on GitHub.",
+    );
+  const started = run(
+    ...["workflow", "run", "deploy.yml", "--ref", "main"],
+    ...["-f", "commit=" + commit],
+  );
+  const [address, id] = /https:\S+\/actions\/runs\/(\d+)/.exec(started) ?? [];
+  if (!id) throw new Error("GitHub did not start the deployment:\n" + started);
+  console.log("GitHub builds and uploads the site: " + address);
+  console.log("Its summary names the way back.");
+  // Waiting must not block this process, or it keeps connections that the other side has closed meanwhile.
+  const watch = ["run", "watch", id, "--exit-status", "--compact"];
+  const waiting = spawn("gh", [...watch, "--interval", "20"], {
+    cwd: root,
+    stdio: ["ignore", "inherit", "inherit"],
+  });
+  const [code] = await once(waiting, "exit");
+  if (code !== 0) throw new Error("The deployment failed: " + address);
+  const folder = join(root, "site/.stage/expected");
+  await rm(folder, { recursive: true, force: true });
+  run("run", "download", id, "--name", "expected", "--dir", folder);
+  const expected = JSON.parse(
+    await readFile(join(folder, "expected.json"), "utf8"),
+  );
+  await awaitScripts(productionOrigin, expected.scripts);
+  await smokeDeployment(productionOrigin, expected);
+  console.log("Deployment smoke passed at " + productionOrigin);
+}
+
+/** Uploads the build in site/.stage/production from this computer, for a day on which GitHub doesn't work. */
+async function deployFromHere(site, expected, dry) {
   const next = join(site, ".stage/production");
   const live = join(site, ".stage/live");
-  const kept = await readFile(join(live, "build-info.json"), "utf8").catch(
-    () => null,
-  );
-  const rebuild =
-    " Build the published commit and move site/.stage/production to site/.stage/live.";
-  if (!kept)
-    throw new Error("site/.stage/live has no published build." + rebuild);
-  if (!option) {
+  if (!dry.length)
     assertPublicCommit(resolve(site, ".."), expected.build.commit);
-    const published = await fetch(
-      productionOrigin + "/build-info.json?smoke=" + Date.now(),
+  await fetchLive(live);
+  const published = await fetch(
+    productionOrigin + "/build-info.json?smoke=" + Date.now(),
+  );
+  const kept = await readFile(join(live, "build-info.json"), "utf8");
+  if (!isDeepStrictEqual(await published.json(), JSON.parse(kept)))
+    throw new Error(
+      "The release live-site is not the published build. The README says how to repair it.",
     );
-    if (!isDeepStrictEqual(await published.json(), JSON.parse(kept)))
-      throw new Error("site/.stage/live is not the published build." + rebuild);
-  }
   const directory = join(site, ".stage/release");
   const { first, second } = await stageRelease(live, next, directory);
-  if (!option) {
+  if (!dry.length) {
     const status = wrangler(site, ["deployments", "status", "--json"]);
     const { versions } = JSON.parse(status.slice(status.indexOf("{")));
     console.log(
@@ -305,33 +395,29 @@ async function release(site, expected, option) {
         versions[0].version_id,
     );
   }
-  wrangler(site, ["deploy", "--assets", first], option);
-  if (!option) await awaitScripts(productionOrigin, next);
-  wrangler(site, ["deploy", "--assets", second], option);
-  if (!option) {
-    // The next release builds on this one even when a check below fails, because it is published now.
-    const published = join(site, ".stage/published");
-    await rm(published, { recursive: true, force: true });
-    await cp(next, published, { recursive: true, mode: clone });
-    await rm(live, { recursive: true });
-    await rename(published, live);
-    await smokeDeployment(productionOrigin, expected);
-    console.log("Deployment smoke passed at " + productionOrigin);
-  }
+  wrangler(site, ["deploy", "--assets", first, ...dry]);
+  if (!dry.length) await awaitScripts(productionOrigin, await scriptsOf(next));
+  wrangler(site, ["deploy", "--assets", second, ...dry]);
   await rm(directory, { recursive: true });
+  if (dry.length) return;
+  // The next release builds on this one even when a check below fails, because it is published now.
+  const archive = join(site, ".stage/site.tar.gz");
+  execFileSync("tar", ["-czf", archive, "-C", next, "."]);
+  execFileSync("gh", ["release", "upload", "live-site", archive, "--clobber"], {
+    cwd: site,
+    stdio: "inherit",
+  });
+  await smokeDeployment(productionOrigin, expected);
+  console.log("Deployment smoke passed at " + productionOrigin);
 }
 
-function wrangler(site, args, option) {
+function wrangler(site, args) {
   // Capture Wrangler's Version URL rather than assuming an account subdomain.
-  const result = spawnSync(
-    "bun",
-    ["run", "wrangler", ...args, ...(option ? [option] : [])],
-    {
-      cwd: site,
-      encoding: "utf8",
-      env: process.env,
-    },
-  );
+  const result = spawnSync("bun", ["run", "wrangler", ...args], {
+    cwd: site,
+    encoding: "utf8",
+    env: process.env,
+  });
   process.stdout.write(result.stdout ?? "");
   process.stderr.write(result.stderr ?? "");
   if (result.error) throw result.error;

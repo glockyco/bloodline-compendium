@@ -4,8 +4,9 @@ import { dirname, resolve, join } from "node:path";
 import { assetGate } from "./asset-gate.mjs";
 import { payloadGate } from "./payload-gate.mjs";
 import { linkCoverageGate } from "./link-coverage.mjs";
-import { assertProductionBuild } from "./provenance.mjs";
+import { productionCommit } from "./provenance.mjs";
 import { publicationGate } from "./publication-gate.mjs";
+import { assertPublishedData } from "./published-data.mjs";
 import { writeSiteAssets } from "./site-assets.mjs";
 import { voiceGate } from "./voice-gate.mjs";
 const root = resolve(import.meta.dirname, "..");
@@ -42,8 +43,9 @@ const { digestIndex } = await import(join(site, "src/lib/planner/link.ts"));
 digestIndex(
   JSON.parse(await readFile(join(directory, "planner.json"), "utf8")),
 );
+const commit = production ? productionCommit(root) : null;
 if (production) {
-  assertProductionBuild(build, root);
+  await assertPublishedData(directory);
   // A failed production rebuild must not leave an older stage available to publish.
   await rm(stage, { recursive: true, force: true });
   await rm(stagedGraph, { force: true });
@@ -115,7 +117,11 @@ console.log(assets.report);
 execFileSync("bun", ["run", "vite", "build"], {
   cwd: site,
   stdio: "inherit",
-  env: { ...process.env, BLOODLINE_SITE_DATA: directory },
+  env: {
+    ...process.env,
+    BLOODLINE_SITE_DATA: directory,
+    ...(commit && { BLOODLINE_COMMIT: commit }),
+  },
 });
 // Generated images live outside static/ so that fixture builds cannot replace what a development server shows.
 await cp(assets.directory, join(site, "build"), { recursive: true });
@@ -144,7 +150,8 @@ console.log((await voiceGate(join(site, "build"))).report);
 if (!fixtures)
   console.log((await linkCoverageGate(join(site, "build"))).report);
 if (production) {
-  assertProductionBuild(build, root);
+  if (productionCommit(root) !== commit)
+    throw new Error("The checkout moved to another commit during the build.");
   await mkdir(join(site, ".stage"), { recursive: true });
   await cp(join(site, "build"), stage, { recursive: true });
   await cp(graphFile, stagedGraph);

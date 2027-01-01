@@ -81,6 +81,7 @@ dotnet run --project src/Bloodline -- catalog
    ```
 
    It keeps the pictures and harvest counts whose game files are unchanged and lists the rest. The sweeps then do only what is missing. For the levels it lists, follow the advice on `--same-looks` in the [tool's header](tools/runtime/carry-evidence.mjs).
+
 4. Run the sweeps above. Recheck [known issues](.agents/skills/game-issues/SKILL.md) and repeat the skill and gathering checks in the [runtime-checks skill](.agents/skills/runtime-checks/SKILL.md). Catalog again after the checks.
 5. Run `bun tools/runtime/rule-sweep.mjs`, then `bun run rules:check "$build"`, and [review the rebuilt site and reports](#review-real-data-locally) before deploying.
 
@@ -107,20 +108,37 @@ bun run --cwd site pages:check http://127.0.0.1:8787
 
 ## Deploy
 
-Ask before deploying. Authenticate with `bunx wrangler login` from `site/`. Commit changes and rerun `catalog` before building for deployment:
+Ask before publishing data or deploying. GitHub builds the site from the data that [published-data.json](published-data.json) names, so each commit fixes its data. After a change to the data, commit the code that makes it, run `catalog` again and upload the data as a public GitHub release. Then commit `published-data.json`:
 
 ```sh
-BLOODLINE_SITE_DATA="$site_data" bun run --cwd site build
-bun run --cwd site deploy:preview
+bun scripts/published-data.mjs release "$site_data"
 ```
 
-Review the staging URL before deploying to production:
+The archive holds the site data and the pictures that the site shows. Keep the old releases, because older commits are built from them. A fresh checkout gets its data without the game and builds the site from it:
+
+```sh
+bun scripts/published-data.mjs install artifacts/published
+BLOODLINE_SITE_DATA="$PWD/artifacts/published/site" bun run --cwd site build
+```
+
+To review a build at a staging URL before it goes live, authenticate with `bunx wrangler login` from `site/` and run `bun run --cwd site deploy:preview`.
+
+Push `main` and deploy it. This needs a signed-in `gh`:
 
 ```sh
 bun run --cwd site deploy:production
 ```
 
-Production goes up in two steps, first the new files beside the current pages and then the new pages, so that no visitor gets a page without its scripts. The script needs the published build in `site/.stage/live` and keeps it there after each release. After a rollback, or in a fresh checkout, it says how to restore it.
+The command starts the workflow [`deploy.yml`](.github/workflows/deploy.yml), waits for it and then checks the live site. GitHub builds the site, opens every page and uploads in two steps, first the new files beside the current pages and then the new pages, so that no visitor gets a page without its scripts. When GitHub doesn't work, add `--direct` to upload the build in `site/.stage/production` from your computer.
+
+The workflow reads the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` from the GitHub environment `cloudflare`, which only `main` may use. The token may only edit the Worker `bloodline-compendium-site`.
+
+The release [`live-site`](https://github.com/glockyco/bloodline-compendium/releases/tag/live-site) holds the files of the published site, because the next deployment needs them, and each deployment replaces them. After a rollback, build the published commit in a fresh checkout and repair the release from there:
+
+```sh
+tar -czf site.tar.gz -C site/.stage/production .
+gh release upload live-site site.tar.gz --clobber
+```
 
 To roll back, list the Worker versions and choose the version ID:
 

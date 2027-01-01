@@ -1,0 +1,55 @@
+name: Deploy
+# Builds main and publishes it. `bun run --cwd site deploy:production` starts this and checks the live site afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full hash of the newest commit on main
+        type: string
+        required: true
+run-name: Deploy ${{ inputs.commit }}
+permissions:
+  contents: read
+# A second deployment waits instead of ending the first one halfway.
+concurrency:
+  group: deploy
+jobs:
+  # A push between the approval and the start must not go live unseen.
+  commit:
+    name: Check the commit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    steps:
+      - env:
+          COMMIT: ${{ inputs.commit }}
+        run: test "$COMMIT" = "$GITHUB_SHA"
+
+  build:
+    needs: commit
+    uses: ./.github/workflows/build-site.yml
+    with:
+      keep: true
+
+  upload:
+    needs: build
+    uses: glockyco/compendiums.org/.github/workflows/upload-site.yml@c2ff2f9ccc523390df66f529cc0e798c15279467
+    with:
+      message: ${{ inputs.commit }}
+      configs: first.json second.json
+    secrets: inherit
+
+  # The next deployment needs the files of this one.
+  keep:
+    name: Keep the published site
+    needs: upload
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: live-site
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload live-site site.tar.gz --clobber
