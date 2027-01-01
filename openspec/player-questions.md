@@ -1,6 +1,6 @@
 # Player questions worth testing
 
-This is a qualitative sample of more than 50 thread titles in the official [in-game help forum](https://discord.com/channels/615569967588573194/1051227402791030805), selected opening posts, [wiki discussion](https://discord.com/channels/615569967588573194/1247616735046013010), [questions](https://discord.com/channels/615569967588573194/828717132086378537) and Steam guides. A guide's existence tells us someone needed an answer. Neither thread counts nor guide placement measure prevalence. Discord links require server access. Treat every community answer as a lead until reproduced in normal play.
+This is a qualitative sample of what players ask, and of Steam guides. A guide's existence tells us someone needed an answer. Neither the sample nor guide placement measures prevalence. Treat every community answer as a lead until reproduced in normal play.
 
 ## Checks in priority order
 
@@ -16,7 +16,7 @@ This is a qualitative sample of more than 50 thread titles in the official [in-g
 
 ## What players asked from April to December 2026
 
-Read on December 24, 2026 in [questions](https://discord.com/channels/615569967588573194/828717132086378537), [general](https://discord.com/channels/615569967588573194/615569967588573196) since September 14, the [help forum](https://discord.com/channels/615569967588573194/1051227402791030805) and [bug report titles](https://discord.com/channels/615569967588573194/1051226903509471282). The topics below came up in several threads or messages. The order is a judgement, not a count. An answer from the developer is a lead like any other until it is checked, because he often answers from memory.
+Collected on December 24, 2026. Each topic below came up several times. The order is a judgement, not a count. An answer from the developer is a lead like any other until it is checked, because he often answers from memory.
 
 1. **Where do I get this?** This is the most common question. Most items asked for already have sources on their pages. The Silver Pinion, Heart and Lever Handle had none, and players also asked about the giant wolf in Wolfdover that gives Roanan's Chorus and the fairies that give Fairy Wings. Publish these first, in [add-game-map](changes/add-game-map/tasks.md) 6.19 to 6.21.
 2. **Where are all of them?** The five Herald strongholds of Fellflame Hunt, the ten ravens of Glennheim Hills, the third cinderleaf of Days in the Sun, the weapon enchantments with their triggers, the bard songs and the unique weapons. Players keep their own lists of these in the forum. A checklist per set answers them.

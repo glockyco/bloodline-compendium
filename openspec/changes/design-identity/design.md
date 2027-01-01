@@ -2,15 +2,7 @@
 
 ## What players ask
 
-Counted by keyword on December 26, 2026, in the game's Discord. A message can count for several topics.
-
-| Topic | #questions (646 since September 2023) | #ingame-help (561 posts) | Questions in #general (278 since September 2026) |
-| --- | --- | --- | --- |
-| Disciplines, skills, spells and builds | 29% | 26% | 17% |
-| Where a place, person or thing is | 10% | 32% | 10% |
-| Quests and puzzles | 8% | 24% | 10% |
-| Items and gear | 15% | 13% | 10% |
-| Weapon crafting | 2% | 5% | 3% |
+Players ask most about disciplines, skills, spells and builds, and about where a place, person or thing is. Quests, puzzles, items and gear come next. Weapon crafting comes up least.
 
 So the home page gives the disciplines a section of their own and shows Places and Quests larger than the other lists.
 
