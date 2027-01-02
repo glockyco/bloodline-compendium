@@ -175,7 +175,8 @@ for (const [name, census] of censuses) {
   }
 }
 
-// A second run replaces what an earlier one carried.
+// A new build has no lab runs yet. A second run replaces what an earlier one carried.
+await mkdir(join(to, "runtime"), { recursive: true });
 for (const name of await readdir(join(to, "runtime")))
   if (name.endsWith(`-carried-${earlier}`))
     await rm(join(to, "runtime", name), { recursive: true });
