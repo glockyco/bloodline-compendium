@@ -4,18 +4,18 @@
 
 - Run commands inside `nix develop`, or prefix them with `nix develop -c`, because `dotnet` and the pinned tool versions exist only there.
 - One catalog test: `dotnet test tests/Bloodline.Tests --filter FullyQualifiedName~<name>`. One site test file: `bun run --cwd site test:unit <file>` or `bun run --cwd site test:e2e <file>`.
-- Types and lint: `bun run types:check`, `bun run --cwd site check` and `bun run --cwd site lint`. The README lists every check CI runs.
+- Types and lint: `bun run types:check`, `bun run --cwd site check` and `bun run --cwd site lint`. CONTRIBUTING.md lists every check CI runs.
 - After changing `src/Bloodline/SiteData/SiteDataModel.cs`, run `bun run types`, which regenerates the site's types from it.
 - The development server shows invented fixtures. Set `BLOODLINE_SITE_DATA` to the absolute path of `artifacts/<build>/site` to see real data.
 
 ## Boundaries
 
-- Keep game files and anything derived from them, such as extracted records, icons and renders, out of Git, because they belong to the game's makers. Treat the Steam installation as read-only.
+- Keep game files and anything derived from them, such as extracted records, icons and renders, out of Git, because they belong to the game's makers. The only exception is `assets/`, which has the pictures of the published website that the README shows. Treat the Steam installation as read-only.
 - Run the game only through `tools/runtime/lab.mjs`, which runs a separate copy off screen and silent, so the Steam installation stays untouched and the machine stays usable. Do not use osascript for lab automation. `.agents/skills/runtime-checks/SKILL.md` gives the procedure.
 
 ## Approvals
 
-- Run checks, local previews and the lab without asking. Use `skill://commit-policy` for commits. Ask before pushing, deploying a staging or production build, rolling back a deployment, publishing a redirect or posting a report to the game's developer. See [the README](README.md) for deployment commands.
+- Run checks, local previews and the lab without asking. Use `skill://commit-policy` for commits. Ask before pushing, deploying a staging or production build, rolling back a deployment, publishing a redirect or posting a report to the game's developer. See [CONTRIBUTING.md](CONTRIBUTING.md#publish-the-website) for deployment commands.
 
 ## Changing the site and the catalog
 

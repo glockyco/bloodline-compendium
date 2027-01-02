@@ -36,7 +36,7 @@ if (unaffected.length)
   throw new Error(
     "Known issues affect no item: " +
       unaffected.map((entry) => entry.issue.id).join(", ") +
-      ". Run the lab's tooltip sweep of this build and catalog again, as README.md describes.",
+      ". Run the lab's tooltip sweep of this build and catalog again, as CONTRIBUTING.md describes.",
   );
 // Build links name the planner's keys by short digests, so two keys sharing one would make links ambiguous.
 const { digestIndex } = await import(join(site, "src/lib/planner/link.ts"));

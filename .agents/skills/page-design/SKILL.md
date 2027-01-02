@@ -36,7 +36,7 @@ Then fix what you see before anyone else does. These are the defects that kept c
 - Tiny icons in large tiles, unused width on desktop and columns squeezed on phones.
 - Two treatments for the same thing on neighbouring pages.
 
-Before you commit a visible change, run `bun run --cwd site layout:check` against real data, as the [README](../../../README.md#review-real-data-locally) describes. CI checks only the invented fixtures, so nothing else catches a real name or list that breaks the layout.
+Before you commit a visible change, run `bun run --cwd site layout:check` against real data, as the [contributing guide](../../../CONTRIBUTING.md#review-real-data-locally) describes. CI checks only the invented fixtures, so nothing else catches a real name or list that breaks the layout.
 
 Site-authored titles, headings, column headers and buttons use Title Case. Sentences and hints use sentence case.
 

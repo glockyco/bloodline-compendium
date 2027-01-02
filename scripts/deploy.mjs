@@ -383,7 +383,7 @@ async function deployFromHere(site, expected, dry) {
   const kept = await readFile(join(live, "build-info.json"), "utf8");
   if (!isDeepStrictEqual(await published.json(), JSON.parse(kept)))
     throw new Error(
-      "The release live-site is not the published build. The README says how to repair it.",
+      "The release live-site is not the published build. CONTRIBUTING.md says how to repair it.",
     );
   const directory = join(site, ".stage/release");
   const { first, second } = await stageRelease(live, next, directory);

@@ -114,7 +114,7 @@ async function release(directory) {
       ["-czf", archive, "-C", dirname(directory), "-T", list],
       { env: { ...process.env, COPYFILE_DISABLE: "1" } },
     );
-    const notes = `The data that the site is built from, for game build ${build.buildId}. The README explains how a checkout downloads it.`;
+    const notes = `The data that the site is built from, for game build ${build.buildId}. CONTRIBUTING.md explains how a checkout downloads it.`;
     const title = "Site data for " + build.release.title;
     execFileSync(
       "gh",
